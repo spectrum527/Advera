@@ -1,0 +1,105 @@
+package com.advera.avera.fluid;
+
+import com.advera.avera.combat.AveraDamageSources;
+import com.advera.avera.common.AveraConstants;
+import java.util.function.Supplier;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.util.RandomSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
+import net.minecraft.world.entity.Entity;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.LiquidBlock;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.level.material.FlowingFluid;
+
+/**
+ * World fluid block for Advera's four fluids, implementing volatile burn on {@code
+ * avera:unstable_mana} and non-hostile regeneration/cleanse/steam on {@code
+ * avera:healing_hot_spring}.
+ */
+public final class AveraFluidBlock extends LiquidBlock {
+
+    public enum ContactKind {
+        NONE,
+        UNSTABLE_MANA,
+        HEALING_HOT_SPRING
+    }
+
+    private final ContactKind contactKind;
+
+    public AveraFluidBlock(
+            Supplier<? extends FlowingFluid> fluid,
+            Properties properties,
+            ContactKind contactKind) {
+        super(fluid, properties);
+        this.contactKind = contactKind;
+    }
+
+    @Override
+    public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
+        super.entityInside(state, level, pos, entity);
+        if (contactKind == ContactKind.NONE || !(entity instanceof LivingEntity living)) {
+            return;
+        }
+        if (level.isClientSide) {
+            return;
+        }
+        if (contactKind == ContactKind.UNSTABLE_MANA) {
+            if (living.tickCount % AveraConstants.UNSTABLE_MANA_BURN_INTERVAL_TICKS == 0) {
+                living.hurt(
+                        AveraDamageSources.unstableManaBurn(),
+                        AveraConstants.UNSTABLE_MANA_BURN_DAMAGE);
+            }
+        } else if (contactKind == ContactKind.HEALING_HOT_SPRING) {
+            // NEVER heal hostile mobs (Enemy covers Monster, Slime, Phantom, Ghast, Shulker,
+            // Bosses).
+            if (living instanceof Enemy) {
+                return;
+            }
+            if (living.tickCount % AveraConstants.HEALING_SPRING_INTERVAL_TICKS == 0) {
+                living.heal(AveraConstants.HEALING_SPRING_HEAL_AMOUNT);
+                living.addEffect(
+                        new MobEffectInstance(
+                                MobEffects.REGENERATION,
+                                AveraConstants.HEALING_SPRING_REGEN_DURATION_TICKS,
+                                AveraConstants.HEALING_SPRING_REGEN_AMPLIFIER,
+                                true,
+                                true));
+                living.removeEffect(MobEffects.POISON);
+                living.removeEffect(MobEffects.WITHER);
+                if (level instanceof ServerLevel server) {
+                    server.sendParticles(
+                            ParticleTypes.CLOUD,
+                            living.getX(),
+                            living.getY() + 0.8,
+                            living.getZ(),
+                            3,
+                            0.3,
+                            0.2,
+                            0.3,
+                            0.02);
+                }
+            }
+        }
+    }
+
+    @Override
+    public void animateTick(BlockState state, Level level, BlockPos pos, RandomSource random) {
+        if (contactKind == ContactKind.HEALING_HOT_SPRING && random.nextInt(3) == 0) {
+            double x = pos.getX() + random.nextDouble();
+            double y = pos.getY() + 0.9;
+            double z = pos.getZ() + random.nextDouble();
+            level.addParticle(ParticleTypes.CLOUD, x, y, z, 0.0, 0.04, 0.0);
+        } else if (contactKind == ContactKind.UNSTABLE_MANA && random.nextInt(5) == 0) {
+            double x = pos.getX() + random.nextDouble();
+            double y = pos.getY() + 0.9;
+            double z = pos.getZ() + random.nextDouble();
+            level.addParticle(ParticleTypes.WITCH, x, y, z, 0.0, 0.03, 0.0);
+        }
+    }
+}

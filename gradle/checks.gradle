@@ -1,0 +1,90 @@
+def commonJavaSources = fileTree('src/common/src') { include '**/*.java' }
+
+def commonImports = tasks.register('checkCommonImports') {
+    group = 'verification'
+    description = 'Verifies src/common/src contains zero platform, Minecraft, Machinera, or Wikiera imports.'
+    inputs.files(commonJavaSources)
+    doLast {
+        commonJavaSources.each { File srcFile ->
+            if (srcFile.text =~ /(?m)^\s*import\s+(static\s+)?(?:net\.minecraft|net\.neoforged|net\.minecraftforge|net\.fabricmc|com\.machinera|com\.wikiera)\./) {
+                throw new GradleException("Forbidden platform/mod import in common: $srcFile")
+            }
+        }
+    }
+}
+
+def assetIsolation = tasks.register('checkAssetIsolation') {
+    group = 'verification'
+    description = 'Verifies every production asset under assets/ is registered as new in assets/SOURCES.md.'
+    doLast {
+        def tracked = []
+        if (file('.git').exists()) {
+            def proc = providers.exec {
+                ignoreExitValue = true
+                commandLine 'git', 'ls-files', '-z'
+            }
+            def raw = proc.standardOutput.asText.get()
+            if (raw != null && !raw.empty) {
+                tracked = raw.split('\u0000').findAll { !it.empty }
+            }
+        }
+
+        def registry = file('assets/SOURCES.md')
+        def ledgers = ['assets/SOURCES.md', 'assets/REGISTRY-ART-CATALOG.csv', 'assets/PRODUCTION-TEXTURES.csv'] as Set
+        def isExcludedAsset = { String p ->
+            ledgers.contains(p) ||
+                    p.startsWith('assets/qa/') ||
+                    p.startsWith('assets/brand/') ||
+                    p ==~ /.*(?:\.md|\.csv|\.gitkeep|\.DS_Store)$/
+        }
+
+        def resourceSet = new LinkedHashSet<String>()
+        tracked.each { String p ->
+            if (p.startsWith('assets/') && !isExcludedAsset(p)) {
+                resourceSet.add(p)
+            } else if (!p.startsWith('assets-gen/') && !p.startsWith('spec/') && !p.startsWith('tools/')
+                    && !p.startsWith('assets/qa/') && !p.startsWith('assets/brand/')) {
+                if (p ==~ /.*\.(png|ogg|wav|jpg|jpeg|webp|obj|glb|gltf)$/ ||
+                        p ==~ /.*\/(textures|models|sounds|blockstates)\/.*\.json$/) {
+                    resourceSet.add(p)
+                }
+            }
+        }
+
+        if (file('assets').isDirectory()) {
+            fileTree('assets').each { File f ->
+                def rel = relativePath(f).replace('\\', '/')
+                if (!isExcludedAsset(rel)) {
+                    resourceSet.add(rel)
+                }
+            }
+        }
+
+        if (resourceSet.empty && !registry.exists()) {
+            logger.warn('Asset registry pending; no production assets are present yet.')
+            return
+        }
+
+        if (!registry.exists()) {
+            throw new GradleException("Production assets exist under assets/ but assets/SOURCES.md is missing.")
+        }
+
+        def registered = [] as Set
+        registry.eachLine('UTF-8') { line ->
+            def cells = line.split('\\|').collect { it.trim().replace('`', '') }.findAll { !it.empty }
+            if (cells.size() > 1 && cells[1] == 'new') {
+                registered.add(cells[0])
+            }
+        }
+
+        def unregistered = resourceSet.findAll { String p -> !p.startsWith('assets/') || !registered.contains(p) }
+        if (!unregistered.empty) {
+            throw new GradleException("Unregistered or isolated production asset(s) (missing '| <path> | new | ... |' in assets/SOURCES.md): ${unregistered.take(10).join(', ')}")
+        }
+    }
+}
+
+tasks.named('check') {
+    dependsOn commonImports, assetIsolation, 'spotlessCheck'
+    dependsOn subprojects.collect { it.tasks.matching { it.name == 'check' } }
+}

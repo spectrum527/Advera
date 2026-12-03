@@ -1,0 +1,78 @@
+{
+  "id": "boss_rematches",
+  "category": "fabrication_bosses",
+  "order": 45,
+  "title": "首领重战印记与冒险卡点解决方案",
+  "summary": "面向暮色森林、天境、灾变与冰与火的防跳阶段无模具首领重战媒介及工业替代配方。",
+  "icon": "avera:tf_hydra_seal",
+  "tags": ["首领重战", "印记", "暮色森林", "天境", "灾变", "冰与火"],
+  "item_bindings": [
+    "avera:tf_naga_seal",
+    "avera:tf_lich_seal",
+    "avera:tf_minoshroom_seal",
+    "avera:tf_hydra_seal",
+    "avera:tf_knight_phantom_seal",
+    "avera:tf_ur_ghast_seal",
+    "avera:tf_alpha_yeti_seal",
+    "avera:tf_snow_queen_seal",
+    "avera:aether_slider_seal",
+    "avera:aether_valkyrie_queen_seal",
+    "avera:aether_sun_spirit_seal"
+  ],
+  "sections": [
+    {
+      "id": "twilight_seals",
+      "title": "暮色森林八大首领重战印记",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "当检测到已安装暮色森林（`twilightforest`）时，组装机将解锁全部 8 枚无模具首领重战印记：娜迦、巫妖、牛头人菇、九头蛇、幽灵骑士、暮色恶魂、雪人首领与冰雪女王。每枚印记均强制消耗该阶段战利品（防跳阶段），右键空地或遗迹即可重新召唤首领。"
+        },
+        {
+          "type": "item_showcase",
+          "items": [
+            {"item": "avera:tf_naga_seal", "label": "娜迦"},
+            {"item": "avera:tf_lich_seal", "label": "巫妖"},
+            {"item": "avera:tf_minoshroom_seal", "label": "牛头人菇"},
+            {"item": "avera:tf_hydra_seal", "label": "九头蛇"},
+            {"item": "avera:tf_knight_phantom_seal", "label": "幽灵骑士"},
+            {"item": "avera:tf_ur_ghast_seal", "label": "暮色恶魂"},
+            {"item": "avera:tf_alpha_yeti_seal", "label": "雪人首领"},
+            {"item": "avera:tf_snow_queen_seal", "label": "冰雪女王"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aether_seals",
+      "title": "天境三大地牢首领与奖章重铸",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "当检测到已安装天境（`aether`）时，可通过熔铸机与组装机无模具量产胜利奖章（解决白银地牢女武神刷怪不足卡点）、重铸三色地牢钥匙（支持配置开关），并合成滑行者、女武神女王与太阳神三大重战印记。"
+        },
+        {
+          "type": "item_showcase",
+          "items": [
+            {"item": "avera:aether_slider_seal", "label": "滑行者"},
+            {"item": "avera:aether_valkyrie_queen_seal", "label": "女武神女王"},
+            {"item": "avera:aether_sun_spirit_seal", "label": "太阳神"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cataclysm_iaf",
+      "title": "灾变与冰与火痛点直击",
+      "blocks": [
+        {
+          "type": "bullets",
+          "items": [
+            "灾变（`cataclysm`）：无模具组装 8 种寻路之眼与炽燃灰烬、深渊祭品、沙漠项链、奇异钥匙等祭坛召唤物（自动按版本隔离缺失项）。",
+            "冰与火（`iceandfire`）：熔铸机无模具工业冶炼炎/冰/雷三系龙钢锭，组装机无模具合成三系龙血瓶、龙粮与仙馔，告别手动捉活龙吐息与空瓶采血。"
+          ]
+        }
+      ]
+    }
+  ]
+}

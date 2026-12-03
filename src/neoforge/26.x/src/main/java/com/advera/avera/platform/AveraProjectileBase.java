@@ -1,0 +1,23 @@
+package com.advera.avera.platform;
+
+import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.projectile.throwableitemprojectile.ThrowableItemProjectile;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+
+/** NeoForge 26.x ThrowableItemProjectile base (updated package & constructor). */
+public abstract class AveraProjectileBase extends ThrowableItemProjectile {
+
+    protected AveraProjectileBase(EntityType<? extends AveraProjectileBase> type, Level level) {
+        super(type, level);
+    }
+
+    protected AveraProjectileBase(
+            EntityType<? extends AveraProjectileBase> type,
+            LivingEntity shooter,
+            Level level,
+            ItemStack item) {
+        super(type, shooter, level, item);
+    }
+}

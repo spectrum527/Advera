@@ -1,0 +1,81 @@
+{
+  "id": "bombs_and_upgrader",
+  "category": "combat_alchemy",
+  "order": 60,
+  "title": "Mana Bomb Maker & Enchantment Upgrader",
+  "summary": "Unstable Mana exclusive machines: terrain-safe magic bombs and interactive overcap enchantment upgrading.",
+  "icon": "avera:mana_enchantment_upgrader",
+  "tags": ["mana bomb maker", "unstable mana bomb", "enchantment upgrader", "overcap", "lapis dust"],
+  "item_bindings": [
+    "avera:mana_bomb_maker",
+    "avera:unstable_mana_bomb",
+    "avera:mana_enchantment_upgrader"
+  ],
+  "sections": [
+    {
+      "id": "bomb_maker",
+      "title": "Mana Bomb Maker & Unstable Mana Bomb",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The §<item;avera:mana_bomb_maker> Mana Bomb Maker (LV 32 EU/t, 16,000 EU buffer, 8,000 mB Unstable Mana tank) condenses §<item;avera:unstable_mana_bomb> Unstable Mana Bombs directly without casings: 10 mB Unstable Mana + 2 EU/t x 100 ticks (200 EU) per bomb."
+        },
+        {
+          "type": "recipe",
+          "item": "avera:mana_bomb_maker",
+          "title": "Mana Bomb Maker Recipe"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Zero Terrain Damage: Never breaks blocks or spawns fire, making it safe for dungeons, arenas, and bases.",
+            "Magic Falloff: 4.0-block radius dealing 30.0 armor-bypassing magic damage at center down to 6.0 at the edge; stacks to 16 with a 15-tick cooldown.",
+            "Targeting: Exempts tamed pets and armor stands, but can injure the thrower at point-blank range."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "upgrader_ui",
+      "title": "Mana Enchantment Upgrader & 3-Way Fluid Supply",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The §<item;avera:mana_enchantment_upgrader> Mana Enchantment Upgrader (HV 512 EU/pkt, 500,000 EU buffer, 16,000 mB Unstable Mana tank) features a 12px pedestal profile and accepts Unstable Mana via side pipes, right-clicking with buckets/cells, or its built-in GUI container slot."
+        },
+        {
+          "type": "recipe",
+          "item": "avera:mana_enchantment_upgrader",
+          "title": "Mana Enchantment Upgrader Recipe"
+        },
+        {
+          "type": "paragraph",
+          "text": "Insert an enchanted item or Enchanted Book plus Lapis Dust to populate the scrollable enchantment list on the right. Select an eligible enchantment and click Upgrade to raise it by one level."
+        }
+      ]
+    },
+    {
+      "id": "overcap_cost",
+      "title": "Overcap Limits & Exponential Cost Curve",
+      "blocks": [
+        {
+          "type": "bullets",
+          "items": [
+            "Forbidden List: Arcane Strike, Decay, and single-level enchantments (Silk Touch, Mending, Infinity, Curses, etc.) can never be upgraded.",
+            "Soft Cap: Defaults to `min(10, vanillaMax + 3)` (e.g. Sharpness VIII, Protection VII, Unbreaking VI), configurable on the server."
+          ]
+        },
+        {
+          "type": "table",
+          "headers": ["Stage", "Unstable Mana", "Lapis Dust", "Power & Duration"],
+          "rows": [
+            ["Within Vanilla Cap (k=0)", "500 mB", "4", "128 EU/t x 250t (32,000 EU)"],
+            ["Overcap +1 (k=1)", "1,000 mB", "4", "256 EU/t x 250t (64,000 EU)"],
+            ["Overcap +2 (k=2)", "2,000 mB", "8", "256 EU/t x 500t (128,000 EU)"],
+            ["Overcap +3 (k=3)", "4,000 mB", "16", "256 EU/t x 1,000t (256,000 EU)"]
+          ]
+        }
+      ]
+    }
+  ]
+}

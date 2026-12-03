@@ -1,0 +1,67 @@
+package com.advera.avera;
+
+import com.advera.avera.bridge.AveraChemicalBridge;
+import com.advera.avera.client.AveraClientSetup;
+import com.advera.avera.combat.AveraCombatEvents;
+import com.advera.avera.common.AveraConstants;
+import com.advera.avera.compat.AveraCompatBootstrap;
+import com.advera.avera.config.AveraConfig;
+import com.advera.avera.data.AveraCatalogManager;
+import com.advera.avera.network.AveraNetwork;
+import com.advera.avera.registry.AveraRegistries;
+import net.minecraftforge.api.distmarker.Dist;
+import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.AddReloadListenerEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.fml.DistExecutor;
+import net.minecraftforge.fml.ModLoadingContext;
+import net.minecraftforge.fml.common.Mod;
+import net.minecraftforge.fml.config.ModConfig;
+import net.minecraftforge.fml.event.config.ModConfigEvent;
+import net.minecraftforge.fml.event.lifecycle.FMLCommonSetupEvent;
+import net.minecraftforge.fml.event.lifecycle.InterModEnqueueEvent;
+import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
+
+/** Main Forge 1.19.2 entry point for Advera ({@code avera}). */
+@Mod(AveraConstants.MOD_ID)
+public final class Advera {
+
+    public Advera() {
+        IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
+
+        ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, AveraConfig.SPEC);
+        AveraRegistries.register(modBus);
+
+        modBus.addListener(this::onCommonSetup);
+        modBus.addListener(this::onInterModEnqueue);
+        modBus.addListener(this::onConfigReload);
+
+        MinecraftForge.EVENT_BUS.register(new AveraCombatEvents());
+        MinecraftForge.EVENT_BUS.addListener(this::onAddReloadListeners);
+
+        DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> AveraClientSetup.register(modBus));
+    }
+
+    private void onCommonSetup(FMLCommonSetupEvent event) {
+        event.enqueueWork(
+                () -> {
+                    AveraNetwork.register();
+                    AveraChemicalBridge.registerAddonRecipes();
+                    AveraCatalogManager.loadBundledDefaults();
+                });
+    }
+
+    private void onInterModEnqueue(InterModEnqueueEvent event) {
+        AveraCompatBootstrap.enqueueImc();
+    }
+
+    private void onConfigReload(ModConfigEvent.Reloading event) {
+        if (event.getConfig().getSpec() == AveraConfig.SPEC) {
+            AveraCatalogManager.repruneCurrent(false);
+        }
+    }
+
+    private void onAddReloadListeners(AddReloadListenerEvent event) {
+        event.addListener(AveraCatalogManager.createReloadListener());
+    }
+}

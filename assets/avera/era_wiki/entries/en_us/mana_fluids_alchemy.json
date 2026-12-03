@@ -1,0 +1,75 @@
+{
+  "id": "mana_fluids_alchemy",
+  "category": "mana_energy",
+  "order": 20,
+  "title": "Four Mana Fluids & Chemical Reaction Chain",
+  "summary": "Properties of Inorganic, Organic, Unstable Mana, and Healing Hot Spring Water plus Chemical Reaction Pool synthesis.",
+  "icon": "avera:unstable_mana_cell",
+  "tags": ["inorganic mana", "organic mana", "unstable mana", "healing hot spring", "divine crystal", "chemical reaction pool"],
+  "item_bindings": [
+    "avera:inorganic_mana",
+    "avera:inorganic_mana_cell",
+    "avera:inorganic_mana_bucket",
+    "avera:organic_mana",
+    "avera:organic_mana_cell",
+    "avera:organic_mana_bucket",
+    "avera:unstable_mana",
+    "avera:unstable_mana_cell",
+    "avera:unstable_mana_bucket",
+    "avera:healing_hot_spring",
+    "avera:healing_hot_spring_cell",
+    "avera:healing_hot_spring_bucket",
+    "avera:divine_crystal_wafer",
+    "avera:divine_crystal_dust"
+  ],
+  "sections": [
+    {
+      "id": "four_fluids",
+      "title": "The Four Fluids & Universal Cells",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "All four fluids strictly forbid 2x2 infinite source creation and integrate natively with Machinera's Universal Fluid Cell: filling a cell to 1,000 mB automatically retypes it into a 64-stackable named cell."
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "§<item;avera:inorganic_mana_cell> §bInorganic Mana Fluid§r: Extracted from elemental, construct, and crystalline drops; powers burst generation, casting, and quenching.",
+            "§<item;avera:organic_mana_cell> §aOrganic Mana Fluid§r: Extracted from flesh, beast, plant, and dragon drops; delivers high energy density and biological reconstruction.",
+            "§<item;avera:unstable_mana_cell> §dUnstable Mana Fluid§r: Cannot be burned in the Mana Fluid Generator; dedicated to the Bomb Maker and Enchantment Upgrader. Deals 2.0 armor-bypassing magic burn damage every 20 ticks in-world.",
+            "§<item;avera:healing_hot_spring_cell> §3Healing Hot Spring Water§r: Warm mineral spring water that rapidly heals players and friendly/tamed mobs while purging toxins."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chemical_pool",
+      "title": "Chemical Reaction Pool & Divine Crystal Chain",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Both derivative fluids are registered directly through Machinera's §<item;mhera:chemical_reaction_pool> Chemical Reaction Pool API and support datapack overrides:"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Unstable Mana Fluid (requires §<item;mhera:fluid_tank_expansion_upgrade> Fluid Tank Expansion Upgrade for 3 fluid input slots): 500 mB Inorganic Mana + 500 mB Organic Mana + 500 mB Lava -> 1,000 mB Unstable Mana (16 EU/t, 160 ticks).",
+            "§<item;avera:divine_crystal_wafer> Divine Crystal Wafer (moldless in §<item;avera:mana_caster> Mana Caster): 1x Energy Crystal + 2x Silicon Dioxide Dust + 2x Gold Plate + 500 mB Inorganic Mana + 500 mB Organic Mana -> 2x Divine Crystal Wafer (64 EU/t, 300 ticks).",
+            "§<item;avera:divine_crystal_dust> Divine Crystal Dust (§<item;mhera:macerator> Macerator): 1x Divine Crystal Wafer -> 2x Divine Crystal Dust.",
+            "Healing Hot Spring Water (standard 2-tank pool): 1,000 mB Machinera Hot Water + 2x Sulfur Dust + 1x Divine Crystal Dust -> 1,000 mB Healing Hot Spring Water (12 EU/t, 160 ticks)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "healing_spring",
+      "title": "Healing Hot Spring Behavior",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Standing in a pool of Healing Hot Spring Water heals players and friendly or tamed entities for 2.0 HP (1 heart) every 20 ticks, grants 40 ticks of Regeneration II, and immediately clears §2Poison§r and §8Wither§r. It never heals hostile mobs and cannot form infinite water pools."
+        }
+      ]
+    }
+  ]
+}

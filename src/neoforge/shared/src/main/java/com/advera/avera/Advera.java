@@ -1,0 +1,124 @@
+package com.advera.avera;
+
+import com.advera.avera.bridge.AveraDataLoader;
+import com.advera.avera.combat.AveraCombatEvents;
+import com.advera.avera.common.AveraConstants;
+import com.advera.avera.common.alchemy.AveraChemicalRecipes;
+import com.advera.avera.fluid.AveraFluids;
+import com.advera.avera.network.AveraMachineActionPayload;
+import com.advera.avera.platform.AveraPlatform;
+import com.machinera.mhera.content.ChemicalReactionRecipe;
+import com.machinera.mhera.content.ChemicalReactionRecipes;
+import net.neoforged.api.distmarker.Dist;
+import net.neoforged.bus.api.IEventBus;
+import net.neoforged.fml.ModContainer;
+import net.neoforged.fml.common.Mod;
+import net.neoforged.neoforge.common.NeoForge;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
+/**
+ * Main NeoForge entry point for Advera ({@code avera}).
+ *
+ * <p>Requires only Machinera ({@code mhera >= 2.2.0}); all adventure mods ({@code twilightforest},
+ * {@code aether}, {@code cataclysm}, {@code iceandfire}) and optional utility mods (JEI, EMI, Jade,
+ * WTHIT, TOP, Wikiera) are strictly optional soft integrations.
+ */
+@Mod(AveraConstants.MOD_ID)
+public final class Advera {
+
+    public static final String MOD_ID = AveraConstants.MOD_ID;
+    private static final Logger LOG = LoggerFactory.getLogger(Advera.class);
+
+    public Advera(IEventBus modBus, ModContainer container, Dist dist) {
+        AveraConfig.register(container);
+        registerChemicalPoolRecipes();
+
+        AveraFluids.register(modBus, dist);
+        AveraRegistries.register(modBus);
+        AveraPlatform.registerServerboundPayload(
+                modBus,
+                AveraMachineActionPayload.TYPE,
+                AveraMachineActionPayload.CODEC,
+                AveraMachineActionPayload::handle);
+
+        IEventBus gameBus = NeoForge.EVENT_BUS;
+        AveraPlatform.registerWrenchListener(gameBus);
+        AveraPlatform.registerReloadListener(gameBus, "avera_data", new AveraDataLoader());
+        AveraCombatEvents.register(gameBus);
+
+        if (dist == Dist.CLIENT) {
+            AveraClientSetup.install(modBus);
+        }
+
+        installOptionalCompat(modBus, gameBus, dist);
+
+        var metadata = container.getModInfo();
+        LOG.info("Initialized {} {}", metadata.getDisplayName(), metadata.getVersion());
+    }
+
+    /**
+     * Registers Advera's two Chemical Reaction Pool recipes (Unstable Mana Fluid and Healing Hot
+     * Spring Water) via Machinera >= 2.2.0's official addon API (zero Mixin).
+     */
+    private static void registerChemicalPoolRecipes() {
+        var recipes =
+                AveraChemicalRecipes.all(false).stream()
+                        .map(
+                                spec ->
+                                        new ChemicalReactionRecipe(
+                                                spec.id(),
+                                                spec.fluidInputs().stream()
+                                                        .map(
+                                                                f ->
+                                                                        new ChemicalReactionRecipe
+                                                                                .FluidAmount(
+                                                                                f.fluidId(),
+                                                                                f.amountMb()))
+                                                        .toList(),
+                                                spec.itemInputs().stream()
+                                                        .map(
+                                                                i ->
+                                                                        new ChemicalReactionRecipe
+                                                                                .ItemIngredient(
+                                                                                i.prefixedId(),
+                                                                                i.count()))
+                                                        .toList(),
+                                                spec.fluidOutputs().stream()
+                                                        .map(
+                                                                f ->
+                                                                        new ChemicalReactionRecipe
+                                                                                .FluidAmount(
+                                                                                f.fluidId(),
+                                                                                f.amountMb()))
+                                                        .toList(),
+                                                spec.itemOutputs().stream()
+                                                        .map(
+                                                                o ->
+                                                                        new ChemicalReactionRecipe
+                                                                                .ItemOutput(
+                                                                                o.itemOrTagId(),
+                                                                                o.count()))
+                                                        .toList(),
+                                                spec.durationTicks(),
+                                                spec.energyPerTick()))
+                        .toList();
+        ChemicalReactionRecipes.registerAddon(recipes);
+    }
+
+    private static void installOptionalCompat(IEventBus modBus, IEventBus gameBus, Dist dist) {
+        try {
+            var cls =
+                    Class.forName(
+                            "com.advera.avera.compat.AveraCompatModule",
+                            true,
+                            Advera.class.getClassLoader());
+            cls.getMethod("install", IEventBus.class, IEventBus.class, Dist.class)
+                    .invoke(null, modBus, gameBus, dist);
+        } catch (ClassNotFoundException ignored) {
+            LOG.debug("Advera compat module not present");
+        } catch (ReflectiveOperationException ex) {
+            LOG.warn("Failed to install optional Advera compat module: {}", ex.getMessage());
+        }
+    }
+}

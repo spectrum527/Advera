@@ -1,0 +1,518 @@
+package com.advera.avera.compat.jei;
+
+import com.advera.avera.AveraRegistries;
+import com.advera.avera.common.AveraConstants;
+import com.advera.avera.compat.AveraCompatRecipes;
+import com.advera.avera.gui.AveraGuiHelper;
+import com.advera.avera.gui.ManaAssemblerScreen;
+import com.advera.avera.gui.ManaBombMakerScreen;
+import com.advera.avera.gui.ManaCasterScreen;
+import com.advera.avera.gui.MoldPressScreen;
+import com.advera.avera.gui.SolarManaConverterScreen;
+import com.advera.avera.gui.ThermalManaConverterScreen;
+import java.util.List;
+import mezz.jei.api.IModPlugin;
+import mezz.jei.api.JeiPlugin;
+import mezz.jei.api.gui.builder.IRecipeLayoutBuilder;
+import mezz.jei.api.gui.drawable.IDrawable;
+import mezz.jei.api.gui.drawable.IDrawableAnimated;
+import mezz.jei.api.gui.drawable.IDrawableStatic;
+import mezz.jei.api.gui.ingredient.IRecipeSlotsView;
+import mezz.jei.api.helpers.IGuiHelper;
+import mezz.jei.api.neoforge.NeoForgeTypes;
+import mezz.jei.api.recipe.IFocusGroup;
+import mezz.jei.api.recipe.RecipeIngredientRole;
+import mezz.jei.api.recipe.category.IRecipeCategory;
+import mezz.jei.api.recipe.types.IRecipeType;
+import mezz.jei.api.registration.IGuiHandlerRegistration;
+import mezz.jei.api.registration.IRecipeCatalystRegistration;
+import mezz.jei.api.registration.IRecipeCategoryRegistration;
+import mezz.jei.api.registration.IRecipeRegistration;
+import net.minecraft.client.Minecraft;
+import net.minecraft.client.gui.Font;
+import net.minecraft.client.gui.GuiGraphicsExtractor;
+import net.minecraft.network.chat.Component;
+import net.minecraft.resources.Identifier;
+import net.minecraft.world.item.ItemStack;
+import net.neoforged.neoforge.fluids.FluidStack;
+
+/** NeoForge 26.x JEI plugin exposing Advera's dynamic pruned machine recipes. */
+@JeiPlugin
+public final class AveraJeiPlugin implements IModPlugin {
+
+    private static final Identifier PLUGIN_UID = id("jei_plugin");
+    private static final Identifier TEX_SOLAR = id("textures/gui/solar_mana_converter.png");
+    private static final Identifier TEX_MOLD = id("textures/gui/mold_press.png");
+    private static final Identifier TEX_CASTER = id("textures/gui/mana_caster.png");
+    private static final Identifier TEX_ASSEMBLER = id("textures/gui/mana_assembler.png");
+    private static final Identifier TEX_BOMB = id("textures/gui/mana_bomb_maker.png");
+
+    public static final IRecipeType<AveraCompatRecipes.ConversionEntry> CONVERSION_TYPE =
+            IRecipeType.create(
+                    AveraConstants.MOD_ID,
+                    "mana_conversion",
+                    AveraCompatRecipes.ConversionEntry.class);
+
+    public static final IRecipeType<AveraCompatRecipes.MoldEntry> MOLD_TYPE =
+            IRecipeType.create(
+                    AveraConstants.MOD_ID, "mold_press", AveraCompatRecipes.MoldEntry.class);
+
+    public static final IRecipeType<AveraCompatRecipes.FabricatorEntry> CASTER_TYPE =
+            IRecipeType.create(
+                    AveraConstants.MOD_ID, "mana_caster", AveraCompatRecipes.FabricatorEntry.class);
+
+    public static final IRecipeType<AveraCompatRecipes.FabricatorEntry> ASSEMBLER_TYPE =
+            IRecipeType.create(
+                    AveraConstants.MOD_ID,
+                    "mana_assembler",
+                    AveraCompatRecipes.FabricatorEntry.class);
+
+    public static final IRecipeType<AveraCompatRecipes.BombEntry> BOMB_TYPE =
+            IRecipeType.create(
+                    AveraConstants.MOD_ID, "mana_bomb_maker", AveraCompatRecipes.BombEntry.class);
+
+    @Override
+    public Identifier getPluginUid() {
+        return PLUGIN_UID;
+    }
+
+    @Override
+    public void registerCategories(IRecipeCategoryRegistration registration) {
+        IGuiHelper gui = registration.getJeiHelpers().getGuiHelper();
+        registration.addRecipeCategories(
+                new ConversionCategory(gui),
+                new MoldCategory(gui),
+                new FabricatorCategory(
+                        gui,
+                        CASTER_TYPE,
+                        Component.translatable("jei.avera.mana_caster"),
+                        new ItemStack(AveraRegistries.MANA_CASTER.get()),
+                        TEX_CASTER),
+                new FabricatorCategory(
+                        gui,
+                        ASSEMBLER_TYPE,
+                        Component.translatable("jei.avera.mana_assembler"),
+                        new ItemStack(AveraRegistries.MANA_ASSEMBLER.get()),
+                        TEX_ASSEMBLER),
+                new BombCategory(gui));
+    }
+
+    @Override
+    public void registerRecipes(IRecipeRegistration registration) {
+        registration.addRecipes(CONVERSION_TYPE, AveraCompatRecipes.conversionEntries());
+        registration.addRecipes(MOLD_TYPE, AveraCompatRecipes.moldEntries());
+        registration.addRecipes(
+                CASTER_TYPE, AveraCompatRecipes.fabricatorEntries(AveraConstants.MANA_CASTER_PATH));
+        registration.addRecipes(
+                ASSEMBLER_TYPE,
+                AveraCompatRecipes.fabricatorEntries(AveraConstants.MANA_ASSEMBLER_PATH));
+        registration.addRecipes(BOMB_TYPE, AveraCompatRecipes.bombEntries());
+    }
+
+    @Override
+    public void registerRecipeCatalysts(IRecipeCatalystRegistration registration) {
+        registration.addCraftingStation(
+                CONVERSION_TYPE, new ItemStack(AveraRegistries.SOLAR_MANA_CONVERTER.get()));
+        registration.addCraftingStation(
+                CONVERSION_TYPE, new ItemStack(AveraRegistries.THERMAL_MANA_CONVERTER.get()));
+        registration.addCraftingStation(MOLD_TYPE, new ItemStack(AveraRegistries.MOLD_PRESS.get()));
+        registration.addCraftingStation(
+                CASTER_TYPE, new ItemStack(AveraRegistries.MANA_CASTER.get()));
+        registration.addCraftingStation(
+                ASSEMBLER_TYPE, new ItemStack(AveraRegistries.MANA_ASSEMBLER.get()));
+        registration.addCraftingStation(
+                BOMB_TYPE, new ItemStack(AveraRegistries.MANA_BOMB_MAKER.get()));
+    }
+
+    @Override
+    public void registerGuiHandlers(IGuiHandlerRegistration registration) {
+        registration.addRecipeClickArea(
+                SolarManaConverterScreen.class, 50, 34, 24, 15, CONVERSION_TYPE);
+        registration.addRecipeClickArea(
+                ThermalManaConverterScreen.class, 52, 34, 24, 15, CONVERSION_TYPE);
+        registration.addRecipeClickArea(MoldPressScreen.class, 62, 38, 24, 15, MOLD_TYPE);
+        registration.addRecipeClickArea(ManaCasterScreen.class, 84, 22, 24, 15, CASTER_TYPE);
+        registration.addRecipeClickArea(ManaAssemblerScreen.class, 82, 22, 24, 15, ASSEMBLER_TYPE);
+        registration.addRecipeClickArea(ManaBombMakerScreen.class, 62, 39, 24, 15, BOMB_TYPE);
+    }
+
+    private static Identifier id(String path) {
+        return Identifier.fromNamespaceAndPath(AveraConstants.MOD_ID, path);
+    }
+
+    private static final class ConversionCategory
+            implements IRecipeCategory<AveraCompatRecipes.ConversionEntry> {
+        private static final int WIDTH = 176;
+        private static final int HEIGHT = 56;
+
+        private final IDrawable icon;
+        private final IDrawableStatic arrowEmpty;
+        private final IDrawableAnimated arrowFill;
+
+        ConversionCategory(IGuiHelper gui) {
+            this.icon =
+                    gui.createDrawableItemStack(
+                            new ItemStack(AveraRegistries.SOLAR_MANA_CONVERTER.get()));
+            this.arrowEmpty = gui.getRecipeArrow();
+            this.arrowFill =
+                    gui.drawableBuilder(TEX_SOLAR, 178, 0, 24, 15)
+                            .setTextureSize(256, 256)
+                            .buildAnimated(80, IDrawableAnimated.StartDirection.LEFT, false);
+        }
+
+        @Override
+        public IRecipeType<AveraCompatRecipes.ConversionEntry> getRecipeType() {
+            return CONVERSION_TYPE;
+        }
+
+        @Override
+        public Component getTitle() {
+            return Component.translatable("jei.avera.mana_conversion");
+        }
+
+        @Override
+        public int getWidth() {
+            return WIDTH;
+        }
+
+        @Override
+        public int getHeight() {
+            return HEIGHT;
+        }
+
+        @Override
+        public IDrawable getIcon() {
+            return icon;
+        }
+
+        @Override
+        public void setRecipe(
+                IRecipeLayoutBuilder builder,
+                AveraCompatRecipes.ConversionEntry recipe,
+                IFocusGroup focuses) {
+            builder.addSlot(RecipeIngredientRole.INPUT, 12, 8)
+                    .setStandardSlotBackground()
+                    .addItemStacks(recipe.inputs());
+            int outX = 76;
+            if (recipe.inorganicSolarMb() > 0) {
+                builder.addSlot(RecipeIngredientRole.OUTPUT, outX, 8)
+                        .setStandardSlotBackground()
+                        .add(
+                                NeoForgeTypes.FLUID_STACK,
+                                new FluidStack(
+                                        AveraCompatRecipes.inorganicFluid(),
+                                        recipe.inorganicSolarMb()))
+                        .setFluidRenderer(Math.max(100, recipe.inorganicSolarMb()), false, 16, 16);
+                outX += 24;
+            }
+            if (recipe.organicSolarMb() > 0) {
+                builder.addSlot(RecipeIngredientRole.OUTPUT, outX, 8)
+                        .setStandardSlotBackground()
+                        .add(
+                                NeoForgeTypes.FLUID_STACK,
+                                new FluidStack(
+                                        AveraCompatRecipes.organicFluid(), recipe.organicSolarMb()))
+                        .setFluidRenderer(Math.max(100, recipe.organicSolarMb()), false, 16, 16);
+            }
+        }
+
+        @Override
+        public void draw(
+                AveraCompatRecipes.ConversionEntry recipe,
+                IRecipeSlotsView slotsView,
+                GuiGraphicsExtractor graphics,
+                double mouseX,
+                double mouseY) {
+            arrowEmpty.draw(graphics, 40, 9);
+            arrowFill.draw(graphics, 40, 9);
+            Font font = Minecraft.getInstance().font;
+            String solarLine =
+                    "T"
+                            + recipe.tier()
+                            + " | Solar: "
+                            + AveraCompatRecipes.formatFluidPair(
+                                    recipe.inorganicSolarMb(), recipe.organicSolarMb());
+            String thermalLine =
+                    "Thermal: "
+                            + AveraCompatRecipes.formatFluidPair(
+                                    recipe.inorganicThermalMb(), recipe.organicThermalMb())
+                            + " ("
+                            + recipe.baseTicks()
+                            + "t)";
+            graphics.text(font, solarLine, 8, 32, 0xFF283240, false);
+            graphics.text(font, thermalLine, 8, 44, 0xFF5A3820, false);
+        }
+    }
+
+    private static final class MoldCategory
+            implements IRecipeCategory<AveraCompatRecipes.MoldEntry> {
+        private static final int WIDTH = 160;
+        private static final int HEIGHT = 48;
+
+        private final IDrawable icon;
+        private final IDrawableStatic arrowEmpty;
+        private final IDrawableAnimated arrowFill;
+
+        MoldCategory(IGuiHelper gui) {
+            this.icon =
+                    gui.createDrawableItemStack(new ItemStack(AveraRegistries.MOLD_PRESS.get()));
+            this.arrowEmpty = gui.getRecipeArrow();
+            this.arrowFill =
+                    gui.drawableBuilder(TEX_MOLD, 178, 0, 24, 15)
+                            .setTextureSize(256, 256)
+                            .buildAnimated(80, IDrawableAnimated.StartDirection.LEFT, false);
+        }
+
+        @Override
+        public IRecipeType<AveraCompatRecipes.MoldEntry> getRecipeType() {
+            return MOLD_TYPE;
+        }
+
+        @Override
+        public Component getTitle() {
+            return Component.translatable("jei.avera.mold_press");
+        }
+
+        @Override
+        public int getWidth() {
+            return WIDTH;
+        }
+
+        @Override
+        public int getHeight() {
+            return HEIGHT;
+        }
+
+        @Override
+        public IDrawable getIcon() {
+            return icon;
+        }
+
+        @Override
+        public void setRecipe(
+                IRecipeLayoutBuilder builder,
+                AveraCompatRecipes.MoldEntry recipe,
+                IFocusGroup focuses) {
+            builder.addSlot(RecipeIngredientRole.INPUT, 10, 8)
+                    .setStandardSlotBackground()
+                    .add(recipe.clay());
+            builder.addSlot(RecipeIngredientRole.INPUT, 34, 8)
+                    .setStandardSlotBackground()
+                    .add(recipe.template());
+            builder.addSlot(RecipeIngredientRole.OUTPUT, 98, 8)
+                    .setStandardSlotBackground()
+                    .add(recipe.moldOutput());
+        }
+
+        @Override
+        public void draw(
+                AveraCompatRecipes.MoldEntry recipe,
+                IRecipeSlotsView slotsView,
+                GuiGraphicsExtractor graphics,
+                double mouseX,
+                double mouseY) {
+            arrowEmpty.draw(graphics, 62, 9);
+            arrowFill.draw(graphics, 62, 9);
+            Font font = Minecraft.getInstance().font;
+            String note = recipe.fragile() ? "Fragile (3x) | Template kept" : "Template kept";
+            graphics.text(font, note, 8, 34, 0xFF334455, false);
+        }
+    }
+
+    private static final class FabricatorCategory
+            implements IRecipeCategory<AveraCompatRecipes.FabricatorEntry> {
+        private static final int WIDTH = 176;
+        private static final int HEIGHT = 68;
+
+        private final IRecipeType<AveraCompatRecipes.FabricatorEntry> type;
+        private final Component title;
+        private final IDrawable icon;
+        private final IDrawableStatic arrowEmpty;
+        private final IDrawableAnimated arrowFill;
+
+        FabricatorCategory(
+                IGuiHelper gui,
+                IRecipeType<AveraCompatRecipes.FabricatorEntry> type,
+                Component title,
+                ItemStack iconStack,
+                Identifier tex) {
+            this.type = type;
+            this.title = title;
+            this.icon = gui.createDrawableItemStack(iconStack);
+            this.arrowEmpty = gui.getRecipeArrow();
+            this.arrowFill =
+                    gui.drawableBuilder(tex, 178, 0, 24, 15)
+                            .setTextureSize(256, 256)
+                            .buildAnimated(80, IDrawableAnimated.StartDirection.LEFT, false);
+        }
+
+        @Override
+        public IRecipeType<AveraCompatRecipes.FabricatorEntry> getRecipeType() {
+            return type;
+        }
+
+        @Override
+        public Component getTitle() {
+            return title;
+        }
+
+        @Override
+        public int getWidth() {
+            return WIDTH;
+        }
+
+        @Override
+        public int getHeight() {
+            return HEIGHT;
+        }
+
+        @Override
+        public IDrawable getIcon() {
+            return icon;
+        }
+
+        @Override
+        public void setRecipe(
+                IRecipeLayoutBuilder builder,
+                AveraCompatRecipes.FabricatorEntry recipe,
+                IFocusGroup focuses) {
+            int fx = 6;
+            if (recipe.inorganicMb() > 0) {
+                builder.addSlot(RecipeIngredientRole.INPUT, fx, 6)
+                        .setStandardSlotBackground()
+                        .add(
+                                NeoForgeTypes.FLUID_STACK,
+                                new FluidStack(
+                                        AveraCompatRecipes.inorganicFluid(), recipe.inorganicMb()))
+                        .setFluidRenderer(Math.max(100, recipe.inorganicMb()), false, 16, 16);
+                fx += 20;
+            }
+            if (recipe.organicMb() > 0) {
+                builder.addSlot(RecipeIngredientRole.INPUT, fx, 6)
+                        .setStandardSlotBackground()
+                        .add(
+                                NeoForgeTypes.FLUID_STACK,
+                                new FluidStack(
+                                        AveraCompatRecipes.organicFluid(), recipe.organicMb()))
+                        .setFluidRenderer(Math.max(100, recipe.organicMb()), false, 16, 16);
+            }
+            if (!recipe.mold().isEmpty()) {
+                builder.addSlot(RecipeIngredientRole.INPUT, 56, 6)
+                        .setStandardSlotBackground()
+                        .add(recipe.mold());
+            }
+            List<List<ItemStack>> inputs = recipe.inputSlots();
+            for (int i = 0; i < Math.min(4, inputs.size()); i++) {
+                builder.addSlot(RecipeIngredientRole.INPUT, 6 + i * 20, 32)
+                        .setStandardSlotBackground()
+                        .addItemStacks(inputs.get(i));
+            }
+            builder.addSlot(RecipeIngredientRole.OUTPUT, 140, 18)
+                    .setStandardSlotBackground()
+                    .add(recipe.output());
+        }
+
+        @Override
+        public void draw(
+                AveraCompatRecipes.FabricatorEntry recipe,
+                IRecipeSlotsView slotsView,
+                GuiGraphicsExtractor graphics,
+                double mouseX,
+                double mouseY) {
+            arrowEmpty.draw(graphics, 102, 18);
+            arrowFill.draw(graphics, 102, 18);
+            Font font = Minecraft.getInstance().font;
+            long totalEu = (long) recipe.euPerTick() * recipe.durationTicks();
+            String info =
+                    AveraGuiHelper.formatInt(totalEu)
+                            + " EU ("
+                            + recipe.euPerTick()
+                            + " EU/t, "
+                            + recipe.durationTicks()
+                            + "t)";
+            graphics.text(font, info, 6, 55, 0xFF283240, false);
+        }
+    }
+
+    private static final class BombCategory
+            implements IRecipeCategory<AveraCompatRecipes.BombEntry> {
+        private static final int WIDTH = 160;
+        private static final int HEIGHT = 48;
+
+        private final IDrawable icon;
+        private final IDrawableStatic arrowEmpty;
+        private final IDrawableAnimated arrowFill;
+
+        BombCategory(IGuiHelper gui) {
+            this.icon =
+                    gui.createDrawableItemStack(
+                            new ItemStack(AveraRegistries.MANA_BOMB_MAKER.get()));
+            this.arrowEmpty = gui.getRecipeArrow();
+            this.arrowFill =
+                    gui.drawableBuilder(TEX_BOMB, 178, 0, 24, 15)
+                            .setTextureSize(256, 256)
+                            .buildAnimated(80, IDrawableAnimated.StartDirection.LEFT, false);
+        }
+
+        @Override
+        public IRecipeType<AveraCompatRecipes.BombEntry> getRecipeType() {
+            return BOMB_TYPE;
+        }
+
+        @Override
+        public Component getTitle() {
+            return Component.translatable("jei.avera.mana_bomb_maker");
+        }
+
+        @Override
+        public int getWidth() {
+            return WIDTH;
+        }
+
+        @Override
+        public int getHeight() {
+            return HEIGHT;
+        }
+
+        @Override
+        public IDrawable getIcon() {
+            return icon;
+        }
+
+        @Override
+        public void setRecipe(
+                IRecipeLayoutBuilder builder,
+                AveraCompatRecipes.BombEntry recipe,
+                IFocusGroup focuses) {
+            builder.addSlot(RecipeIngredientRole.INPUT, 18, 8)
+                    .setStandardSlotBackground()
+                    .add(
+                            NeoForgeTypes.FLUID_STACK,
+                            new FluidStack(recipe.fluid(), recipe.fluidMb()))
+                    .setFluidRenderer(Math.max(100, recipe.fluidMb()), false, 16, 16);
+            builder.addSlot(RecipeIngredientRole.OUTPUT, 92, 8)
+                    .setStandardSlotBackground()
+                    .add(recipe.output());
+        }
+
+        @Override
+        public void draw(
+                AveraCompatRecipes.BombEntry recipe,
+                IRecipeSlotsView slotsView,
+                GuiGraphicsExtractor graphics,
+                double mouseX,
+                double mouseY) {
+            arrowEmpty.draw(graphics, 52, 9);
+            arrowFill.draw(graphics, 52, 9);
+            Font font = Minecraft.getInstance().font;
+            String info =
+                    recipe.fluidMb()
+                            + " mB | "
+                            + recipe.euPerTick()
+                            + " EU/t ("
+                            + recipe.durationTicks()
+                            + "t)";
+            graphics.text(font, info, 8, 34, 0xFF283240, false);
+        }
+    }
+}

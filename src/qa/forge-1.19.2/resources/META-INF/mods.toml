@@ -1,0 +1,37 @@
+modLoader="javafml"
+loaderVersion="[43,44)"
+license="LGPL-3.0-only"
+
+[[mods]]
+modId="avera_qa"
+version="2.2.0"
+displayName="Advera Forge 1.19.2 QA"
+description="Two-phase headless dedicated-server end-to-end verification suite for Advera on Forge 1.19.2."
+
+[[dependencies.avera_qa]]
+modId="forge"
+mandatory=true
+versionRange="[43.5.0,44)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.avera_qa]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.19.2,1.19.3)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.avera_qa]]
+modId="mhera"
+mandatory=true
+versionRange="[2.2.0,)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.avera_qa]]
+modId="avera"
+mandatory=true
+versionRange="[2.2.0,)"
+ordering="AFTER"
+side="BOTH"

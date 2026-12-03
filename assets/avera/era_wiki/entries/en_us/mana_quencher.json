@@ -1,0 +1,58 @@
+{
+  "id": "mana_quencher",
+  "category": "combat_alchemy",
+  "order": 55,
+  "title": "Mana Quencher: Arcane Strike & Decay",
+  "summary": "EV endgame weapon quencher granting progressive Levels 1-3 of the coexisting Arcane Strike and Decay enchantments.",
+  "icon": "avera:mana_quencher",
+  "tags": ["mana quencher", "arcane strike", "decay", "exclusive enchantments", "EV"],
+  "item_bindings": [
+    "avera:mana_quencher"
+  ],
+  "sections": [
+    {
+      "id": "quenching_curve",
+      "title": "EV Quencher & Progressive Cost Curve",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The §<item;avera:mana_quencher> Mana Quencher is an EV machine (2,048 EU/pkt, 1,000,000 EU buffer, dual 16,000 mB tanks, 4 upgrade slots). Insert any `#avera:enchantable/quench_weapon` melee weapon (swords, axes, tridents, maces, spears, and modded melee artifacts), toggle the target enchantment, and quench strictly step-by-step from 0 -> 1 -> 2 -> 3."
+        },
+        {
+          "type": "recipe",
+          "item": "avera:mana_quencher",
+          "title": "Mana Quencher Recipe"
+        },
+        {
+          "type": "table",
+          "headers": ["Stage", "Duration & Power", "Total EU", "Each Mana Fluid"],
+          "rows": [
+            ["0 -> Lv.1", "200t @ 256 EU/t", "51,200 EU", "2,000 mB"],
+            ["1 -> Lv.2", "400t @ 512 EU/t", "204,800 EU", "4,000 mB"],
+            ["2 -> Lv.3", "600t @ 1,024 EU/t", "614,400 EU", "8,000 mB"]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "arcane_strike",
+      "title": "Arcane Strike",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§bArcane Strike§r deals bonus armor-bypassing magic damage (`avera:arcane_strike`) equal to §e+20% / +50% / +100%§r of the original melee hit (including sweep attacks). A re-entrancy guard prevents self-trigger loops, and invulnerability frames are temporarily cleared and restored so the bonus damage is never swallowed."
+        }
+      ]
+    },
+    {
+      "id": "decay",
+      "title": "Decay & Compatibility Rules",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§5Decay§r inflicts 4 seconds (80 ticks) of Wither on melee and sweep hits at exact levels §eWither I / II / IV§r (amplifiers 0 / 1 / 3) for Levels 1 / 2 / 3. Arcane Strike and Decay coexist on the same weapon alongside Sharpness, Smite, and Sweeping Edge, and are strictly excluded from enchanting tables, trading, loot tables, and the Mana Enchantment Upgrader."
+        }
+      ]
+    }
+  ]
+}

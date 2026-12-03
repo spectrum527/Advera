@@ -1,0 +1,10 @@
+{
+  "id": "fabrication_bosses",
+  "parent": "",
+  "order": 30,
+  "icon": "avera:mana_assembler",
+  "title": {
+    "zh_cn": "工业复刻与首领重战",
+    "en_us": "Fabrication & Boss Rematches"
+  }
+}

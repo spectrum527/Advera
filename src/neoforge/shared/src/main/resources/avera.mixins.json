@@ -1,0 +1,19 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.advera.avera.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "mixins": [
+    "WorkshopNodeHeatAccessor",
+    "CableBlockMixin",
+    "CellFamilyMixin",
+    "TransportPlatformMixin",
+    "ProcessingRecipesMixin",
+    "WorkshopRecipesMixin",
+    "WorkshopPlansMixin"
+  ],
+  "client": [],
+  "injectors": {
+    "defaultRequire": 1
+  }
+}

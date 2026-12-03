@@ -1,0 +1,137 @@
+java.toolchain.languageVersion = JavaLanguageVersion.of(platformJava)
+base.archivesName = "avera-neoforge-$minecraftVersion"
+
+sourceSets.main.java.srcDir('../shared/src/main/java')
+sourceSets.main.resources.srcDir('../shared/src/main/resources')
+if (file('../../minecraft/shared/src/main/java').isDirectory()) {
+    sourceSets.main.java.srcDir('../../minecraft/shared/src/main/java')
+}
+
+def mheraVersion = providers.gradleProperty('mhera_version').getOrElse('2.2.0')
+def mheraJarName = "mhera-neoforge-${minecraftVersion}-${mheraVersion}.jar"
+def explicitMheraDir = providers.gradleProperty('mhera_libs_dir').orNull
+def envMheraDir = providers.environmentVariable('AVERA_MHERA_LIBS_DIR').orNull
+def mheraCandidateDirs = []
+if (explicitMheraDir != null && !explicitMheraDir.trim().isEmpty()) {
+    mheraCandidateDirs << rootProject.file(explicitMheraDir.trim())
+}
+if (envMheraDir != null && !envMheraDir.trim().isEmpty()) {
+    mheraCandidateDirs << rootProject.file(envMheraDir.trim())
+}
+mheraCandidateDirs.addAll([
+        rootProject.file('../.mhera-libs'),
+        rootProject.file('../Ecolera/.mhera-libs'),
+        rootProject.file('../Transitera/.mhera-deps')
+])
+def mheraJar = mheraCandidateDirs.collect { new File(it, mheraJarName) }.find { it.isFile() }
+if (mheraJar == null) {
+    def searched = mheraCandidateDirs.collect { new File(it, mheraJarName).absolutePath }.unique().join(', ')
+    throw new GradleException("Required Machinera (mhera) ${mheraVersion} JAR (${mheraJarName}) not found. Searched: ${searched}")
+}
+
+configurations {
+    localRuntime
+    runtimeClasspath.extendsFrom(localRuntime)
+}
+
+dependencies {
+    implementation project(':common')
+    // Compile against Machinera (mhera) ${mheraVersion} and load it in dev runs, NEVER bundle it inside Advera's JAR.
+    compileOnly files(mheraJar)
+    localRuntime files(mheraJar)
+}
+
+apply from: rootProject.file('gradle/optional-mods.gradle')
+
+neoForge {
+    enable {
+        version = neoForgeVersion
+        disableRecompilation = true
+    }
+    runs {
+        client {
+            client()
+        }
+        server {
+            server()
+            programArgument '--nogui'
+        }
+        data {
+            if (platformJava == 21) {
+                data()
+            } else {
+                clientData()
+            }
+            programArguments.addAll '--mod', 'avera', '--all', '--output', file('src/generated/resources').absolutePath
+        }
+    }
+    mods {
+        avera {
+            sourceSet sourceSets.main
+            sourceSet project(':common').sourceSets.main
+        }
+    }
+}
+
+def generatedAveraResources = layout.buildDirectory.dir('generated/avera-resources')
+def dataGeneratorScript = rootProject.file('assets-gen/generate_data.py')
+def generateAveraResources = tasks.register('generateAveraResources', Exec) {
+    group = 'build'
+    description = "Generates version-specific Advera resources and datapack JSONs for neoforge-${minecraftVersion}."
+    onlyIf { dataGeneratorScript.isFile() }
+    inputs.property('minecraftTarget', minecraftVersion)
+    if (dataGeneratorScript.isFile()) {
+        inputs.file(dataGeneratorScript)
+        inputs.files(rootProject.fileTree('assets-gen') {
+            include '*.py', '*.json', '*.tsv'
+        })
+    }
+    outputs.dir(generatedAveraResources)
+    commandLine providers.gradleProperty('avera.python').getOrElse('python3'),
+            dataGeneratorScript,
+            '--target', "neoforge-$minecraftVersion",
+            '--output', generatedAveraResources.get().asFile
+}
+
+tasks.named('processResources') {
+    dependsOn generateAveraResources
+    filteringCharset = 'UTF-8'
+    inputs.properties(
+            version: project.version,
+            neoForgeVersion: neoForgeVersion,
+            minecraftVersion: minecraftVersion,
+            loaderMetadata: loaderMetadata
+    )
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    includeEmptyDirs = false
+    doFirst { delete destinationDir }
+    if (rootProject.file('assets').isDirectory()) {
+        from(rootProject.file('assets')) {
+            exclude 'qa/**', 'brand/**'
+            into 'assets'
+            exclude '**/*.md', '**/*.csv', '**/.git*', '**/.DS_Store'
+        }
+    }
+    from(generatedAveraResources) {
+        exclude '.avera-generated-output'
+    }
+    from('../metadata') {
+        filesMatching('META-INF/neoforge.mods.toml') {
+            expand version: project.version,
+                    neoForgeVersion: neoForgeVersion,
+                    minecraftVersion: minecraftVersion,
+                    loaderMetadata: loaderMetadata
+        }
+    }
+}
+
+tasks.named('jar') {
+    from project(':common').sourceSets.main.output
+    from(rootProject.file('LICENSE'))
+    from(rootProject.file('COPYING'))
+    from(rootProject.file('LICENSE-ASSETS'))
+    inputs.file(rootProject.file('NOTICE.md'))
+    from(rootProject.file('NOTICE.md'))
+}
+
+apply from: rootProject.file('src/qa/neoforge-qa.gradle')

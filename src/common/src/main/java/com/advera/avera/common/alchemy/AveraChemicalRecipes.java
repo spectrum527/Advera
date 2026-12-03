@@ -1,0 +1,169 @@
+package com.advera.avera.common.alchemy;
+
+import com.advera.avera.common.AveraConstants;
+import java.util.List;
+import java.util.Objects;
+
+/**
+ * Pure Java DTO definitions for Advera's two official Machinera Chemical Reaction Pool recipes
+ * registered via {@code ChemicalReactionRecipes.registerAddon(...)}.
+ */
+public final class AveraChemicalRecipes {
+
+    public static final String UNSTABLE_MANA_RECIPE_ID = "avera:chemical_reaction/unstable_mana";
+    public static final String HEALING_HOT_SPRING_RECIPE_ID =
+            "avera:chemical_reaction/healing_hot_spring";
+
+    public static final String MHERA_HOT_WATER_ID = "mhera:hot_water";
+    public static final String MINECRAFT_LAVA_ID = "minecraft:lava";
+    public static final String FORGE_SULFUR_DUST_TAG = "forge:dusts/sulfur";
+    public static final String COMMON_SULFUR_DUST_TAG = "c:dusts/sulfur";
+
+    /**
+     * Fluid ingredient or output specification.
+     *
+     * @param fluidId full fluid registry ID
+     * @param amountMb volume in millibuckets
+     */
+    public record FluidSpec(String fluidId, int amountMb) {
+        public FluidSpec {
+            Objects.requireNonNull(fluidId, "fluidId");
+            if (fluidId.isBlank() || amountMb < 1) {
+                throw new IllegalArgumentException(
+                        "Invalid FluidSpec: " + fluidId + "@" + amountMb);
+            }
+        }
+    }
+
+    /**
+     * Item or tag ingredient/output specification.
+     *
+     * @param itemOrTagId item ID or tag ID (without leading {@code #})
+     * @param count required or produced count
+     * @param isTag whether {@code itemOrTagId} denotes a tag
+     */
+    public record ItemSpec(String itemOrTagId, int count, boolean isTag) {
+        public ItemSpec {
+            Objects.requireNonNull(itemOrTagId, "itemOrTagId");
+            if (itemOrTagId.isBlank() || count < 1) {
+                throw new IllegalArgumentException(
+                        "Invalid ItemSpec: " + itemOrTagId + "@" + count);
+            }
+        }
+
+        public static ItemSpec item(String itemId, int count) {
+            return new ItemSpec(itemId, count, false);
+        }
+
+        public static ItemSpec tag(String tagId, int count) {
+            String normalized = tagId.startsWith("#") ? tagId.substring(1) : tagId;
+            return new ItemSpec(normalized, count, true);
+        }
+
+        /** Returns {@code #tagId} for tags or the raw item ID for items. */
+        public String prefixedId() {
+            return isTag ? "#" + itemOrTagId : itemOrTagId;
+        }
+    }
+
+    /**
+     * Pure Java Chemical Reaction Pool recipe descriptor.
+     *
+     * @param id recipe ID
+     * @param fluidInputs required fluid inputs
+     * @param itemInputs required item/tag inputs
+     * @param fluidOutputs produced fluid outputs
+     * @param itemOutputs produced item outputs
+     * @param durationTicks processing time in ticks
+     * @param energyPerTick EU consumed per tick
+     */
+    public record ChemicalRecipeSpec(
+            String id,
+            List<FluidSpec> fluidInputs,
+            List<ItemSpec> itemInputs,
+            List<FluidSpec> fluidOutputs,
+            List<ItemSpec> itemOutputs,
+            int durationTicks,
+            int energyPerTick) {
+
+        public ChemicalRecipeSpec {
+            Objects.requireNonNull(id, "id");
+            fluidInputs = List.copyOf(Objects.requireNonNull(fluidInputs, "fluidInputs"));
+            itemInputs = List.copyOf(Objects.requireNonNull(itemInputs, "itemInputs"));
+            fluidOutputs = List.copyOf(Objects.requireNonNull(fluidOutputs, "fluidOutputs"));
+            itemOutputs = List.copyOf(Objects.requireNonNull(itemOutputs, "itemOutputs"));
+            if (durationTicks < 1 || energyPerTick < 0) {
+                throw new IllegalArgumentException("Invalid duration/energy for " + id);
+            }
+        }
+
+        /**
+         * Returns whether this recipe requires Machinera's Fluid Tank Expansion Upgrade (more than
+         * 2 fluid inputs or more than 2 fluid outputs).
+         *
+         * @return {@code true} if fluid tank expansion is required
+         */
+        public boolean requiresFluidExpansion() {
+            return fluidInputs.size() > 2 || fluidOutputs.size() > 2;
+        }
+
+        /** Returns total EU cost ({@code durationTicks * energyPerTick}). */
+        public int totalEu() {
+            return durationTicks * energyPerTick;
+        }
+    }
+
+    private AveraChemicalRecipes() {}
+
+    /**
+     * Unstable Mana Fluid recipe: {@code 500 mB inorganic_mana + 500 mB organic_mana + 500 mB lava
+     * -> 1000 mB unstable_mana} ({@code 160t @ 16 EU/t}, requires Fluid Tank Expansion).
+     *
+     * @return unstable mana chemical reaction recipe DTO
+     */
+    public static ChemicalRecipeSpec unstableMana() {
+        return new ChemicalRecipeSpec(
+                UNSTABLE_MANA_RECIPE_ID,
+                List.of(
+                        new FluidSpec(AveraConstants.INORGANIC_MANA_ID, 500),
+                        new FluidSpec(AveraConstants.ORGANIC_MANA_ID, 500),
+                        new FluidSpec(MINECRAFT_LAVA_ID, 500)),
+                List.of(),
+                List.of(new FluidSpec(AveraConstants.UNSTABLE_MANA_ID, 1_000)),
+                List.of(),
+                160,
+                16);
+    }
+
+    /**
+     * Healing Hot Spring Water recipe: {@code 1000 mB mhera:hot_water + 2x sulfur dust tag + 1x
+     * avera:divine_crystal_dust -> 1000 mB healing_hot_spring} ({@code 160t @ 12 EU/t}).
+     *
+     * @param forgeTags {@code true} for Forge 1.19.2 ({@code forge:dusts/sulfur}), {@code false}
+     *     for NeoForge 1.21+/26.x ({@code c:dusts/sulfur})
+     * @return healing hot spring chemical reaction recipe DTO
+     */
+    public static ChemicalRecipeSpec healingHotSpring(boolean forgeTags) {
+        String sulfurTag = forgeTags ? FORGE_SULFUR_DUST_TAG : COMMON_SULFUR_DUST_TAG;
+        return new ChemicalRecipeSpec(
+                HEALING_HOT_SPRING_RECIPE_ID,
+                List.of(new FluidSpec(MHERA_HOT_WATER_ID, 1_000)),
+                List.of(
+                        ItemSpec.tag(sulfurTag, 2),
+                        ItemSpec.item(AveraConstants.DIVINE_CRYSTAL_DUST_ID, 1)),
+                List.of(new FluidSpec(AveraConstants.HEALING_HOT_SPRING_ID, 1_000)),
+                List.of(),
+                160,
+                12);
+    }
+
+    /**
+     * Returns both official Advera chemical reaction recipes for registration with Machinera.
+     *
+     * @param forgeTags {@code true} on Forge 1.19.2, {@code false} on NeoForge 1.21+/26.x
+     * @return immutable list of 2 chemical reaction recipes
+     */
+    public static List<ChemicalRecipeSpec> all(boolean forgeTags) {
+        return List.of(unstableMana(), healingHotSpring(forgeTags));
+    }
+}

@@ -1,0 +1,10 @@
+{
+  "id": "mana_energy",
+  "parent": "",
+  "order": 20,
+  "icon": "avera:mana_fluid_generator",
+  "title": {
+    "zh_cn": "魔力流体与能源",
+    "en_us": "Mana Fluids & Energy"
+  }
+}

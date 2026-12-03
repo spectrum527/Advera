@@ -1,0 +1,202 @@
+import java.nio.file.Files
+import java.time.Duration
+
+def qaRoot = rootProject.layout.projectDirectory.dir('src/qa/neoforge')
+def mheraVer = providers.gradleProperty('mhera_version').getOrElse('2.2.0')
+def mheraJarFileName = "mhera-neoforge-${minecraftVersion}-${mheraVer}.jar"
+def explicitDir = providers.gradleProperty('mhera_libs_dir').orNull
+def envDir = providers.environmentVariable('AVERA_MHERA_LIBS_DIR').orNull
+def candidateDirs = []
+if (explicitDir != null && !explicitDir.trim().isEmpty()) {
+    candidateDirs << rootProject.file(explicitDir.trim())
+}
+if (envDir != null && !envDir.trim().isEmpty()) {
+    candidateDirs << rootProject.file(envDir.trim())
+}
+candidateDirs.addAll([
+        rootProject.file('../.mhera-libs'),
+        rootProject.file('../Ecolera/.mhera-libs'),
+        rootProject.file('../Transitera/.mhera-deps')
+])
+def mheraDepJar = candidateDirs.collect { new File(it, mheraJarFileName) }.find { it.isFile() }
+if (mheraDepJar == null) {
+    def searched = candidateDirs.collect { new File(it, mheraJarFileName).absolutePath }.unique().join(', ')
+    throw new GradleException("Missing Machinera dependency JAR for QA (${mheraJarFileName}). Searched: ${searched}")
+}
+
+sourceSets {
+    qa {
+        java.setSrcDirs([
+                qaRoot.dir('shared/src/main/java'),
+                qaRoot.dir(platformJava == 21 ? '1.21.1/src/main/java' : '26.x/src/main/java')
+        ])
+        resources.setSrcDirs([qaRoot.dir('resources')])
+    }
+}
+
+neoForge.addModdingDependenciesTo(sourceSets.qa)
+
+dependencies {
+    qaCompileOnly sourceSets.main.output
+    qaCompileOnly project(':common')
+    qaCompileOnly files(mheraDepJar)
+}
+
+tasks.named('processQaResources') {
+    filteringCharset = 'UTF-8'
+    inputs.property('loaderMetadata', loaderMetadata)
+    inputs.property('version', project.version)
+    inputs.property('mheraVersion', mheraVer)
+    filesMatching('META-INF/neoforge.mods.toml') {
+        expand(
+                loaderMetadata: loaderMetadata,
+                version: project.version,
+                mheraVersion: mheraVer
+        )
+    }
+}
+
+def qaMod = neoForge.mods.create('avera_qa') {
+    sourceSet sourceSets.qa
+}
+
+def productionAveraJar = tasks.named('jar', Jar).flatMap { it.archiveFile }
+
+def loadQaProperties = { File file ->
+    if (!file.isFile()) {
+        throw new GradleException("Missing Advera QA report file: ${file}")
+    }
+    def props = new Properties()
+    file.withReader('UTF-8') { props.load(it) }
+    props
+}
+
+def scanLatestLogForErrors = { File runDir, String phaseName ->
+    def logFile = new File(runDir, 'logs/latest.log')
+    if (!logFile.isFile()) {
+        throw new GradleException("Missing server latest.log after QA ${phaseName}: ${logFile}")
+    }
+    def badLines = []
+    def lines = logFile.readLines('UTF-8')
+    lines.eachWithIndex { line, idx ->
+        def lower = line.toLowerCase(Locale.ROOT)
+        boolean isMixinError = line.contains('MixinApplyError')
+                || line.contains('InvalidMixinException')
+                || line.contains('MixinTransformerError')
+                || line.contains('Critical injection failure')
+                || (lower.contains('mixin') && (lower.contains('avera') || lower.contains('mhera')) && lower.contains('error'))
+        boolean isAveraError = (line.contains('/ERROR]') || line.contains('Exception') || line.contains('AssertionError'))
+                && (line.contains('com.advera.avera')
+                        || line.contains('avera:')
+                        || line.contains('avera.mixins.json')
+                        || (lower.contains('failed to load mod') && lower.contains('avera'))
+                        || (lower.contains('error loading') && lower.contains('avera'))
+                        || (lower.contains('parsing error') && lower.contains('avera')))
+        if (isMixinError || isAveraError) {
+            badLines << "L${idx + 1}: ${line}"
+        }
+    }
+    if (!badLines.isEmpty()) {
+        throw new GradleException(
+                "Advera/Mixin errors detected in ${logFile} during QA ${phaseName}:\n" + badLines.take(25).join('\n')
+        )
+    }
+}
+
+['write', 'read'].each { phase ->
+    def runDir = layout.buildDirectory.dir('run/avera-qa')
+    def runName = "qa${phase.capitalize()}"
+    neoForge.runs.create(runName) {
+        server()
+        programArgument '--nogui'
+        sourceSet.set(sourceSets.qa)
+        loadedMods.set([qaMod])
+        gameDirectory.set(runDir)
+        systemProperty 'avera.qa.phase', phase
+        systemProperty 'avera.qa.mcVersion', minecraftVersion
+        systemProperty 'avera.qa.expectedAveraJar', "avera-neoforge-${minecraftVersion}-${project.version}.jar"
+        systemProperty 'avera.qa.expectedMheraJar', mheraDepJar.name
+    }
+
+    tasks.named("run${runName.capitalize()}", JavaExec) {
+        timeout.set(Duration.ofMinutes(8))
+        dependsOn 'jar'
+        if (phase == 'read') {
+            dependsOn 'runQaWrite'
+        }
+        doFirst {
+            def dir = runDir.get().asFile
+            def averaArtifact = productionAveraJar.get().asFile
+            if (phase == 'write') {
+                delete dir
+                dir.mkdirs()
+                def modsDir = new File(dir, 'mods')
+                modsDir.mkdirs()
+                copy {
+                    from averaArtifact
+                    from mheraDepJar
+                    into modsDir
+                }
+                new File(dir, 'eula.txt').text = 'eula=true\n'
+                new File(dir, 'server.properties').text = '''server-ip=127.0.0.1
+server-port=0
+online-mode=false
+level-name=world
+level-seed=20261203
+difficulty=normal
+generate-structures=false
+spawn-protection=0
+view-distance=2
+simulation-distance=2
+level-type=minecraft:flat
+generator-settings={"layers":[{"block":"minecraft:bedrock","height":1},{"block":"minecraft:stone","height":60},{"block":"minecraft:dirt","height":2},{"block":"minecraft:grass_block","height":1}],"biome":"minecraft:plains","structure_overrides":[]}
+'''
+            }
+            def installedAvera = new File(dir, "mods/${averaArtifact.name}")
+            def installedMhera = new File(dir, "mods/${mheraDepJar.name}")
+            if (!installedAvera.isFile() || Files.mismatch(installedAvera.toPath(), averaArtifact.toPath()) != -1) {
+                throw new GradleException("QA must load the exact packaged Advera JAR: ${averaArtifact}")
+            }
+            if (!installedMhera.isFile() || Files.mismatch(installedMhera.toPath(), mheraDepJar.toPath()) != -1) {
+                throw new GradleException("QA must load the exact packaged Machinera JAR: ${mheraDepJar}")
+            }
+        }
+        doLast {
+            def dir = runDir.get().asFile
+            def averaArtifact = productionAveraJar.get().asFile
+            def reportFile = new File(dir, "qa-report-${phase}.properties")
+            def jsonFile = new File(dir, "qa-report-${phase}.json")
+            def result = loadQaProperties(reportFile)
+            if (!jsonFile.isFile()) {
+                throw new GradleException("Missing structured JSON QA report: ${jsonFile}")
+            }
+            if (result.status != 'passed') {
+                throw new GradleException(
+                        "Advera NeoForge ${minecraftVersion} QA ${phase} FAILED: ${result.problem}\n${result.getProperty('trace', '')}"
+                )
+            }
+            if (result.averaArtifact != averaArtifact.name || result.mheraArtifact != mheraDepJar.name) {
+                throw new GradleException(
+                        "QA loaded unexpected JARs: avera=${result.averaArtifact}, mhera=${result.mheraArtifact}"
+                )
+            }
+            if (!new File(dir, 'world/level.dat').isFile()) {
+                throw new GradleException("Missing saved world/level.dat in ${dir}")
+            }
+            if (phase == 'read') {
+                def writeResult = loadQaProperties(new File(dir, 'qa-report-write.properties'))
+                if (result.pid == writeResult.pid) {
+                    throw new GradleException("Cold-restart QA read phase reused write process PID ${result.pid}")
+                }
+            }
+            scanLatestLogForErrors(dir, phase)
+            logger.lifecycle("Advera NeoForge ${minecraftVersion} QA [${phase}] PASSED (${result.passedCount} checks, ticks=${result.ticks}, pid=${result.pid})")
+        }
+    }
+}
+
+tasks.register('averaQaTest') {
+    group = 'verification'
+    description = "Runs the full Advera + Machinera live dedicated-server E2E QA suite (write + cold-restart read) on NeoForge ${minecraftVersion}."
+    dependsOn 'runQaRead'
+}

@@ -1,0 +1,10 @@
+{
+  "id": "getting_started",
+  "parent": "",
+  "order": 10,
+  "icon": "avera:solar_mana_converter",
+  "title": {
+    "zh_cn": "起步入门",
+    "en_us": "Getting Started"
+  }
+}

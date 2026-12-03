@@ -1,0 +1,191 @@
+plugins {
+    id 'java'
+    id 'net.minecraftforge.gradle'
+}
+
+ext {
+    minecraftVersion = minecraft_version
+}
+
+base.archivesName = "avera-forge-${minecraft_version}"
+
+def repoRoot = rootProject.file('..')
+def mheraJarName = "mhera-forge-${minecraft_version}-${mhera_version}.jar"
+def explicitMheraDir = providers.gradleProperty('mhera_libs_dir').orNull
+def envMheraDir = providers.environmentVariable('AVERA_MHERA_LIBS_DIR').orNull
+def mheraCandidateDirs = []
+if (explicitMheraDir != null && !explicitMheraDir.trim().isEmpty()) {
+    mheraCandidateDirs << rootProject.file(explicitMheraDir.trim())
+}
+if (envMheraDir != null && !envMheraDir.trim().isEmpty()) {
+    mheraCandidateDirs << rootProject.file(envMheraDir.trim())
+}
+mheraCandidateDirs.addAll([
+        rootProject.file('../../.mhera-libs'),
+        rootProject.file('../../Ecolera/.mhera-libs'),
+        rootProject.file('../../Transitera/.mhera-deps')
+])
+def mheraJar = mheraCandidateDirs.collect { new File(it, mheraJarName) }.find { it.isFile() }
+if (mheraJar == null) {
+    def searched = mheraCandidateDirs.collect { new File(it, mheraJarName).absolutePath }.unique().join(', ')
+    throw new GradleException("Required Machinera (mhera) ${mhera_version} Forge 1.19.2 JAR (${mheraJarName}) not found. Searched: ${searched}")
+}
+def mheraLibsDir = mheraJar.parentFile
+
+repositories {
+    flatDir {
+        name = 'LocalMheraLibs'
+        dirs mheraLibsDir
+    }
+    maven {
+        name = 'SpongePowered'
+        url = 'https://repo.spongepowered.org/repository/maven-public/'
+    }
+}
+
+minecraft {
+    mappings channel: 'official', version: minecraft_version
+
+    runs {
+        configureEach {
+            workingDirectory layout.buildDirectory.dir("run/$name").get().asFile
+            property 'forge.logging.console.level', 'info'
+            arg '-mixin.config=avera.mixins.json'
+            mods {
+                avera {
+                    source sourceSets.main
+                    source project(':common').sourceSets.main
+                }
+            }
+        }
+        client {}
+        server {
+            args '--nogui'
+        }
+    }
+}
+
+configurations {
+    localRuntime
+    runtimeClasspath.extendsFrom(localRuntime)
+}
+
+dependencies {
+    minecraft "net.minecraftforge:forge:${minecraft_version}-${forge_version}"
+
+    implementation project(':common')
+
+    // Compile against deobfuscated Machinera (mhera) and load in dev runs, NEVER bundle inside avera JAR.
+    def mheraDeobf = fg.deobf("com.machinera.mhera:mhera-forge-${minecraft_version}:${mhera_version}")
+    compileOnly mheraDeobf
+    localRuntime mheraDeobf
+
+    // SpongePowered Mixin annotation processor for compile-time validation & refmap generation.
+    annotationProcessor 'org.spongepowered:mixin:0.8.5'
+    annotationProcessor('com.google.guava:guava:31.0.1-jre') { transitive = false }
+    annotationProcessor 'com.google.code.gson:gson:2.8.9'
+    annotationProcessor 'org.ow2.asm:asm:9.7.1'
+    annotationProcessor 'org.ow2.asm:asm-tree:9.7.1'
+    annotationProcessor 'org.ow2.asm:asm-commons:9.7.1'
+    annotationProcessor 'org.ow2.asm:asm-util:9.7.1'
+}
+
+apply from: new File(repoRoot, 'gradle/optional-mods.gradle')
+
+def mixinRefMapFile = layout.buildDirectory.file('mixin/avera.refmap.json')
+
+tasks.named('compileJava', JavaCompile) {
+    dependsOn tasks.named('createMcpToSrg')
+    outputs.file(mixinRefMapFile)
+    doFirst {
+        def refmap = mixinRefMapFile.get().asFile
+        refmap.parentFile.mkdirs()
+        def tsrg = tasks.named('createMcpToSrg').get().output.get().asFile
+        options.compilerArgs.addAll([
+                "-AreobfTsrgFile=${tsrg.absolutePath}",
+                "-AoutRefMapFile=${refmap.absolutePath}",
+                '-AdefaultObfuscationEnv=searge'
+        ])
+    }
+    doLast {
+        def refmap = mixinRefMapFile.get().asFile
+        if (!refmap.exists()) {
+            refmap.parentFile.mkdirs()
+            refmap.text = '{"mappings":{},"data":{"searge":{}}}\n'
+        }
+    }
+}
+
+def generatedAveraResources = layout.buildDirectory.dir('generated/avera-resources')
+def dataGeneratorScript = new File(repoRoot, 'assets-gen/generate_data.py')
+
+def generateAveraResources = tasks.register('generateAveraResources', Exec) {
+    group = 'build'
+    description = 'Generates version-specific Advera resources and datapack JSONs for forge-1.19.2.'
+    onlyIf { dataGeneratorScript.isFile() }
+    inputs.property('minecraftTarget', 'forge-1.19.2')
+    if (dataGeneratorScript.isFile()) {
+        inputs.file(dataGeneratorScript)
+        inputs.files(fileTree(new File(repoRoot, 'assets-gen')) {
+            include '*.py', '*.json', '*.tsv'
+        })
+    }
+    outputs.dir(generatedAveraResources)
+    commandLine providers.gradleProperty('avera.python').getOrElse('python3'),
+            dataGeneratorScript.absolutePath,
+            '--target', 'forge-1.19.2',
+            '--output', generatedAveraResources.get().asFile.absolutePath
+}
+
+tasks.named('processResources') {
+    dependsOn generateAveraResources
+    filteringCharset = 'UTF-8'
+    duplicatesStrategy = DuplicatesStrategy.EXCLUDE
+    includeEmptyDirs = false
+    inputs.properties(
+            version: project.version,
+            minecraftVersion: minecraft_version,
+            forgeVersion: forge_version
+    )
+    doFirst { delete destinationDir }
+    filesMatching('META-INF/mods.toml') {
+        expand version: project.version,
+                minecraftVersion: minecraft_version,
+                forgeVersion: forge_version
+    }
+    def sharedAssets = new File(repoRoot, 'assets')
+    if (sharedAssets.isDirectory()) {
+        from(sharedAssets) {
+            exclude 'qa/**', 'brand/**'
+            into 'assets'
+            exclude '**/*.md', '**/*.csv', '**/.git*', '**/.DS_Store'
+        }
+    }
+    from(generatedAveraResources) {
+        exclude '.avera-generated-output'
+    }
+}
+
+tasks.named('jar') {
+    dependsOn tasks.named('compileJava')
+    manifest {
+        attributes(
+                'Specification-Title': 'Advera',
+                'Specification-Vendor': 'Advera Contributors',
+                'Specification-Version': '1',
+                'Implementation-Title': 'avera',
+                'Implementation-Version': project.version,
+                'MixinConfigs': 'avera.mixins.json'
+        )
+    }
+    from project(':common').sourceSets.main.output
+    from(mixinRefMapFile)
+    from(new File(repoRoot, 'LICENSE'))
+    from(new File(repoRoot, 'COPYING'))
+    from(new File(repoRoot, 'LICENSE-ASSETS'))
+    inputs.file(new File(repoRoot, 'NOTICE.md'))
+    from(new File(repoRoot, 'NOTICE.md'))
+    finalizedBy 'reobfJar'
+}
+
+apply from: rootProject.file('qa.gradle')

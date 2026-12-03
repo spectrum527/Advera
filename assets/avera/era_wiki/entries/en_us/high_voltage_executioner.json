@@ -1,0 +1,64 @@
+{
+  "id": "high_voltage_executioner",
+  "category": "combat_alchemy",
+  "order": 50,
+  "title": "High-Voltage Executioner",
+  "summary": "HV (512 EU/pkt) 3x3x2 mob harvester with Looting 0-3 Loot Drop mode and nonlinear max-health Fluid Harvest mode.",
+  "icon": "avera:high_voltage_executioner",
+  "tags": ["high voltage executioner", "looting", "fluid harvest", "creature categories", "HV"],
+  "item_bindings": [
+    "avera:high_voltage_executioner"
+  ],
+  "sections": [
+    {
+      "id": "modes",
+      "title": "Loot Drop vs Fluid Harvest Modes",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The §<item;avera:high_voltage_executioner> High-Voltage Executioner is an HV machine (512 EU/pkt, 200,000 EU buffer) that pulses 8.0 damage every 10 ticks (overclockable down to 2 ticks) to up to 8 hostile targets in the 3x3x2 zone directly above it."
+        },
+        {
+          "type": "recipe",
+          "item": "avera:high_voltage_executioner",
+          "title": "High-Voltage Executioner Recipe"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Loot Drop Mode: Select Looting 0-3 in the GUI; power per target per pulse scales as 64 / 128 / 256 / 512 EU, collecting drops directly into the 3x3 internal loot grid.",
+            "Fluid Harvest Mode: Always draws base 64 EU/target/pulse, suppresses item drops and XP orbs, and injects Inorganic/Organic Mana directly on kill."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "fluid_formula",
+      "title": "Nonlinear Yield & Creature Categories",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Fluid Harvest settles once on kill based on target max health (capped at 600 HP): `V = min(2500, max(40, round(25 * min(maxHealth, 600)^0.72)))`. A 20 HP mob yields 216 mB, a 200 HP boss yields 1,134 mB, and 600+ HP caps at 2,500 mB."
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Organic (#avera:organic_mobs): 100% Organic Mana (beasts, creepers, dragons, sea serpents).",
+            "Inorganic (#avera:inorganic_mobs): 100% Inorganic Mana (golems, blazes, shulkers, mechanical/stone bosses).",
+            "Hybrid (#avera:hybrid_mobs): 50% Inorganic + 50% Organic by default, overridable via datapack weights (undead, planar, and magical hybrids)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "safety",
+      "title": "Safety Exemptions & Boss Shields",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Players, tamed pets, armor stands, and #avera:executioner_blacklist entities (villagers, wandering traders, allays, quest rams) are permanently immune. Standard damage events are used so native boss shields and damage caps are never bypassed."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,449 @@
+package com.advera.avera.machine;
+
+import com.advera.avera.AveraConfig;
+import com.advera.avera.AveraRegistries;
+import com.advera.avera.bridge.AveraExternalRecipes;
+import com.advera.avera.combat.AveraCombatEvents;
+import com.advera.avera.common.AveraConstants;
+import com.advera.avera.common.execution.CreatureCategory;
+import com.advera.avera.common.execution.ExecutionMode;
+import com.advera.avera.common.execution.ExecutionTarget;
+import com.advera.avera.common.execution.ExecutionerEngine;
+import com.advera.avera.common.mana.ManaAmount;
+import com.advera.avera.gui.HighVoltageExecutionerMenu;
+import com.advera.avera.platform.AveraDataReader;
+import com.advera.avera.platform.AveraDataWriter;
+import com.advera.avera.platform.AveraFluidTankView;
+import com.advera.avera.platform.AveraPlatform;
+import com.machinera.mhera.access.MachineAccess;
+import com.machinera.mhera.energy.graph.EnergyGraph;
+import com.machinera.mhera.logistics.FluidContents;
+import com.machinera.mhera.power.EuBuffer;
+import com.machinera.mhera.power.WorldPowerPort;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.core.particles.ParticleTypes;
+import net.minecraft.network.chat.Component;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.decoration.ArmorStand;
+import net.minecraft.world.entity.player.Inventory;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.AABB;
+
+/**
+ * High-Voltage Executioner ({@code avera:high_voltage_executioner}): HV Tier 3 (512 EU/pkt),
+ * 200,000 EU buffer, 3x3x2 strike zone above block, Loot Drop (Looting 0..3 @ 64*2^L EU) and Fluid
+ * Harvest (kill-only nonlinear yield, cancels drops &amp; XP) modes, 9 loot slots, dual 16,000 mB
+ * output tanks, 4 upgrades.
+ */
+public final class HighVoltageExecutionerBlockEntity extends AveraMachineBlockEntityBase
+        implements WorldPowerPort, EuBuffer {
+
+    public static final int SLOT_LOOT_START = 0;
+    public static final int LOOT_COUNT = AveraConstants.EXECUTIONER_LOOT_SLOTS;
+    public static final int SLOT_UPGRADE_START = LOOT_COUNT;
+    public static final int UPGRADE_COUNT = 4;
+    public static final int INVENTORY_SIZE = LOOT_COUNT + UPGRADE_COUNT;
+
+    private static final int[] LOOT_SLOTS = {0, 1, 2, 3, 4, 5, 6, 7, 8};
+
+    private final SimpleManaTank inorganicTank =
+            new SimpleManaTank(
+                    AveraConstants.INORGANIC_MANA_ID, AveraConstants.EXECUTIONER_TANK_CAPACITY);
+    private final SimpleManaTank organicTank =
+            new SimpleManaTank(
+                    AveraConstants.ORGANIC_MANA_ID, AveraConstants.EXECUTIONER_TANK_CAPACITY);
+
+    private double storedEu;
+    private ExecutionMode mode = ExecutionMode.LOOT_DROP;
+    private int lootingLevel;
+    private int pulseCooldown;
+    private int activeGlowTicks;
+
+    public HighVoltageExecutionerBlockEntity(BlockPos pos, BlockState state) {
+        super(AveraRegistries.HIGH_VOLTAGE_EXECUTIONER_BE.get(), pos, state, INVENTORY_SIZE);
+    }
+
+    @Override
+    public void serverTick(ServerLevel level, BlockState state) {
+        lastTick = level.getServer().getTickCount();
+        boolean changed = false;
+
+        changed |=
+                runFluidEjectorUpgrades(
+                        level, SLOT_UPGRADE_START, UPGRADE_COUNT, inorganicTank, organicTank);
+        for (int slot = SLOT_LOOT_START; slot < SLOT_LOOT_START + LOOT_COUNT; slot++) {
+            if (!items.get(slot).isEmpty()) {
+                changed |=
+                        runItemAutomation(
+                                level, -1, slot, SLOT_UPGRADE_START, UPGRADE_COUNT, s -> false);
+            }
+        }
+
+        int cap = euCapacity();
+        if (storedEu > cap) {
+            storedEu = cap;
+        }
+
+        if (activeGlowTicks > 0) {
+            activeGlowTicks--;
+        }
+
+        if (isDisabledByRedstone(level, SLOT_UPGRADE_START, UPGRADE_COUNT)) {
+            syncLitState(level, state, false);
+            if (changed) setChanged();
+            return;
+        }
+
+        var up = installedUpgrades(SLOT_UPGRADE_START, UPGRADE_COUNT);
+        int interval = ExecutionerEngine.pulseIntervalTicks(up.overclockers());
+
+        if (pulseCooldown > 0) {
+            pulseCooldown--;
+        }
+        if (pulseCooldown <= 0) {
+            pulseCooldown = interval;
+            if (executePulse(level)) {
+                activeGlowTicks = Math.max(interval, 10);
+                changed = true;
+            }
+        }
+
+        syncLitState(level, state, activeGlowTicks > 0);
+        if (changed) {
+            setChanged();
+        }
+    }
+
+    private boolean executePulse(ServerLevel level) {
+        AABB zone =
+                new AABB(
+                        worldPosition.getX() - 1.0,
+                        worldPosition.getY() + 1.0,
+                        worldPosition.getZ() - 1.0,
+                        worldPosition.getX() + 2.0,
+                        worldPosition.getY() + 3.0,
+                        worldPosition.getZ() + 2.0);
+        List<LivingEntity> entities = level.getEntitiesOfClass(LivingEntity.class, zone);
+        if (entities.isEmpty()) {
+            return false;
+        }
+
+        var targets = new ArrayList<ExecutionTarget>(entities.size());
+        var byTarget = new HashMap<ExecutionTarget, LivingEntity>(entities.size());
+        var blacklist = new java.util.HashSet<String>();
+
+        for (LivingEntity entity : entities) {
+            if (!entity.isAlive() || entity.isSpectator()) {
+                continue;
+            }
+            String eid = AveraPlatform.entityId(entity);
+            if (AveraPlatform.hasEntityTag(entity, "avera:executioner_blacklist")) {
+                blacklist.add(eid);
+            }
+            ExecutionTarget snapshot = buildTargetSnapshot(entity, eid);
+            targets.add(snapshot);
+            byTarget.put(snapshot, entity);
+        }
+
+        var plan =
+                ExecutionerEngine.planPulse(
+                        targets,
+                        blacklist,
+                        mode,
+                        lootingLevel,
+                        (int) Math.floor(storedEu),
+                        AveraConfig.executionerBaseDamage());
+        if (plan.selectedTargets().isEmpty()) {
+            return false;
+        }
+
+        storedEu = Math.max(0.0, storedEu - plan.totalEuRequired());
+        var fakePlayer = AveraPlatform.getFakePlayer(level);
+        fakePlayer.setPos(
+                worldPosition.getX() + 0.5, worldPosition.getY() + 1.0, worldPosition.getZ() + 0.5);
+
+        ItemStack lootingTool = ItemStack.EMPTY;
+        if (mode == ExecutionMode.LOOT_DROP && lootingLevel > 0) {
+            lootingTool = new ItemStack(Items.DIAMOND_SWORD);
+            AveraPlatform.setEnchantmentLevel(
+                    level, lootingTool, "minecraft:looting", lootingLevel);
+        }
+
+        for (ExecutionTarget target : plan.selectedTargets()) {
+            LivingEntity living = byTarget.get(target);
+            if (living == null || !living.isAlive()) {
+                continue;
+            }
+            boolean wasAlive = living.isAlive();
+            fakePlayer.setItemInHand(InteractionHand.MAIN_HAND, lootingTool.copy());
+            AveraCombatEvents.beginExecutionStrike(living.getUUID(), this, mode);
+            try {
+                // Standard playerAttack via FakePlayer strictly respects BOSS shields & damage
+                // caps!
+                var source = level.damageSources().playerAttack(fakePlayer);
+                AveraPlatform.hurtEntity(living, level, source, (float) plan.damagePerTarget());
+            } finally {
+                AveraCombatEvents.endExecutionStrike(living.getUUID());
+                fakePlayer.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            }
+
+            level.sendParticles(
+                    ParticleTypes.ELECTRIC_SPARK,
+                    living.getX(),
+                    living.getY() + living.getBbHeight() * 0.5,
+                    living.getZ(),
+                    6,
+                    0.25,
+                    0.35,
+                    0.25,
+                    0.04);
+
+            // Kill-only nonlinear fluid harvest in FLUID_HARVEST mode!
+            if (mode == ExecutionMode.FLUID_HARVEST && wasAlive && !living.isAlive()) {
+                ManaAmount yield =
+                        ExecutionerEngine.computeKillFluidYield(
+                                target, blacklist, AveraConfig.playerCreatedIronGolemMultiplier());
+                if (yield.inorganicMb() > 0) {
+                    inorganicTank.fill(
+                            AveraConstants.INORGANIC_MANA_ID, yield.inorganicMb(), false);
+                }
+                if (yield.organicMb() > 0) {
+                    organicTank.fill(AveraConstants.ORGANIC_MANA_ID, yield.organicMb(), false);
+                }
+            }
+        }
+        return true;
+    }
+
+    private static ExecutionTarget buildTargetSnapshot(LivingEntity entity, String entityId) {
+        boolean isPlayer = entity instanceof Player;
+        boolean isTamedOrOwned = AveraPlatform.isTamedOrOwned(entity);
+        boolean isArmorStand = entity instanceof ArmorStand;
+        boolean isPlayerIronGolem = AveraPlatform.isPlayerCreatedIronGolem(entity);
+
+        CreatureCategory category;
+        double inorgWeight = 0.5;
+        double orgWeight = 0.5;
+
+        var ruleOpt = AveraExternalRecipes.catalog().findCreatureRule(entityId);
+        if (ruleOpt.isPresent()) {
+            var rule = ruleOpt.get();
+            category = rule.category();
+            inorgWeight = rule.inorganicWeight();
+            orgWeight = rule.organicWeight();
+        } else if (AveraPlatform.hasEntityTag(entity, "avera:inorganic_mobs")) {
+            category = CreatureCategory.INORGANIC;
+            inorgWeight = 1.0;
+            orgWeight = 0.0;
+        } else if (AveraPlatform.hasEntityTag(entity, "avera:hybrid_mobs")) {
+            category = CreatureCategory.HYBRID;
+        } else if (AveraPlatform.hasEntityTag(entity, "avera:organic_mobs")) {
+            category = CreatureCategory.ORGANIC;
+            inorgWeight = 0.0;
+            orgWeight = 1.0;
+        } else {
+            category = CreatureCategory.ORGANIC;
+            inorgWeight = 0.0;
+            orgWeight = 1.0;
+        }
+
+        return new ExecutionTarget(
+                entityId,
+                entity.getMaxHealth(),
+                isPlayer,
+                isTamedOrOwned,
+                isArmorStand,
+                isPlayerIronGolem,
+                category,
+                inorgWeight,
+                orgWeight);
+    }
+
+    /**
+     * Inserts collected loot drops into the 9 internal loot slots; returns uninserted remainder.
+     */
+    public ItemStack insertLoot(ItemStack incoming) {
+        if (incoming == null || incoming.isEmpty()) {
+            return ItemStack.EMPTY;
+        }
+        ItemStack remaining = incoming.copy();
+        // First pass: merge with existing stacks
+        for (int i = SLOT_LOOT_START;
+                i < SLOT_LOOT_START + LOOT_COUNT && !remaining.isEmpty();
+                i++) {
+            ItemStack existing = items.get(i);
+            if (!existing.isEmpty() && ItemStack.isSameItemSameComponents(existing, remaining)) {
+                int space = existing.getMaxStackSize() - existing.getCount();
+                if (space > 0) {
+                    int move = Math.min(space, remaining.getCount());
+                    existing.grow(move);
+                    remaining.shrink(move);
+                }
+            }
+        }
+        // Second pass: empty slots
+        for (int i = SLOT_LOOT_START;
+                i < SLOT_LOOT_START + LOOT_COUNT && !remaining.isEmpty();
+                i++) {
+            if (items.get(i).isEmpty()) {
+                int move = Math.min(remaining.getMaxStackSize(), remaining.getCount());
+                items.set(i, remaining.split(move));
+            }
+        }
+        if (remaining.getCount() != incoming.getCount()) {
+            setChanged();
+        }
+        return remaining;
+    }
+
+    public void toggleMode() {
+        this.mode =
+                this.mode == ExecutionMode.LOOT_DROP
+                        ? ExecutionMode.FLUID_HARVEST
+                        : ExecutionMode.LOOT_DROP;
+        setChanged();
+    }
+
+    public void setLootingLevel(int level) {
+        this.lootingLevel = ExecutionerEngine.clampLootingLevel(level);
+        setChanged();
+    }
+
+    public int euCapacity() {
+        var up = installedUpgrades(SLOT_UPGRADE_START, UPGRADE_COUNT);
+        return (int)
+                Math.min(
+                        Integer.MAX_VALUE,
+                        AveraConstants.EXECUTIONER_EU_BUFFER + 10_000L * up.storage());
+    }
+
+    @Override
+    public EnergyGraph.Ports energyPorts() {
+        return SINK_PORTS;
+    }
+
+    @Override
+    public boolean ranThisTick(ServerLevel level) {
+        return !isRemoved() && lastTick == level.getServer().getTickCount();
+    }
+
+    @Override
+    public double receive(double offered) {
+        int cap = euCapacity();
+        double free = Math.max(0.0, cap - storedEu);
+        double accepted = Math.min(free, offered);
+        if (accepted > 0.0) {
+            storedEu += accepted;
+            setChanged();
+        }
+        return accepted;
+    }
+
+    @Override
+    public double packetLimit() {
+        var up = installedUpgrades(SLOT_UPGRADE_START, UPGRADE_COUNT);
+        return tierVoltage(AveraConstants.EXECUTIONER_TIER + up.transformers());
+    }
+
+    @Override
+    public EuBuffer.Reading bufferedEu() {
+        return new EuBuffer.Reading(storedEu, euCapacity());
+    }
+
+    @Override
+    public AveraFluidTankView fluidCapabilityTank(Direction side) {
+        return SimpleManaTank.viewOf(this::setChanged, false, true, inorganicTank, organicTank);
+    }
+
+    @Override
+    public List<FluidContents> fluidContents() {
+        return SimpleManaTank.contentsList(inorganicTank, organicTank);
+    }
+
+    @Override
+    public int[] getSlotsForFace(Direction side) {
+        return MachineAccess.connects(this, side) ? LOOT_SLOTS : EMPTY_SLOTS;
+    }
+
+    @Override
+    public boolean canPlaceItem(int slot, ItemStack stack) {
+        return slot >= SLOT_UPGRADE_START && isAnySupportedUpgrade(stack);
+    }
+
+    @Override
+    public boolean canPlaceItemThroughFace(int slot, ItemStack stack, Direction side) {
+        return false;
+    }
+
+    @Override
+    public boolean canTakeItemThroughFace(int slot, ItemStack stack, Direction side) {
+        return slot >= SLOT_LOOT_START
+                && slot < SLOT_LOOT_START + LOOT_COUNT
+                && MachineAccess.allowsOutput(this, side);
+    }
+
+    @Override
+    public Component getDisplayName() {
+        return Component.translatable("container.avera.high_voltage_executioner");
+    }
+
+    @Override
+    public AbstractContainerMenu createMenu(int containerId, Inventory inv, Player player) {
+        return new HighVoltageExecutionerMenu(containerId, inv, this);
+    }
+
+    @Override
+    protected void saveState(AveraDataWriter out) {
+        out.putItems("avera_items", items);
+        inorganicTank.save(out, "avera_inorg");
+        organicTank.save(out, "avera_org");
+        out.putDouble("avera_eu", storedEu);
+        out.putString("avera_mode", mode.name());
+        out.putInt("avera_looting", lootingLevel);
+    }
+
+    @Override
+    protected void loadState(AveraDataReader in) {
+        in.loadItems("avera_items", items);
+        inorganicTank.load(in, "avera_inorg");
+        organicTank.load(in, "avera_org");
+        storedEu = Math.max(0.0, in.getDouble("avera_eu", 0.0));
+        String modeStr = in.getString("avera_mode", ExecutionMode.LOOT_DROP.name());
+        try {
+            mode = ExecutionMode.valueOf(modeStr);
+        } catch (IllegalArgumentException ex) {
+            mode = ExecutionMode.LOOT_DROP;
+        }
+        lootingLevel = ExecutionerEngine.clampLootingLevel(in.getInt("avera_looting", 0));
+    }
+
+    public int inorganicMb() {
+        return inorganicTank.amount();
+    }
+
+    public int organicMb() {
+        return organicTank.amount();
+    }
+
+    public double storedEu() {
+        return storedEu;
+    }
+
+    public ExecutionMode mode() {
+        return mode;
+    }
+
+    public int lootingLevel() {
+        return lootingLevel;
+    }
+}

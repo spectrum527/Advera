@@ -1,0 +1,75 @@
+{
+  "id": "mana_fluids_alchemy",
+  "category": "mana_energy",
+  "order": 20,
+  "title": "四种魔力流体与化学反应池合成链",
+  "summary": "无机/有机魔力源液、不稳定魔力流体与治愈温泉水的物性、化学反应池配方及神能晶片制备链。",
+  "icon": "avera:unstable_mana_cell",
+  "tags": ["无机魔力流体", "有机魔力流体", "不稳定魔力流体", "治愈温泉水", "神能晶片", "化学反应池"],
+  "item_bindings": [
+    "avera:inorganic_mana",
+    "avera:inorganic_mana_cell",
+    "avera:inorganic_mana_bucket",
+    "avera:organic_mana",
+    "avera:organic_mana_cell",
+    "avera:organic_mana_bucket",
+    "avera:unstable_mana",
+    "avera:unstable_mana_cell",
+    "avera:unstable_mana_bucket",
+    "avera:healing_hot_spring",
+    "avera:healing_hot_spring_cell",
+    "avera:healing_hot_spring_bucket",
+    "avera:divine_crystal_wafer",
+    "avera:divine_crystal_dust"
+  ],
+  "sections": [
+    {
+      "id": "four_fluids",
+      "title": "四大核心流体与通用单元",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "全部 4 种流体均严格禁用 2×2 无限水生成，并与机电纪元通用流体单元无缝兼容：灌满 1,000 mB 后自动转为可 64 堆叠的对应命名单元。"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "§<item;avera:inorganic_mana_cell> §b无机魔力流体§r：源自元素、构装体与矿晶类怪物材料，适合爆发发电、合金铸造与武器淬火。",
+            "§<item;avera:organic_mana_cell> §a有机魔力流体§r：源自血肉、野兽、植物与巨龙类怪物材料，适合高能量密度续航发电与生物质重组。",
+            "§<item;avera:unstable_mana_cell> §d不稳定魔力流体§r：不可用于发电机燃烧，专供魔力炸药机与魔力升级台；世界接触时每 20 tick 造成 2.0 点穿透护甲的魔力灼伤。",
+            "§<item;avera:healing_hot_spring_cell> §3治愈温泉水§r：温暖蒸汽泉水，为玩家与友方/驯服生物提供高速回血与驱散毒素。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "chemical_pool",
+      "title": "化学反应池与神能晶片链",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "两种衍生流体均直接注册在机电纪元§<item;mhera:chemical_reaction_pool> 化学反应池中，并支持数据包覆写："
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "不稳定魔力流体（需加装§<item;mhera:fluid_tank_expansion_upgrade> 流体罐扩展升级解锁 3 流体输入槽）：500 mB 无机魔力 + 500 mB 有机魔力 + 500 mB 熔岩 → 1,000 mB 不稳定魔力流体（16 EU/t，160 tick）。",
+            "§<item;avera:divine_crystal_wafer> 神能晶片（§<item;avera:mana_caster> 熔铸机无模具直造）：1× 能量水晶 + 2× 二氧化硅粉 + 2× 金板 + 500 mB 无机魔力 + 500 mB 有机魔力 → 2× 神能晶片（64 EU/t，300 tick）。",
+            "§<item;avera:divine_crystal_dust> 神能晶片粉（§<item;mhera:macerator> 粉碎机）：1× 神能晶片 → 2× 神能晶片粉。",
+            "治愈温泉水（化学反应池标准 2 槽即可运行）：1,000 mB 机电纪元热水 + 2× 硫粉 + 1× 神能晶片粉 → 1,000 mB 治愈温泉水（12 EU/t，160 tick）。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "healing_spring",
+      "title": "治愈温泉水实景特性",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "在基地或竞技场旁修筑治愈温泉池后，玩家与友方/驯服生物浸入其中每 20 tick 会直接恢复 2.0 点生命值（1 颗心）、获得 40 tick 生命恢复 II，并立即清除§2中毒§r与§8凋零§r负面效果。治愈温泉水绝不会治疗敌对怪物，且不可通过 2×2 铺设刷无限源。"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,58 @@
+{
+  "id": "mana_quencher",
+  "category": "combat_alchemy",
+  "order": 55,
+  "title": "淬火机与专属附魔：附术与衰变",
+  "summary": "EV 级终局武器淬炼设备，逐级为近战武器赋予可共存的专属附魔「附术」与「衰变」。",
+  "icon": "avera:mana_quencher",
+  "tags": ["淬火机", "附术", "衰变", "专属附魔", "EV"],
+  "item_bindings": [
+    "avera:mana_quencher"
+  ],
+  "sections": [
+    {
+      "id": "quenching_curve",
+      "title": "EV 淬火机与逐级强化曲线",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;avera:mana_quencher> 淬火机为 EV 级（2,048 EU/pkt，1,000,000 EU 缓存，双 16,000 mB 液槽，4 升级槽）。放入任意 `#avera:enchantable/quench_weapon` 近战武器（剑、斧、三叉戟、重锤、长矛及联动模组近战神器），在界面切换目标附魔后仅支持严格逐级 `0 → 1 → 2 → 3` 淬炼。"
+        },
+        {
+          "type": "recipe",
+          "item": "avera:mana_quencher",
+          "title": "淬火机合成"
+        },
+        {
+          "type": "table",
+          "headers": ["阶段", "耗时与功率", "总耗电", "双魔力流体各消耗"],
+          "rows": [
+            ["0 → Lv.1", "200t @ 256 EU/t", "51,200 EU", "2,000 mB"],
+            ["1 → Lv.2", "400t @ 512 EU/t", "204,800 EU", "4,000 mB"],
+            ["2 → Lv.3", "600t @ 1,024 EU/t", "614,400 EU", "8,000 mB"]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "arcane_strike",
+      "title": "专属附魔：附术（Arcane Strike）",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "「§b附术§r」在每次近战攻击（含横扫）命中后，追加原伤害 §e+20% / +50% / +100%§r 的独立穿透护甲法术伤害（`avera:arcane_strike`）。触发时内置重入守卫防自触发，并临时避开无敌帧吞伤，结算完毕即刻恢复目标原无敌帧，同时遵守首领伤限事件。"
+        }
+      ]
+    },
+    {
+      "id": "decay",
+      "title": "专属附魔：衰变（Decay）与共存规则",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "「§5衰变§r」在每次近战攻击（含横扫）命中后，为目标施加持续 4 秒（80 tick）的凋零效果：1 / 2 / 3 级严格对应§e凋零 I / II / IV§r（amplifier 0 / 1 / 3）。「附术」与「衰变」可共存于同一把武器，且与锋利、亡灵杀手、横扫之刃等常规附魔完全兼容；两者均禁止在附魔台、交易、战利品或魔力升级台中获取与超限提升。"
+        }
+      ]
+    }
+  ]
+}

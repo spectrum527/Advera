@@ -1,0 +1,12 @@
+{
+  "avera:machines": {
+    "entrypoints": {
+      "common": "com.advera.avera.compat.wthit.AveraWthitPlugin",
+      "client": "com.advera.avera.compat.wthit.AveraWthitPlugin"
+    },
+    "side": "*",
+    "required": [
+      "avera"
+    ]
+  }
+}

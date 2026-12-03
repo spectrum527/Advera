@@ -1,0 +1,78 @@
+{
+  "id": "boss_rematches",
+  "category": "fabrication_bosses",
+  "order": 45,
+  "title": "Boss Rematch Seals & Progression Relief",
+  "summary": "Moldless, progression-gated boss rematch seals and industrial relief recipes for Twilight Forest, Aether, Cataclysm, and Ice & Fire.",
+  "icon": "avera:tf_hydra_seal",
+  "tags": ["boss rematch", "seals", "twilight forest", "aether", "cataclysm", "ice and fire"],
+  "item_bindings": [
+    "avera:tf_naga_seal",
+    "avera:tf_lich_seal",
+    "avera:tf_minoshroom_seal",
+    "avera:tf_hydra_seal",
+    "avera:tf_knight_phantom_seal",
+    "avera:tf_ur_ghast_seal",
+    "avera:tf_alpha_yeti_seal",
+    "avera:tf_snow_queen_seal",
+    "avera:aether_slider_seal",
+    "avera:aether_valkyrie_queen_seal",
+    "avera:aether_sun_spirit_seal"
+  ],
+  "sections": [
+    {
+      "id": "twilight_seals",
+      "title": "Eight Twilight Forest Boss Seals",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "When Twilight Forest (`twilightforest`) is installed, the Mana Assembler unlocks all 8 moldless rematch seals: Naga, Lich, Minoshroom, Hydra, Knight Phantom, Ur-Ghast, Alpha Yeti, and Snow Queen. Every seal requires drops from its progression tier to prevent tier-skipping; right-click open terrain or a cleared arena to summon a fresh rematch."
+        },
+        {
+          "type": "item_showcase",
+          "items": [
+            {"item": "avera:tf_naga_seal", "label": "Naga"},
+            {"item": "avera:tf_lich_seal", "label": "Lich"},
+            {"item": "avera:tf_minoshroom_seal", "label": "Minoshroom"},
+            {"item": "avera:tf_hydra_seal", "label": "Hydra"},
+            {"item": "avera:tf_knight_phantom_seal", "label": "Knight Phantom"},
+            {"item": "avera:tf_ur_ghast_seal", "label": "Ur-Ghast"},
+            {"item": "avera:tf_alpha_yeti_seal", "label": "Alpha Yeti"},
+            {"item": "avera:tf_snow_queen_seal", "label": "Snow Queen"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "aether_seals",
+      "title": "Aether Dungeon Boss Seals & Medals",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "When The Aether (`aether`) is loaded, fabricate Victory Medals without molds (eliminating Valkyrie spawn bottlenecks), recast Bronze/Silver/Gold Dungeon Keys (configurable), and assemble Slider, Valkyrie Queen, and Sun Spirit rematch seals."
+        },
+        {
+          "type": "item_showcase",
+          "items": [
+            {"item": "avera:aether_slider_seal", "label": "Slider"},
+            {"item": "avera:aether_valkyrie_queen_seal", "label": "Valkyrie Queen"},
+            {"item": "avera:aether_sun_spirit_seal", "label": "Sun Spirit"}
+          ]
+        }
+      ]
+    },
+    {
+      "id": "cataclysm_iaf",
+      "title": "Cataclysm & Ice and Fire Automation",
+      "blocks": [
+        {
+          "type": "bullets",
+          "items": [
+            "Cataclysm (`cataclysm`): Moldless assembly of all 8 locator eyes plus Burning Ashes, Abyssal Sacrifice, Necklace of the Desert, and Strange Key (version-guarded automatically).",
+            "Ice and Fire (`iceandfire`): Moldless Mana Caster smelting of Fire/Ice/Lightning Dragonsteel Ingots and Mana Assembler synthesis of Dragon Blood bottles, Dragon Meal, and Ambrosia."
+          ]
+        }
+      ]
+    }
+  ]
+}

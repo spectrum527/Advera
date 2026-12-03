@@ -1,0 +1,62 @@
+{
+  "id": "mana_fluid_generator",
+  "category": "mana_energy",
+  "order": 30,
+  "title": "Mana Fluid Generator & Dual Resonance",
+  "summary": "HV (512 EU/pkt) generator achieving 360 EU/t Dual Resonance when fueled by Inorganic and Organic Mana together.",
+  "icon": "avera:mana_fluid_generator",
+  "tags": ["mana fluid generator", "dual resonance", "HV", "EU", "power"],
+  "item_bindings": [
+    "avera:mana_fluid_generator"
+  ],
+  "sections": [
+    {
+      "id": "modes",
+      "title": "Three Operating Modes",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The §<item;avera:mana_fluid_generator> Mana Fluid Generator outputs HV power (Tier 3, 512 EU/pkt) with a 500,000 EU internal buffer, dual 16,000 mB tanks, 1 charging slot, and 2 upgrade slots. Unstable Mana and Healing Hot Spring Water cannot be burned here."
+        },
+        {
+          "type": "recipe",
+          "item": "avera:mana_fluid_generator",
+          "title": "Mana Fluid Generator Recipe"
+        },
+        {
+          "type": "table",
+          "headers": ["Mode", "Consumption", "Output", "Energy Density"],
+          "rows": [
+            ["Inorganic Burst", "2 mB/t Inorganic", "160 EU/t", "80 EU/mB"],
+            ["Organic Endurance", "1 mB/t Organic", "100 EU/t", "100 EU/mB"],
+            ["Dual Resonance", "2 mB/t Inorg + 1 mB/t Org", "360 EU/t", "120 EU/mB (+38.5%)"]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "resonance",
+      "title": "Resonance Bonus",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Burning 2 mB Inorganic and 1 mB Organic separately yields 260 EU. Feeding both tanks simultaneously engages §bDual Resonance§r, boosting output to 360 EU/t—a +38.5% gain in both power and total energy per millibucket."
+        }
+      ]
+    },
+    {
+      "id": "automation",
+      "title": "Grid & Automation",
+      "blocks": [
+        {
+          "type": "bullets",
+          "items": [
+            "Connects directly to Machinera HV cables, or accepts §<item;mhera:transformer_upgrade> Transformer Upgrades for EV output.",
+            "Compatible with §<item;mhera:fluid_pulling_upgrade> Fluid Pulling Upgrades and §<item;mhera:energy_storage_upgrade> Energy Storage Upgrades.",
+            "Built-in charging slot recharges batteries and electric tools directly."
+          ]
+        }
+      ]
+    }
+  ]
+}

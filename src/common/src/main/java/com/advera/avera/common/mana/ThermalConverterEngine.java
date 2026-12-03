@@ -1,0 +1,165 @@
+package com.advera.avera.common.mana;
+
+import com.advera.avera.common.AveraConstants;
+import java.util.Objects;
+
+/**
+ * Pure Java state machine for the Thermal Mana Converter ({@code avera:thermal_mana_converter}).
+ *
+ * <p>Pulls heat from adjacent Machinera heat generators up to {@value #MAX_HEAT_PULL_PER_TICK} HU/t
+ * into an internal {@value #MAX_HEAT_BUFFER} HU buffer, consumes {@value #HEAT_PER_OPERATION} HU
+ * per operation, and applies tiered yield bonuses (T1=1.0, T2=1.20, T3=1.35, T4=1.60, T5=2.00).
+ * Reports {@link #wantHeat(ConversionInput, int, int, int) wantHeat == 0} whenever idle or output
+ * tanks are full so adjacent heat generators never waste fuel.
+ */
+public final class ThermalConverterEngine {
+
+    public static final int MAX_HEAT_BUFFER = AveraConstants.THERMAL_HEAT_BUFFER_MAX;
+    public static final int MAX_HEAT_PULL_PER_TICK = AveraConstants.THERMAL_MAX_HEAT_PULL_PER_TICK;
+    public static final int HEAT_PER_OPERATION = AveraConstants.THERMAL_HEAT_PER_OPERATION;
+
+    private int heatBuffer;
+    private int heatProgress;
+    private String activeItemId;
+
+    /**
+     * Returns the default thermal output multiplier for a material tier.
+     *
+     * @param tier material tier (1..5)
+     * @return multiplier ({@code 1.0, 1.20, 1.35, 1.60, 2.00})
+     */
+    public static double defaultTierMultiplier(int tier) {
+        return switch (tier) {
+            case 1 -> 1.0;
+            case 2 -> 1.20;
+            case 3 -> 1.35;
+            case 4 -> 1.60;
+            default -> tier >= 5 ? 2.00 : 1.0;
+        };
+    }
+
+    /**
+     * Computes how many HU the converter should request from adjacent heat generators this tick.
+     *
+     * <p>Returns {@code 0} when no valid input is ready or when output tanks cannot fit the full
+     * output, preventing adjacent heat generators from burning fuel idly.
+     *
+     * @param input resolved conversion recipe, or {@code null}
+     * @param availableInputCount stack count in the input slot
+     * @param inorganicFreeMb free space in inorganic tank (mB)
+     * @param organicFreeMb free space in organic tank (mB)
+     * @return desired HU pull in {@code [0, MAX_HEAT_PULL_PER_TICK]}
+     */
+    public int wantHeat(
+            ConversionInput input,
+            int availableInputCount,
+            int inorganicFreeMb,
+            int organicFreeMb) {
+        if (input == null || availableInputCount < input.inputCount()) {
+            return 0;
+        }
+        if (!input.thermalOutput().fitsInto(inorganicFreeMb, organicFreeMb)) {
+            return 0;
+        }
+        int headroom = MAX_HEAT_BUFFER - heatBuffer;
+        if (headroom <= 0) {
+            return 0;
+        }
+        return Math.min(MAX_HEAT_PULL_PER_TICK, headroom);
+    }
+
+    /**
+     * Adds pulled heat units into the internal heat buffer, clamped to {@link #MAX_HEAT_BUFFER}.
+     *
+     * @param heatUnits non-negative HU pulled from adjacent heat sources
+     * @return actual HU accepted
+     */
+    public int receiveHeat(int heatUnits) {
+        if (heatUnits <= 0) {
+            return 0;
+        }
+        int accepted = Math.min(heatUnits, MAX_HEAT_BUFFER - heatBuffer);
+        heatBuffer += accepted;
+        return accepted;
+    }
+
+    /**
+     * Advances the thermal converter by one server tick.
+     *
+     * @param input resolved conversion recipe, or {@code null}
+     * @param availableInputCount stack count in the input slot
+     * @param inorganicFreeMb free space in inorganic tank (mB)
+     * @param organicFreeMb free space in organic tank (mB)
+     * @return tick outcome describing status, consumed HU, and any completed output
+     */
+    public ConverterTickResult tick(
+            ConversionInput input,
+            int availableInputCount,
+            int inorganicFreeMb,
+            int organicFreeMb) {
+        if (input == null || availableInputCount < input.inputCount()) {
+            resetProgress();
+            return ConverterTickResult.idle();
+        }
+
+        if (!Objects.equals(activeItemId, input.itemId())) {
+            heatProgress = 0;
+            activeItemId = input.itemId();
+        }
+
+        ManaAmount expectedOutput = input.thermalOutput();
+        if (!expectedOutput.fitsInto(inorganicFreeMb, organicFreeMb)) {
+            return ConverterTickResult.outputFull();
+        }
+
+        if (heatBuffer <= 0) {
+            return ConverterTickResult.noEnergy();
+        }
+
+        int remainingHeatNeeded = HEAT_PER_OPERATION - heatProgress;
+        int draw = Math.min(heatBuffer, Math.min(MAX_HEAT_PULL_PER_TICK, remainingHeatNeeded));
+        heatBuffer -= draw;
+        heatProgress += draw;
+
+        if (heatProgress >= HEAT_PER_OPERATION) {
+            heatProgress = 0;
+            return ConverterTickResult.completed(
+                    expectedOutput, input.inputCount(), input.remainderItemId(), draw);
+        }
+        return ConverterTickResult.running(draw);
+    }
+
+    /** Resets active conversion heat progress without discarding stored heat buffer. */
+    public void resetProgress() {
+        heatProgress = 0;
+        activeItemId = null;
+    }
+
+    public int getHeatBuffer() {
+        return heatBuffer;
+    }
+
+    public void setHeatBuffer(int heatBuffer) {
+        this.heatBuffer = Math.max(0, Math.min(MAX_HEAT_BUFFER, heatBuffer));
+    }
+
+    public int getHeatProgress() {
+        return heatProgress;
+    }
+
+    public void setHeatProgress(int heatProgress) {
+        this.heatProgress = Math.max(0, Math.min(HEAT_PER_OPERATION, heatProgress));
+    }
+
+    public double progressRatio() {
+        return (double) heatProgress / HEAT_PER_OPERATION;
+    }
+
+    public String getActiveItemId() {
+        return activeItemId;
+    }
+
+    public void setActiveItemId(String activeItemId) {
+        this.activeItemId = activeItemId;
+    }
+}

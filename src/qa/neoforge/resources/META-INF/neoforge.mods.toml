@@ -1,0 +1,21 @@
+${loaderMetadata}
+license="LGPL-3.0-only"
+
+[[mods]]
+modId="avera_qa"
+version="${version}"
+displayName="Advera Live Server QA Harness"
+
+[[dependencies.avera_qa]]
+modId="mhera"
+type="required"
+versionRange="[${mheraVersion},)"
+ordering="AFTER"
+side="BOTH"
+
+[[dependencies.avera_qa]]
+modId="avera"
+type="required"
+versionRange="[${version},)"
+ordering="AFTER"
+side="BOTH"

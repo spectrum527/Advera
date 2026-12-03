@@ -1,0 +1,33 @@
+modLoader="javafml"
+loaderVersion="[43,44)"
+license="LGPL-3.0-only"
+issueTrackerURL="https://github.com/Alexme9125/Advera/issues"
+
+[[mods]]
+modId="avera"
+version="${version}"
+displayName="Advera"
+authors="Advera Contributors"
+displayURL="https://github.com/Alexme9125/Advera"
+description="Adventure and combat industrial expansion for Machinera (mhera) in the Era tech mod ecosystem, connecting vanilla and optional adventure mods with inorganic/organic/unstable mana fluids, healing hot spring water, solar and thermal monster converters, dual-fluid resonance power, mold pressing and mana fabrication, high-voltage executioners, exclusive weapon quenching, mana bombs, and enchantment overcapping."
+
+[[dependencies.avera]]
+modId="forge"
+mandatory=true
+versionRange="[${forgeVersion},44)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.avera]]
+modId="minecraft"
+mandatory=true
+versionRange="[${minecraftVersion}]"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.avera]]
+modId="mhera"
+mandatory=true
+versionRange="[2.2.0,)"
+ordering="AFTER"
+side="BOTH"

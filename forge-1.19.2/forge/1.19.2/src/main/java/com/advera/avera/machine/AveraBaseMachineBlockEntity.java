@@ -1,0 +1,427 @@
+package com.advera.avera.machine;
+
+import com.advera.avera.bridge.AveraEnergyHelper;
+import com.advera.avera.bridge.AveraFluidHelper;
+import com.machinera.mhera.access.MachineAccessTarget;
+import com.machinera.mhera.content.ProcessingUpgrades;
+import com.machinera.mhera.energy.graph.EnergyGraph;
+import com.machinera.mhera.power.EuBuffer;
+import com.machinera.mhera.power.WorldEnergy;
+import com.machinera.mhera.power.WorldPowerPort;
+import java.util.ArrayList;
+import java.util.List;
+import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.network.Connection;
+import net.minecraft.network.protocol.Packet;
+import net.minecraft.network.protocol.game.ClientGamePacketListener;
+import net.minecraft.network.protocol.game.ClientboundBlockEntityDataPacket;
+import net.minecraft.server.level.ServerLevel;
+import net.minecraft.world.Containers;
+import net.minecraft.world.InteractionHand;
+import net.minecraft.world.MenuProvider;
+import net.minecraft.world.entity.player.Player;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.BlockEntityType;
+import net.minecraft.world.level.block.state.BlockState;
+import net.minecraftforge.common.capabilities.Capability;
+import net.minecraftforge.common.capabilities.ForgeCapabilities;
+import net.minecraftforge.common.util.LazyOptional;
+import net.minecraftforge.fluids.capability.IFluidHandler;
+import net.minecraftforge.items.IItemHandler;
+import net.minecraftforge.items.ItemStackHandler;
+import org.jetbrains.annotations.NotNull;
+import org.jetbrains.annotations.Nullable;
+
+/**
+ * Base Forge 1.19.2 BlockEntity shared by all 10 Advera machines, providing Machinera EU grid
+ * lifecycle ({@link WorldPowerPort}, {@link EuBuffer}, {@link WorldEnergy}), {@link
+ * MachineAccessTarget} fluid exchange, upgrade reading, redstone inversion, capability exposure,
+ * and NBT/client synchronization.
+ */
+public abstract class AveraBaseMachineBlockEntity extends BlockEntity
+        implements WorldPowerPort, EuBuffer, MachineAccessTarget, MenuProvider {
+
+    protected double storedEu;
+    protected long lastTickGameTime = Long.MIN_VALUE;
+
+    protected final ItemStackHandler inventory;
+    private LazyOptional<IItemHandler> itemCap = LazyOptional.empty();
+    private LazyOptional<IFluidHandler> fluidCap = LazyOptional.empty();
+
+    protected AveraBaseMachineBlockEntity(
+            BlockEntityType<?> type, BlockPos pos, BlockState state, int slotCount) {
+        super(type, pos, state);
+        this.inventory = createInventory(slotCount);
+    }
+
+    protected ItemStackHandler createInventory(int slotCount) {
+        return new ItemStackHandler(slotCount) {
+            @Override
+            protected void onContentsChanged(int slot) {
+                setChanged();
+                onInventorySlotChanged(slot);
+            }
+
+            @Override
+            public boolean isItemValid(int slot, @NotNull ItemStack stack) {
+                return isSlotValid(slot, stack);
+            }
+        };
+    }
+
+    protected boolean isSlotValid(int slot, ItemStack stack) {
+        if (isUpgradeSlot(slot)) {
+            return AveraEnergyHelper.isUpgradeItem(stack);
+        }
+        return true;
+    }
+
+    protected void onInventorySlotChanged(int slot) {}
+
+    protected int upgradeSlotStart() {
+        return -1;
+    }
+
+    protected int upgradeSlotCount() {
+        return 0;
+    }
+
+    protected boolean isUpgradeSlot(int slot) {
+        int start = upgradeSlotStart();
+        int count = upgradeSlotCount();
+        return start >= 0 && slot >= start && slot < start + count;
+    }
+
+    public List<ItemStack> upgradeStacks() {
+        int start = upgradeSlotStart();
+        int count = upgradeSlotCount();
+        if (start < 0 || count <= 0) {
+            return List.of();
+        }
+        List<ItemStack> list = new ArrayList<>(count);
+        for (int i = start; i < start + count; i++) {
+            ItemStack s = inventory.getStackInSlot(i);
+            if (!s.isEmpty()) {
+                list.add(s);
+            }
+        }
+        return list;
+    }
+
+    public ProcessingUpgrades installedUpgrades() {
+        return AveraEnergyHelper.readUpgrades(upgradeStacks());
+    }
+
+    public boolean isRedstoneSuppressed() {
+        if (level == null) {
+            return false;
+        }
+        boolean hasSignal = level.hasNeighborSignal(worldPosition);
+        boolean inverted = AveraEnergyHelper.hasRedstoneInverter(upgradeStacks());
+        return inverted ? !hasSignal : hasSignal;
+    }
+
+    public ItemStackHandler inventory() {
+        return inventory;
+    }
+
+    protected boolean usesPowerGrid() {
+        return false;
+    }
+
+    protected boolean isPowerGenerator() {
+        return false;
+    }
+
+    protected int baseTier() {
+        return 1;
+    }
+
+    protected int baseEuCapacity() {
+        return 0;
+    }
+
+    public double euCapacity() {
+        if (baseEuCapacity() <= 0) {
+            return 0.0;
+        }
+        return AveraEnergyHelper.upgradedCapacity(baseEuCapacity(), installedUpgrades());
+    }
+
+    public double storedEu() {
+        return storedEu;
+    }
+
+    public int effectiveTier() {
+        return baseTier() + installedUpgrades().transformers();
+    }
+
+    protected void consumeEu(double amount) {
+        if (amount > 0.0) {
+            storedEu = Math.max(0.0, storedEu - amount);
+            setChanged();
+        }
+    }
+
+    protected double addEu(double amount) {
+        if (amount <= 0.0) {
+            return 0.0;
+        }
+        double cap = euCapacity();
+        double space = Math.max(0.0, cap - storedEu);
+        double accepted = Math.min(space, amount);
+        if (accepted > 0.0) {
+            storedEu += accepted;
+            setChanged();
+        }
+        return accepted;
+    }
+
+    protected void setLit(boolean lit) {
+        if (level == null || level.isClientSide) {
+            return;
+        }
+        BlockState state = getBlockState();
+        if (state.hasProperty(AveraMachineBlock.LIT)
+                && state.getValue(AveraMachineBlock.LIT) != lit) {
+            level.setBlock(
+                    worldPosition,
+                    state.setValue(AveraMachineBlock.LIT, lit),
+                    Block.UPDATE_CLIENTS);
+        }
+    }
+
+    @Nullable
+    protected IFluidHandler exposedFluidHandler(@Nullable Direction side) {
+        return null;
+    }
+
+    @Nullable
+    protected IFluidHandler heldInteractionFluidHandler() {
+        return exposedFluidHandler(null);
+    }
+
+    @Override
+    public boolean exchangeHeldFluid(Player player, InteractionHand hand, Direction side) {
+        IFluidHandler handler = heldInteractionFluidHandler();
+        if (handler == null) {
+            return false;
+        }
+        boolean changed = AveraFluidHelper.exchangeHeldFluid(player, hand, handler);
+        if (changed) {
+            setChanged();
+            syncToClients();
+        }
+        return changed;
+    }
+
+    public final void serverTick() {
+        if (!(level instanceof ServerLevel server)) {
+            return;
+        }
+        lastTickGameTime = server.getGameTime();
+        double cap = euCapacity();
+        if (storedEu > cap) {
+            storedEu = cap;
+        }
+        tickMachine(server);
+    }
+
+    protected abstract void tickMachine(ServerLevel server);
+
+    public void dropAllInventory(Level level, BlockPos pos) {
+        for (int i = 0; i < inventory.getSlots(); i++) {
+            ItemStack stack = inventory.getStackInSlot(i);
+            if (!stack.isEmpty()) {
+                Containers.dropItemStack(level, pos.getX(), pos.getY(), pos.getZ(), stack);
+            }
+        }
+    }
+
+    protected void syncToClients() {
+        if (level instanceof ServerLevel server) {
+            server.sendBlockUpdated(
+                    worldPosition, getBlockState(), getBlockState(), Block.UPDATE_CLIENTS);
+        }
+    }
+
+    // -------------------------------------------------------------------------
+    // WorldPowerPort & EuBuffer
+    // -------------------------------------------------------------------------
+
+    @Override
+    public boolean ranThisTick(ServerLevel level) {
+        return lastTickGameTime == level.getGameTime();
+    }
+
+    @Override
+    public EnergyGraph.Ports energyPorts() {
+        if (!usesPowerGrid()) {
+            return AveraEnergyHelper.NO_PORTS;
+        }
+        return isPowerGenerator()
+                ? AveraEnergyHelper.ALL_OUTPUT_PORTS
+                : AveraEnergyHelper.ALL_INPUT_PORTS;
+    }
+
+    @Override
+    public double offer() {
+        if (!isPowerGenerator() || storedEu <= 0.0) {
+            return 0.0;
+        }
+        return Math.min(storedEu, AveraEnergyHelper.tierPacketLimit(effectiveTier()));
+    }
+
+    @Override
+    public double draw(double requested) {
+        if (!isPowerGenerator() || requested <= 0.0 || storedEu <= 0.0) {
+            return 0.0;
+        }
+        double taken = Math.min(storedEu, requested);
+        storedEu -= taken;
+        setChanged();
+        return taken;
+    }
+
+    @Override
+    public double receive(double offered) {
+        if (!usesPowerGrid() || isPowerGenerator() || offered <= 0.0) {
+            return 0.0;
+        }
+        return addEu(offered);
+    }
+
+    @Override
+    public double packetLimit() {
+        return AveraEnergyHelper.tierPacketLimit(effectiveTier());
+    }
+
+    @Override
+    public Reading bufferedEu() {
+        return new Reading(storedEu, euCapacity());
+    }
+
+    // -------------------------------------------------------------------------
+    // Lifecycle & Capabilities
+    // -------------------------------------------------------------------------
+
+    @Override
+    public void onLoad() {
+        super.onLoad();
+        rebuildCapabilities();
+        if (usesPowerGrid()) {
+            WorldEnergy.connect(this);
+        }
+    }
+
+    protected void rebuildCapabilities() {
+        itemCap = LazyOptional.of(() -> inventory);
+        IFluidHandler fh = exposedFluidHandler(null);
+        fluidCap = fh != null ? LazyOptional.of(() -> fh) : LazyOptional.empty();
+    }
+
+    @Override
+    public void invalidateMachinePorts() {
+        invalidateCaps();
+        rebuildCapabilities();
+    }
+
+    @Override
+    public void invalidateCaps() {
+        super.invalidateCaps();
+        itemCap.invalidate();
+        fluidCap.invalidate();
+    }
+
+    @Override
+    public void onChunkUnloaded() {
+        if (usesPowerGrid()) {
+            WorldEnergy.disconnect(this);
+        }
+        super.onChunkUnloaded();
+    }
+
+    @Override
+    public void setRemoved() {
+        if (usesPowerGrid()) {
+            WorldEnergy.disconnect(this);
+        }
+        super.setRemoved();
+    }
+
+    @Override
+    public <T> @NotNull LazyOptional<T> getCapability(
+            @NotNull Capability<T> cap, @Nullable Direction side) {
+        if (cap == ForgeCapabilities.ITEM_HANDLER && inventory.getSlots() > 0) {
+            return itemCap.cast();
+        }
+        if (cap == ForgeCapabilities.FLUID_HANDLER) {
+            IFluidHandler sided = exposedFluidHandler(side);
+            if (sided != null) {
+                return side == null ? fluidCap.cast() : LazyOptional.of(() -> sided).cast();
+            }
+        }
+        return super.getCapability(cap, side);
+    }
+
+    // -------------------------------------------------------------------------
+    // Persistence & Sync
+    // -------------------------------------------------------------------------
+
+    @Override
+    protected void saveAdditional(CompoundTag tag) {
+        super.saveAdditional(tag);
+        tag.putDouble("StoredEu", storedEu);
+        tag.put("Inventory", inventory.serializeNBT());
+        saveMachineData(tag);
+    }
+
+    @Override
+    public void load(CompoundTag tag) {
+        super.load(tag);
+        storedEu = tag.getDouble("StoredEu");
+        if (tag.contains("Inventory")) {
+            inventory.deserializeNBT(tag.getCompound("Inventory"));
+        }
+        loadMachineData(tag);
+    }
+
+    protected void saveMachineData(CompoundTag tag) {}
+
+    protected void loadMachineData(CompoundTag tag) {}
+
+    @Override
+    public CompoundTag getUpdateTag() {
+        CompoundTag tag = new CompoundTag();
+        saveAdditional(tag);
+        return tag;
+    }
+
+    @Override
+    public Packet<ClientGamePacketListener> getUpdatePacket() {
+        return ClientboundBlockEntityDataPacket.create(this);
+    }
+
+    @Override
+    public void onDataPacket(Connection net, ClientboundBlockEntityDataPacket pkt) {
+        CompoundTag tag = pkt.getTag();
+        if (tag != null) {
+            load(tag);
+        }
+    }
+
+    public boolean stillValid(Player player) {
+        return level != null
+                && level.getBlockEntity(worldPosition) == this
+                && player.distanceToSqr(
+                                worldPosition.getX() + 0.5,
+                                worldPosition.getY() + 0.5,
+                                worldPosition.getZ() + 0.5)
+                        <= 64.0;
+    }
+}
