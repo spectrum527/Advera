@@ -2,9 +2,12 @@
 
 本表登记 `assets/` 目录下所有生产美术、动画元数据与百科静态资源，全部按 **CC BY-SA 4.0** 协议发布（详见仓库根目录 `LICENSE-ASSETS`）。
 其中 4 种流体单元与 4 种流体桶液面纹理严格基于同生态前置模组 **机电纪元（Machinera）** 的 CC BY-SA 4.0 模板像素掩码衍生重绘；其余方块、流体长条、道具、印记、GUI 与双语百科均为 Advera 项目原创生成。
+项目图标与封面由 OpenAI ImageGen 辅助生成，参考同生态模组的品牌视觉风格。
 
 | resource_path | status | author | license | source | date |
 |---|---|---|---|---|---|
+| `assets/brand/icon.png` | new | Advera 项目 | CC BY-SA 4.0 | OpenAI ImageGen; original Advera icon with Ecolera and Transitera branding as style references | 2026-12-03 |
+| `assets/brand/cover.png` | new | Advera 项目 | CC BY-SA 4.0 | OpenAI ImageGen; Advera icon and Transitera cover used as visual references | 2026-12-03 |
 | `assets/avera/era_wiki/book.json` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera bilingual Wikiera encyclopedia JSON | 2026-12-03 |
 | `assets/avera/era_wiki/categories/combat_alchemy.json` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera bilingual Wikiera encyclopedia JSON | 2026-12-03 |
 | `assets/avera/era_wiki/categories/fabrication_bosses.json` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera bilingual Wikiera encyclopedia JSON | 2026-12-03 |

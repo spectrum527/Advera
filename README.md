@@ -1,6 +1,8 @@
-# 冒险纪元 (Advera)
+<h1><img src="assets/brand/icon.png" width="56" height="56" align="absmiddle" alt=""> 冒险纪元 (Advera)</h1>
 
 **简体中文** | [English](README.en.md)
+
+![冒险纪元 (Advera) 项目封面](assets/brand/cover.png)
 
 面向 **纪元（Era）科技模组生态** 的探索与战斗工业联动扩展模组（Mod ID: `avera`，唯一硬前置 **机电纪元 / Machinera `mhera` v2.2.0+**）。
 

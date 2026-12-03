@@ -1,6 +1,8 @@
-# Advera (冒险纪元)
+<h1><img src="assets/brand/icon.png" width="56" height="56" align="absmiddle" alt=""> Advera (冒险纪元)</h1>
 
 [简体中文](README.md) | **English**
+
+![Advera (冒险纪元) project cover](assets/brand/cover.png)
 
 An adventure and combat industrial expansion for the **Era Tech Mod Ecosystem** (Mod ID: `avera`, sole required mod dependency: **Machinera (`mhera`) v2.2.0+**).
 
