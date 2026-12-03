@@ -1,64 +1,138 @@
 <h1><img src="assets/brand/icon.png" width="56" height="56" align="absmiddle" alt=""> 冒险纪元 (Advera)</h1>
 
-**简体中文** | [English](README.en.md)
+**简体中文** · [English](README.en.md)
 
 ![冒险纪元 (Advera) 项目封面](assets/brand/cover.png)
 
-面向 **纪元（Era）科技模组生态** 的探索与战斗工业联动扩展模组（Mod ID: `avera`，唯一硬前置 **机电纪元 / Machinera `mhera` v2.2.0+**）。
+**冒险纪元（`avera`）** 是 [机电纪元 (Machinera)](https://github.com/spectrum527/Machinera) 的探索与战斗工业扩展模组，属于 **纪元（Era）科技模组生态**。模组围绕魔力流体转化与化工反应搭建了完整的工业线，涵盖双流体共振发电与治愈温泉，支持无损模具复刻与首领重战，并提供高压处决、武器淬火以及魔力炸弹和附魔超限升级。
 
-本模组以 **无机魔力流体（`avera:inorganic_mana`）**、**有机魔力流体（`avera:organic_mana`）** 及经机电纪元化学反应池合成的 **不稳定魔力流体（`avera:unstable_mana`）** 与 **治愈温泉水（`avera:healing_hot_spring`）** 为核心，将原版怪物及四大可选冒险模组（暮色森林 `twilightforest`、天境 `aether`、灾变 `cataclysm`、冰与火 `iceandfire`）的掉落生态、神器量产与 BOSS 重战流程无缝纳入机电纪元工业体系。未安装任何冒险模组时，纯靠原版生物与机电纪元即可零报错启动并完整游玩全部核心循环。
+全模组唯一必需前置为机电纪元（`mhera` v2.2.0+）。对暮色森林与天境、灾变与冰与火的支持全部采用条件数据包与运行时注册表裁剪，未安装任何冒险模组时，仅凭原版生物和机电纪元即可零报错启动并跑通全部机器与产线。
 
-## 核心内容
+## 下载与安装
 
-1. **魔力流体、化学反应池与双流体共振发电**
-   - 四种核心流体（均禁用 2×2 无限水，配套 64 堆叠通用命名流体单元与桶）：无机魔力流体、有机魔力流体、不稳定魔力流体、治愈温泉水（仅治疗玩家与友方/驯服生物，清除中毒与凋零）。
-   - **太阳能怪物材料转化机（`avera:solar_mana_converter`）** 与 **热能怪物材料转化机（`avera:thermal_mana_converter`）**：将原版与冒险模组怪物材料转化为魔力流体；热能版接入机电纪元 HU 热源，最高提供 T5 档 2.0× 产率加成与高速处理。
-   - **魔力流体发电机（`avera:mana_fluid_generator`）**：HV 级发电机，支持无机爆发（`160 EU/t`）、有机续航（`100 EU/t`）与双流体混合共振（`360 EU/t`，功率与能量密度双提升 +38.5%）。
-   - 通过 `Machinera >= 2.2.0` 官方 `ChemicalReactionRecipes.registerAddon` API 注册不稳定魔力流体与治愈温泉水化学反应配方，并动态扩展机电纪元提取机、粉碎机、压缩机与热力离心机的怪物材料工业配方。
-2. **模具压印、魔力熔铸/组装量产与 BOSS 重战闭环**
-   - **模具机（`avera:mold_press`）**：消耗黏土球压印白板模具，**绝不消耗原物品**，强制剥离附魔、损伤与自定义 NBT/Data Components；极稀有神器产出限次易碎模具（`fragile_*_mold`）维持探索价值。
-   - **魔力熔铸机（`avera:mana_caster`）** 与 **魔力组装机（`avera:mana_assembler`）**：100% 复用机电纪元工业零件实现神器白板复刻、无模具直造神能晶片（`avera:divine_crystal_wafer`）、三系龙钢与龙血瓶自动化，以及暮色森林 8 大 BOSS 与天境 3 大地牢 BOSS 重战召唤印记。
-3. **高压处决台（`avera:high_voltage_executioner`）**
-   - HV 级 `3×3×2` 区域生物收割设备，豁免玩家、驯服生物与黑名单友好生物，严格尊重 BOSS 原生护盾与伤限。
-   - 一键切换 **掉落物模式（`0–3` 级耗电抢夺滑条）** 与 **流体模式（按击杀瞬间最大生命值非线性产液）**。
-4. **终局淬火机与双专属附魔**
-   - EV 级 **淬火机（`avera:mana_quencher`）** 逐级（`0 → 1 → 2 → 3`）为近战武器淬炼可共存的专属附魔 **附术（`avera:arcane_strike`，+20%/+50%/+100% 独立法伤）** 与 **衰变（`avera:decay`，4 秒凋零 I/II/IV）**。
-5. **不稳定魔力产线：魔力炸药机与魔力升级台**
-   - **魔力炸药机（`avera:mana_bomb_maker`）**：批量凝结不破方块、豁免驯服宠物的高额法伤 **不稳定魔力炸弹（`avera:unstable_mana_bomb`）**。
-   - **魔力升级台（`avera:mana_enchantment_upgrader`）**：消耗不稳定魔力流体、青金石粉与电能，在交互列表中将常规多级附魔突破原版上限（恒禁附术、衰变及单级无增益附魔）。
-6. **多生态与工具联动**
-   - 内置双语 **百科纪元（Wikiera）** 工程手册（`assets/avera/era_wiki/`）与 `EraRecipeProvider` SPI。
-   - 可选隔离兼容 JEI、EMI、Jade、WTHIT、The One Probe 与 Curios。
+请先安装对应 Minecraft 版本的 [机电纪元](https://github.com/spectrum527/Machinera)（`mhera` v2.2.0 及以上），再将下表对应平台的 `avera` JAR 放入实例的 `mods/` 目录。多人联机需在客户端与服务端同时安装。
 
-## 支持平台与构建
+[v2.2.0 发行页](https://github.com/spectrum527/Advera/releases/tag/v2.2.0) · [设计规格文档](spec/DESIGN.md) · [数据与接口契约](spec/CONTRACTS.md)
 
-> 外部前置 **机电纪元 / Machinera (`mhera`) `2.2.0`** 四端 JAR 需置于仓外只读目录 `../.mhera-libs/`（亦支持通过 `-Pmhera_libs_dir=<path>` 或环境变量 `AVERA_MHERA_LIBS_DIR` 指定，未找到时自动回退检索 `../Ecolera/.mhera-libs` 与 `../Transitera/.mhera-deps`）。
-
-| Minecraft | 加载器 | Java | 构建命令 |
+| Minecraft | 加载器 | Java | 发行文件 |
 | --- | --- | ---: | --- |
-| 1.21.1 | NeoForge 21.1.265 | 21 | `./gradlew :neoforge:1.21.1:jar` |
-| 26.1.2 | NeoForge 26.1.2.128 | 25 | `./gradlew :neoforge:26.1.2:jar` |
-| 26.2 | NeoForge 26.2.0.95 | 25 | `./gradlew :neoforge:26.2:jar` |
-| 1.19.2 | Forge 43.5.0 | 17 | `cd forge-1.19.2 && ./gradlew build reobfJar` |
+| 1.19.2 | Forge 43.5.0 | 17 | `avera-forge-1.19.2-2.2.0.jar` |
+| 1.21.1 | NeoForge 21.1.265 | 21 | `avera-neoforge-1.21.1-2.2.0.jar` |
+| 26.1.2 | NeoForge 26.1.2.128 | 25 | `avera-neoforge-26.1.2-2.2.0.jar` |
+| 26.2 | NeoForge 26.2.0.95 | 25 | `avera-neoforge-26.2-2.2.0.jar` |
 
-常用校验命令：
+下列联动模组均为按需可选安装，缺失条目与未实装 WIP 物品会自动静默隐藏。
+
+| 可选模组 | 命名空间 | 联动内容与版本说明 |
+| --- | --- | --- |
+| 暮色森林 (The Twilight Forest) | `twilightforest` | 四端支持；材料转化与装备法杖复刻，含限次神器模具与 8 大首领重战印记 |
+| 天境 (The Aether) | `aether` | 支持 1.19.2 与 1.21.1（26.x 自动静默跳过）；装备饰品复刻、胜利奖章量产与 3 大地牢首领重战印记 |
+| 灾变 (L_Ender's Cataclysm) | `cataclysm` | 支持 1.19.2 与 1.21.1（按版本隔离 1.20+ 新增物品）；重武器与护手复刻、寻路之眼与祭坛供品合成 |
+| 冰与火 (Ice and Fire / CE) | `iceandfire` | 兼容 1.19.2 官方版与 1.21.1 社区版；免活龙吐息冶炼三系龙钢、龙鳞制取龙血瓶与龙族装备复刻 |
+| [百科纪元 (Wikiera)](https://github.com/spectrum527/Wikiera) | `wikiera` | 内置中英双语图文手册（`assets/avera/era_wiki/`）与 `EraRecipeProvider` 动态配方查询 |
+| 辅助与饰品模组 | — | 隔离兼容 JEI、EMI、Jade、WTHIT、The One Probe 与 Curios |
+
+## 核心玩法与机器
+
+### 魔力流体与反应池化工
+
+模组引入四种核心流体，均禁用 `2×2` 无限水生成，配套对应的流体桶以及可 `64` 堆叠的机电纪元通用流体单元。
+
+| 流体 | ID | 获取方式 | 特性与用途 |
+| --- | --- | --- | --- |
+| 无机魔力流体 | `avera:inorganic_mana` | 转化机处理无机掉落物，或处决台收割无机/混合生物 | 基础无机魔力源液，供发电与化工合成，以及熔铸、组装和淬火 |
+| 有机魔力流体 | `avera:organic_mana` | 转化机处理有机掉落物，或处决台收割有机/混合生物 | 基础有机魔力源液，供发电与化工合成，以及熔铸、组装和淬火 |
+| 不稳定魔力流体 | `avera:unstable_mana` | 机电纪元化学反应池（无机 `500 mB` + 有机 `500 mB` + 熔岩 `500 mB` → `1,000 mB`） | 落入世界每 `20 tick` 造成 `2.0` 点魔力灼伤；不可用于发电，专供炸药机与魔力升级台 |
+| 治愈温泉水 | `avera:healing_hot_spring` | 机电纪元化学反应池（热水 `1,000 mB` + 硫粉 `×2` + 神能晶片粉 `×1` → `1,000 mB`） | 仅治疗玩家与友方/驯服生物，每 `20 tick` 直回 `2.0 HP`、赋予生命恢复 II 并清除中毒与凋零 |
+
+前期可用免电的 **太阳能怪物材料转化机（`avera:solar_mana_converter`）** 在白昼日照下以 `1.0×` 基础产率转化腐肉、骨头与烈焰棒等掉落物。推进到热能阶段后，**热能怪物材料转化机（`avera:thermal_mana_converter`）** 可直接向相邻的机电纪元热发生机抽取热量（上限 `100 HU/t`，单次消耗 `1,200 HU`），最快 `12 tick` 完成一次转化，并按材料档位提供 `T1 1.0×` 至 `T5 2.0×` 的产率加成。输出液槽余量不足时机器会自动暂停，不会吞掉原料或溢出流体。
+
+不稳定魔力流体与治愈温泉水通过机电纪元 `2.2.0` 公开接口 `ChemicalReactionRecipes.registerAddon` 直接注册进化学反应池。其中治愈温泉水所需的 **神能晶片粉（`avera:divine_crystal_dust`）**，由熔铸机无模具合成 **神能晶片（`avera:divine_crystal_wafer`）** 后送入机电纪元粉碎机打粉制得；机电纪元的提取机与粉碎机、压缩机与热力离心机也同步扩展了多条怪物材料加工配方，在刷怪产线内就能制取橡胶与碳纤维，也能产出硫粉、二氧化硅粉乃至铱碎片。
+
+### 双流体共振发电与高压处决
+
+**魔力流体发电机（`avera:mana_fluid_generator`）** 为 HV 级（`512 EU/pkt`）发电机，内置 `500,000 EU` 缓存、双 `16,000 mB` 储液槽与装备充电格，会根据槽内流体自动切换三种工况。
+
+| 运行模式 | 触发条件 | 流体消耗 | 输出功率 | 能量密度 |
+| --- | --- | --- | ---: | ---: |
+| 无机爆发 | 仅存无机魔力流体 | 无机 `2 mB/t` | `160 EU/t` | `80 EU/mB` |
+| 有机续航 | 仅存有机魔力流体 | 有机 `1 mB/t` | `100 EU/t` | `100 EU/mB` |
+| 双流共振 | 无机与有机同时有余量 | 无机 `2 mB/t` + 有机 `1 mB/t` | `360 EU/t` | `120 EU/mB` |
+
+双流共振模式下的输出功率与单位流体发电量均比单独燃烧高出 `38.5%`，适合作为中后期主力电源。
+
+**高压处决台（`avera:high_voltage_executioner`）** 同样为 HV 级设备，通电后对正上方 `3×3×2` 区域内的敌对生物周期性释放电击（基础每 `10 tick` 锁定最多 `8` 个目标，每次 `8.0` 点伤害）。处决台豁免玩家与已驯服宠物，同时避开盔甲架及友好生物黑名单，并通过标准伤害流程结算，不会强行绕过巫妖护盾、滑行者镐伤限制或灾变首领的伤害上限。界面支持在两种模式间一键切换。
+
+- **掉落物模式**：提供 `0` 至 `3` 级抢夺滑条，单目标每次电击耗电按 `64 / 128 / 256 / 512 EU` 递增，击杀战利品直接进入内置 `9` 格缓存槽。
+- **流体模式**：固定按 `64 EU`/目标/次计费，取消常规掉落物与经验球，仅在击杀瞬间按目标最大生命值一次性非线性结算魔力流体（`20 HP` 产 `216 mB`，单次封顶 `2,500 mB`）。
+
+### 模具压印、工业复刻与首领重战
+
+拿到第一件稀有冒险装备后，可通过 **模具机 → 熔铸机 / 组装机** 产线搭配机电纪元工业零件批量生产，同时解决冒险模组首领无法重战与活龙锻造难以自动化的问题。
+
+| 机器 | ID | 电压等级 | 功能分工 |
+| --- | --- | --- | --- |
+| 模具机 | `avera:mold_press` | LV (`32 EU/pkt`) | 消耗黏土球压印模具，**绝不消耗原物品**，强制剥离附魔与损耗，同时清除重命名及自定义 NBT / Data Components |
+| 熔铸机 | `avera:mana_caster` | MV (`128 EU/pkt`) | 搭配双魔力流体与工业材料整体铸造盔甲与盾牌，以及大剑、锻锤和饰品，支持无模具冶炼神能晶片与三系龙钢锭 |
+| 组装机 | `avera:mana_assembler` | MV (`128 EU/pkt`) | 复用机电纪元板材与马达、线圈与电路板，组装分体武器与法杖、特色补给与龙血瓶及各大首领重战媒介 |
+
+普通装备消耗 `4` 个黏土球压出无限耐久模具；不死图腾、附魔金苹果与重锤核心，或是玻璃剑与矿石磁铁、生命碎片与美杜莎头颅等强力一次性神器则消耗 `16` 个黏土球压出限次易碎模具（`fragile_*_mold`，不可修补或附魔耐久，用尽即碎）。针对首领重战，组装机与熔铸机无需模具即可用对应区域战利品合成暮色森林 `8` 大首领重战印记、天境 `3` 大地牢首领重战印记与胜利奖章，以及灾变的寻路之眼和祭坛供品。
+
+### 武器淬火、魔力炸弹与附魔升级
+
+终局阶段围绕高阶电网与不稳定魔力流体提供三台强化装备与战术输出的机器。
+
+- **淬火机（`avera:mana_quencher`，EV `2048 EU/pkt`）**：消耗双魔力流体与高额电能，按 `0 → 1 → 2 → 3` 逐级为近战武器淬炼两项可共存的专属附魔。**附术（`avera:arcane_strike`）** 在近战命中（含横扫）时附加相当于原伤害 `20% / 50% / 100%` 的独立法术伤害，可穿透护甲并内置重入守卫与无敌帧保护；**衰变（`avera:decay`）** 命中时施加 `4` 秒凋零 `I / II / IV`。两项附魔仅能通过淬火机获得，并与锋利、亡灵杀手等常规伤害附魔兼容。
+- **魔力炸药机（`avera:mana_bomb_maker`，LV `32 EU/pkt`）**：每消耗 `10 mB` 不稳定魔力流体与 `200 EU` 即可凝结一颗 **不稳定魔力炸弹（`avera:unstable_mana_bomb`）**。投掷落地即爆，在 `4` 格半径内造成穿透护甲的法术伤害，由中心 `30` 点衰减至边缘 `6` 点，**绝不破坏任何方块、不引燃地形**，且豁免已驯服宠物（可误伤投掷者本人）。
+- **魔力升级台（`avera:mana_enchantment_upgrader`，HV `512 EU/pkt`）**：支持管道通入、手持桶或单元右键直倒、界面槽位三种方式注入不稳定魔力流体。放入已附魔的装备或附魔书后，可在右侧滚动列表中任选词条，消耗不稳定魔力流体、青金石粉与电能逐级突破原版等级上限（默认允许超出原版上限 `+3` 级，全局硬上限 `10` 级；固定屏蔽附术、衰变及精准采集、经验修补等单级无数值增益附魔）。
+
+## 从源码构建
+
+仓库采用「根目录 NeoForge 三端 + 独立 `forge-1.19.2/` 子工程」结构，共用 `src/common` 纯 Java 17 领域逻辑与 `assets-gen/` 多版本资源生成器。
+
+### 准备编译环境与前置依赖
+
+- **JDK**：Forge 1.19.2 使用 **JDK 17**，公共核心测试与 NeoForge 1.21.1 使用 **JDK 21**，NeoForge 26.1.2 与 26.2 使用 **JDK 25**。
+- **Python 3（含 Pillow）**：运行多版本数据包生成、美术与百科对称性校验，以及生产 JAR 字节码审计。
+- **机电纪元编译依赖**：将 [Machinera v2.2.0](https://github.com/spectrum527/Machinera/releases/tag/v2.2.0) 的四个平台 JAR 放入仓库外层的只读目录 `../.mhera-libs/`（也可通过 `-Pmhera_libs_dir=<路径>` 或环境变量 `AVERA_MHERA_LIBS_DIR` 指定，未找到时会自动回退查找 `../Ecolera/.mhera-libs` 与 `../Transitera/.mhera-deps`）。
+
+```text
+../.mhera-libs/
+├── mhera-forge-1.19.2-2.2.0.jar
+├── mhera-neoforge-1.21.1-2.2.0.jar
+├── mhera-neoforge-26.1.2-2.2.0.jar
+└── mhera-neoforge-26.2-2.2.0.jar
+```
+
+### 构建与校验命令
+
+在仓库根目录执行以下命令（Windows 环境请将 `./gradlew` 替换为 `gradlew.bat`）。
 
 ```bash
-# 美术、GUI 坐标、双语、Wikiera 对称性与四端 Datagen 静态校验
+# 校验纹理像素掩码、GUI 坐标、中英语言表、Wikiera 词条对称性与四端 Datagen 输出
 python3 assets-gen/verify_assets.py
 
-# 代码格式化、零平台导入门禁、资产登记校验、纯 Java 单元测试与 NeoForge 三端打包
+# 代码格式化、common 零平台导入门禁、资产登记检查、JUnit 5 单测与 NeoForge 三端构建
 ./gradlew spotlessApply check build
 
-# Forge 1.19.2 构建与 SRG 重混淆
-cd forge-1.19.2 && ./gradlew build reobfJar
+# 构建 Forge 1.19.2 并执行 SRG 重混淆打包（需 JDK 17）
+./gradlew -p forge-1.19.2 build reobfJar
 
-# 仓内洁净与四端生产 JAR 字节码/资源/版本边界审计
+# 审计工作区洁净度与四端发行 JAR 的字节码隔离、版本目录边界及元数据契约
 python3 tools/ci/audit_jars.py
 ```
 
-## 授权
+构建完成后，四端生产 JAR 输出在各自模块的 `build/libs/` 目录下。
 
-- 源代码：`LGPL-3.0-only`（见 [LICENSE](LICENSE) 与 [COPYING](COPYING)）
-- 原创及基于机电纪元模板改绘的游戏美术：`CC BY-SA 4.0`（见 [LICENSE-ASSETS](LICENSE-ASSETS) 与 [assets/SOURCES.md](assets/SOURCES.md)）
-- 项目声明与署名：见 [NOTICE.md](NOTICE.md)
+- Forge 1.19.2：`forge-1.19.2/forge/1.19.2/build/libs/avera-forge-1.19.2-2.2.0.jar`
+- NeoForge 1.21.1：`src/neoforge/1.21.1/build/libs/avera-neoforge-1.21.1-2.2.0.jar`
+- NeoForge 26.1.2：`src/neoforge/26.1.2/build/libs/avera-neoforge-26.1.2-2.2.0.jar`
+- NeoForge 26.2：`src/neoforge/26.2/build/libs/avera-neoforge-26.2-2.2.0.jar`
+
+## 开源协议与声明
+
+本项目由社区独立开发维护，与各可选联动冒险模组权利方无商业或官方隶属关系，仓库不含任何第三方反编译代码、二进制包或外部闭源素材。
+
+- **源代码**：采用 `LGPL-3.0-only` 授权（见 [LICENSE](LICENSE) 与 [COPYING](COPYING)）。
+- **游戏美术资源**：原创纹理与界面素材，以及基于机电纪元 `CC BY-SA 4.0` 模板重绘的素材，均采用 `CC BY-SA 4.0` 授权（见 [LICENSE-ASSETS](LICENSE-ASSETS) 与 [assets/SOURCES.md](assets/SOURCES.md)）。
+- **署名与项目声明**：详见 [NOTICE.md](NOTICE.md)。

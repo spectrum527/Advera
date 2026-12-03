@@ -1,64 +1,138 @@
 <h1><img src="assets/brand/icon.png" width="56" height="56" align="absmiddle" alt=""> Advera (冒险纪元)</h1>
 
-[简体中文](README.md) | **English**
+[简体中文](README.md) · **English**
 
 ![Advera (冒险纪元) project cover](assets/brand/cover.png)
 
-An adventure and combat industrial expansion for the **Era Tech Mod Ecosystem** (Mod ID: `avera`, sole required mod dependency: **Machinera (`mhera`) v2.2.0+**).
+Advera (`avera`) is an exploration and combat industrial addon for [Machinera](https://github.com/spectrum527/Machinera) in the Era tech mod ecosystem. It turns monster drops and hostile mobs into mana fluids that run resonant EU generators, hot-spring healing pools, mold-based gear replication, boss rematch seals, automated mob execution, melee weapon quenching, block-safe mana bombs, and overcapped enchantments.
 
-Centered around **Inorganic Mana Fluid (`avera:inorganic_mana`)**, **Organic Mana Fluid (`avera:organic_mana`)**, and two **Machinera** Chemical Reaction Pool derivatives—**Unstable Mana Fluid (`avera:unstable_mana`)** and **Healing Hot Spring Water (`avera:healing_hot_spring`)**—Advera integrates vanilla monster drops and four optional adventure mods (**The Twilight Forest**, **The Aether**, **L_Ender's Cataclysm**, and **Ice and Fire**) into the Machinera industrial progression. All adventure mod integrations are strictly optional and data-driven; Advera runs cleanly with vanilla mobs and Machinera alone.
+Machinera (`mhera` v2.2.0 or newer) is the only required dependency. Support for The Twilight Forest, The Aether, L_Ender's Cataclysm, and Ice and Fire runs on conditional datapacks and runtime registry pruning. Without any adventure mods installed, Advera starts cleanly with plain Vanilla mobs and Machinera and keeps every machine and progression loop playable.
 
-## Key Features
+## Download and install
 
-1. **Mana Fluids, Chemical Synthesis & Dual-Fluid Resonance Power**
-   - Four non-infinite fluids with 64-stackable named Machinera Universal Fluid Cells and buckets: Inorganic Mana, Organic Mana, Unstable Mana, and Healing Hot Spring Water (heals players and friendly/tamed entities only, cleansing Poison and Wither).
-   - **Solar Mana Converter (`avera:solar_mana_converter`)** and **Thermal Mana Converter (`avera:thermal_mana_converter`)**: convert vanilla and adventure-mod monster drops into mana fluids; the Thermal variant draws Machinera HU heat for rapid processing and tiered yield bonuses up to 2.0× at Tier 5.
-   - **Mana Fluid Generator (`avera:mana_fluid_generator`)**: HV generator supporting Inorganic Burst (`160 EU/t`), Organic Endurance (`100 EU/t`), and Dual-Fluid Resonance (`360 EU/t`, +38.5% output and energy density).
-   - Registers Unstable Mana and Healing Hot Spring Water recipes via Machinera's public `ChemicalReactionRecipes.registerAddon` API and injects monster-material processing chains into Machinera's Extractor, Macerator, Compressor, and Thermal Centrifuge.
-2. **Mold Pressing, Mana Fabrication & Boss Re-Fight Progression**
-   - **Mold Press (`avera:mold_press`)**: imprints clean templates using clay balls **without consuming the original item**, stripping all enchantments, durability damage, and custom NBT/Data Components. Rare artifacts imprint limited-use fragile molds (`fragile_*_mold`).
-   - **Mana Caster (`avera:mana_caster`)** and **Mana Assembler (`avera:mana_assembler`)**: reuse 100% Machinera industrial components for artifact replication, moldless Divine Crystal Wafer (`avera:divine_crystal_wafer`) casting, industrial Dragonsteel & Dragon Blood automation, and boss re-fight summoning seals for The Twilight Forest (8 bosses) and The Aether (3 dungeon bosses).
-3. **High-Voltage Executioner (`avera:high_voltage_executioner`)**
-   - HV `3×3×2` mob harvester that exempts players, tamed/owned entities, and blacklisted peaceful mobs while respecting boss shields and damage caps.
-   - Toggleable **Loot Drop Mode** (`0–3` power-scaled Looting slider) and **Fluid Harvest Mode** (nonlinear fluid yield calculated once at kill time from `maxHealth`).
-4. **Mana Quencher & Exclusive Weapon Enchantments**
-   - EV **Mana Quencher (`avera:mana_quencher`)** progressively quenches melee weapons (`0 → 1 → 2 → 3`) with coexisting exclusive enchantments **Arcane Strike (`avera:arcane_strike`, +20%/+50%/+100% independent magic damage)** and **Decay (`avera:decay`, 4 s Wither I/II/IV)**.
-5. **Unstable Mana Line: Mana Bomb Maker & Mana Enchantment Upgrader**
-   - **Mana Bomb Maker (`avera:mana_bomb_maker`)**: produces non-terrain-griefing, pet-safe magic-damage **Unstable Mana Bombs (`avera:unstable_mana_bomb`)**.
-   - **Mana Enchantment Upgrader (`avera:mana_enchantment_upgrader`)**: consumes Unstable Mana, Lapis Dust, and EU via an interactive enchantment list to push standard multi-level enchantments past vanilla caps (permanently excluding Arcane Strike, Decay, and single-level enchantments).
-6. **Ecosystem & Tool Compatibility**
-   - Ships built-in bilingual **Wikiera** documentation (`assets/avera/era_wiki/`) and an `EraRecipeProvider` Java SPI.
-   - Isolated optional `compat/` support for JEI, EMI, Jade, WTHIT, The One Probe, and Curios.
+Install [Machinera](https://github.com/spectrum527/Machinera) (`mhera` v2.2.0+) for your Minecraft version first, then put the matching `avera` JAR into your instance's `mods/` folder. Multiplayer requires the mod on both the client and the dedicated server.
 
-## Supported Platforms & Building
+[v2.2.0 release](https://github.com/spectrum527/Advera/releases/tag/v2.2.0) · [Design specification](spec/DESIGN.md) · [Registry and API contracts](spec/CONTRACTS.md)
 
-> Place the four external **Machinera (`mhera`) `2.2.0`** JARs in the read-only sibling directory `../.mhera-libs/` (or override via `-Pmhera_libs_dir=<path>` / `AVERA_MHERA_LIBS_DIR`; falls back cleanly to `../Ecolera/.mhera-libs` and `../Transitera/.mhera-deps`).
-
-| Minecraft | Loader | Java | Build Command |
+| Minecraft | Loader | Java | Release file |
 | --- | --- | ---: | --- |
-| 1.21.1 | NeoForge 21.1.265 | 21 | `./gradlew :neoforge:1.21.1:jar` |
-| 26.1.2 | NeoForge 26.1.2.128 | 25 | `./gradlew :neoforge:26.1.2:jar` |
-| 26.2 | NeoForge 26.2.0.95 | 25 | `./gradlew :neoforge:26.2:jar` |
-| 1.19.2 | Forge 43.5.0 | 17 | `cd forge-1.19.2 && ./gradlew build reobfJar` |
+| 1.19.2 | Forge 43.5.0 | 17 | `avera-forge-1.19.2-2.2.0.jar` |
+| 1.21.1 | NeoForge 21.1.265 | 21 | `avera-neoforge-1.21.1-2.2.0.jar` |
+| 26.1.2 | NeoForge 26.1.2.128 | 25 | `avera-neoforge-26.1.2-2.2.0.jar` |
+| 26.2 | NeoForge 26.2.0.95 | 25 | `avera-neoforge-26.2-2.2.0.jar` |
 
-Verification commands:
+Every companion mod is optional. Uninstalled mods, version-specific items, and unfinished WIP items are skipped silently at runtime.
+
+| Optional mod | Namespace | Integration scope and version notes |
+| --- | --- | --- |
+| The Twilight Forest | `twilightforest` | All four targets; drop conversion, armor/weapon/scepter replication, fragile artifact molds, and 8 boss rematch seals |
+| The Aether | `aether` | 1.19.2 and 1.21.1 (silently skipped on 26.x); gear and accessory replication, Victory Medal casting, and 3 dungeon boss rematch seals |
+| L_Ender's Cataclysm | `cataclysm` | 1.19.2 and 1.21.1 (with per-item guards for 1.20+ additions); boss weapon/gauntlet replication, locator eyes, and altar offerings |
+| Ice and Fire (Official / CE) | `iceandfire` | 1.19.2 official release and 1.21.1 community port; forge-free Dragonsteel smelting, Dragon Blood bottling from scales, and dragon gear |
+| [Wikiera](https://github.com/spectrum527/Wikiera) | `wikiera` | Built-in bilingual handbook (`assets/avera/era_wiki/`) and live `EraRecipeProvider` recipe/usage lookup |
+| Recipe, HUD, and slot mods | `compat/` | Isolated optional support for JEI, EMI, Jade, WTHIT, The One Probe, and Curios |
+
+## Gameplay and machines
+
+### Mana fluids and chemical synthesis
+
+Advera adds four fluids. None of them can form `2×2` infinite sources, and each has a bucket plus a `64`-stackable Machinera Universal Fluid Cell.
+
+| Fluid | ID | Source | Properties and uses |
+| --- | --- | --- | --- |
+| Inorganic Mana Fluid | `avera:inorganic_mana` | Mana converters or High-Voltage Executioner on inorganic/hybrid mobs | Base inorganic mana for power generation, casting, assembly, weapon quenching, and chemical synthesis |
+| Organic Mana Fluid | `avera:organic_mana` | Mana converters or High-Voltage Executioner on organic/hybrid mobs | Base organic mana for power generation, casting, assembly, weapon quenching, and chemical synthesis |
+| Unstable Mana Fluid | `avera:unstable_mana` | Machinera Chemical Reaction Pool (`500 mB` inorganic + `500 mB` organic + `500 mB` lava into `1,000 mB`) | Deals `2.0` mana burn damage every `20` ticks on world contact; cannot fuel generators; feeds the Mana Bomb Maker and Mana Enchantment Upgrader |
+| Healing Hot Spring Water | `avera:healing_hot_spring` | Machinera Chemical Reaction Pool (`1,000 mB` hot water + `2` sulfur dust + `1` Divine Crystal Dust into `1,000 mB`) | Heals players and friendly or tamed mobs (`2.0 HP` every `20` ticks plus Regeneration II, and clears Poison and Wither); never heals hostile mobs |
+
+Early on, the Solar Mana Converter (`avera:solar_mana_converter`) converts mob drops such as rotten flesh, bones, and blaze rods under daylight with no EU input at `1.0×` base yield. Once you build Machinera heat generators, the Thermal Mana Converter (`avera:thermal_mana_converter`) pulls up to `100 HU/t` from adjacent heat sources (`1,200 HU` per operation, as fast as `12` ticks) and multiplies fluid output by material tier from `1.0×` (T1) up to `2.0×` (T5). Both converters pause when an output tank lacks room for the full batch, so items and fluids are never lost.
+
+Unstable Mana and Healing Hot Spring Water register directly into Machinera's Chemical Reaction Pool through the public `ChemicalReactionRecipes.registerAddon` API. To make Divine Crystal Dust (`avera:divine_crystal_dust`) for hot spring water, cast a Divine Crystal Wafer (`avera:divine_crystal_wafer`) in the Mana Caster without a mold and crush it in a Machinera Macerator. Advera also adds monster-drop recipes to Machinera's Extractor, Macerator, Compressor, and Thermal Centrifuge so mob-farm byproducts can be processed into rubber, carbon fibre, sulfur dust, silicon dioxide dust, and iridium shards.
+
+### Dual-fluid power and mob harvesting
+
+The Mana Fluid Generator (`avera:mana_fluid_generator`) is an HV (`512 EU/pkt`) generator with a `500,000 EU` buffer, two `16,000 mB` fluid tanks, and an item charging slot. Its operating mode changes automatically based on tank contents.
+
+| Mode | Condition | Consumption | Output | Energy density |
+| --- | --- | --- | ---: | ---: |
+| Inorganic Burst | Inorganic Mana only | `2 mB/t` inorganic | `160 EU/t` | `80 EU/mB` |
+| Organic Endurance | Organic Mana only | `1 mB/t` organic | `100 EU/t` | `100 EU/mB` |
+| Dual Resonance | Both fluids present | `2 mB/t` inorganic + `1 mB/t` organic | `360 EU/t` | `120 EU/mB` |
+
+Running both fluids together raises power output and energy per millibucket by `38.5%` compared with burning each fluid on its own.
+
+The High-Voltage Executioner (`avera:high_voltage_executioner`) is an HV harvester that shocks hostile mobs inside the `3×3×2` space directly above it (up to `8` targets every `10` ticks at `8.0` base damage). It spares players, tamed or owned pets, armor stands, and blacklisted peaceful mobs, and applies standard entity damage so native boss shields, Slider pickaxe rules, and Cataclysm damage caps stay intact. A button in the GUI switches between two harvest modes:
+
+- Loot Mode has a `0` to `3` Looting slider costing `64 / 128 / 256 / 512 EU` per target per strike and collects drops into `9` internal output slots.
+- Fluid Mode charges a flat `64 EU` per target per strike, suppresses item and XP drops, and pays out mana fluid once on kill from a nonlinear curve based on `maxHealth` (`216 mB` at `20 HP`, capped at `2,500 mB`).
+
+### Mold pressing, fabrication, and boss rematches
+
+Once you obtain a piece of adventure gear through exploration, the Mold Press, Mana Caster, and Mana Assembler let you replicate clean copies from Machinera industrial parts and craft boss rematch items.
+
+| Machine | ID | Tier | Role |
+| --- | --- | --- | --- |
+| Mold Press | `avera:mold_press` | LV (`32 EU/pkt`) | Presses clay balls against a reference item without consuming it, and strips enchantments, damage, custom names, and NBT / Data Components |
+| Mana Caster | `avera:mana_caster` | MV (`128 EU/pkt`) | Casts armor, shields, greatswords, hammers, and baubles from molds, plus moldless Divine Crystal Wafers and Dragonsteel ingots |
+| Mana Assembler | `avera:mana_assembler` | MV (`128 EU/pkt`) | Combines Machinera plates, motors, coils, and circuits into multi-part weapons, scepters, consumables, Dragon Blood bottles, and boss rematch items |
+
+Standard gear takes `4` clay balls to imprint a reusable mold. Rare single-use artifacts (Totem of Undying, Enchanted Golden Apple, Heavy Core, Glass Sword, Ore Magnet, Life Shard, Gorgon Head, and similar items) take `16` clay balls to imprint a limited-use fragile mold (`fragile_*_mold`) that cannot be repaired or enchanted with Unbreaking. For boss rematches and progression bottlenecks, the Mana Caster and Mana Assembler also craft moldless rematch seals (`8` for The Twilight Forest and `3` for The Aether, crafted from trophies or drops from that stage), Aether Victory Medals, Cataclysm locator eyes and altar offerings, and Ice and Fire Dragonsteel ingots without needing a live captive dragon.
+
+### Weapon quenching, mana bombs, and enchantment upgrades
+
+The Mana Quencher (`avera:mana_quencher`, EV `2048 EU/pkt`) upgrades melee weapons one level at a time (from `0` to `1`, `2`, and `3`) with two exclusive enchantments that coexist on the same weapon and stack with Sharpness or Smite. Arcane Strike (`avera:arcane_strike`) adds `20% / 50% / 100%` armor-bypassing magic damage on melee attacks, including sweep hits, with guards against recursion and invulnerability-frame loss. Decay (`avera:decay`) applies `4` seconds of Wither `I / II / IV`. Neither enchantment appears in enchanting tables, loot chests, or villager trades.
+
+For ranged area damage, the Mana Bomb Maker (`avera:mana_bomb_maker`, LV `32 EU/pkt`) condenses `10 mB` of Unstable Mana and `200 EU` into an Unstable Mana Bomb (`avera:unstable_mana_bomb`). Thrown bombs detonate on impact across a `4`-block radius, dealing `30` magic damage at the center down to `6` at the edge. Explosions leave blocks and tamed pets untouched and do not start fires, though the thrower can still take self-damage up close.
+
+In the Mana Enchantment Upgrader (`avera:mana_enchantment_upgrader`, HV `512 EU/pkt`), you can feed Unstable Mana through fluid pipes, right-clicked buckets or cells, or the GUI fluid slot. Insert an enchanted item or enchanted book, choose an enchantment from the scrollable list, and spend Unstable Mana, Lapis Dust, and EU to push multi-level enchantments past vanilla limits (`+3` levels above the vanilla cap by default, up to a global cap of `10`). Arcane Strike, Decay, and single-level enchantments such as Mending or Silk Touch are excluded.
+
+## Build from source
+
+The repository uses a root Gradle build for `:common`, `:test`, and the three NeoForge targets alongside a standalone `forge-1.19.2/` build for Legacy Forge. All four targets share pure Java 17 domain logic in `src/common` and the Python asset and datagen scripts in `assets-gen/`.
+
+### Requirements and Machinera JARs
+
+- JDK 17 for Forge 1.19.2, JDK 21 for `:common` unit tests and NeoForge 1.21.1, and JDK 25 for NeoForge 26.1.2 and 26.2.
+- Python 3 with Pillow for multi-version datagen, texture and GUI verification, and JAR bytecode audits.
+- External [Machinera v2.2.0](https://github.com/spectrum527/Machinera/releases/tag/v2.2.0) JARs placed in the read-only sibling folder `../.mhera-libs/` (you can also set `-Pmhera_libs_dir=<path>` or `AVERA_MHERA_LIBS_DIR`, and the build falls back to `../Ecolera/.mhera-libs` and `../Transitera/.mhera-deps` if needed).
+
+```text
+../.mhera-libs/
+├── mhera-forge-1.19.2-2.2.0.jar
+├── mhera-neoforge-1.21.1-2.2.0.jar
+├── mhera-neoforge-26.1.2-2.2.0.jar
+└── mhera-neoforge-26.2-2.2.0.jar
+```
+
+### Build and verification commands
+
+Run these commands from the repository root (on Windows, replace `./gradlew` with `gradlew.bat`):
 
 ```bash
-# Static validation for textures, GUI coordinates, localization, Wikiera symmetry, and 4-target datagen
+# Validate pixel masks, GUI coordinates, localization keys, Wikiera symmetry, and 4-target datagen
 python3 assets-gen/verify_assets.py
 
-# Formatting, common-module import guard, asset isolation check, unit tests, and NeoForge builds
+# Format Java sources, check zero-platform imports and asset registration, run unit tests, and build NeoForge JARs
 ./gradlew spotlessApply check build
 
-# Forge 1.19.2 build and SRG reobfuscation
-cd forge-1.19.2 && ./gradlew build reobfJar
+# Build Forge 1.19.2 and produce the SRG reobfuscated JAR (requires JDK 17)
+./gradlew -p forge-1.19.2 build reobfJar
 
-# Cleanroom and 4-JAR bytecode/resource/version-boundary audit
+# Audit workspace cleanliness and verify bytecode isolation, version boundaries, and metadata across all 4 JARs
 python3 tools/ci/audit_jars.py
 ```
 
-## License
+The build writes the four release JARs to:
 
-- Source code: `LGPL-3.0-only` (see [LICENSE](LICENSE) and [COPYING](COPYING))
-- Original and Machinera-template-derived game artwork: `CC BY-SA 4.0` (see [LICENSE-ASSETS](LICENSE-ASSETS) and [assets/SOURCES.md](assets/SOURCES.md))
-- Attribution and project notice: see [NOTICE.md](NOTICE.md)
+- `forge-1.19.2/forge/1.19.2/build/libs/avera-forge-1.19.2-2.2.0.jar`
+- `src/neoforge/1.21.1/build/libs/avera-neoforge-1.21.1-2.2.0.jar`
+- `src/neoforge/26.1.2/build/libs/avera-neoforge-26.1.2-2.2.0.jar`
+- `src/neoforge/26.2/build/libs/avera-neoforge-26.2-2.2.0.jar`
+
+## License and notice
+
+Advera is an independent open-source community project with no commercial or official affiliation with the rights holders of any optional adventure mods. This repository contains no decompiled third-party code, bundled binaries, or proprietary assets.
+
+- Source code: `LGPL-3.0-only` ([LICENSE](LICENSE) · [COPYING](COPYING))
+- Game artwork (original textures and Machinera `CC BY-SA 4.0` template derivatives): `CC BY-SA 4.0` ([LICENSE-ASSETS](LICENSE-ASSETS) · [assets/SOURCES.md](assets/SOURCES.md))
+- Attribution and project notice: [NOTICE.md](NOTICE.md)
