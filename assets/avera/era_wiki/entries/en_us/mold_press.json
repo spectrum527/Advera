@@ -1,0 +1,144 @@
+{
+  "id": "mold_press",
+  "category": "fabrication_machines",
+  "order": 10,
+  "title": "Mold Press",
+  "summary": "LV imprinting machine that consumes clay balls to record a clean item blueprint onto a mold without consuming the template item.",
+  "icon": "avera:mold_press",
+  "tags": [
+    "mold press",
+    "imprinting",
+    "casting mold",
+    "assembly mold",
+    "fragile mold"
+  ],
+  "item_bindings": [
+    "avera:mold_press"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Overview and specifications",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The §<item;avera:mold_press> is an LV-tier (Tier 1, 32 EU/pkt) imprinting machine. Given Clay Balls and a supported template item, it produces a blueprint mold while leaving the original template item untouched in its slot."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Parameter",
+            "Specification"
+          ],
+          "rows": [
+            [
+              "Voltage tier and buffer",
+              "LV (Tier 1, 32 EU/pkt), 16,000 EU internal buffer"
+            ],
+            [
+              "Energy and duration",
+              "16 EU/t for 200 ticks (3,200 EU per mold)"
+            ],
+            [
+              "Inventory slots",
+              "1 clay slot + 1 template slot + 1 output slot + 4 upgrade slots"
+            ],
+            [
+              "Supported upgrades",
+              "§<item;mhera:overclocker_upgrade>, §<item;mhera:transformer_upgrade>, §<item;mhera:energy_storage_upgrade>, §<item;mhera:ejector_upgrade>, §<item;mhera:pulling_upgrade>, §<item;mhera:redstone_inverter_upgrade>"
+            ]
+          ]
+        },
+        {
+          "type": "recipe",
+          "item": "avera:mold_press",
+          "title": "Crafting recipe"
+        }
+      ]
+    },
+    {
+      "id": "imprinting_rules",
+      "title": "Data sanitization and mold types",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Imprinting strips all enchantments, durability damage, custom names, and custom NBT or Data Components from the template item, storing only its clean registry ID (`avera:mold_blueprint`). Items like Dragon Horns and Summoning Crystals therefore replicate as empty, unbound items."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Produced mold",
+            "Clay cost",
+            "Durability",
+            "Target machine and scope"
+          ],
+          "rows": [
+            [
+              "§<link;avera:casting_mold#overview;Casting Mold>",
+              "4 Clay Balls",
+              "Unlimited uses",
+              "§<link;avera:mana_caster#overview;Mana Caster> standard armor, shields, heavy blades, and baubles"
+            ],
+            [
+              "§<link;avera:assembly_mold#overview;Assembly Mold>",
+              "4 Clay Balls",
+              "Unlimited uses",
+              "§<link;avera:mana_assembler#overview;Mana Assembler> multi-part weapons, bows, scepters, and firearms"
+            ],
+            [
+              "§<link;avera:fragile_casting_mold#overview;Fragile Casting Mold>",
+              "16 Clay Balls",
+              "2 to 5 uses",
+              "Totem of Undying, Enchanted Golden Apple, Heavy Core, Life Shard, Hydra Heart"
+            ],
+            [
+              "§<link;avera:fragile_assembly_mold#overview;Fragile Assembly Mold>",
+              "16 Clay Balls",
+              "3 to 6 uses",
+              "Glass Sword, Ore Magnet, Peacock Feather Fan, Crumble Horn, Moonworm Queen, Gorgon Head"
+            ]
+          ]
+        },
+        {
+          "type": "machine_recipe",
+          "machine": "avera:mold_press",
+          "machine_name": "Mold Press example: Diamond Chestplate blueprint",
+          "inputs": [
+            {
+              "item": "minecraft:clay_ball",
+              "count": 4
+            },
+            {
+              "item": "minecraft:diamond_chestplate",
+              "count": 1
+            }
+          ],
+          "outputs": [
+            {
+              "item": "avera:casting_mold",
+              "count": 1
+            }
+          ],
+          "energy_per_tick": 16,
+          "duration_ticks": 200,
+          "fluid_input": "",
+          "fluid_output": "",
+          "progress_style": "compress"
+        }
+      ]
+    },
+    {
+      "id": "automation",
+      "title": "Automation and blacklist rules",
+      "blocks": [
+        {
+          "type": "bullets",
+          "items": [
+            "Hoppers, pipes, and Pulling or Ejector Upgrades interact only with the clay input slot and the mold output slot, leaving the template item in place.",
+            "Items in `#avera:mold_blacklist` and disabled config entries such as Ice and Fire dragon eggs (`enableDragonEggReplication=false` by default) cannot be imprinted."
+          ]
+        }
+      ]
+    }
+  ]
+}

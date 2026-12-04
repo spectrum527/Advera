@@ -1,0 +1,94 @@
+{
+  "id": "organic_mana",
+  "category": "fluids",
+  "order": 20,
+  "title": "有机魔力流体",
+  "summary": "翡翠青绿色基础魔力源液，由野兽、植物与巨龙类材料转化产出，具有更高的单桶发电量并广泛用于生物装备与重战印记合成。",
+  "icon": "avera:organic_mana_cell",
+  "tags": [
+    "有机魔力流体",
+    "有机魔力流体单元",
+    "有机魔力流体桶",
+    "魔力源液"
+  ],
+  "item_bindings": [
+    "avera:organic_mana",
+    "avera:organic_mana_cell",
+    "avera:organic_mana_bucket"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "流体属性与容器形态",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "有机魔力流体（`avera:organic_mana`）是冒险纪元的另一种基础魔力源液，外观呈翡翠青绿色，放置于世界中提供 7 级光照，同样禁止形成 2×2 无限水源。"
+        },
+        {
+          "type": "item_showcase",
+          "title": "有机魔力流体容器",
+          "items": [
+            {
+              "item": "avera:organic_mana_cell",
+              "label": "流体单元（64 堆叠）"
+            },
+            {
+              "item": "avera:organic_mana_bucket",
+              "label": "流体桶（1 堆叠）"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "headers": [
+            "属性项",
+            "参数值"
+          ],
+          "rows": [
+            [
+              "流体 ID / 通用标签",
+              "`avera:organic_mana` / `#c:organic_mana`（Forge 1.19.2 为 `#forge:organic_mana`）"
+            ],
+            [
+              "密度 / 粘度 / 温度",
+              "1,100 kg/m³ / 1,800 / 310 K"
+            ],
+            [
+              "方块亮度 / 无限水源",
+              "光照等级 7 / 禁止 2×2 无限水"
+            ],
+            [
+              "对应单元与桶",
+              "§<item;avera:organic_mana_cell>（1,000 mB，堆叠 64）、§<item;avera:organic_mana_bucket>（1,000 mB，堆叠 1）"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sources_and_uses",
+      "title": "获取途径与工业用途",
+      "blocks": [
+        {
+          "type": "bullets",
+          "items": [
+            "材料转化：在§<link;avera:solar_mana_converter#overview;太阳能怪物材料转化机>或§<link;avera:thermal_mana_converter#overview;热能怪物材料转化机>中投入腐肉、蜘蛛眼、黏液球、恶魂之泪、鳞甲，或娜迦鳞片、炽热血液、龙鳞、龙血与龙心等有机战利品。",
+            "处决收割：通过§<link;avera:high_voltage_executioner#overview;高压处决台>的流体模式击杀 `#avera:organic_mobs`（如苦力怕、蜘蛛、史莱姆、猪灵、九头蛇）或 `#avera:hybrid_mobs`。",
+            "主要用途：在§<link;avera:mana_fluid_generator#overview;魔力流体发电机>内以 1 mB/t 平稳输出 100 EU/t（单桶 100,000 EU），或与无机魔力配对输出 360 EU/t；供给§<link;avera:mana_caster#overview;熔铸机>、§<link;avera:mana_assembler#overview;组装机>、§<link;avera:mana_quencher#overview;淬火机>及§<link;mhera:chemical_reaction_pool#overview;化学反应池>。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "containers",
+      "title": "通用流体单元自动重命名",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "机电纪元§<item;mhera:fluid_cell> 灌满 1,000 mB 有机魔力流体后自动转为可 64 堆叠的§<item;avera:organic_mana_cell>，排空后恢复为空的§<item;mhera:fluid_cell>。"
+        }
+      ]
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 package com.advera.avera.fluid;
 
+import com.advera.avera.combat.AveraCombatEvents;
 import com.advera.avera.common.AveraConstants;
 import com.advera.avera.common.AveraConstants.FluidProperties;
 import com.advera.avera.platform.AveraClientPlatform;
@@ -274,10 +275,15 @@ public final class AveraFluids {
         @Override
         protected void onEntityInsideFluid(
                 BlockState state, Level level, BlockPos pos, Entity entity) {
-            if (effectKind == FluidEffectKind.NONE || !(entity instanceof LivingEntity living)) {
+            if (effectKind == FluidEffectKind.NONE) {
                 return;
             }
-            if (!living.isAlive()) {
+            if (effectKind == FluidEffectKind.HEALING_SPRING
+                    && !level.isClientSide()
+                    && entity.isOnFire()) {
+                entity.extinguishFire();
+            }
+            if (!(entity instanceof LivingEntity living) || !living.isAlive()) {
                 return;
             }
             if (effectKind == FluidEffectKind.UNSTABLE_BURN) {
@@ -290,8 +296,14 @@ public final class AveraFluids {
                                     AveraConstants.DAMAGE_UNSTABLE_MANA_BURN_ID,
                                     null,
                                     null);
-                    AveraPlatform.hurtEntity(
-                            living, server, source, AveraConstants.UNSTABLE_MANA_BURN_DAMAGE);
+                    AveraCombatEvents.runWithoutKnockback(
+                            living,
+                            () ->
+                                    AveraPlatform.hurtEntity(
+                                            living,
+                                            server,
+                                            source,
+                                            AveraConstants.UNSTABLE_MANA_BURN_DAMAGE));
                 }
             } else if (effectKind == FluidEffectKind.HEALING_SPRING) {
                 // STRICT: NEVER heal hostile mobs! Only players and friendly/tamed entities.

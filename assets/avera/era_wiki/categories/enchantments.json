@@ -1,0 +1,10 @@
+{
+  "id": "enchantments",
+  "parent": "",
+  "order": 70,
+  "icon": "minecraft:diamond_sword",
+  "title": {
+    "zh_cn": "淬火专属附魔",
+    "en_us": "Quenching enchantments"
+  }
+}

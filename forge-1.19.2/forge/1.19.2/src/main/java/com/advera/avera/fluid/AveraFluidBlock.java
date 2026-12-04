@@ -1,5 +1,6 @@
 package com.advera.avera.fluid;
 
+import com.advera.avera.combat.AveraCombatEvents;
 import com.advera.avera.combat.AveraDamageSources;
 import com.advera.avera.common.AveraConstants;
 import java.util.function.Supplier;
@@ -43,17 +44,23 @@ public final class AveraFluidBlock extends LiquidBlock {
     @Override
     public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
         super.entityInside(state, level, pos, entity);
-        if (contactKind == ContactKind.NONE || !(entity instanceof LivingEntity living)) {
+        if (contactKind == ContactKind.NONE || level.isClientSide) {
             return;
         }
-        if (level.isClientSide) {
+        if (contactKind == ContactKind.HEALING_HOT_SPRING && entity.isOnFire()) {
+            entity.clearFire();
+        }
+        if (!(entity instanceof LivingEntity living)) {
             return;
         }
         if (contactKind == ContactKind.UNSTABLE_MANA) {
             if (living.tickCount % AveraConstants.UNSTABLE_MANA_BURN_INTERVAL_TICKS == 0) {
-                living.hurt(
-                        AveraDamageSources.unstableManaBurn(),
-                        AveraConstants.UNSTABLE_MANA_BURN_DAMAGE);
+                AveraCombatEvents.runWithoutKnockback(
+                        living,
+                        () ->
+                                living.hurt(
+                                        AveraDamageSources.unstableManaBurn(),
+                                        AveraConstants.UNSTABLE_MANA_BURN_DAMAGE));
             }
         } else if (contactKind == ContactKind.HEALING_HOT_SPRING) {
             // NEVER heal hostile mobs (Enemy covers Monster, Slime, Phantom, Ghast, Shulker,

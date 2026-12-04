@@ -1,0 +1,124 @@
+{
+  "id": "unstable_mana",
+  "category": "fluids",
+  "order": 30,
+  "title": "不稳定魔力流体",
+  "summary": "由无机魔力、有机魔力与熔岩在化学反应池合成的高温电浆流体，专供魔力炸药机与魔力升级台使用。",
+  "icon": "avera:unstable_mana_cell",
+  "tags": [
+    "不稳定魔力流体",
+    "不稳定魔力流体单元",
+    "不稳定魔力流体桶",
+    "化学反应池"
+  ],
+  "item_bindings": [
+    "avera:unstable_mana",
+    "avera:unstable_mana_cell",
+    "avera:unstable_mana_bucket"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "流体属性与容器形态",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "不稳定魔力流体（`avera:unstable_mana`）是在机电纪元§<link;mhera:chemical_reaction_pool#overview;化学反应池>中合成的暗紫红色高温衍生流体，方块光照等级为 10，禁止 2×2 无限水源生成。"
+        },
+        {
+          "type": "item_showcase",
+          "title": "不稳定魔力流体容器",
+          "items": [
+            {
+              "item": "avera:unstable_mana_cell",
+              "label": "流体单元（64 堆叠）"
+            },
+            {
+              "item": "avera:unstable_mana_bucket",
+              "label": "流体桶（1 堆叠）"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "headers": [
+            "属性项",
+            "参数值"
+          ],
+          "rows": [
+            [
+              "流体 ID / 通用标签",
+              "`avera:unstable_mana` / `#c:unstable_mana`（Forge 1.19.2 为 `#forge:unstable_mana`）"
+            ],
+            [
+              "密度 / 粘度 / 温度",
+              "1,600 kg/m³ / 2,200 / 450 K"
+            ],
+            [
+              "方块亮度 / 无限水源",
+              "光照等级 10 / 禁止 2×2 无限水"
+            ],
+            [
+              "对应单元与桶",
+              "§<item;avera:unstable_mana_cell>（1,000 mB，堆叠 64）、§<item;avera:unstable_mana_bucket>（1,000 mB，堆叠 1）"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "synthesis",
+      "title": "化学反应池合成配方",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "该配方包含 3 种输入流体（500 mB 无机魔力流体、500 mB 有机魔力流体与 500 mB 熔岩），需先在§<link;mhera:chemical_reaction_pool#overview;化学反应池>的升级槽中安装 1 枚§<link;mhera:fluid_tank_expansion_upgrade#overview;流体罐扩展升级>以解锁第 3 个流体输入槽，单次耗时 160 tick，功率 16 EU/t（总耗电 2,560 EU），产出 1,000 mB 不稳定魔力流体。"
+        },
+        {
+          "type": "machine_recipe",
+          "machine": "mhera:chemical_reaction_pool",
+          "machine_name": "化学反应池：合成不稳定魔力流体（需流体罐扩展升级）",
+          "inputs": [
+            {
+              "item": "avera:inorganic_mana_cell",
+              "count": 1
+            },
+            {
+              "item": "avera:organic_mana_cell",
+              "count": 1
+            },
+            {
+              "item": "mhera:lava_cell",
+              "count": 1
+            }
+          ],
+          "outputs": [
+            {
+              "item": "avera:unstable_mana_cell",
+              "count": 2
+            }
+          ],
+          "energy_per_tick": 16,
+          "duration_ticks": 160,
+          "fluid_input": "500×3 mB",
+          "fluid_output": "1,000 mB",
+          "progress_style": "arrow"
+        }
+      ]
+    },
+    {
+      "id": "hazards_and_uses",
+      "title": "接触伤害与专用设备",
+      "blocks": [
+        {
+          "type": "bullets",
+          "items": [
+            "世界接触灼伤：任何生物踏入世界中的不稳定魔力流体方块，每 20 tick 会受到 2.0 点无视护甲且无击退的法术灼伤（`avera:unstable_mana_burn`）。",
+            "不可用于发电：§<link;avera:mana_fluid_generator#overview;魔力流体发电机>拒收不稳定魔力流体。",
+            "下游专享设备：供给§<link;avera:mana_bomb_maker#overview;魔力炸药机>（每 10 mB 凝结 1 颗炸弹）与§<link;avera:mana_enchantment_upgrader#overview;魔力升级台>（提升装备与附魔书的常规附魔等级）。"
+          ]
+        }
+      ]
+    }
+  ]
+}

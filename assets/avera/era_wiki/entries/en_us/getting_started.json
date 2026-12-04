@@ -2,53 +2,137 @@
   "id": "getting_started",
   "category": "getting_started",
   "order": 10,
-  "title": "Advera overview and progression",
-  "summary": "Bring vanilla mobs and four optional adventure mods into Machinera production lines.",
+  "title": "Advera system overview",
+  "summary": "Mana fluid production lines, creature classification tags, Machinera recipe injections, and optional adventure mod compatibility in Advera.",
   "icon": "avera:solar_mana_converter",
-  "tags": ["Advera", "getting started", "mana", "Machinera", "progression"],
+  "tags": [
+    "advera",
+    "overview",
+    "mana fluid",
+    "mob categories",
+    "cataclysm",
+    "ice and fire"
+  ],
   "item_bindings": [],
   "sections": [
     {
       "id": "overview",
-      "title": "Overview",
+      "title": "Mod scope and production lines",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Advera is an exploration and combat expansion for Machinera (`mhera >= 2.2.0`). Machinera is its only required dependency: vanilla mobs alone cover mana conversion, dual-fluid power generation, hot-spring healing, mold fabrication, high-voltage execution, weapon quenching, and enchantment upgrading."
+          "text": "Advera (`avera`) is the combat and exploration industrial expansion in the Era mod ecosystem, requiring only Machinera (`mhera >= 2.2.0`). Even with no external adventure mods installed, vanilla mobs and drops drive all 10 machines, 4 fluids, and 2 exclusive weapon enchantments."
         },
         {
           "type": "bullets",
           "items": [
-            "Convert mob drops or hostile mobs into §bInorganic Mana Fluid§r and §aOrganic Mana Fluid§r.",
-            "React fluids in Machinera's §<item;mhera:chemical_reaction_pool> Chemical Reaction Pool to make §dUnstable Mana Fluid§r and §3Healing Hot Spring Water§r.",
-            "Imprint found gear in the §<item;avera:mold_press> Mold Press without consuming the original item, then mass-produce clean copies using Machinera parts.",
-            "Quench melee weapons with Arcane Strike and Decay in the §<item;avera:mana_quencher> Mana Quencher, or push standard enchantments past vanilla caps in the §<item;avera:mana_enchantment_upgrader> Mana Enchantment Upgrader."
+            "The §<link;avera:solar_mana_converter#overview;Solar Mana Converter> and §<link;avera:thermal_mana_converter#overview;Thermal Mana Converter> process mob materials into §<link;avera:inorganic_mana#overview;Inorganic Mana Fluid> and §<link;avera:organic_mana#overview;Organic Mana Fluid>, feeding the §<link;avera:mana_fluid_generator#overview;Mana Fluid Generator> for up to 360 EU/t.",
+            "Machinera's §<link;mhera:chemical_reaction_pool#overview;Chemical Reaction Pool> combines mana fluids with industrial reagents to produce §<link;avera:unstable_mana#overview;Unstable Mana Fluid> and §<link;avera:healing_hot_spring#overview;Healing Hot Spring Water>.",
+            "The §<link;avera:mold_press#overview;Mold Press> imprints clean item blueprints so the §<link;avera:mana_caster#overview;Mana Caster> and §<link;avera:mana_assembler#overview;Mana Assembler> can manufacture gear copies and boss rematch seals from Machinera parts.",
+            "The §<link;avera:high_voltage_executioner#overview;High-Voltage Executioner> harvests drops or mana fluids in a 3x3x2 zone, the §<link;avera:mana_quencher#overview;Mana Quencher> applies §<link;avera:arcane_strike#overview;Arcane Strike> and §<link;avera:decay#overview;Decay>, and the §<link;avera:mana_bomb_maker#overview;Mana Bomb Maker> and §<link;avera:mana_enchantment_upgrader#overview;Mana Enchantment Upgrader> consume Unstable Mana Fluid."
           ]
         }
       ]
     },
     {
-      "id": "progression",
-      "title": "Progression path",
-      "blocks": [
-        {
-          "type": "bullets",
-          "items": [
-            "1. Craft a §<item;avera:solar_mana_converter> Solar Mana Converter to turn early mob drops into Inorganic and Organic Mana without EU or HU.",
-            "2. Supply HU to a §<item;avera:thermal_mana_converter> Thermal Mana Converter (up to 2.0x yield on T5 drops) and run a §<item;avera:mana_fluid_generator> Mana Fluid Generator in 360 EU/t Dual Resonance mode.",
-            "3. Set up a §<item;avera:high_voltage_executioner> High-Voltage Executioner and build a Mold Press, Mana Caster, and Mana Assembler line.",
-            "4. Produce Healing Hot Spring Water and Unstable Mana in the Chemical Reaction Pool to run the Mana Bomb Maker, Mana Enchantment Upgrader, and EV Mana Quencher."
-          ]
-        }
-      ]
-    },
-    {
-      "id": "compat",
-      "title": "Optional adventure mods",
+      "id": "mob_categories",
+      "title": "Creature categories and fluid ratios",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Advera integrates optionally with §eTwilight Forest§r, §eThe Aether§r, §eCataclysm§r, and §eIce and Fire§r without requiring any of them. Recipes for uninstalled mods or missing version-specific items are hidden at runtime, and unfinished WIP items are blacklisted by default."
+          "text": "Fluid Mode on the High-Voltage Executioner and the material conversion catalog classify entities into three groups. Datapacks can override individual entity ratios under `data/avera/avera_data/creature_categories/*.json`."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Category",
+            "Entity tag",
+            "Default fluid split",
+            "Representative mobs"
+          ],
+          "rows": [
+            [
+              "Organic",
+              "`#avera:organic_mobs`",
+              "100% Organic Mana Fluid",
+              "Creepers, spiders, slimes, piglins, guardians, wardens, Ender Dragon; Naga, Hydra, Leviathan, dragons, and sea serpents"
+            ],
+            [
+              "Inorganic",
+              "`#avera:inorganic_mobs`",
+              "100% Inorganic Mana Fluid",
+              "Iron golems, snow golems, blazes, magma cubes, shulkers, breezes; Slider, Sun Spirit, Netherite Monstrosity, and Harbinger"
+            ],
+            [
+              "Hybrid",
+              "`#avera:hybrid_mobs`",
+              "50% inorganic + 50% organic (customizable per entity)",
+              "Undead mobs, endermen, ghasts, phantoms, Wither; Lich (55%/45%), Ignis (65%/35%), and Maledictus (60%/40%)"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mhera_injections",
+      "title": "Machinera processing injections",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Advera registers additional mob-material recipes in Machinera's §<link;mhera:extractor#overview;Extractor>, §<link;mhera:macerator#overview;Macerator>, §<link;mhera:compressor#overview;Compressor>, and §<link;mhera:centrifuge#overview;Thermal Centrifuge>."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Machinera machine",
+            "Representative inputs",
+            "Outputs",
+            "Requirement"
+          ],
+          "rows": [
+            [
+              "§<item;mhera:extractor>",
+              "1 Slime Ball / 1 Phantom Membrane / 1 Ghast Tear",
+              "2 Rubber / 2 Carbon Fibre / 4 Tiny Lithium Dust",
+              "Standard Extractor EU"
+            ],
+            [
+              "§<item;mhera:macerator>",
+              "1 Divine Crystal Wafer / 1 Shulker Shell / 1 Echo Shard",
+              "2 Divine Crystal Dust / 2 Obsidian Dust / 2 Ender Pearl Dust",
+              "Standard Macerator EU"
+            ],
+            [
+              "§<item;mhera:compressor>",
+              "8 Rotten Flesh / 4 Shulker Shell / 4 Arctic Fur",
+              "1 Plant Ball / 1 Obsidian Plate / 1 Carbon Plate",
+              "Standard Compressor EU"
+            ],
+            [
+              "§<item;mhera:centrifuge>",
+              "4 Magma Cream / 1 Wither Skeleton Skull / 1 Nether Star",
+              "Blaze Powder+Sulfur+Rubber / Coal+Tiny Obsidian+Tiny Sulfur / 4 Iridium Shard+4 Energium Dust+2 Diamond Dust",
+              "1,000 / 2,000 / 4,000 HU"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "adventure_compat",
+      "title": "Optional adventure mods and industrial recipes",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Twilight Forest (`twilightforest`), The Aether (`aether`), Cataclysm (`cataclysm`), and Ice and Fire (`iceandfire`) are optional integrations. Conditional recipes and runtime registry pruning hide entries from unloaded mods or missing versioned items, while unfinished WIP items (such as Cube of Annihilation, Dread Queen, and Black Frost) stay blocked via `#avera:mold_blacklist`."
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "With Twilight Forest or The Aether installed, Advera unlocks 8 Twilight Forest boss rematch seals and 3 Aether dungeon boss seals, plus moldless Victory Medal casting and configurable Bronze, Silver, and Gold Dungeon Key recasting (`enableAetherKeyRecasting=true`) in the §<link;avera:mana_caster#overview;Mana Caster>.",
+            "With Cataclysm (`cataclysm`) installed, the §<link;avera:mana_assembler#overview;Mana Assembler> crafts all 8 locator eyes (`flame_eye`, `mech_eye`, `monstrous_eye`, `void_eye`, `abyss_eye`, `desert_eye`, `cursed_eye`, `storm_eye`) without a mold at 96 EU/t for 400 ticks using 800 mB each of inorganic and organic mana, along with Burning Ashes, Abyssal Sacrifice, Necklace of the Desert, Strange Key, and Blessed Amethyst Crab Meat.",
+            "With Ice and Fire (`iceandfire`) installed, the §<link;avera:mana_caster#overview;Mana Caster> smelts Fire, Ice, and Lightning Dragonsteel Ingots without a mold or live dragon forge using 1 Steel Ingot, 1 matching Dragon Blood bottle (returning the empty bottle), 1 catalyst (`mhera:heat_conductor`, `mhera:lapis_plate`, or `mhera:coil`), 800 mB inorganic mana, and 600 mB organic mana at 128 EU/t for 400 ticks. The §<link;avera:mana_assembler#overview;Mana Assembler> synthesizes Dragon Blood bottles from 1 Glass Bottle, 2 `#avera:iaf_dragon_scales`, 1 catalyst, and 800 mB organic mana at 96 EU/t for 300 ticks; dragon egg replication defaults to disabled (`enableDragonEggReplication=false`)."
+          ]
         }
       ]
     }

@@ -1,0 +1,10 @@
+{
+  "id": "aether_seals",
+  "parent": "boss_seals",
+  "order": 20,
+  "icon": "avera:aether_valkyrie_queen_seal",
+  "title": {
+    "zh_cn": "天境地牢印记",
+    "en_us": "Aether dungeon seals"
+  }
+}

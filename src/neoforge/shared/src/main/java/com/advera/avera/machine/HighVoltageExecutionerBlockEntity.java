@@ -22,7 +22,10 @@ import com.machinera.mhera.power.EuBuffer;
 import com.machinera.mhera.power.WorldPowerPort;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
+import java.util.Set;
+import java.util.UUID;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.particles.ParticleTypes;
@@ -68,9 +71,21 @@ public final class HighVoltageExecutionerBlockEntity extends AveraMachineBlockEn
     private int lootingLevel;
     private int pulseCooldown;
     private int activeGlowTicks;
+    private final Set<UUID> activeTargetIds = new HashSet<>();
+    private int activeHoldTicks;
 
     public HighVoltageExecutionerBlockEntity(BlockPos pos, BlockState state) {
         super(AveraRegistries.HIGH_VOLTAGE_EXECUTIONER_BE.get(), pos, state, INVENTORY_SIZE);
+    }
+
+    private AABB strikeZone() {
+        return new AABB(
+                worldPosition.getX() - 1.0,
+                worldPosition.getY() + 1.0,
+                worldPosition.getZ() - 1.0,
+                worldPosition.getX() + 2.0,
+                worldPosition.getY() + 3.0,
+                worldPosition.getZ() + 2.0);
     }
 
     @Override
@@ -99,6 +114,8 @@ public final class HighVoltageExecutionerBlockEntity extends AveraMachineBlockEn
         }
 
         if (isDisabledByRedstone(level, SLOT_UPGRADE_START, UPGRADE_COUNT)) {
+            activeTargetIds.clear();
+            activeHoldTicks = 0;
             syncLitState(level, state, false);
             if (changed) setChanged();
             return;
@@ -107,12 +124,24 @@ public final class HighVoltageExecutionerBlockEntity extends AveraMachineBlockEn
         var up = installedUpgrades(SLOT_UPGRADE_START, UPGRADE_COUNT);
         int interval = ExecutionerEngine.pulseIntervalTicks(up.overclockers());
 
+        int minStrikeEu = ExecutionerEngine.strikeEnergyPerTarget(mode, lootingLevel);
+        if (storedEu < minStrikeEu) {
+            activeTargetIds.clear();
+            activeHoldTicks = 0;
+        } else if (activeHoldTicks > 0 && !activeTargetIds.isEmpty()) {
+            activeHoldTicks--;
+            holdActiveTargets(level);
+            if (activeHoldTicks == 0) {
+                activeTargetIds.clear();
+            }
+        }
+
         if (pulseCooldown > 0) {
             pulseCooldown--;
         }
         if (pulseCooldown <= 0) {
             pulseCooldown = interval;
-            if (executePulse(level)) {
+            if (executePulse(level, interval)) {
                 activeGlowTicks = Math.max(interval, 10);
                 changed = true;
             }
@@ -124,23 +153,26 @@ public final class HighVoltageExecutionerBlockEntity extends AveraMachineBlockEn
         }
     }
 
-    private boolean executePulse(ServerLevel level) {
-        AABB zone =
-                new AABB(
-                        worldPosition.getX() - 1.0,
-                        worldPosition.getY() + 1.0,
-                        worldPosition.getZ() - 1.0,
-                        worldPosition.getX() + 2.0,
-                        worldPosition.getY() + 3.0,
-                        worldPosition.getZ() + 2.0);
-        List<LivingEntity> entities = level.getEntitiesOfClass(LivingEntity.class, zone);
+    private void holdActiveTargets(ServerLevel level) {
+        List<LivingEntity> inZone = level.getEntitiesOfClass(LivingEntity.class, strikeZone());
+        for (LivingEntity entity : inZone) {
+            if (entity.isAlive() && activeTargetIds.contains(entity.getUUID())) {
+                AveraPlatform.applyExecutionerImmobilize(entity);
+            }
+        }
+    }
+
+    private boolean executePulse(ServerLevel level, int interval) {
+        List<LivingEntity> entities = level.getEntitiesOfClass(LivingEntity.class, strikeZone());
         if (entities.isEmpty()) {
+            activeTargetIds.clear();
+            activeHoldTicks = 0;
             return false;
         }
 
         var targets = new ArrayList<ExecutionTarget>(entities.size());
         var byTarget = new HashMap<ExecutionTarget, LivingEntity>(entities.size());
-        var blacklist = new java.util.HashSet<String>();
+        var blacklist = new HashSet<String>();
 
         for (LivingEntity entity : entities) {
             if (!entity.isAlive() || entity.isSpectator()) {
@@ -164,10 +196,14 @@ public final class HighVoltageExecutionerBlockEntity extends AveraMachineBlockEn
                         (int) Math.floor(storedEu),
                         AveraConfig.executionerBaseDamage());
         if (plan.selectedTargets().isEmpty()) {
+            activeTargetIds.clear();
+            activeHoldTicks = 0;
             return false;
         }
 
         storedEu = Math.max(0.0, storedEu - plan.totalEuRequired());
+        activeTargetIds.clear();
+        activeHoldTicks = Math.max(interval + 2, 12);
         var fakePlayer = AveraPlatform.getFakePlayer(level);
         fakePlayer.setPos(
                 worldPosition.getX() + 0.5, worldPosition.getY() + 1.0, worldPosition.getZ() + 0.5);
@@ -189,12 +225,20 @@ public final class HighVoltageExecutionerBlockEntity extends AveraMachineBlockEn
             AveraCombatEvents.beginExecutionStrike(living.getUUID(), this, mode);
             try {
                 // Standard playerAttack via FakePlayer strictly respects BOSS shields & damage
-                // caps!
+                // caps, while suppressing knockback so targets stay inside the execution zone.
                 var source = level.damageSources().playerAttack(fakePlayer);
-                AveraPlatform.hurtEntity(living, level, source, (float) plan.damagePerTarget());
+                AveraCombatEvents.runWithoutKnockback(
+                        living,
+                        () ->
+                                AveraPlatform.hurtEntity(
+                                        living, level, source, (float) plan.damagePerTarget()));
             } finally {
                 AveraCombatEvents.endExecutionStrike(living.getUUID());
                 fakePlayer.setItemInHand(InteractionHand.MAIN_HAND, ItemStack.EMPTY);
+            }
+            if (living.isAlive()) {
+                activeTargetIds.add(living.getUUID());
+                AveraPlatform.applyExecutionerImmobilize(living);
             }
 
             level.sendParticles(

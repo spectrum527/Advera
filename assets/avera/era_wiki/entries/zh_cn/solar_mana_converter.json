@@ -1,0 +1,156 @@
+{
+  "id": "solar_mana_converter",
+  "category": "converters_generators",
+  "order": 10,
+  "title": "太阳能怪物材料转化机",
+  "summary": "无需电能的初期转化设备，在白昼晴朗日照下按 1.0 倍基础产率将怪物掉落物转化为魔力流体。",
+  "icon": "avera:solar_mana_converter",
+  "tags": [
+    "太阳能怪物材料转化机",
+    "魔力转化",
+    "日照",
+    "无机魔力",
+    "有机魔力"
+  ],
+  "item_bindings": [
+    "avera:solar_mana_converter"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "设备概述与技术规格",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;avera:solar_mana_converter> 是冒险纪元的入门级材料转化设备，无需接入 EU 电网或热源。机器正上方无遮挡且处于白昼晴天时（判定条件与机电纪元§<item;mhera:solar_generator> 一致），会自动消耗输入槽内的怪物材料，按 1.0 倍基础产率向内部流体槽注入§<link;avera:inorganic_mana#overview;无机魔力流体>或§<link;avera:organic_mana#overview;有机魔力流体>。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "参数项",
+            "规格数值"
+          ],
+          "rows": [
+            [
+              "供电需求",
+              "无需 EU，依赖白昼无遮挡日照（雨雪或夜晚暂停）"
+            ],
+            [
+              "单次耗时",
+              "T1 200 tick / T2 240 tick / T3 280 tick / T4 320 tick / T5 400 tick"
+            ],
+            [
+              "产率倍率",
+              "T1 至 T5 固定 1.0×"
+            ],
+            [
+              "流体输出槽",
+              "2 个 8,000 mB 流体槽（无机魔力槽 + 有机魔力槽）"
+            ],
+            [
+              "物品槽位",
+              "1 个材料输入槽 + 2 个流体容器灌装槽（无升级槽）"
+            ]
+          ]
+        },
+        {
+          "type": "recipe",
+          "item": "avera:solar_mana_converter",
+          "title": "太阳能怪物材料转化机合成"
+        }
+      ]
+    },
+    {
+      "id": "conversion_tiers",
+      "title": "代表性材料转化数值",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "转化配方由 `data/avera/avera_data/mana_conversions/*.json` 数据驱动。转化龙息或冰与火龙血瓶时，空玻璃瓶会留在原槽位或在机器上方弹出。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "材料档位",
+            "代表输入物品",
+            "单次耗时",
+            "无机产出",
+            "有机产出"
+          ],
+          "rows": [
+            [
+              "T1",
+              "腐肉 / 蜘蛛眼 / 线 / 羽毛",
+              "200 tick (10s)",
+              "0 mB",
+              "50 mB"
+            ],
+            [
+              "T1",
+              "骨头 / 火药",
+              "200 tick (10s)",
+              "30 mB",
+              "30 mB"
+            ],
+            [
+              "T2",
+              "烈焰棒 / 旋风棒",
+              "240 tick (12s)",
+              "200 mB",
+              "0 mB"
+            ],
+            [
+              "T2",
+              "末影珍珠 / 幻翼膜",
+              "240 tick (12s)",
+              "60 mB",
+              "60 mB"
+            ],
+            [
+              "T3",
+              "恶魂之泪 / 鹦鹉螺壳",
+              "280 tick (14s)",
+              "0 mB",
+              "250 mB"
+            ],
+            [
+              "T3",
+              "凋灵骷髅头颅 / 回响碎片",
+              "280 tick (14s)",
+              "200 mB",
+              "200 mB"
+            ],
+            [
+              "T4",
+              "海洋之心 / 不死图腾",
+              "320 tick (16s)",
+              "400 mB",
+              "400 mB"
+            ],
+            [
+              "T5",
+              "下界之星",
+              "400 tick (20s)",
+              "1,000 mB",
+              "1,000 mB"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "automation",
+      "title": "容器灌装与防溢出机制",
+      "blocks": [
+        {
+          "type": "bullets",
+          "items": [
+            "界面右侧设有 2 个流体容器槽，分别对应无机与有机流体槽，放入空桶或§<item;mhera:fluid_cell> 满 1,000 mB 后会自动转为可 64 堆叠的命名魔力单元。",
+            "玩家也可以手持空桶或流体单元直接右键机器外壳存取流体，或连接机电纪元流体管道向外抽液。",
+            "任一输出流体槽的剩余空间不足以容纳当前配方的全部产出时，机器会停在待机状态，不会扣除输入材料或丢失多出的毫桶数。"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,68 @@
+{
+  "id": "assembly_mold",
+  "category": "molds_materials",
+  "order": 20,
+  "title": "组装模具",
+  "summary": "由模具机消耗 4 个黏土球压印而成的无限复用模具，专用于组装机生产分体武器与弓弩，以及法杖和机械装备。",
+  "icon": "avera:assembly_mold",
+  "tags": [
+    "组装模具",
+    "模具",
+    "模具机",
+    "组装机"
+  ],
+  "item_bindings": [
+    "avera:assembly_mold"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "物品概述与压印规格",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;avera:assembly_mold> 是在§<link;avera:mold_press#overview;模具机>中消耗 4 个黏土球压印的可重复使用模具，专供§<link;avera:mana_assembler#overview;组装机>制造多部件武器与精密工具。产出物品均为满耐久且不含原样本附魔或实体绑定数据的纯净物品。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "参数项",
+            "规格数值"
+          ],
+          "rows": [
+            [
+              "物品 ID / 堆叠上限",
+              "`avera:assembly_mold` / 1"
+            ],
+            [
+              "压印消耗",
+              "黏土球 ×4 + 样本物品（不消耗样本），16 EU/t × 200 tick（3,200 EU）"
+            ],
+            [
+              "适用机器与损耗",
+              "§<link;avera:mana_assembler#overview;组装机>（无限次复用，不掉耐久）"
+            ],
+            [
+              "蓝图数据存储",
+              "`avera:mold_blueprint`（`category = assembling`，仅记录纯净物品 ID）"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "supported_targets",
+      "title": "支持压印的常规装备范围",
+      "blocks": [
+        {
+          "type": "bullets",
+          "items": [
+            "原版：三叉戟、鞘翅与重锤（1.21+）。",
+            "暮色森林与天境：牛头人战斧、迷宫破坏者、巨人剑、巨人镐、寒冰剑、链球、三发弓/追踪弓/寒冰弓/末影弓、黄昏/吸血/僵尸/坚盾四把巫妖法杖、余烬之灯；天境女武神长矛、Kingbdogz 之锤、六把元素与特色名剑、凤凰弓、云之法杖、自然法杖与雷霆飞刀。",
+            "灾变与冰与火：凋灵突击肩炮、虚空突击肩炮、激光加特林、碎肉电锯、守护/炎壁/漩涡护手、雷枪、沙漠之怒弓、机械融合砧；冰与火死亡蠕虫护手、精灵法杖、塞壬长笛、巫妖法杖、龙骨弓、空龙号角与三系未绑定召唤水晶。"
+          ]
+        }
+      ]
+    }
+  ]
+}

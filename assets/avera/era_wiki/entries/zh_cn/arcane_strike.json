@@ -1,0 +1,71 @@
+{
+  "id": "arcane_strike",
+  "category": "enchantments",
+  "order": 10,
+  "title": "附术",
+  "summary": "淬火机专属 1 至 3 级近战武器附魔，每次攻击与横扫额外附加本次伤害 20%、50% 或 100% 的护甲穿透法术伤害。",
+  "icon": "avera:mana_quencher",
+  "tags": [
+    "附术",
+    "淬火机",
+    "专属附魔",
+    "法术伤害",
+    "穿透护甲"
+  ],
+  "item_bindings": [],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "附魔规格与获取条件",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "附术（`avera:arcane_strike`）是仅能通过§<link;avera:mana_quencher#overview;淬火机>逐级赋予近战武器（`#avera:enchantable/quench_weapon`）的专属附魔，最高 3 级，不出现在附魔台和村民交易中，也不进入战利品箱或附魔书池，且不可在§<link;avera:mana_enchantment_upgrader#overview;魔力升级台>内超限提升。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "等级",
+            "附加法术伤害比例",
+            "淬火机前置等级",
+            "单级淬火耗电与两种魔力消耗"
+          ],
+          "rows": [
+            [
+              "附术 I",
+              "原伤害的 20%",
+              "无（0 升至 1 级）",
+              "51,200 EU（256 EU/t × 200t），无机与有机各 2,000 mB"
+            ],
+            [
+              "附术 II",
+              "原伤害的 50%",
+              "附术 I（1 升至 2 级）",
+              "204,800 EU（512 EU/t × 400t），无机与有机各 4,000 mB"
+            ],
+            [
+              "附术 III",
+              "原伤害的 100%",
+              "附术 II（2 升至 3 级）",
+              "614,400 EU（1,024 EU/t × 600t），无机与有机各 8,000 mB"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damage_mechanics",
+      "title": "无敌帧处理、防递归与兼容性",
+      "blocks": [
+        {
+          "type": "bullets",
+          "items": [
+            "无敌帧保留与独立结算：近战主目标与横扫波及目标受击后，系统先记录目标当前的受击无敌帧（`invulnerableTime`）并将其临时清零，施加穿透护甲的 `avera:arcane_strike` 法术伤害后再恢复原无敌帧，防止追加法伤被原版无敌帧吞没。",
+            "防自触发守卫：内置线程重入守卫（`RecursionGuard`），确保附术伤害本身不会再次触发新一轮附术结算。",
+            "附魔共存与首领规则：可与§<link;avera:decay#overview;衰变>以及锋利、亡灵杀手、节肢杀手、横扫之刃、致密同时存在；伤害仍经过标准受伤监听，遵守首领护盾与单次伤害上限。"
+          ]
+        }
+      ]
+    }
+  ]
+}

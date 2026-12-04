@@ -1,0 +1,125 @@
+{
+  "id": "mana_assembler",
+  "category": "fabrication_machines",
+  "order": 30,
+  "title": "Mana Assembler",
+  "summary": "MV precision assembler that builds multi-part weapons, staves, mechanical firearms, adventure supplies, and all 11 boss rematch seals.",
+  "icon": "avera:mana_assembler",
+  "tags": [
+    "mana assembler",
+    "assembling",
+    "boss seals",
+    "scepters",
+    "mv"
+  ],
+  "item_bindings": [
+    "avera:mana_assembler"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Overview and specifications",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The §<item;avera:mana_assembler> is an MV-tier (Tier 2, 128 EU/pkt) 4-input assembly machine. Every recipe uses standard Machinera components such as Steel Shafts, Electric Motors, Coils, Circuits, Power Units, and Frequency Transmitters without adding custom intermediate parts."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Parameter",
+            "Specification"
+          ],
+          "rows": [
+            [
+              "Voltage tier and buffer",
+              "MV (Tier 2, 128 EU/pkt), 128,000 EU internal buffer"
+            ],
+            [
+              "Power and duration",
+              "64 to 128 EU/t for 200 to 1,600 ticks (recipe-dependent)"
+            ],
+            [
+              "Input tanks",
+              "Two 16,000 mB tanks (inorganic mana and organic mana)"
+            ],
+            [
+              "Inventory slots",
+              "1 optional mold slot + 4 input slots + 1 output slot + 4 upgrade slots"
+            ],
+            [
+              "Supported upgrades",
+              "§<item;mhera:overclocker_upgrade>, §<item;mhera:transformer_upgrade>, §<item;mhera:energy_storage_upgrade>, §<item;mhera:ejector_upgrade>, §<item;mhera:pulling_upgrade>, §<item;mhera:fluid_pulling_upgrade>, §<item;mhera:redstone_inverter_upgrade>"
+            ]
+          ]
+        },
+        {
+          "type": "recipe",
+          "item": "avera:mana_assembler",
+          "title": "Crafting recipe"
+        }
+      ]
+    },
+    {
+      "id": "assembly_lines",
+      "title": "Mold-based assembly lines",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Insert an §<link;avera:assembly_mold#overview;Assembly Mold> or §<link;avera:fragile_assembly_mold#overview;Fragile Assembly Mold> to manufacture multi-part gear and artifacts."
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Vanilla: Trident, Elytra, and Mace (1.21+).",
+            "Twilight Forest: Minotaur Axe, Mazebreaker, Giant Sword and Pickaxe, Ice Sword, Block and Chain, all 4 specialty bows, all 4 Lich scepters, Lamp of Cinders, plus fragile-mold Glass Sword (6 uses), Ore Magnet (5 uses), Peacock Feather Fan (5 uses), Crumble Horn (4 uses), and Moonworm Queen (6 uses).",
+            "The Aether, Cataclysm, and Ice and Fire: Valkyrie Lance, Hammer of Kingbdogz, 6 specialty swords, Lightning Knives (4 per craft); Cataclysm Assault Shoulder Weapons, Laser Gatling, Meat Shredder, gauntlets, Astrape, Wrath of the Desert, and Mechanical Fusion Anvil; Ice and Fire Pixie Wand, Siren Flute, Lich Staff, empty Dragon Horn, unbound Summoning Crystals, and Gorgon Head (3 uses)."
+          ]
+        },
+        {
+          "type": "machine_recipe",
+          "machine": "avera:mana_assembler",
+          "machine_name": "Assembly example: Elytra (with imprinted Assembly Mold)",
+          "inputs": [
+            {
+              "item": "mhera:carbon_plate",
+              "count": 4
+            },
+            {
+              "item": "minecraft:phantom_membrane",
+              "count": 4
+            },
+            {
+              "item": "mhera:electric_motor",
+              "count": 1
+            }
+          ],
+          "outputs": [
+            {
+              "item": "minecraft:elytra",
+              "count": 1
+            }
+          ],
+          "energy_per_tick": 128,
+          "duration_ticks": 600,
+          "fluid_input": "1200+1600mB",
+          "fluid_output": "",
+          "progress_style": "arrow"
+        }
+      ]
+    },
+    {
+      "id": "moldless_assembly",
+      "title": "Moldless boss seals and adventure supplies",
+      "blocks": [
+        {
+          "type": "bullets",
+          "items": [
+            "Leaving the mold slot empty lets the assembler craft all 8 Twilight Forest rematch seals (such as §<link;avera:tf_hydra_seal#overview;Hydra Rematch Seal>), all 3 Aether dungeon seals (such as §<link;avera:aether_valkyrie_queen_seal#overview;Valkyrie Queen Rematch Seal>), and Cataclysm's 8 locator eyes and 4 altar summon catalysts.",
+            "It also crafts Golden Carrots, Golden Apples, Bottles o' Enchanting, Trial Keys (1.21+), Meef Stroganoff, Hydra Chops, Experiment 115, Transformation Powder, White Apples, Enchanted Berries, Healing Stones, Blessed Amethyst Crab Meat, Dragon Blood bottles, Ambrosia, and Dragon Meal without a mold."
+          ]
+        }
+      ]
+    }
+  ]
+}

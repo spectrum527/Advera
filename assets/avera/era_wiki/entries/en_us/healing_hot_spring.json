@@ -1,0 +1,121 @@
+{
+  "id": "healing_hot_spring",
+  "category": "fluids",
+  "order": 40,
+  "title": "Healing Hot Spring Water",
+  "summary": "Restorative fluid synthesized from Machinera Hot Water, Sulfur Dust, and Divine Crystal Dust that heals non-hostile entities and clears Poison and Wither.",
+  "icon": "avera:healing_hot_spring_cell",
+  "tags": [
+    "healing hot spring",
+    "healing hot spring cell",
+    "healing hot spring bucket",
+    "regeneration",
+    "cure"
+  ],
+  "item_bindings": [
+    "avera:healing_hot_spring",
+    "avera:healing_hot_spring_cell",
+    "avera:healing_hot_spring_bucket"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Fluid properties and containers",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Healing Hot Spring Water (`avera:healing_hot_spring`) is a pale aqua (`0xFF78E8D8`) restorative fluid that emits warm steam particles and light level 5. Like all Advera fluids, it cannot form a 2x2 infinite source."
+        },
+        {
+          "type": "item_showcase",
+          "title": "Healing Hot Spring Water containers",
+          "items": [
+            {
+              "item": "avera:healing_hot_spring_cell",
+              "label": "Cell (stacks to 64)"
+            },
+            {
+              "item": "avera:healing_hot_spring_bucket",
+              "label": "Bucket (stacks to 1)"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Property",
+            "Value"
+          ],
+          "rows": [
+            [
+              "Fluid ID and tag",
+              "`avera:healing_hot_spring` / `#c:healing_hot_spring` (`#forge:healing_hot_spring` on 1.19.2)"
+            ],
+            [
+              "Density / viscosity / temperature",
+              "1,020 kg/m³ / 1,050 / 315 K"
+            ],
+            [
+              "Light level / infinite source",
+              "Light level 5 / 2x2 infinite source disabled"
+            ],
+            [
+              "Containers",
+              "§<item;avera:healing_hot_spring_cell> (1,000 mB, stack 64), §<item;avera:healing_hot_spring_bucket> (1,000 mB, stack 1)"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "synthesis",
+      "title": "Chemical Reaction Pool synthesis",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "In a standard §<link;mhera:chemical_reaction_pool#overview;Chemical Reaction Pool> (no tank expansion required), combine 1,000 mB Machinera Hot Water (`mhera:hot_water`), 2 §<item;mhera:sulfur_dust> (`#c:dusts/sulfur`), and 1 §<link;avera:divine_crystal_dust#overview;Divine Crystal Dust> at 12 EU/t for 160 ticks (1,920 EU) to produce 1,000 mB of Healing Hot Spring Water."
+        },
+        {
+          "type": "machine_recipe",
+          "machine": "mhera:chemical_reaction_pool",
+          "machine_name": "Chemical Reaction Pool: Healing Hot Spring Water",
+          "inputs": [
+            {
+              "item": "mhera:sulfur_dust",
+              "count": 2
+            },
+            {
+              "item": "avera:divine_crystal_dust",
+              "count": 1
+            }
+          ],
+          "outputs": [
+            {
+              "item": "avera:healing_hot_spring_cell",
+              "count": 1
+            }
+          ],
+          "energy_per_tick": 12,
+          "duration_ticks": 160,
+          "fluid_input": "1,000 mB",
+          "fluid_output": "1,000 mB",
+          "progress_style": "arrow"
+        }
+      ]
+    },
+    {
+      "id": "bath_effects",
+      "title": "Immersion healing and hostile exclusion",
+      "blocks": [
+        {
+          "type": "bullets",
+          "items": [
+            "Players, passive animals, and tamed pets standing in the fluid recover 2.0 HP (1 heart) every 20 ticks and receive 40 ticks of Regeneration II (`amplifier = 1`).",
+            "Each healing pulse also clears active Poison and Wither effects.",
+            "Hostile mobs (`Enemy`) receive no healing, Regeneration, or status cleansing from the spring, so pools placed near boss arenas never heal bosses or minions."
+          ]
+        }
+      ]
+    }
+  ]
+}

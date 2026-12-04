@@ -1,0 +1,75 @@
+{
+  "id": "tf_hydra_seal",
+  "category": "twilight_seals",
+  "order": 40,
+  "title": "Hydra Rematch Seal",
+  "summary": "Optional Twilight Forest rematch item crafted without a mold in the Mana Assembler to summon Hydra (`twilightforest:hydra`).",
+  "icon": "avera:tf_hydra_seal",
+  "tags": [
+    "hydra rematch seal",
+    "twilight forest",
+    "boss rematch",
+    "mana assembler"
+  ],
+  "item_bindings": [
+    "avera:tf_hydra_seal"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Seal specifications and assembly recipe",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The §<item;avera:tf_hydra_seal> (max stack 16) is an optional Twilight Forest (`twilightforest`) boss rematch item. When Twilight Forest is installed, craft it in the §<link;avera:mana_assembler#overview;Mana Assembler> with the mold slot left empty."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Parameter",
+            "Specification"
+          ],
+          "rows": [
+            [
+              "Summoned boss",
+              "Hydra (`twilightforest:hydra`)"
+            ],
+            [
+              "Machine",
+              "§<link;avera:mana_assembler#overview;Mana Assembler> (no mold required)"
+            ],
+            [
+              "Solid ingredients",
+              "2 Fiery Blood (`twilightforest:fiery_blood`), 2 §<item;mhera:heat_conductor>, 2 §<item;mhera:alloy>, 1 §<item;mhera:advanced_circuit>"
+            ],
+            [
+              "Mana fluid cost",
+              "1,600 mB Inorganic + 2,000 mB Organic Mana Fluid"
+            ],
+            [
+              "Power and duration",
+              "128 EU/t for 600 ticks (76,800 EU)"
+            ],
+            [
+              "Executioner category",
+              "Organic (100% Organic Mana Fluid)"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "summoning",
+      "title": "Clearance check and encounter notes",
+      "blocks": [
+        {
+          "type": "bullets",
+          "items": [
+            "Right-clicking a block checks a 3-block vertical column (`dy = 0..2`) at the target position for empty collision space before consuming 1 seal (unconsumed in Creative mode) and spawning the boss.",
+            "Gated behind Fiery Blood; summon in a wide clearing to farm additional Fiery Blood, Hydra Chops, and Hydra Trophies."
+          ]
+        }
+      ]
+    }
+  ]
+}

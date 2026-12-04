@@ -1,0 +1,69 @@
+{
+  "id": "divine_crystal_wafer",
+  "category": "molds_materials",
+  "order": 50,
+  "title": "Divine Crystal Wafer",
+  "summary": "Moldless mana-infused crystal wafer cast in the Mana Caster and macerated into Divine Crystal Dust for Healing Hot Spring Water.",
+  "icon": "avera:divine_crystal_wafer",
+  "tags": [
+    "divine crystal wafer",
+    "mana caster",
+    "divine crystal dust",
+    "healing hot spring"
+  ],
+  "item_bindings": [
+    "avera:divine_crystal_wafer"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Overview",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The §<item;avera:divine_crystal_wafer> (stack size 64) is an intermediate mana crystal sintered from Machinera's §<item;mhera:energy_crystal>, §<item;mhera:silicon_dioxide_dust>, and §<item;mhera:gold_plate> alongside both base mana fluids, requiring no optional adventure mods."
+        }
+      ]
+    },
+    {
+      "id": "production_and_uses",
+      "title": "Casting recipe and maceration",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Leave the mold slot of the §<link;avera:mana_caster#overview;Mana Caster> empty and supply 500 mB each of Inorganic and Organic Mana Fluid at 64 EU/t for 300 ticks (19,200 EU) to cast 2 wafers. Crush each wafer in Machinera's §<link;mhera:macerator#overview;Macerator> to obtain 2 §<link;avera:divine_crystal_dust#overview;Divine Crystal Dust>."
+        },
+        {
+          "type": "machine_recipe",
+          "machine": "avera:mana_caster",
+          "machine_name": "Mana Caster (no mold): Divine Crystal Wafer",
+          "inputs": [
+            {
+              "item": "mhera:energy_crystal",
+              "count": 1
+            },
+            {
+              "item": "mhera:silicon_dioxide_dust",
+              "count": 2
+            },
+            {
+              "item": "mhera:gold_plate",
+              "count": 2
+            }
+          ],
+          "outputs": [
+            {
+              "item": "avera:divine_crystal_wafer",
+              "count": 2
+            }
+          ],
+          "energy_per_tick": 64,
+          "duration_ticks": 300,
+          "fluid_input": "500+500 mB",
+          "fluid_output": "",
+          "progress_style": "smelt"
+        }
+      ]
+    }
+  ]
+}

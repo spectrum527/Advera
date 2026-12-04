@@ -1,0 +1,10 @@
+{
+  "id": "converters_generators",
+  "parent": "",
+  "order": 20,
+  "icon": "avera:mana_fluid_generator",
+  "title": {
+    "zh_cn": "材料转化与发电",
+    "en_us": "Converters and power"
+  }
+}

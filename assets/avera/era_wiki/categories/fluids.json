@@ -1,0 +1,10 @@
+{
+  "id": "fluids",
+  "parent": "",
+  "order": 50,
+  "icon": "avera:inorganic_mana_cell",
+  "title": {
+    "zh_cn": "魔力流体与温泉",
+    "en_us": "Mana fluids and hot spring"
+  }
+}

@@ -1,0 +1,68 @@
+{
+  "id": "assembly_mold",
+  "category": "molds_materials",
+  "order": 20,
+  "title": "Assembly Mold",
+  "summary": "Reusable mold imprinted with 4 Clay Balls in the Mold Press for crafting multi-part weapons, bows, scepters, and mechanical gear in the Mana Assembler.",
+  "icon": "avera:assembly_mold",
+  "tags": [
+    "assembly mold",
+    "mold",
+    "mold press",
+    "mana assembler"
+  ],
+  "item_bindings": [
+    "avera:assembly_mold"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Overview and imprinting specs",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "An §<item;avera:assembly_mold> is a reusable blueprint mold created in the §<link;avera:mold_press#overview;Mold Press> using 4 Clay Balls and a supported multi-part item. Used in the §<link;avera:mana_assembler#overview;Mana Assembler>, it produces unenchanted full-durability copies with any bound entity data stripped."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Parameter",
+            "Specification"
+          ],
+          "rows": [
+            [
+              "Item ID and stack size",
+              "`avera:assembly_mold` / 1"
+            ],
+            [
+              "Imprinting cost",
+              "4 Clay Balls + template item (not consumed), 16 EU/t for 200 ticks (3,200 EU)"
+            ],
+            [
+              "Target machine and wear",
+              "§<link;avera:mana_assembler#overview;Mana Assembler> (reusable indefinitely)"
+            ],
+            [
+              "Stored component",
+              "`avera:mold_blueprint` (`category = assembling`, clean target item ID only)"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "supported_targets",
+      "title": "Supported assembly targets",
+      "blocks": [
+        {
+          "type": "bullets",
+          "items": [
+            "Vanilla: Trident, Elytra, and Mace (1.21+).",
+            "Twilight Forest and The Aether: Minotaur Axe, Mazebreaker, Giant Sword and Pickaxe, Ice Sword, Block and Chain, Triple/Seeker/Ice/Ender Bows, all 4 Lich scepters, Lamp of Cinders; Aether Valkyrie Lance, Hammer of Kingbdogz, 6 specialty swords, Phoenix Bow, Cloud Staff, Nature Staff, and Lightning Knives.",
+            "Cataclysm and Ice and Fire: Wither and Void Assault Shoulder Weapons, Laser Gatling, Meat Shredder, Guard/Bulwark/Maelstrom Gauntlets, Astrape, Wrath of the Desert, Mechanical Fusion Anvil; Ice and Fire Deathworm Gauntlet, Pixie Wand, Siren Flute, Lich Staff, Dragonbone Bow, empty Dragon Horn, and unbound Summoning Crystals."
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "id": "combat_machines",
+  "parent": "",
+  "order": 40,
+  "icon": "avera:mana_quencher",
+  "title": {
+    "zh_cn": "处决、淬火与强化设备",
+    "en_us": "Combat and enhancement machines"
+  }
+}

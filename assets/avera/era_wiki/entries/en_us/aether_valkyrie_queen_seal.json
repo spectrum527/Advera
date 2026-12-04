@@ -1,0 +1,75 @@
+{
+  "id": "aether_valkyrie_queen_seal",
+  "category": "aether_seals",
+  "order": 20,
+  "title": "Valkyrie Queen Rematch Seal",
+  "summary": "Optional Aether rematch item crafted without a mold in the Mana Assembler to summon Valkyrie Queen (`aether:valkyrie_queen`).",
+  "icon": "avera:aether_valkyrie_queen_seal",
+  "tags": [
+    "valkyrie queen rematch seal",
+    "aether",
+    "boss rematch",
+    "mana assembler"
+  ],
+  "item_bindings": [
+    "avera:aether_valkyrie_queen_seal"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Seal specifications and assembly recipe",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The §<item;avera:aether_valkyrie_queen_seal> (max stack 16) is an optional Aether (`aether`, supported on 1.19.2 and 1.21.1) dungeon boss rematch item, active whenever The Aether is loaded and the boss entity is registered."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Parameter",
+            "Specification"
+          ],
+          "rows": [
+            [
+              "Summoned boss",
+              "Valkyrie Queen (`aether:valkyrie_queen`)"
+            ],
+            [
+              "Machine",
+              "§<link;avera:mana_assembler#overview;Mana Assembler> (no mold required)"
+            ],
+            [
+              "Solid ingredients",
+              "2 Victory Medal (`aether:victory_medal`), 4 §<item;mhera:gold_plate>, 1 §<item;mhera:advanced_circuit>"
+            ],
+            [
+              "Mana fluid cost",
+              "1,800 mB Inorganic + 1,400 mB Organic Mana Fluid"
+            ],
+            [
+              "Power and duration",
+              "128 EU/t for 600 ticks (76,800 EU)"
+            ],
+            [
+              "Executioner category",
+              "Hybrid (50% Inorganic + 50% Organic Mana Fluid)"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "summoning",
+      "title": "Clearance check and encounter notes",
+      "blocks": [
+        {
+          "type": "bullets",
+          "items": [
+            "Right-clicking a block verifies a clear 3-block vertical column (`dy = 0..2`) before consuming 1 seal (unconsumed in Creative mode) and spawning the boss.",
+            "If Silver Temple Valkyrie spawns fall short, cast extra Victory Medals without a mold in the §<link;avera:mana_caster#overview;Mana Caster> (2 Zanite Gemstone + 2 Gold Plate + 2 Silver Dust, 600 mB each mana fluid, 96 EU/t for 400 ticks)."
+          ]
+        }
+      ]
+    }
+  ]
+}

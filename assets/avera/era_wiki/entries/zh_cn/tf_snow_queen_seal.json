@@ -1,0 +1,75 @@
+{
+  "id": "tf_snow_queen_seal",
+  "category": "twilight_seals",
+  "order": 80,
+  "title": "冰雪女王重战印记",
+  "summary": "暮色森林可选联动重战媒介，在组装机中无需模具合成，右键开阔地面召唤冰雪女王（`twilightforest:snow_queen`）。",
+  "icon": "avera:tf_snow_queen_seal",
+  "tags": [
+    "冰雪女王重战印记",
+    "暮色森林",
+    "首领重战",
+    "组装机"
+  ],
+  "item_bindings": [
+    "avera:tf_snow_queen_seal"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "印记规格与组装配方",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;avera:tf_snow_queen_seal>（最大堆叠 16）是面向暮色森林（`twilightforest`）的首领重战印记，仅在已安装暮色森林时激活合成与召唤功能。将§<link;avera:mana_assembler#overview;组装机>的模具槽留空即可按阶段材料直接制造。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "参数项",
+            "规格数值"
+          ],
+          "rows": [
+            [
+              "召唤实体",
+              "冰雪女王（`twilightforest:snow_queen`）"
+            ],
+            [
+              "合成设备",
+              "§<link;avera:mana_assembler#overview;组装机>（模具槽留空）"
+            ],
+            [
+              "固体原料",
+              "雪人首领毛皮（`twilightforest:alpha_yeti_fur`）×2、寒冰炸弹（`twilightforest:ice_bomb`）×4、§<item;mhera:energy_crystal> ×1、§<item;mhera:advanced_circuit> ×1"
+            ],
+            [
+              "魔力流体消耗",
+              "无机魔力流体 2,400 mB + 有机魔力流体 2,000 mB"
+            ],
+            [
+              "功率与耗时",
+              "128 EU/t × 600 tick（总计 76,800 EU）"
+            ],
+            [
+              "处决台生物分类",
+              "混合生物（50% 无机 + 50% 有机魔力流体）"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "summoning",
+      "title": "召唤空间检查与战斗说明",
+      "blocks": [
+        {
+          "type": "bullets",
+          "items": [
+            "手持印记对方块右键时，系统会检查目标生成点竖直 3 格空间（`dy = 0..2`）是否无碰撞遮挡；空间通畅时消耗 1 枚印记（创造模式不消耗）并原地生成首领。",
+            "冰雪女王脚下的冰块护盾具有免疫判定，战斗与处决均需攻击其上半身有效受击部位。"
+          ]
+        }
+      ]
+    }
+  ]
+}

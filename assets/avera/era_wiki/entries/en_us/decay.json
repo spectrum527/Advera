@@ -1,0 +1,66 @@
+{
+  "id": "decay",
+  "category": "enchantments",
+  "order": 20,
+  "title": "Decay",
+  "summary": "Mana Quencher exclusive 3-level melee enchantment that inflicts 4 seconds of Wither I, II, or IV on primary and sweep hits.",
+  "icon": "avera:mana_quencher",
+  "tags": [
+    "decay",
+    "mana quencher",
+    "enchantment",
+    "wither"
+  ],
+  "item_bindings": [],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Enchantment specs and acquisition",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Decay (`avera:decay`) is a 3-level melee enchantment tempered exclusively in the §<link;avera:mana_quencher#overview;Mana Quencher> onto `#avera:enchantable/quench_weapon` items. Like §<link;avera:arcane_strike#overview;Arcane Strike>, it never appears in standard enchantment pools and is excluded from the §<link;avera:mana_enchantment_upgrader#overview;Mana Enchantment Upgrader>."
+        }
+      ]
+    },
+    {
+      "id": "wither_levels",
+      "title": "Wither amplifier mapping",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Primary melee hits and sweep hits apply 80 ticks (4 seconds) of vanilla Wither. Level 3 intentionally skips Wither III and applies Wither IV (`amplifier = 3`)."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Level",
+            "Applied effect and duration",
+            "Effect amplifier",
+            "Quencher EU and fluid cost"
+          ],
+          "rows": [
+            [
+              "Decay I",
+              "Wither I for 80 ticks (4s)",
+              "0",
+              "51,200 EU (256 EU/t, 200t), 2,000 mB each mana fluid"
+            ],
+            [
+              "Decay II",
+              "Wither II for 80 ticks (4s)",
+              "1",
+              "204,800 EU (512 EU/t, 400t), 4,000 mB each mana fluid"
+            ],
+            [
+              "Decay III",
+              "Wither IV for 80 ticks (4s)",
+              "3 (skips Wither III)",
+              "614,400 EU (1,024 EU/t, 600t), 8,000 mB each mana fluid"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

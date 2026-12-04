@@ -34,6 +34,10 @@ final class Suite6Executioner {
     private Mob villager;
     private Mob lootZombie;
     private int organicAfterFluidKill;
+    private boolean observedNoKnockbackAndImmobilize;
+    private double zombieStartX;
+    private double zombieStartZ;
+    private double maxHorizontalDriftWhileStruck;
 
     boolean tick(ServerLevel level, int tick, QaChecks checks) {
         if (subPhase == 0) {
@@ -49,6 +53,17 @@ final class Suite6Executioner {
 
         if (subPhase == 1) {
             if (fluidZombie.isAlive()) {
+                if (fluidZombie.getHealth() < fluidZombie.getMaxHealth()) {
+                    double drift =
+                            Math.hypot(
+                                    fluidZombie.getX() - zombieStartX,
+                                    fluidZombie.getZ() - zombieStartZ);
+                    maxHorizontalDriftWhileStruck = Math.max(maxHorizontalDriftWhileStruck, drift);
+                    var vel = fluidZombie.getDeltaMovement();
+                    if (Math.hypot(vel.x, vel.z) < 0.05 && vel.y <= 0.05) {
+                        observedNoKnockbackAndImmobilize = true;
+                    }
+                }
                 if (tick - phaseStartTick > 120) {
                     throw new AssertionError(
                             "Suite 6 fluid harvest zombie still alive: hp="
@@ -58,6 +73,13 @@ final class Suite6Executioner {
                 }
                 return false;
             }
+            checks.check(
+                    "s6.exec.no_knockback_and_immobilizes_target",
+                    observedNoKnockbackAndImmobilize && maxHorizontalDriftWhileStruck < 0.25,
+                    "observed="
+                            + observedNoKnockbackAndImmobilize
+                            + ", maxDrift="
+                            + maxHorizontalDriftWhileStruck);
 
             int expectedTotal = ExecutionerEngine.computeTotalFluidYieldMb(20.0);
             int expectedInorg = expectedTotal / 2;
@@ -197,6 +219,10 @@ final class Suite6Executioner {
         fluidZombie =
                 QaPlatform.spawnZombie(
                         level, EXEC_POS.getX() + 0.5, Y + 1.1, EXEC_POS.getZ() + 0.5);
+        zombieStartX = fluidZombie.getX();
+        zombieStartZ = fluidZombie.getZ();
+        maxHorizontalDriftWhileStruck = 0.0;
+        observedNoKnockbackAndImmobilize = false;
         QaPlatform.setGuaranteedMainHandDrop(fluidZombie, new ItemStack(Items.GOLDEN_HELMET));
     }
 

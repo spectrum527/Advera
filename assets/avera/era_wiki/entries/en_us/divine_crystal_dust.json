@@ -1,0 +1,61 @@
+{
+  "id": "divine_crystal_dust",
+  "category": "molds_materials",
+  "order": 60,
+  "title": "Divine Crystal Dust",
+  "summary": "Reagent dust milled from Divine Crystal Wafers in the Macerator and reacted in the Chemical Reaction Pool to produce Healing Hot Spring Water.",
+  "icon": "avera:divine_crystal_dust",
+  "tags": [
+    "divine crystal dust",
+    "macerator",
+    "chemical reaction pool",
+    "healing hot spring"
+  ],
+  "item_bindings": [
+    "avera:divine_crystal_dust"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Overview",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;avera:divine_crystal_dust> (stack size 64) is a catalytic powder milled from §<link;avera:divine_crystal_wafer#overview;Divine Crystal Wafers> and used to brew §<link;avera:healing_hot_spring#overview;Healing Hot Spring Water>."
+        }
+      ]
+    },
+    {
+      "id": "production_and_uses",
+      "title": "Maceration and Chemical Reaction Pool usage",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Crushing 1 §<item;avera:divine_crystal_wafer> in Machinera's §<link;mhera:macerator#overview;Macerator> yields 2 Divine Crystal Dust, so one wafer-casting batch (2 wafers) supplies enough dust for 4,000 mB of §<link;avera:healing_hot_spring#overview;Healing Hot Spring Water> in the §<link;mhera:chemical_reaction_pool#overview;Chemical Reaction Pool>."
+        },
+        {
+          "type": "machine_recipe",
+          "machine": "mhera:macerator",
+          "machine_name": "Macerator: Divine Crystal Dust",
+          "inputs": [
+            {
+              "item": "avera:divine_crystal_wafer",
+              "count": 1
+            }
+          ],
+          "outputs": [
+            {
+              "item": "avera:divine_crystal_dust",
+              "count": 2
+            }
+          ],
+          "energy_per_tick": 2,
+          "duration_ticks": 300,
+          "fluid_input": "",
+          "fluid_output": "",
+          "progress_style": "macerate"
+        }
+      ]
+    }
+  ]
+}

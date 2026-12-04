@@ -1,0 +1,10 @@
+{
+  "id": "boss_seals",
+  "parent": "",
+  "order": 80,
+  "icon": "avera:tf_hydra_seal",
+  "title": {
+    "zh_cn": "首领重战印记",
+    "en_us": "Boss rematch seals"
+  }
+}

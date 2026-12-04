@@ -1,0 +1,90 @@
+{
+  "id": "fragile_assembly_mold",
+  "category": "molds_materials",
+  "order": 40,
+  "title": "Fragile Assembly Mold",
+  "summary": "Limited-use assembly mold imprinted with 16 Clay Balls for controlled replication of artifacts such as Glass Swords, Ore Magnets, and Gorgon Heads.",
+  "icon": "avera:fragile_assembly_mold",
+  "tags": [
+    "fragile assembly mold",
+    "limited mold",
+    "glass sword",
+    "ore magnet",
+    "gorgon head"
+  ],
+  "item_bindings": [
+    "avera:fragile_assembly_mold"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Overview and durability rules",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "A §<item;avera:fragile_assembly_mold> is imprinted in the §<link;avera:mold_press#overview;Mold Press> from 16 Clay Balls and a rare exploration or combat artifact without consuming the template. Carrying 3 to 6 uses, it rejects Unbreaking and Mending, decrements by 1 on each §<link;avera:mana_assembler#overview;Mana Assembler> craft, and breaks at 0 uses."
+        }
+      ]
+    },
+    {
+      "id": "artifact_table",
+      "title": "Supported artifacts and per-craft costs",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "Target artifact",
+            "Uses",
+            "Solid ingredients",
+            "Inorganic + organic mana",
+            "Power and time"
+          ],
+          "rows": [
+            [
+              "Twilight Glass Sword",
+              "6",
+              "6 Silicon Dioxide + 2 Industrial Diamond + 1 Steel Shaft",
+              "2,400 + 1,200 mB",
+              "128 EU/t, 1,200t"
+            ],
+            [
+              "Twilight Ore Magnet",
+              "5",
+              "4 Coil + 1 Power Unit + 1 Advanced Circuit + 2 Steel Casing",
+              "2,800 + 0 mB",
+              "128 EU/t, 1,200t"
+            ],
+            [
+              "Peacock Feather Fan",
+              "5",
+              "2 Carbon Plate + 1 Electric Motor + 2 Gold Casing",
+              "1,200 + 1,800 mB",
+              "128 EU/t, 1,000t"
+            ],
+            [
+              "Crumble Horn",
+              "4",
+              "3 Bronze Casing + 1 Frequency Transmitter + 2 Coil",
+              "1,500 + 2,000 mB",
+              "128 EU/t, 1,000t"
+            ],
+            [
+              "Moonworm Queen",
+              "6",
+              "1 Small Power Unit + 4 Rubber + 4 Glowstone Dust",
+              "0 + 2,200 mB",
+              "128 EU/t, 1,000t"
+            ],
+            [
+              "Ice and Fire Gorgon Head",
+              "3",
+              "1 Iridium Plate + 2 Advanced Circuit + 2 Dense Obsidian Plate",
+              "4,000 + 6,000 mB",
+              "128 EU/t, 1,600t"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

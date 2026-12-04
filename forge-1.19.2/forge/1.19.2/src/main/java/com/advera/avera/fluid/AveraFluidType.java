@@ -1,6 +1,7 @@
 package com.advera.avera.fluid;
 
 import com.advera.avera.bridge.AveraBridgePlatform;
+import com.advera.avera.common.AveraConstants;
 import com.advera.avera.common.AveraConstants.FluidProperties;
 import java.util.function.Consumer;
 import net.minecraft.resources.ResourceLocation;
@@ -28,6 +29,7 @@ public final class AveraFluidType extends FluidType {
                         .temperature(props.temperatureKelvin())
                         .lightLevel(props.lightLevel())
                         .canSwim(true)
+                        .canExtinguish(AveraConstants.HEALING_HOT_SPRING_PATH.equals(props.path()))
                         .canConvertToSource(false)
                         .sound(SoundActions.BUCKET_FILL, SoundEvents.BUCKET_FILL)
                         .sound(SoundActions.BUCKET_EMPTY, SoundEvents.BUCKET_EMPTY));

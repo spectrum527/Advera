@@ -1,0 +1,124 @@
+{
+  "id": "unstable_mana",
+  "category": "fluids",
+  "order": 30,
+  "title": "Unstable Mana Fluid",
+  "summary": "High-temperature mana fluid synthesized in the Chemical Reaction Pool from inorganic mana, organic mana, and lava for bombs and enchantment upgrades.",
+  "icon": "avera:unstable_mana_cell",
+  "tags": [
+    "unstable mana",
+    "unstable mana cell",
+    "unstable mana bucket",
+    "chemical reaction pool"
+  ],
+  "item_bindings": [
+    "avera:unstable_mana",
+    "avera:unstable_mana_cell",
+    "avera:unstable_mana_bucket"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Fluid properties and containers",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Unstable Mana Fluid (`avera:unstable_mana`) is a dark magenta (`0xFFD4388C`) derivative fluid synthesized in Machinera's §<link;mhera:chemical_reaction_pool#overview;Chemical Reaction Pool>. It emits light level 10 and cannot form a 2x2 infinite source."
+        },
+        {
+          "type": "item_showcase",
+          "title": "Unstable Mana Fluid containers",
+          "items": [
+            {
+              "item": "avera:unstable_mana_cell",
+              "label": "Cell (stacks to 64)"
+            },
+            {
+              "item": "avera:unstable_mana_bucket",
+              "label": "Bucket (stacks to 1)"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Property",
+            "Value"
+          ],
+          "rows": [
+            [
+              "Fluid ID and tag",
+              "`avera:unstable_mana` / `#c:unstable_mana` (`#forge:unstable_mana` on 1.19.2)"
+            ],
+            [
+              "Density / viscosity / temperature",
+              "1,600 kg/m³ / 2,200 / 450 K"
+            ],
+            [
+              "Light level / infinite source",
+              "Light level 10 / 2x2 infinite source disabled"
+            ],
+            [
+              "Containers",
+              "§<item;avera:unstable_mana_cell> (1,000 mB, stack 64), §<item;avera:unstable_mana_bucket> (1,000 mB, stack 1)"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "synthesis",
+      "title": "Chemical Reaction Pool synthesis",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Combining 500 mB Inorganic Mana Fluid, 500 mB Organic Mana Fluid, and 500 mB Lava produces 1,000 mB Unstable Mana Fluid at 16 EU/t over 160 ticks (2,560 EU). Because the reaction takes 3 fluid inputs, the §<link;mhera:chemical_reaction_pool#overview;Chemical Reaction Pool> requires a §<link;mhera:fluid_tank_expansion_upgrade#overview;Fluid Tank Expansion Upgrade>."
+        },
+        {
+          "type": "machine_recipe",
+          "machine": "mhera:chemical_reaction_pool",
+          "machine_name": "Chemical Reaction Pool: Unstable Mana Fluid (500 mB each to 1,000 mB)",
+          "inputs": [
+            {
+              "item": "avera:inorganic_mana_cell",
+              "count": 1
+            },
+            {
+              "item": "avera:organic_mana_cell",
+              "count": 1
+            },
+            {
+              "item": "mhera:lava_cell",
+              "count": 1
+            }
+          ],
+          "outputs": [
+            {
+              "item": "avera:unstable_mana_cell",
+              "count": 2
+            }
+          ],
+          "energy_per_tick": 16,
+          "duration_ticks": 160,
+          "fluid_input": "500x3 mB",
+          "fluid_output": "1,000 mB",
+          "progress_style": "arrow"
+        }
+      ]
+    },
+    {
+      "id": "hazards_and_uses",
+      "title": "Contact hazard and dedicated machines",
+      "blocks": [
+        {
+          "type": "bullets",
+          "items": [
+            "Entities standing in Unstable Mana Fluid take 2.0 armor-bypassing magic damage (`avera:unstable_mana_burn`, with no knockback) every 20 ticks.",
+            "The §<link;avera:mana_fluid_generator#overview;Mana Fluid Generator> rejects Unstable Mana Fluid and cannot burn it for EU.",
+            "Supplies the §<link;avera:mana_bomb_maker#overview;Mana Bomb Maker> (10 mB per bomb) and the §<link;avera:mana_enchantment_upgrader#overview;Mana Enchantment Upgrader>."
+          ]
+        }
+      ]
+    }
+  ]
+}

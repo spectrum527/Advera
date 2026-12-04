@@ -1,0 +1,74 @@
+{
+  "id": "unstable_mana_bomb",
+  "category": "molds_materials",
+  "order": 70,
+  "title": "不稳定魔力炸弹",
+  "summary": "由魔力炸药机凝结而成的投掷型魔力爆炸物，不破坏任何方块，对半径 4 格内目标造成 30 至 6 点护甲穿透法术伤害。",
+  "icon": "avera:unstable_mana_bomb",
+  "tags": [
+    "不稳定魔力炸弹",
+    "魔力炸药机",
+    "法术伤害",
+    "不破坏方块"
+  ],
+  "item_bindings": [
+    "avera:unstable_mana_bomb"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "物品概述与制造参数",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;avera:unstable_mana_bomb> 是在§<link;avera:mana_bomb_maker#overview;魔力炸药机>中由 10 mB §<link;avera:unstable_mana#overview;不稳定魔力流体>凝结而成的手持投掷爆炸物（2 EU/t × 100 tick），单格堆叠上限为 16，每次右键投掷后附带 15 tick（0.75 秒）冷却。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "参数项",
+            "规格数值"
+          ],
+          "rows": [
+            [
+              "物品与实体 ID",
+              "`avera:unstable_mana_bomb`"
+            ],
+            [
+              "最大堆叠 / 投掷冷却",
+              "16 / 15 tick（0.75 秒）"
+            ],
+            [
+              "爆炸半径与地形影响",
+              "4.0 格；不破坏任何方块，不生成火焰"
+            ],
+            [
+              "伤害类型",
+              "`avera:unstable_mana_explosion`（`#minecraft:bypasses_armor` 法术伤害）"
+            ],
+            [
+              "伤害衰减区间",
+              "爆心 30.0 点，4.0 格边缘 6.0 点"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damage_and_safety",
+      "title": "距离衰减公式与友伤边界",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "弹体碰撞方块或实体后立即引爆，按目标与爆心距离 `d`（格）线性衰减：`D(d) = max(6.0, 30.0 × (1 - 0.8 × min(d, 4.0) / 4.0))`。即贴身命中造成 30.0 点伤害，2.0 格处造成 18.0 点伤害，4.0 格边缘保底造成 6.0 点伤害。"
+        },
+        {
+          "type": "callout",
+          "style": "warning",
+          "title": "宠物豁免与近身自伤",
+          "text": "爆炸自动豁免盔甲架与全部已驯服宠物和坐骑（`TamableAnimal` / `OwnableEntity`），同时遵守首领原生护盾与单次伤害上限；但投掷者本人若处在 4.0 格爆炸半径内，同样会受到法术爆炸伤害。"
+        }
+      ]
+    }
+  ]
+}

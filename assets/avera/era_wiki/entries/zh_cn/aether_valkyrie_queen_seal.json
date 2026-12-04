@@ -1,0 +1,75 @@
+{
+  "id": "aether_valkyrie_queen_seal",
+  "category": "aether_seals",
+  "order": 20,
+  "title": "女武神女王重战印记",
+  "summary": "天境可选联动重战媒介，在组装机中无需模具合成，右键开阔地面召唤女武神女王（`aether:valkyrie_queen`）。",
+  "icon": "avera:aether_valkyrie_queen_seal",
+  "tags": [
+    "女武神女王重战印记",
+    "天境",
+    "首领重战",
+    "组装机"
+  ],
+  "item_bindings": [
+    "avera:aether_valkyrie_queen_seal"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "印记规格与组装配方",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;avera:aether_valkyrie_queen_seal>（最大堆叠 16）是面向天境（`aether`，适用 1.19.2 与 1.21.1 端）的地牢首领重战印记，仅在已安装天境且对应首领实体存在时激活合成与召唤功能。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "参数项",
+            "规格数值"
+          ],
+          "rows": [
+            [
+              "召唤实体",
+              "女武神女王（`aether:valkyrie_queen`）"
+            ],
+            [
+              "合成设备",
+              "§<link;avera:mana_assembler#overview;组装机>（模具槽留空）"
+            ],
+            [
+              "固体原料",
+              "胜利奖章（`aether:victory_medal`）×2、§<item;mhera:gold_plate> ×4、§<item;mhera:advanced_circuit> ×1"
+            ],
+            [
+              "魔力流体消耗",
+              "无机魔力流体 1,800 mB + 有机魔力流体 1,400 mB"
+            ],
+            [
+              "功率与耗时",
+              "128 EU/t × 600 tick（总计 76,800 EU）"
+            ],
+            [
+              "处决台生物分类",
+              "混合生物（50% 无机 + 50% 有机魔力流体）"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "summoning",
+      "title": "召唤空间检查与战斗说明",
+      "blocks": [
+        {
+          "type": "bullets",
+          "items": [
+            "手持印记对方块右键时，系统检查生成点竖直 3 格空间（`dy = 0..2`）无固体阻挡后消耗 1 枚印记（创造模式不消耗）并生成首领。",
+            "若白银神殿内普通女武神刷新不足，可先在§<link;avera:mana_caster#overview;熔铸机>不放模具直接铸造胜利奖章（紫晶宝石 ×2 + 金板 ×2 + 银粉 ×2，无机与有机魔力各 600 mB，96 EU/t × 400 tick）。"
+          ]
+        }
+      ]
+    }
+  ]
+}

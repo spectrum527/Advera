@@ -1,0 +1,156 @@
+{
+  "id": "solar_mana_converter",
+  "category": "converters_generators",
+  "order": 10,
+  "title": "Solar Mana Converter",
+  "summary": "Early-game EU-free converter that turns mob drops into mana fluids at 1.0x base yield under clear daytime sky.",
+  "icon": "avera:solar_mana_converter",
+  "tags": [
+    "solar mana converter",
+    "conversion",
+    "sunlight",
+    "inorganic mana",
+    "organic mana"
+  ],
+  "item_bindings": [
+    "avera:solar_mana_converter"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Overview and specifications",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The §<item;avera:solar_mana_converter> is an entry-level converter that runs without EU or heat input. Whenever the block above has unobstructed sky access during clear daytime weather (matching Machinera's §<item;mhera:solar_generator> check), it converts mob drops into §<link;avera:inorganic_mana#overview;Inorganic Mana Fluid> and §<link;avera:organic_mana#overview;Organic Mana Fluid> at a fixed 1.0x base yield."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Parameter",
+            "Specification"
+          ],
+          "rows": [
+            [
+              "Energy source",
+              "Daytime sunlight with clear sky (pauses at night or during rain)"
+            ],
+            [
+              "Cycle duration",
+              "T1 200t / T2 240t / T3 280t / T4 320t / T5 400t"
+            ],
+            [
+              "Yield multiplier",
+              "Fixed 1.0x across T1 to T5"
+            ],
+            [
+              "Output tanks",
+              "Two 8,000 mB tanks (inorganic mana and organic mana)"
+            ],
+            [
+              "Inventory slots",
+              "1 input slot + 2 fluid container filling slots (0 upgrade slots)"
+            ]
+          ]
+        },
+        {
+          "type": "recipe",
+          "item": "avera:solar_mana_converter",
+          "title": "Crafting recipe"
+        }
+      ]
+    },
+    {
+      "id": "conversion_tiers",
+      "title": "Representative conversion values",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "All conversion entries load from `data/avera/avera_data/mana_conversions/*.json`. Bottled inputs such as Dragon's Breath and Dragon Blood return an empty Glass Bottle."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Tier",
+            "Representative input",
+            "Duration",
+            "Inorganic output",
+            "Organic output"
+          ],
+          "rows": [
+            [
+              "T1",
+              "Rotten Flesh / Spider Eye / String / Feather",
+              "200 ticks (10s)",
+              "0 mB",
+              "50 mB"
+            ],
+            [
+              "T1",
+              "Bone / Gunpowder",
+              "200 ticks (10s)",
+              "30 mB",
+              "30 mB"
+            ],
+            [
+              "T2",
+              "Blaze Rod / Breeze Rod",
+              "240 ticks (12s)",
+              "200 mB",
+              "0 mB"
+            ],
+            [
+              "T2",
+              "Ender Pearl / Phantom Membrane",
+              "240 ticks (12s)",
+              "60 mB",
+              "60 mB"
+            ],
+            [
+              "T3",
+              "Ghast Tear / Nautilus Shell",
+              "280 ticks (14s)",
+              "0 mB",
+              "250 mB"
+            ],
+            [
+              "T3",
+              "Wither Skeleton Skull / Echo Shard",
+              "280 ticks (14s)",
+              "200 mB",
+              "200 mB"
+            ],
+            [
+              "T4",
+              "Heart of the Sea / Totem of Undying",
+              "320 ticks (16s)",
+              "400 mB",
+              "400 mB"
+            ],
+            [
+              "T5",
+              "Nether Star",
+              "400 ticks (20s)",
+              "1,000 mB",
+              "1,000 mB"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "automation",
+      "title": "Container filling and overflow protection",
+      "blocks": [
+        {
+          "type": "bullets",
+          "items": [
+            "Two dedicated GUI container slots fill empty buckets or §<item;mhera:fluid_cell> items directly from the inorganic and organic tanks, converting full cells into 64-stackable named cells.",
+            "You can also right-click the machine block with buckets or cells, or extract fluids from any side with Machinera fluid pipes.",
+            "If either output tank lacks enough free space for the full recipe yield, processing pauses without consuming the input item or truncating fluid output."
+          ]
+        }
+      ]
+    }
+  ]
+}
