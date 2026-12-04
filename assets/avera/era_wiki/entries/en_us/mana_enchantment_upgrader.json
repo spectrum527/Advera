@@ -1,0 +1,135 @@
+{
+  "id": "mana_enchantment_upgrader",
+  "category": "combat_machines",
+  "order": 40,
+  "title": "Mana Enchantment Upgrader",
+  "summary": "HV enchantment pedestal that consumes Unstable Mana Fluid, Lapis Lazuli Dust, and EU to raise multi-level enchantments on gear or books past vanilla caps.",
+  "icon": "avera:mana_enchantment_upgrader",
+  "tags": [
+    "mana enchantment upgrader",
+    "overcap",
+    "enchantments",
+    "unstable mana",
+    "lapis dust"
+  ],
+  "item_bindings": [
+    "avera:mana_enchantment_upgrader"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Overview and specifications",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The §<item;avera:mana_enchantment_upgrader> is a 0.75-block-tall HV-tier (Tier 3, 512 EU/pkt) pedestal. Inserting an enchanted weapon, tool, armor piece, or Enchanted Book populates a scrollable GUI list showing every present enchantment and its next-level cost; select an eligible row and click Upgrade to raise it by 1 level."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Parameter",
+            "Specification"
+          ],
+          "rows": [
+            [
+              "Voltage tier and buffer",
+              "HV (Tier 3, 512 EU/pkt), 500,000 EU internal buffer"
+            ],
+            [
+              "Block shape",
+              "12-pixel-tall pedestal (0.75 blocks)"
+            ],
+            [
+              "Input tank",
+              "One 16,000 mB Unstable Mana Fluid tank"
+            ],
+            [
+              "Inventory slots",
+              "1 target item/book slot + 1 Lapis Dust slot + 1 fluid container slot + 2 upgrade slots"
+            ],
+            [
+              "Supported upgrades",
+              "§<item;mhera:overclocker_upgrade>, §<item;mhera:transformer_upgrade>, §<item;mhera:energy_storage_upgrade>, §<item;mhera:fluid_pulling_upgrade>"
+            ]
+          ]
+        },
+        {
+          "type": "recipe",
+          "item": "avera:mana_enchantment_upgrader",
+          "title": "Crafting recipe"
+        }
+      ]
+    },
+    {
+      "id": "cost_curve",
+      "title": "Overcap limits and cost formula",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "By default, multi-level enchantments can advance up to `min(10, vanillaMax + 3)` (for example Sharpness V to VIII, Protection IV to VII, or Unbreaking III to VI). Letting `k = max(0, targetLevel - vanillaMax)` denote the overcap step, each single-level upgrade costs the amounts below."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Upgrade stage",
+            "Unstable Mana Fluid",
+            "§<item;mhera:lapis_dust>",
+            "Power and time",
+            "Total EU"
+          ],
+          "rows": [
+            [
+              "Within vanilla cap (k = 0)",
+              "500 mB",
+              "4",
+              "128 EU/t, 250t",
+              "32,000 EU"
+            ],
+            [
+              "Overcap +1 (k = 1)",
+              "1,000 mB",
+              "4",
+              "256 EU/t, 250t",
+              "64,000 EU"
+            ],
+            [
+              "Overcap +2 (k = 2)",
+              "2,000 mB",
+              "8",
+              "256 EU/t, 500t",
+              "128,000 EU"
+            ],
+            [
+              "Overcap +3 (k = 3)",
+              "4,000 mB",
+              "16",
+              "256 EU/t, 1,000t",
+              "256,000 EU"
+            ],
+            [
+              "Higher configured k >= 1",
+              "1,000 * 2^(k-1) mB",
+              "4 * 2^(k-1)",
+              "256 EU/t, 250 * 2^(k-1)t",
+              "64,000 * 2^(k-1) EU"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "restrictions_and_supply",
+      "title": "Forbidden enchantments and fluid input",
+      "blocks": [
+        {
+          "type": "bullets",
+          "items": [
+            "§<link;avera:arcane_strike#overview;Arcane Strike> and §<link;avera:decay#overview;Decay> belong to `#avera:upgrade_forbidden_enchantments` and remain disabled in the selection list.",
+            "Single-level enchantments with `vanillaMaxLevel <= 1` (such as Mending, Silk Touch, Infinity, Flame, Aqua Affinity, Multishot, and curses) cannot be upgraded.",
+            "Fill the tank through fluid pipes, by right-clicking the pedestal with an §<item;avera:unstable_mana_cell> or bucket, or by placing cells or buckets into the GUI fluid container slot."
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,74 @@
+{
+  "id": "unstable_mana_bomb",
+  "category": "molds_materials",
+  "order": 70,
+  "title": "Unstable Mana Bomb",
+  "summary": "Throwable mana explosive condensed in the Mana Bomb Maker that deals 30 to 6 armor-bypassing magic damage in a 4-block radius without breaking blocks.",
+  "icon": "avera:unstable_mana_bomb",
+  "tags": [
+    "unstable mana bomb",
+    "mana bomb maker",
+    "magic damage",
+    "throwable"
+  ],
+  "item_bindings": [
+    "avera:unstable_mana_bomb"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Overview and specifications",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The §<item;avera:unstable_mana_bomb> is a throwable explosive formed in the §<link;avera:mana_bomb_maker#overview;Mana Bomb Maker> from 10 mB of §<link;avera:unstable_mana#overview;Unstable Mana Fluid> (2 EU/t for 100 ticks). Stacks hold up to 16 bombs, and throwing triggers a 15-tick (0.75-second) item cooldown."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Parameter",
+            "Specification"
+          ],
+          "rows": [
+            [
+              "Item and entity ID",
+              "`avera:unstable_mana_bomb`"
+            ],
+            [
+              "Max stack / throw cooldown",
+              "16 / 15 ticks (0.75s)"
+            ],
+            [
+              "Blast radius and terrain",
+              "4.0 blocks; breaks zero blocks and starts no fires"
+            ],
+            [
+              "Damage type",
+              "`avera:unstable_mana_explosion` (`#minecraft:bypasses_armor` magic damage)"
+            ],
+            [
+              "Damage falloff",
+              "30.0 at center (0m) down to 6.0 at edge (4.0m)"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damage_and_safety",
+      "title": "Distance falloff and friendly-fire rules",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Detonating on impact with any block or entity, damage scales linearly with distance `d` from the impact point according to `D(d) = max(6.0, 30.0 * (1 - 0.8 * min(d, 4.0) / 4.0))`: 30.0 at 0 blocks, 18.0 at 2.0 blocks, and 6.0 at 4.0 blocks."
+        },
+        {
+          "type": "callout",
+          "style": "warning",
+          "title": "Pet immunity and thrower self-damage",
+          "text": "The blast spares armor stands and all tamed pets and mounts (`TamableAnimal` and `OwnableEntity`) and respects boss shields and per-hit damage caps, but it will damage the thrower if thrown within 4.0 blocks."
+        }
+      ]
+    }
+  ]
+}

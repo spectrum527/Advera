@@ -1,0 +1,122 @@
+{
+  "id": "thermal_mana_converter",
+  "category": "converters_generators",
+  "order": 20,
+  "title": "热能怪物材料转化机",
+  "summary": "吸收机电纪元热能（HU）驱动的中后期转化机，最快每 12 tick 完成一次转化并提供最高 2.0 倍产率加成。",
+  "icon": "avera:thermal_mana_converter",
+  "tags": [
+    "热能怪物材料转化机",
+    "HU",
+    "热量",
+    "产率加成",
+    "魔力转化"
+  ],
+  "item_bindings": [
+    "avera:thermal_mana_converter"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "设备概述与技术规格",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;avera:thermal_mana_converter> 通过吸收相邻机电纪元热源设备的 HU 热量运行，无需接入 EU 电网。每次转化固定消耗 1,200 HU，在满功率 100 HU/t 供热下每 12 tick（0.6 秒）即可处理 1 件材料，并对 T2 至 T5 阶高级战利品提供最高 2.0 倍产液加成。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "参数项",
+            "规格数值"
+          ],
+          "rows": [
+            [
+              "能量输入",
+              "纯 HU 热能（单跳吸热上限 100 HU/t，内部缓存 10,000 HU）"
+            ],
+            [
+              "单次耗热与速度",
+              "1,200 HU/次（100 HU/t 时仅需 12 tick/次）"
+            ],
+            [
+              "流体输出槽",
+              "2 个 16,000 mB 流体槽（无机魔力槽 + 有机魔力槽）"
+            ],
+            [
+              "槽位配置",
+              "1 个材料输入槽 + 2 个升级槽"
+            ],
+            [
+              "兼容升级",
+              "§<item;mhera:fluid_ejector_upgrade>、§<item;mhera:pulling_upgrade>、§<item;mhera:advanced_pulling_upgrade>、§<item;mhera:redstone_inverter_upgrade>"
+            ]
+          ]
+        },
+        {
+          "type": "recipe",
+          "item": "avera:thermal_mana_converter",
+          "title": "热能怪物材料转化机合成"
+        }
+      ]
+    },
+    {
+      "id": "heat_and_yield",
+      "title": "热源对接与档位产率倍率",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "将§<item;mhera:solid_heat_generator> 或§<item;mhera:fluid_heat_generator>，以及§<item;mhera:electric_heat_generator>、§<item;mhera:rt_heat_generator>或§<item;mhera:liquid_heat_exchanger>紧贴本机放置，并令热发生机的橙色导热口正对本机即可供热。输入槽为空或输出流体槽空间不足时，机器停止向热源拉取热量，避免空载消耗燃料。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "材料档位",
+            "热能产率倍率",
+            "代表材料对比（太阳能基础值与热能实得值）"
+          ],
+          "rows": [
+            [
+              "T1",
+              "1.00×",
+              "腐肉：太阳能 50 mB，热能 50 mB 有机魔力"
+            ],
+            [
+              "T2",
+              "1.20×",
+              "烈焰棒：200 mB 提至 240 mB 无机魔力；末影珍珠：120 mB 提至 144 mB 总量"
+            ],
+            [
+              "T3",
+              "1.35×",
+              "恶魂之泪：250 mB 提至 338 mB 有机魔力；凋灵骷髅头颅：400 mB 提至 540 mB 总量"
+            ],
+            [
+              "T4",
+              "1.60×",
+              "海洋之心：800 mB 提至 1,280 mB 总量；炽热血液：750 mB 提至 1,200 mB 有机魔力"
+            ],
+            [
+              "T5",
+              "2.00×",
+              "下界之星：2,000 mB 提至 4,000 mB 总量；暮色首领奖杯：1,500 mB 提至 3,000 mB 总量"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "automation",
+      "title": "管道与升级插件自动化",
+      "blocks": [
+        {
+          "type": "bullets",
+          "items": [
+            "在升级槽安装§<item;mhera:fluid_ejector_upgrade> 可将生成的无机和有机魔力流体自动推送至相邻储罐、管道或§<link;avera:mana_fluid_generator#overview;魔力流体发电机>。",
+            "配合§<item;mhera:pulling_upgrade> 可从相邻箱子自动抽入可转化的怪物材料，不可转化的杂物会被自动过滤拒绝。"
+          ]
+        }
+      ]
+    }
+  ]
+}

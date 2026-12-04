@@ -75,9 +75,9 @@ class Verifier:
         # 2. Also check local mhera JAR fallback if Machinera repo isn't present
         if not ids:
             jar_candidates = [
-                REPO_ROOT.parent / ".mhera-libs" / "mhera-neoforge-1.21.1-2.2.1.jar",
-                REPO_ROOT.parent / "Ecolera" / ".mhera-libs" / "mhera-neoforge-1.21.1-2.2.1.jar",
-                REPO_ROOT.parent / "Transitera" / ".mhera-deps" / "mhera-neoforge-1.21.1-2.2.1.jar",
+                REPO_ROOT.parent / ".mhera-libs" / "mhera-neoforge-1.21.1-2.2.2.jar",
+                REPO_ROOT.parent / "Ecolera" / ".mhera-libs" / "mhera-neoforge-1.21.1-2.2.2.jar",
+                REPO_ROOT.parent / "Transitera" / ".mhera-deps" / "mhera-neoforge-1.21.1-2.2.2.jar",
             ]
             for jc in jar_candidates:
                 if jc.is_file():
@@ -327,24 +327,43 @@ class Verifier:
         if book.get("id") != "avera" or book.get("order") != 60 or book.get("accent_color") != "#58C4E8":
             self.fail(f"book.json metadata mismatch: {book}")
 
-        expected_cats = {"getting_started", "mana_energy", "fabrication_bosses", "combat_alchemy"}
-        actual_cats = {p.stem for p in (WIKI_ROOT / "categories").glob("*.json")}
+        expected_cats = {
+            "getting_started",
+            "converters_generators",
+            "fabrication_machines",
+            "combat_machines",
+            "fluids",
+            "molds_materials",
+            "enchantments",
+            "boss_seals",
+            "twilight_seals",
+            "aether_seals",
+        }
+        cat_files = {p.stem: p for p in sorted((WIKI_ROOT / "categories").glob("*.json"))}
+        actual_cats = set(cat_files.keys())
         if actual_cats != expected_cats:
             self.fail(f"Wikiera categories mismatch: actual={actual_cats} expected={expected_cats}")
+        for cid, cpath in cat_files.items():
+            cdoc = json.loads(cpath.read_text(encoding="utf-8"))
+            parent_id = cdoc.get("parent", "")
+            if parent_id and parent_id not in expected_cats:
+                self.fail(f"Wikiera category {cid} references unknown parent category: {parent_id}")
 
         zh_dir = WIKI_ROOT / "entries" / "zh_cn"
         en_dir = WIKI_ROOT / "entries" / "en_us"
         zh_files = {p.stem: p for p in sorted(zh_dir.glob("*.json"))}
         en_files = {p.stem: p for p in sorted(en_dir.glob("*.json"))}
+        self.stats["wiki_categories"] = len(actual_cats)
         self.stats["wiki_entries_zh"] = len(zh_files)
         self.stats["wiki_entries_en"] = len(en_files)
 
-        if len(zh_files) != 9 or set(zh_files.keys()) != set(en_files.keys()):
-            self.fail(f"Wikiera entries must be 9 symmetric zh_cn/en_us pairs; got zh={len(zh_files)}, en={len(en_files)}")
+        if len(zh_files) != 35 or set(zh_files.keys()) != set(en_files.keys()):
+            self.fail(f"Wikiera entries must be 35 symmetric zh_cn/en_us pairs; got zh={len(zh_files)}, en={len(en_files)}")
             return
 
         valid_anchors: Set[str] = set()
         entry_bound_items: Set[str] = set()
+        link_re = re.compile(r"§<link;([^;>]+);[^>]+>")
 
         for eid in sorted(zh_files.keys()):
             zh_text = zh_files[eid].read_text(encoding="utf-8")
@@ -362,6 +381,8 @@ class Verifier:
                 self.fail(f"Wikiera entry {eid} mismatched id field")
             if zd.get("category") != ed.get("category") or zd.get("category") not in expected_cats:
                 self.fail(f"Wikiera entry {eid} category mismatch/invalid")
+            if zd.get("order") != ed.get("order") or zd.get("icon") != ed.get("icon"):
+                self.fail(f"Wikiera entry {eid} order/icon asymmetric between zh_cn and en_us")
             if zd.get("item_bindings") != ed.get("item_bindings"):
                 self.fail(f"Wikiera entry {eid} item_bindings asymmetric between zh_cn and en_us")
             entry_bound_items.update(zd.get("item_bindings", []))
@@ -370,8 +391,18 @@ class Verifier:
             e_secs = [s["id"] for s in ed.get("sections", [])]
             if z_secs != e_secs or not z_secs:
                 self.fail(f"Wikiera entry {eid} section anchors asymmetric: zh={z_secs} vs en={e_secs}")
+            elif z_secs[0] != "overview":
+                self.fail(f"Wikiera entry {eid} first section must be 'overview', got {z_secs[0]!r}")
             for sec_id in z_secs:
                 valid_anchors.add(f"avera:{eid}#{sec_id}")
+
+        for eid in sorted(zh_files.keys()):
+            for lang, fpath in [("zh_cn", zh_files[eid]), ("en_us", en_files[eid])]:
+                for target in link_re.findall(fpath.read_text(encoding="utf-8")):
+                    if target.startswith("avera:") and target not in valid_anchors:
+                        self.fail(f"Wikiera {lang}/{eid}.json broken internal link anchor: {target}")
+                    elif target.startswith("mhera:") and not target.endswith("#overview"):
+                        self.fail(f"Wikiera {lang}/{eid}.json cross-mod mhera link must target #overview: {target}")
 
         # Verify book.json item_bindings resolve to valid anchors and cover all key Advera items
         required_bound = (

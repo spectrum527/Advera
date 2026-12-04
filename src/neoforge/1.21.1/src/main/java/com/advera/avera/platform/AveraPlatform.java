@@ -39,6 +39,8 @@ import net.minecraft.world.InteractionHand;
 import net.minecraft.world.InteractionResult;
 import net.minecraft.world.MenuProvider;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
@@ -141,6 +143,7 @@ public final class AveraPlatform {
      * can swim, rise with jump, and climb out of custom Advera fluids.
      */
     public static FluidType createFluidType(FluidProperties props) {
+        boolean extinguishesFire = AveraConstants.HEALING_HOT_SPRING_PATH.equals(props.path());
         return new FluidType(
                 FluidType.Properties.create()
                         .descriptionId("fluid_type.avera." + props.path())
@@ -149,6 +152,7 @@ public final class AveraPlatform {
                         .temperature(props.temperatureKelvin())
                         .lightLevel(props.lightLevel())
                         .canSwim(true)
+                        .canExtinguish(extinguishesFire)
                         .canConvertToSource(false)) {
             @Override
             public boolean move(
@@ -521,6 +525,28 @@ public final class AveraPlatform {
     public static boolean hurtEntity(
             LivingEntity target, ServerLevel level, DamageSource source, float amount) {
         return target.hurt(source, amount);
+    }
+
+    /**
+     * Temporarily immobilizes a mob currently acted upon by the High-Voltage Executioner so it
+     * cannot walk, jump, or fly out of the 3x3x2 strike zone while the machine is powered.
+     */
+    public static void applyExecutionerImmobilize(LivingEntity target) {
+        if (target == null || !target.isAlive()) {
+            return;
+        }
+        Vec3 motion = target.getDeltaMovement();
+        double clampedY = motion.y > 0.0 ? 0.0 : motion.y;
+        if (Math.abs(motion.x) > 1.0E-4 || Math.abs(motion.z) > 1.0E-4 || motion.y > 0.0) {
+            target.setDeltaMovement(0.0, clampedY, 0.0);
+            target.hurtMarked = true;
+        }
+        if (target instanceof Mob mob) {
+            mob.getNavigation().stop();
+            mob.setJumping(false);
+        }
+        target.addEffect(
+                new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 15, 127, true, false, false));
     }
 
     public static boolean spawnEntity(ServerLevel level, String entityId, BlockPos pos) {

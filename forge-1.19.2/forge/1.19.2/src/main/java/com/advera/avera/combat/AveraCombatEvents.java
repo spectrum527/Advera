@@ -17,10 +17,12 @@ import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
 import net.minecraft.world.level.Level;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.event.AnvilUpdateEvent;
 import net.minecraftforge.event.entity.living.LivingDropsEvent;
 import net.minecraftforge.event.entity.living.LivingExperienceDropEvent;
 import net.minecraftforge.event.entity.living.LivingHurtEvent;
+import net.minecraftforge.event.entity.living.LivingKnockBackEvent;
 import net.minecraftforge.event.entity.player.PlayerInteractEvent;
 import net.minecraftforge.eventbus.api.EventPriority;
 import net.minecraftforge.eventbus.api.SubscribeEvent;
@@ -36,6 +38,35 @@ import net.minecraftforge.eventbus.api.SubscribeEvent;
  * </ul>
  */
 public final class AveraCombatEvents {
+
+    private static final ThreadLocal<Boolean> SUPPRESS_KNOCKBACK =
+            ThreadLocal.withInitial(() -> Boolean.FALSE);
+
+    /**
+     * Executes a damage call with knockback completely suppressed and the target's velocity vector
+     * preserved unchanged (used by High-Voltage Executioner strikes and Unstable Mana burns).
+     */
+    public static void runWithoutKnockback(LivingEntity target, Runnable damageAction) {
+        Vec3 savedMotion = target.getDeltaMovement();
+        boolean savedHurtMarked = target.hurtMarked;
+        boolean prev = SUPPRESS_KNOCKBACK.get();
+        SUPPRESS_KNOCKBACK.set(Boolean.TRUE);
+        try {
+            damageAction.run();
+        } finally {
+            SUPPRESS_KNOCKBACK.set(prev);
+            target.setDeltaMovement(savedMotion);
+            target.hurtMarked = savedHurtMarked;
+        }
+    }
+
+    @SubscribeEvent
+    public void onLivingKnockBack(LivingKnockBackEvent event) {
+        if (SUPPRESS_KNOCKBACK.get()) {
+            event.setStrength(0.0F);
+            event.setCanceled(true);
+        }
+    }
 
     @SubscribeEvent(priority = EventPriority.LOW)
     public void onLivingHurt(LivingHurtEvent event) {

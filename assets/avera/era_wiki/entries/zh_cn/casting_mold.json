@@ -1,0 +1,68 @@
+{
+  "id": "casting_mold",
+  "category": "molds_materials",
+  "order": 10,
+  "title": "熔铸模具",
+  "summary": "由模具机消耗 4 个黏土球压印而成的无限复用模具，专用于熔铸机生产常规盔甲与盾牌，以及重型大剑和饰品。",
+  "icon": "avera:casting_mold",
+  "tags": [
+    "熔铸模具",
+    "模具",
+    "模具机",
+    "熔铸机"
+  ],
+  "item_bindings": [
+    "avera:casting_mold"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "物品概述与压印规格",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;avera:casting_mold> 是在§<link;avera:mold_press#overview;模具机>中由 4 个黏土球配合常规铸造类样本装备压印而成的蓝图模具，堆叠上限为 1，可在§<link;avera:mana_caster#overview;熔铸机>的模具槽中无限次重复使用。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "参数项",
+            "规格数值"
+          ],
+          "rows": [
+            [
+              "物品 ID / 堆叠上限",
+              "`avera:casting_mold` / 1"
+            ],
+            [
+              "压印消耗",
+              "黏土球 ×4 + 样本物品（不消耗样本），16 EU/t × 200 tick（3,200 EU）"
+            ],
+            [
+              "适用机器与损耗",
+              "§<link;avera:mana_caster#overview;熔铸机>（无限次复用，不掉耐久）"
+            ],
+            [
+              "蓝图数据存储",
+              "`avera:mold_blueprint`（`category = casting`，仅记录纯净物品 ID）"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "supported_targets",
+      "title": "支持压印的常规装备范围",
+      "blocks": [
+        {
+          "type": "bullets",
+          "items": [
+            "原版装备：全套钻石盔甲、下界合金盔甲、海龟壳、狼铠（1.21+）与下界合金升级锻造模板。",
+            "暮色森林与天境：娜迦护胸护腿，铁木、钢叶、骑士金属、炽热、极地、雪人、幽灵盔甲，骑士金属盾，生命护符 I，保留护符 I；天境紫晶、重力、海神、凤凰、黑曜石、女武神全套（含手套），哨兵靴，排斥护盾，再生石，铁气泡，隐身斗篷，黄金羽毛与女武神披风。",
+            "灾变与冰与火：焰魔、诅咒、骨蜥全套护甲，焚烧炉，灵魂粉碎者，湮灭者，地狱锻锤，虚空锻锤，巨兽头盔，潮汐之爪，风暴锚矛；冰与火炎、冰、雷三系龙钢盔甲与剑镐斧、幽灵剑、潮汐三叉戟与龙骨剑。"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,144 @@
+{
+  "id": "mold_press",
+  "category": "fabrication_machines",
+  "order": 10,
+  "title": "模具机",
+  "summary": "LV 级蓝图压印设备，消耗黏土球将样本装备压印为纯净白板模具且不消耗样本本身。",
+  "icon": "avera:mold_press",
+  "tags": [
+    "模具机",
+    "压模",
+    "熔铸模具",
+    "组装模具",
+    "易碎模具"
+  ],
+  "item_bindings": [
+    "avera:mold_press"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "设备概述与技术规格",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;avera:mold_press> 是 LV 级（Tier 1，32 EU/pkt）压模设备。放入黏土球与任意受支持的样本物品后，机器消耗黏土球压印出对应类别的模具，原样本物品始终保留在模板槽中不被消耗。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "参数项",
+            "规格数值"
+          ],
+          "rows": [
+            [
+              "电压等级与缓存",
+              "LV（Tier 1，32 EU/pkt），内置 16,000 EU 缓存"
+            ],
+            [
+              "加工能耗与耗时",
+              "16 EU/t × 200 tick（单次总计 3,200 EU）"
+            ],
+            [
+              "槽位配置",
+              "1 个黏土槽 + 1 个样本槽 + 1 个成品输出槽 + 4 个升级槽"
+            ],
+            [
+              "兼容升级",
+              "§<item;mhera:overclocker_upgrade>、§<item;mhera:transformer_upgrade>、§<item;mhera:energy_storage_upgrade>、§<item;mhera:ejector_upgrade>、§<item;mhera:pulling_upgrade>、§<item;mhera:redstone_inverter_upgrade>"
+            ]
+          ]
+        },
+        {
+          "type": "recipe",
+          "item": "avera:mold_press",
+          "title": "模具机合成"
+        }
+      ]
+    },
+    {
+      "id": "imprinting_rules",
+      "title": "白板净化与四类模具",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "压印过程会剥离样本物品上的全部附魔和耐久损耗，同时清除铁砧自定义名称与附加 NBT 或组件数据，模具内仅记录纯净的物品注册表 ID（避免复制绑定了生物 UUID 的龙号角或召唤水晶）。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "模具类型",
+            "黏土球消耗",
+            "模具耐久度",
+            "适用设备与对象"
+          ],
+          "rows": [
+            [
+              "§<link;avera:casting_mold#overview;熔铸模具>",
+              "4 个黏土球",
+              "无限次复用",
+              "§<link;avera:mana_caster#overview;熔铸机>常规盔甲、盾牌、大剑与饰品"
+            ],
+            [
+              "§<link;avera:assembly_mold#overview;组装模具>",
+              "4 个黏土球",
+              "无限次复用",
+              "§<link;avera:mana_assembler#overview;组装机>常规分体武器、法杖、弓与机械武器"
+            ],
+            [
+              "§<link;avera:fragile_casting_mold#overview;易碎熔铸模具>",
+              "16 个黏土球",
+              "2 至 5 次",
+              "不死图腾、附魔金苹果、重锤核心、生命碎片、九头蛇之心等稀有铸件"
+            ],
+            [
+              "§<link;avera:fragile_assembly_mold#overview;易碎组装模具>",
+              "16 个黏土球",
+              "3 至 6 次",
+              "玻璃剑、矿石磁铁、孔雀羽扇、粉碎号角、月虫女王与美杜莎头颅"
+            ]
+          ]
+        },
+        {
+          "type": "machine_recipe",
+          "machine": "avera:mold_press",
+          "machine_name": "模具机示例：压印钻石胸甲",
+          "inputs": [
+            {
+              "item": "minecraft:clay_ball",
+              "count": 4
+            },
+            {
+              "item": "minecraft:diamond_chestplate",
+              "count": 1
+            }
+          ],
+          "outputs": [
+            {
+              "item": "avera:casting_mold",
+              "count": 1
+            }
+          ],
+          "energy_per_tick": 16,
+          "duration_ticks": 200,
+          "fluid_input": "",
+          "fluid_output": "",
+          "progress_style": "compress"
+        }
+      ]
+    },
+    {
+      "id": "automation",
+      "title": "自动化与黑名单限制",
+      "blocks": [
+        {
+          "type": "bullets",
+          "items": [
+            "自动化管道与抽入升级仅向黏土槽补充黏土球、从输出槽抽出成品模具，不会抽走模板槽内的样本装备。",
+            "列入 `#avera:mold_blacklist` 的未实装物品以及未开启配置开关的冰与火龙蛋（`enableDragonEggReplication` 默认 `false`）无法压印。"
+          ]
+        }
+      ]
+    }
+  ]
+}

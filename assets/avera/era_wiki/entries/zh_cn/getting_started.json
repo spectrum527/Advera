@@ -2,53 +2,137 @@
   "id": "getting_started",
   "category": "getting_started",
   "order": 10,
-  "title": "冒险纪元总览",
-  "summary": "说明冒险纪元的机器、魔力流体与可选模组联动内容。",
+  "title": "冒险纪元系统总览",
+  "summary": "介绍冒险纪元的魔力流体产线与生物分类规则，以及机电纪元配方注入和可选冒险模组兼容机制。",
   "icon": "avera:solar_mana_converter",
-  "tags": ["冒险纪元", "Advera", "入门", "魔力流体", "机电纪元", "路线"],
+  "tags": [
+    "冒险纪元",
+    "总览",
+    "魔力流体",
+    "生物分类",
+    "灾变",
+    "冰与火"
+  ],
   "item_bindings": [],
   "sections": [
     {
       "id": "overview",
-      "title": "模组简介",
+      "title": "模组定位与产线结构",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§l冒险纪元（Advera）§r是机电纪元（`mhera >= 2.2.0`）的扩展模组。仅使用原版怪物即可使用全部核心功能：怪物材料转化为魔力流体、魔力流体发电、治愈温泉水、模具复刻、高压处决、武器淬火和附魔升级。"
+          "text": "冒险纪元（`avera`）是纪元科技生态面向探索与战斗内容的工业扩展模组，唯一必需前置为机电纪元（`mhera >= 2.2.0`）。未安装任何外部冒险模组时，仅凭原版生物与掉落物即可运行全部 10 台机器、4 种流体和 2 种专属武器附魔。"
         },
         {
           "type": "bullets",
           "items": [
-            "魔力流体：将怪物掉落物或敌对生物转化为§b无机魔力流体§r与§a有机魔力流体§r。",
-            "化工合成：在§<item;mhera:chemical_reaction_pool> 化学反应池中合成§d不稳定魔力流体§r与§3治愈温泉水§r。",
-            "模具复制：用§<item;avera:mold_press> 模具机压印装备蓝图，在熔铸机与组装机中使用机电纪元零件制作副本。",
-            "武器与附魔：用§<item;avera:mana_quencher> 淬火机赋予「附术」与「衰变」，用§<item;avera:mana_enchantment_upgrader> 魔力升级台提升常规附魔等级。"
+            "基础源液与发电：§<link;avera:solar_mana_converter#overview;太阳能怪物材料转化机>与§<link;avera:thermal_mana_converter#overview;热能怪物材料转化机>将怪物材料转化为§<link;avera:inorganic_mana#overview;无机魔力流体>和§<link;avera:organic_mana#overview;有机魔力流体>，再送入§<link;avera:mana_fluid_generator#overview;魔力流体发电机>输出最高 360 EU/t 的电力。",
+            "化工衍生流体：借助机电纪元§<link;mhera:chemical_reaction_pool#overview;化学反应池>的公开接口，可将源液进一步合成为§<link;avera:unstable_mana#overview;不稳定魔力流体>与§<link;avera:healing_hot_spring#overview;治愈温泉水>。",
+            "装备复刻与重战：先在§<link;avera:mold_press#overview;模具机>压印蓝图，随后在§<link;avera:mana_caster#overview;熔铸机>和§<link;avera:mana_assembler#overview;组装机>中配合机电纪元工业零件批量制造装备与首领重战印记。",
+            "收割与武器强化：§<link;avera:high_voltage_executioner#overview;高压处决台>负责区域电击收割，§<link;avera:mana_quencher#overview;淬火机>赋予§<link;avera:arcane_strike#overview;附术>与§<link;avera:decay#overview;衰变>，§<link;avera:mana_bomb_maker#overview;魔力炸药机>与§<link;avera:mana_enchantment_upgrader#overview;魔力升级台>消耗不稳定魔力流体制造法伤炸弹及提升常规附魔等级。"
           ]
         }
       ]
     },
     {
-      "id": "progression",
-      "title": "常规使用顺序",
-      "blocks": [
-        {
-          "type": "bullets",
-          "items": [
-            "1. 制作§<item;avera:solar_mana_converter> 太阳能怪物材料转化机，在白昼将腐肉、骨头与烈焰棒等转化为无机和有机魔力流体。",
-            "2. 用机电纪元热发生机为§<item;avera:thermal_mana_converter> 热能怪物材料转化机供热，将双流体通入§<item;avera:mana_fluid_generator> 魔力流体发电机输出最高 360 EU/t。",
-            "3. 放置§<item;avera:high_voltage_executioner> 高压处决台收集掉落物或魔力流体，并搭建模具机、熔铸机与组装机。",
-            "4. 在化学反应池制作治愈温泉水与不稳定魔力流体，用于魔力炸药机、魔力升级台与淬火机。"
-          ]
-        }
-      ]
-    },
-    {
-      "id": "compat",
-      "title": "可选冒险模组联动",
+      "id": "mob_categories",
+      "title": "生物分类与魔力归属",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "冒险纪元可选联动§e暮色森林§r与§e天境§r，以及§e灾变§r和§e冰与火§r，均不作为必需前置。未安装的模组或跨版本缺失的物品会在运行时自动隐藏，未实装 WIP 物品默认列入黑名单。"
+          "text": "高压处决台的流体模式与怪物材料转化表遵循统一的生物分类标签，玩家也可通过数据包 `data/avera/avera_data/creature_categories/*.json` 调整特定实体的无机与有机产液权重。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "分类",
+            "实体标签",
+            "默认产液比例",
+            "代表生物"
+          ],
+          "rows": [
+            [
+              "有机生物",
+              "`#avera:organic_mobs`",
+              "100% 有机魔力流体",
+              "苦力怕、蜘蛛、史莱姆、猪灵、守卫者、监守者、末影龙；娜迦、九头蛇、利维坦、巨龙与海蟒"
+            ],
+            [
+              "无机生物",
+              "`#avera:inorganic_mobs`",
+              "100% 无机魔力流体",
+              "铁傀儡、雪傀儡、烈焰人、岩浆怪、潜影贝、旋风人；滑行者、太阳神、下界合金巨兽与先驱者"
+            ],
+            [
+              "混合生物",
+              "`#avera:hybrid_mobs`",
+              "50% 无机 + 50% 有机（可按实体覆写）",
+              "僵尸、骷髅、凋灵骷髅、幻翼、末影人、恶魂、凋灵；巫妖（55%/45%）、焰魔（65%/35%）与咒魂（60%/40%）"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mhera_injections",
+      "title": "机电纪元机器注入配方",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "冒险纪元向机电纪元原有的§<link;mhera:extractor#overview;提取机>与§<link;mhera:macerator#overview;打粉机>，以及§<link;mhera:compressor#overview;压缩机>和§<link;mhera:centrifuge#overview;热能离心机>注入了一批怪物材料加工配方，方便利用刷怪产线补充工业原料。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "机电纪元机器",
+            "代表输入",
+            "精确产物",
+            "附加条件"
+          ],
+          "rows": [
+            [
+              "§<item;mhera:extractor>",
+              "黏液球 ×1 / 幻翼膜 ×1 / 恶魂之泪 ×1",
+              "橡胶 ×2 / 碳纤维 ×2 / 小撮锂粉 ×4",
+              "常规提取耗电"
+            ],
+            [
+              "§<item;mhera:macerator>",
+              "神能晶片 ×1 / 潜影壳 ×1 / 回响碎片 ×1",
+              "神能晶片粉 ×2 / 黑曜石粉 ×2 / 末影珍珠粉 ×2",
+              "常规打粉耗电"
+            ],
+            [
+              "§<item;mhera:compressor>",
+              "腐肉 ×8 / 潜影壳 ×4 / 极地毛皮 ×4",
+              "植物球 ×1 / 黑曜石板 ×1 / 碳板 ×1",
+              "常规压缩耗电"
+            ],
+            [
+              "§<item;mhera:centrifuge>",
+              "岩浆膏 ×4 / 凋灵骷髅头颅 ×1 / 下界之星 ×1",
+              "烈焰粉+硫粉+橡胶 / 煤粉+小撮黑曜石粉+小撮硫粉 / 铱碎片 ×4+能量粉 ×4+钻石粉 ×2",
+              "1,000 / 2,000 / 4,000 HU"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "adventure_compat",
+      "title": "可选冒险模组与跨模组替代工艺",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "暮色森林（`twilightforest`）与天境（`aether`），以及灾变（`cataclysm`）和冰与火（`iceandfire`）均为可选联动模组，不作为启动前置。条件配方与运行时目录裁剪器会自动隐藏当前未加载模组或跨版本缺失的条目，并将湮灭立方、恐惧女王与黑霜龙等未实装内容列入 `#avera:mold_blacklist` 黑名单。"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "暮色森林与天境：提供 8 枚暮色森林首领重战印记与 3 枚天境地牢首领重战印记，并在§<link;avera:mana_caster#overview;熔铸机>开放胜利奖章铸造与可配置的铜、银与金三种地牢钥匙重铸（`enableAetherKeyRecasting=true`）。",
+            "灾变（`cataclysm`）：§<link;avera:mana_assembler#overview;组装机>无需模具即可合成全部 8 种寻路之眼（烈焰、机械、巨兽、虚空、深渊、沙漠、诅咒、风暴，单次 96 EU/t × 400 tick，各耗 800 mB 无机与有机魔力），同时支持合成炽燃灰烬、深渊祭品、沙漠项链、奇异钥匙与圣佑紫水晶蟹肉。",
+            "冰与火（`iceandfire`）：§<link;avera:mana_caster#overview;熔铸机>无需模具或活体龙炉，消耗 1 个钢锭、1 瓶对应属性龙血（返还玻璃瓶）与 1 个催化零件（热传导器、青金石板或线圈），配合 800 mB 无机魔力和 600 mB 有机魔力（128 EU/t × 400 tick）即可冶炼炎、冰与雷三种龙钢锭；§<link;avera:mana_assembler#overview;组装机>可用 1 个玻璃瓶、2 片龙鳞（`#avera:iaf_dragon_scales`）、催化零件与 800 mB 有机魔力（96 EU/t × 300 tick）合成三种属性的龙血瓶，龙蛋模具复制默认关闭（`enableDragonEggReplication=false`）。"
+          ]
         }
       ]
     }

@@ -1,0 +1,10 @@
+{
+  "id": "twilight_seals",
+  "parent": "boss_seals",
+  "order": 10,
+  "icon": "avera:tf_hydra_seal",
+  "title": {
+    "zh_cn": "暮色森林印记",
+    "en_us": "Twilight Forest seals"
+  }
+}

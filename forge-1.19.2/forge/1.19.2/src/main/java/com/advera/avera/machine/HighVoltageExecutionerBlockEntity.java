@@ -2,6 +2,7 @@ package com.advera.avera.machine;
 
 import com.advera.avera.bridge.AveraBridgePlatform;
 import com.advera.avera.bridge.AveraEnergyHelper;
+import com.advera.avera.combat.AveraCombatEvents;
 import com.advera.avera.combat.ExecutionerKillTracker;
 import com.advera.avera.common.AveraConstants;
 import com.advera.avera.common.execution.CreatureCategory;
@@ -16,6 +17,7 @@ import com.advera.avera.registry.AveraRegistries;
 import com.mojang.authlib.GameProfile;
 import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
@@ -29,8 +31,11 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.damagesource.DamageSource;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.Mob;
 import net.minecraft.world.entity.MobType;
 import net.minecraft.world.entity.OwnableEntity;
 import net.minecraft.world.entity.TamableAnimal;
@@ -45,6 +50,7 @@ import net.minecraft.world.item.Items;
 import net.minecraft.world.item.enchantment.Enchantments;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
+import net.minecraft.world.phys.Vec3;
 import net.minecraftforge.common.util.FakePlayer;
 import net.minecraftforge.common.util.FakePlayerFactory;
 import net.minecraftforge.fluids.FluidStack;
@@ -96,6 +102,8 @@ public final class HighVoltageExecutionerBlockEntity extends AveraBaseMachineBlo
     private ExecutionMode mode = ExecutionMode.LOOT_DROP;
     private int lootingLevel = 0;
     private int pulseCooldown = 0;
+    private final Set<UUID> activeTargetIds = new HashSet<>();
+    private int activeHoldTicks = 0;
 
     private final ContainerData syncData =
             new ContainerData() {
@@ -238,6 +246,43 @@ public final class HighVoltageExecutionerBlockEntity extends AveraBaseMachineBlo
         return fluidHandler;
     }
 
+    private AABB strikeZone() {
+        return new AABB(
+                worldPosition.getX() - 1.0,
+                worldPosition.getY() + 1.0,
+                worldPosition.getZ() - 1.0,
+                worldPosition.getX() + 2.0,
+                worldPosition.getY() + 3.0,
+                worldPosition.getZ() + 2.0);
+    }
+
+    private static void immobilizeTarget(LivingEntity target) {
+        if (target == null || !target.isAlive()) {
+            return;
+        }
+        Vec3 motion = target.getDeltaMovement();
+        double clampedY = motion.y > 0.0 ? 0.0 : motion.y;
+        if (Math.abs(motion.x) > 1.0E-4 || Math.abs(motion.z) > 1.0E-4 || motion.y > 0.0) {
+            target.setDeltaMovement(0.0, clampedY, 0.0);
+            target.hurtMarked = true;
+        }
+        if (target instanceof Mob mob) {
+            mob.getNavigation().stop();
+            mob.setJumping(false);
+        }
+        target.addEffect(
+                new MobEffectInstance(MobEffects.MOVEMENT_SLOWDOWN, 15, 127, true, false, false));
+    }
+
+    private void holdActiveTargets(ServerLevel server) {
+        List<LivingEntity> inZone = server.getEntitiesOfClass(LivingEntity.class, strikeZone());
+        for (LivingEntity entity : inZone) {
+            if (entity.isAlive() && activeTargetIds.contains(entity.getUUID())) {
+                immobilizeTarget(entity);
+            }
+        }
+    }
+
     @Override
     protected void tickMachine(ServerLevel server) {
         var upgrades = upgradeStacks();
@@ -248,8 +293,22 @@ public final class HighVoltageExecutionerBlockEntity extends AveraBaseMachineBlo
         }
 
         if (isRedstoneSuppressed()) {
+            activeTargetIds.clear();
+            activeHoldTicks = 0;
             setLit(false);
             return;
+        }
+
+        int minStrikeEu = ExecutionerEngine.strikeEnergyPerTarget(mode, lootingLevel);
+        if (storedEu < minStrikeEu) {
+            activeTargetIds.clear();
+            activeHoldTicks = 0;
+        } else if (activeHoldTicks > 0 && !activeTargetIds.isEmpty()) {
+            activeHoldTicks--;
+            holdActiveTargets(server);
+            if (activeHoldTicks == 0) {
+                activeTargetIds.clear();
+            }
         }
 
         if (pulseCooldown > 0) {
@@ -258,16 +317,10 @@ public final class HighVoltageExecutionerBlockEntity extends AveraBaseMachineBlo
         }
 
         int interval = ExecutionerEngine.pulseIntervalTicks(installedUpgrades().overclockers());
-        AABB zone =
-                new AABB(
-                        worldPosition.getX() - 1.0,
-                        worldPosition.getY() + 1.0,
-                        worldPosition.getZ() - 1.0,
-                        worldPosition.getX() + 2.0,
-                        worldPosition.getY() + 3.0,
-                        worldPosition.getZ() + 2.0);
-        List<LivingEntity> entities = server.getEntitiesOfClass(LivingEntity.class, zone);
+        List<LivingEntity> entities = server.getEntitiesOfClass(LivingEntity.class, strikeZone());
         if (entities.isEmpty()) {
+            activeTargetIds.clear();
+            activeHoldTicks = 0;
             setLit(false);
             pulseCooldown = interval;
             return;
@@ -302,12 +355,16 @@ public final class HighVoltageExecutionerBlockEntity extends AveraBaseMachineBlo
                         AveraConfig.executionerBaseDamage());
 
         if (plan.selectedTargets().isEmpty()) {
+            activeTargetIds.clear();
+            activeHoldTicks = 0;
             setLit(false);
             pulseCooldown = interval;
             return;
         }
 
         consumeEu(plan.totalEuRequired());
+        activeTargetIds.clear();
+        activeHoldTicks = Math.max(interval + 2, 12);
         FakePlayer fakePlayer = FakePlayerFactory.get(server, EXECUTIONER_PROFILE);
         fakePlayer.setPos(
                 worldPosition.getX() + 0.5, worldPosition.getY() + 0.5, worldPosition.getZ() + 0.5);
@@ -330,7 +387,12 @@ public final class HighVoltageExecutionerBlockEntity extends AveraBaseMachineBlo
                     worldPosition,
                     mode,
                     server.getGameTime());
-            entity.hurt(source, (float) plan.damagePerTarget());
+            AveraCombatEvents.runWithoutKnockback(
+                    entity, () -> entity.hurt(source, (float) plan.damagePerTarget()));
+            if (entity.isAlive()) {
+                activeTargetIds.add(entity.getUUID());
+                immobilizeTarget(entity);
+            }
 
             if (!entity.isAlive() || entity.isDeadOrDying()) {
                 if (mode == ExecutionMode.FLUID_HARVEST) {

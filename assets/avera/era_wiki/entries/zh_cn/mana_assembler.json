@@ -1,0 +1,125 @@
+{
+  "id": "mana_assembler",
+  "category": "fabrication_machines",
+  "order": 30,
+  "title": "组装机",
+  "summary": "MV 级精密魔力组装设备，使用机电纪元工业零件制造分体武器与法杖，同时生产机械肩炮、补给品及 11 枚首领重战印记。",
+  "icon": "avera:mana_assembler",
+  "tags": [
+    "组装机",
+    "组装",
+    "重战印记",
+    "法杖",
+    "MV"
+  ],
+  "item_bindings": [
+    "avera:mana_assembler"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "设备概述与技术规格",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;avera:mana_assembler> 是 MV 级（Tier 2，128 EU/pkt）四槽精密组装设备。所有配方直接采用机电纪元既有的钢轴、电动马达与线圈，搭配电路板、驱动把手及遥控器等标准工业零件，不引入额外的冗余中间零件。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "参数项",
+            "规格数值"
+          ],
+          "rows": [
+            [
+              "电压等级与缓存",
+              "MV（Tier 2，128 EU/pkt），内置 128,000 EU 缓存"
+            ],
+            [
+              "配方功率与耗时",
+              "64 至 128 EU/t，耗时 200 至 1,600 tick（依配方而定）"
+            ],
+            [
+              "流体输入槽",
+              "2 个 16,000 mB 流体槽（无机魔力槽 + 有机魔力槽）"
+            ],
+            [
+              "槽位配置",
+              "1 个可选模具槽 + 4 个原料槽 + 1 个输出槽 + 4 个升级槽"
+            ],
+            [
+              "兼容升级",
+              "§<item;mhera:overclocker_upgrade>、§<item;mhera:transformer_upgrade>、§<item;mhera:energy_storage_upgrade>、§<item;mhera:ejector_upgrade>、§<item;mhera:pulling_upgrade>、§<item;mhera:fluid_pulling_upgrade>、§<item;mhera:redstone_inverter_upgrade>"
+            ]
+          ]
+        },
+        {
+          "type": "recipe",
+          "item": "avera:mana_assembler",
+          "title": "组装机合成"
+        }
+      ]
+    },
+    {
+      "id": "assembly_lines",
+      "title": "模具组装产线",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "放入§<link;avera:assembly_mold#overview;组装模具>或§<link;avera:fragile_assembly_mold#overview;易碎组装模具>后，可生产结构复杂的多部件装备。"
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "原版：三叉戟、鞘翅与重锤（1.21+）。",
+            "暮色森林：牛头人战斧、迷宫破坏者、巨人剑与巨人镐、寒冰剑、链球、四把特色弓、四把巫妖法杖、余烬之灯，以及易碎模具类的玻璃剑（6 次）、矿石磁铁（5 次）、孔雀羽扇（5 次）、粉碎号角（4 次）与月虫女王（6 次）。",
+            "天境、灾变与冰与火：女武神长矛、Kingbdogz 之锤、六把天境元素剑、雷霆飞刀（单次产 4 把）；灾变凋灵与虚空突击肩炮、激光加特林、碎肉电锯、三款护手、雷枪、沙漠之怒弓与机械融合砧；冰与火精灵法杖、塞壬长笛、巫妖法杖、空龙号角、未绑定召唤水晶与美杜莎头颅（3 次）。"
+          ]
+        },
+        {
+          "type": "machine_recipe",
+          "machine": "avera:mana_assembler",
+          "machine_name": "模具组装示例：鞘翅（需放入鞘翅组装模具）",
+          "inputs": [
+            {
+              "item": "mhera:carbon_plate",
+              "count": 4
+            },
+            {
+              "item": "minecraft:phantom_membrane",
+              "count": 4
+            },
+            {
+              "item": "mhera:electric_motor",
+              "count": 1
+            }
+          ],
+          "outputs": [
+            {
+              "item": "minecraft:elytra",
+              "count": 1
+            }
+          ],
+          "energy_per_tick": 128,
+          "duration_ticks": 600,
+          "fluid_input": "1200+1600mB",
+          "fluid_output": "",
+          "progress_style": "arrow"
+        }
+      ]
+    },
+    {
+      "id": "moldless_assembly",
+      "title": "无需模具的重战印记与补给合成",
+      "blocks": [
+        {
+          "type": "bullets",
+          "items": [
+            "首领重战媒介：模具槽留空时，可直接合成 8 枚暮色森林首领重战印记（如§<link;avera:tf_hydra_seal#overview;九头蛇重战印记>）、3 枚天境地牢重战印记（如§<link;avera:aether_valkyrie_queen_seal#overview;女武神女王重战印记>），以及灾变的 8 种寻路之眼与 4 种祭坛召唤物。",
+            "补给与炼金制品：无需模具即可批量制作金胡萝卜、金苹果、附魔之瓶、试炼钥匙（1.21+）、牛头人炖菜、九头蛇肉排、实验体 115、转化粉、白苹果、附魔蓝莓、治愈石、圣佑紫水晶蟹肉、三系龙血瓶、仙馔与龙粮。"
+          ]
+        }
+      ]
+    }
+  ]
+}

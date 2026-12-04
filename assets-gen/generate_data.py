@@ -814,6 +814,15 @@ def generate_tags_and_modern_registries(out_root: Path, cfg: TargetConfig) -> in
                 ],
             },
         )
+        emit(
+            "minecraft/tags/damage_type/no_knockback.json",
+            {
+                "replace": False,
+                "values": [
+                    f"{MOD_ID}:unstable_mana_burn",
+                ],
+            },
+        )
 
         # Data-driven Exclusive Enchantments (zero vanilla pool tags!)
         for ench in ("arcane_strike", "decay"):

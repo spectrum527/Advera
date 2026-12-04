@@ -1,0 +1,75 @@
+{
+  "id": "tf_alpha_yeti_seal",
+  "category": "twilight_seals",
+  "order": 70,
+  "title": "Alpha Yeti Rematch Seal",
+  "summary": "Optional Twilight Forest rematch item crafted without a mold in the Mana Assembler to summon Alpha Yeti (`twilightforest:alpha_yeti`).",
+  "icon": "avera:tf_alpha_yeti_seal",
+  "tags": [
+    "alpha yeti rematch seal",
+    "twilight forest",
+    "boss rematch",
+    "mana assembler"
+  ],
+  "item_bindings": [
+    "avera:tf_alpha_yeti_seal"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Seal specifications and assembly recipe",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The §<item;avera:tf_alpha_yeti_seal> (max stack 16) is an optional Twilight Forest (`twilightforest`) boss rematch item. When Twilight Forest is installed, craft it in the §<link;avera:mana_assembler#overview;Mana Assembler> with the mold slot left empty."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Parameter",
+            "Specification"
+          ],
+          "rows": [
+            [
+              "Summoned boss",
+              "Alpha Yeti (`twilightforest:alpha_yeti`)"
+            ],
+            [
+              "Machine",
+              "§<link;avera:mana_assembler#overview;Mana Assembler> (no mold required)"
+            ],
+            [
+              "Solid ingredients",
+              "4 Arctic Fur (`twilightforest:arctic_fur`), 4 Blue Ice, 2 §<item;mhera:steel_plate>, 1 §<item;mhera:advanced_circuit>"
+            ],
+            [
+              "Mana fluid cost",
+              "1,400 mB Inorganic + 2,200 mB Organic Mana Fluid"
+            ],
+            [
+              "Power and duration",
+              "128 EU/t for 600 ticks (76,800 EU)"
+            ],
+            [
+              "Executioner category",
+              "Organic (100% Organic Mana Fluid)"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "summoning",
+      "title": "Clearance check and encounter notes",
+      "blocks": [
+        {
+          "type": "bullets",
+          "items": [
+            "Right-clicking a block checks a 3-block vertical column (`dy = 0..2`) at the target position for empty collision space before consuming 1 seal (unconsumed in Creative mode) and spawning the boss.",
+            "Supplies repeatable Alpha Yeti Fur and Ice Bombs, which also feed into §<link;avera:tf_snow_queen_seal#overview;Snow Queen Rematch Seal> assembly."
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "id": "decay",
+  "category": "enchantments",
+  "order": 20,
+  "title": "衰变",
+  "summary": "淬火机专属 1 至 3 级近战武器附魔，攻击与横扫命中时施加 4 秒凋零 I、II 或 IV 效果。",
+  "icon": "avera:mana_quencher",
+  "tags": [
+    "衰变",
+    "淬火机",
+    "专属附魔",
+    "凋零"
+  ],
+  "item_bindings": [],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "附魔规格与获取条件",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "衰变（`avera:decay`）是由§<link;avera:mana_quencher#overview;淬火机>逐级赋予近战武器（`#avera:enchantable/quench_weapon`）的专属减益附魔，最高 3 级。与§<link;avera:arcane_strike#overview;附术>相同，衰变不进入常规附魔书池，且不可通过§<link;avera:mana_enchantment_upgrader#overview;魔力升级台>突破等级。"
+        }
+      ]
+    },
+    {
+      "id": "wither_levels",
+      "title": "凋零等级映射（跳过凋零 III）",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "近战攻击（含横扫伤害波及的周围敌怪）命中活体目标时，固定施加 80 tick（4 秒）的原版凋零（`Wither`）状态；3 级衰变直接跳跃至凋零 IV（`amplifier = 3`）。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "等级",
+            "施加状态与持续时间",
+            "效果放大器（amplifier）",
+            "单级淬火耗电与两种魔力消耗"
+          ],
+          "rows": [
+            [
+              "衰变 I",
+              "凋零 I，持续 80 tick（4 秒）",
+              "0",
+              "51,200 EU（256 EU/t × 200t），无机与有机各 2,000 mB"
+            ],
+            [
+              "衰变 II",
+              "凋零 II，持续 80 tick（4 秒）",
+              "1",
+              "204,800 EU（512 EU/t × 400t），无机与有机各 4,000 mB"
+            ],
+            [
+              "衰变 III",
+              "凋零 IV，持续 80 tick（4 秒）",
+              "3（跳过凋零 III）",
+              "614,400 EU（1,024 EU/t × 600t），无机与有机各 8,000 mB"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

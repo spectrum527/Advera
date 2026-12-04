@@ -1,62 +1,126 @@
 {
   "id": "high_voltage_executioner",
-  "category": "combat_alchemy",
-  "order": 50,
+  "category": "combat_machines",
+  "order": 10,
   "title": "高压处决台",
-  "summary": "对正上方 3×3×2 区域敌对生物施加电击伤害，支持 0~3 级抢夺掉落物模式与流体模式。",
+  "summary": "HV 级区域电击收割设备，对正上方 3×3×2 空间内敌对生物输出电击，支持 0 至 3 级抢夺掉落物模式与击杀产液模式。",
   "icon": "avera:high_voltage_executioner",
-  "tags": ["高压处决台", "抢夺", "流体模式", "生物分类", "HV"],
+  "tags": [
+    "高压处决台",
+    "刷怪塔",
+    "抢夺",
+    "流体模式",
+    "HV"
+  ],
   "item_bindings": [
     "avera:high_voltage_executioner"
   ],
   "sections": [
     {
-      "id": "modes",
-      "title": "掉落物模式与流体模式",
+      "id": "overview",
+      "title": "设备概述与技术规格",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;avera:high_voltage_executioner> 高压处决台为 HV 级（512 EU/pkt，200,000 EU 缓存），每 10 tick（可超频至最短 2 tick）对正上方 3×3×2 区域内最多 8 个敌对目标造成 8.0 点电击伤害。"
+          "text": "§<item;avera:high_voltage_executioner> 是 HV 级（Tier 3，512 EU/pkt）自动化生物收割设备。通电后默认每 10 tick 对方块正上方 `3×3×2` 区域内最多 8 个有效目标释放一次电击（基础伤害 8.0 点，折合 16 DPS），玩家可在界面上方切换「掉落物模式」与「流体模式」。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "参数项",
+            "规格数值"
+          ],
+          "rows": [
+            [
+              "电压等级与缓存",
+              "HV（Tier 3，512 EU/pkt），内置 200,000 EU 缓存"
+            ],
+            [
+              "电击范围与频率",
+              "正上方 3×3×2 空间；基础每 10 tick 一次（单次最多 8 目标，基础伤害 8.0）"
+            ],
+            [
+              "流体输出槽",
+              "2 个 16,000 mB 流体槽（无机魔力槽 + 有机魔力槽）"
+            ],
+            [
+              "槽位配置",
+              "9 个内置战利品槽（3×3）+ 4 个升级槽"
+            ],
+            [
+              "兼容升级",
+              "§<item;mhera:overclocker_upgrade>、§<item;mhera:transformer_upgrade>、§<item;mhera:energy_storage_upgrade>、§<item;mhera:ejector_upgrade>、§<item;mhera:fluid_ejector_upgrade>、§<item;mhera:redstone_inverter_upgrade>"
+            ]
+          ]
         },
         {
           "type": "recipe",
           "item": "avera:high_voltage_executioner",
           "title": "高压处决台合成"
+        }
+      ]
+    },
+    {
+      "id": "operating_modes",
+      "title": "掉落物模式与流体模式结算公式",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "掉落物模式提供 0 至 3 级抢夺按钮，每跳每目标耗电为 `64 × 2^L` EU（0 级 64 EU，1 级 128 EU，2 级 256 EU，3 级 512 EU），击杀战利品直接进入内置 9 格缓存槽。流体模式固定按 64 EU/目标/跳扣电，击杀目标时取消物品掉落、经验球及冰与火龙尸二次采血状态，仅在击杀瞬间按目标最大生命值结算一次魔力流体：`V(mB) = min(2500, max(40, round(25 × min(maxHealth, 600)^0.72)))`。"
         },
         {
-          "type": "bullets",
-          "items": [
-            "掉落物模式：界面可选 0~3 级抢夺，单目标每次脉冲耗电为 64 / 128 / 256 / 512 EU，掉落物直接收入内置 9 格输出槽。",
-            "流体模式：固定按 64 EU/目标/脉冲扣电，取消掉落物与经验球，在击杀瞬间将无机或有机魔力流体注入液槽。"
+          "type": "table",
+          "headers": [
+            "目标最大生命值",
+            "流体模式单次击杀总产液",
+            "混合生物分流规则"
+          ],
+          "rows": [
+            [
+              "20 HP（常规怪物）",
+              "216 mB",
+              "无机 108 mB + 有机 108 mB"
+            ],
+            [
+              "50 HP（精英怪物）",
+              "418 mB",
+              "无机 209 mB + 有机 209 mB"
+            ],
+            [
+              "100 HP（小型首领）",
+              "689 mB",
+              "按实体无机/有机权重拆分"
+            ],
+            [
+              "200 HP（常规首领）",
+              "1,134 mB",
+              "按实体无机/有机权重拆分"
+            ],
+            [
+              "300 HP（进阶首领）",
+              "1,519 mB",
+              "按实体无机/有机权重拆分"
+            ],
+            [
+              "600 HP 及以上（封顶）",
+              "2,500 mB",
+              "按实体无机/有机权重拆分"
+            ]
           ]
         }
       ]
     },
     {
-      "id": "fluid_formula",
-      "title": "非线性产液公式与生物分类",
+      "id": "filtering_and_bosses",
+      "title": "安全豁免与首领护盾规则",
       "blocks": [
-        {
-          "type": "paragraph",
-          "text": "流体模式仅在击杀瞬间按目标最大生命值（600 HP 封顶）结算一次：`V = min(2500, max(40, round(25 × min(maxHealth, 600)^0.72)))`。20 HP 怪物产 216 mB，200 HP 首领产 1,134 mB，600+ HP 封顶 2,500 mB。"
-        },
         {
           "type": "bullets",
           "items": [
-            "纯有机（#avera:organic_mobs）：100% 有机魔力流体（野兽、苦力怕、巨龙、海蟒等）。",
-            "纯无机（#avera:inorganic_mobs）：100% 无机魔力流体（傀儡、烈焰人、潜影贝、机械与岩石首领等）。",
-            "混合（#avera:hybrid_mobs）：默认 50% 无机 + 50% 有机，可通过数据包 JSON 调整权重（亡灵、异界与魔法混合体）。"
+            "安全豁免：处决台不会攻击玩家、盔甲架、已驯服宠物或坐骑（含冰与火已驯服巨龙、骏鹰等），以及 `#avera:executioner_blacklist` 名单内的村民、流浪商人、悦灵、暮色问路公羊、忠诚僵尸与天境旋风。",
+            "首领机制遵守：伤害通过标准玩家伤害事件结算，不会绕过巫妖护盾、冰雪女王底部冰盾、天境滑行者仅吃镐伤、太阳神冰球破盾、灾变首领单次伤害上限或原版嘎枝心脏判定。",
+            "玩家建造的铁傀儡在流体模式下默认适用 `playerCreatedIronGolemMultiplier = 0.5` 系数。"
           ]
-        }
-      ]
-    },
-    {
-      "id": "safety",
-      "title": "安全豁免与首领护盾机制",
-      "blocks": [
-        {
-          "type": "paragraph",
-          "text": "高压处决台豁免玩家、驯服宠物与盔甲架，以及黑名单生物（村民与流浪商人，以及悦灵和问路公羊等）。攻击走标准伤害事件，不会绕过首领原生护盾与伤害上限。"
         }
       ]
     }

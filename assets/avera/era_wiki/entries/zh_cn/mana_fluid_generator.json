@@ -1,59 +1,123 @@
 {
   "id": "mana_fluid_generator",
-  "category": "mana_energy",
+  "category": "converters_generators",
   "order": 30,
-  "title": "魔力流体发电机与双流混合共振",
-  "summary": "HV 级（512 EU/pkt）发电机，同时通入无机与有机魔力流体时触发 360 EU/t 双流共振。",
+  "title": "魔力流体发电机",
+  "summary": "HV 级魔力发电设备，支持单一魔力流体发电，以及无机与有机魔力同时供应时的 360 EU/t 混合共振发电。",
   "icon": "avera:mana_fluid_generator",
-  "tags": ["魔力流体发电机", "双流共振", "HV", "发电", "EU"],
+  "tags": [
+    "魔力流体发电机",
+    "发电",
+    "HV",
+    "360 EU/t",
+    "共振"
+  ],
   "item_bindings": [
     "avera:mana_fluid_generator"
   ],
   "sections": [
     {
-      "id": "modes",
-      "title": "三种运行模式",
+      "id": "overview",
+      "title": "设备概述与技术规格",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;avera:mana_fluid_generator> 魔力流体发电机为 HV（Tier 3，512 EU/pkt）电源，内置 500,000 EU 缓存与双 16,000 mB 液槽，配 1 格充电槽和 2 格升级槽。不稳定魔力流体与治愈温泉水不可投入本机燃烧。"
+          "text": "§<item;avera:mana_fluid_generator> 是 HV 级（Tier 3，默认最大数据包 512 EU/pkt）魔力发电设备，内置 2 个 16,000 mB 流体输入槽与 500,000 EU 储电缓冲。机器根据当前无机和有机魔力流体的存量自动切换运行状态，内部缓冲充满时停止消耗流体。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "参数项",
+            "规格数值"
+          ],
+          "rows": [
+            [
+              "输出电压等级",
+              "HV（Tier 3，512 EU/pkt，可通过高压升级提升）"
+            ],
+            [
+              "内置储电上限",
+              "500,000 EU"
+            ],
+            [
+              "流体输入槽",
+              "2 个 16,000 mB 流体槽（仅接收无机魔力流体与有机魔力流体）"
+            ],
+            [
+              "槽位配置",
+              "1 个电动装备充电槽 + 2 个升级槽"
+            ],
+            [
+              "兼容升级",
+              "§<item;mhera:transformer_upgrade>、§<item;mhera:energy_storage_upgrade>、§<item;mhera:fluid_pulling_upgrade>、§<item;mhera:redstone_inverter_upgrade>"
+            ]
+          ]
         },
         {
           "type": "recipe",
           "item": "avera:mana_fluid_generator",
           "title": "魔力流体发电机合成"
-        },
-        {
-          "type": "table",
-          "headers": ["运行模式", "燃料消耗", "发电功率", "能量密度"],
-          "rows": [
-            ["单燃无机模式", "无机 2 mB/t", "160 EU/t", "80 EU/mB"],
-            ["单燃有机模式", "有机 1 mB/t", "100 EU/t", "100 EU/mB"],
-            ["双流共振模式", "无机 2 + 有机 1 mB/t", "360 EU/t", "120 EU/mB (+38.5%)"]
-          ]
         }
       ]
     },
     {
-      "id": "resonance",
-      "title": "共振增益",
+      "id": "operating_modes",
+      "title": "三种运行状态与能量密度",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "分别燃烧 2 mB 无机与 1 mB 有机魔力流体共产生 260 EU；双液槽同时有余量时自动进入§b双流体混合共振态§r，功率升至 360 EU/t，单位体积发电量与输出功率同步提高 38.5%。"
+          "text": "同时供应§<link;avera:inorganic_mana#overview;无机魔力流体>与§<link;avera:organic_mana#overview;有机魔力流体>时，发电机自动进入混合共振状态，输出功率与每毫桶平均发电量较两种流体分开燃烧提升约 38.5%。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "运行状态",
+            "触发条件",
+            "流体消耗速率",
+            "发电功率",
+            "单桶（1,000 mB）等效电量"
+          ],
+          "rows": [
+            [
+              "无机模式",
+              "仅无机魔力槽有余量",
+              "无机 2 mB/t",
+              "160 EU/t",
+              "80,000 EU（80 EU/mB）"
+            ],
+            [
+              "有机模式",
+              "仅有机魔力槽有余量",
+              "有机 1 mB/t",
+              "100 EU/t",
+              "100,000 EU（100 EU/mB）"
+            ],
+            [
+              "混合共振",
+              "无机与有机槽均有余量",
+              "无机 2 mB/t + 有机 1 mB/t",
+              "360 EU/t",
+              "每 3,000 mB 合计 360,000 EU（120 EU/mB）"
+            ]
+          ]
+        },
+        {
+          "type": "callout",
+          "style": "warning",
+          "title": "燃料限制与低压设备防护",
+          "text": "§<link;avera:unstable_mana#overview;不稳定魔力流体>与§<link;avera:healing_hot_spring#overview;治愈温泉水>无法作为发电机燃料注入本机。本机默认输出 HV（512 EU/pkt）高压电，直接连接 LV 或 MV 机器前请接入机电纪元变压器或为目标机器安装高压升级。"
         }
       ]
     },
     {
-      "id": "automation",
-      "title": "并网与升级",
+      "id": "grid_and_upgrades",
+      "title": "内置充电与升级扩展",
       "blocks": [
         {
           "type": "bullets",
           "items": [
-            "可直接连入机电纪元 HV 电网，或加装§<item;mhera:transformer_upgrade> 高压升级升至 EV 输出。",
-            "兼容§<item;mhera:fluid_pulling_upgrade> 流体抽入升级与§<item;mhera:energy_storage_upgrade> 储能升级。",
-            "内置充电槽可直接为电池与电动工具充电。"
+            "充电槽会在向外部电网输电前优先为槽内的电池、能量水晶、兰波顿水晶或电动工具充电。",
+            "安装§<item;mhera:fluid_pulling_upgrade> 可直接从紧邻的转化机或流体储罐自动抽取两种魔力源液；安装§<item;mhera:redstone_inverter_upgrade> 后，仅在收到外部红石信号时允许发电。"
           ]
         }
       ]

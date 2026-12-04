@@ -1,0 +1,61 @@
+{
+  "id": "divine_crystal_dust",
+  "category": "molds_materials",
+  "order": 60,
+  "title": "神能晶片粉",
+  "summary": "由神能晶片在机电纪元打粉机中粉碎制得的化工粉剂，用于在化学反应池中调配治愈温泉水。",
+  "icon": "avera:divine_crystal_dust",
+  "tags": [
+    "神能晶片粉",
+    "打粉机",
+    "化学反应池",
+    "治愈温泉水"
+  ],
+  "item_bindings": [
+    "avera:divine_crystal_dust"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "物品概述",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;avera:divine_crystal_dust>（最大堆叠 64）是将§<link;avera:divine_crystal_wafer#overview;神能晶片>粉碎后得到的精细催化粉末，专用于调制§<link;avera:healing_hot_spring#overview;治愈温泉水>。"
+        }
+      ]
+    },
+    {
+      "id": "production_and_uses",
+      "title": "打粉制取与温泉水合成",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "在机电纪元§<link;mhera:macerator#overview;打粉机>中处理 1 片§<item;avera:divine_crystal_wafer> 可稳定产出 2 份神能晶片粉（相当于每套神能晶片铸造原料可制取 4,000 mB 治愈温泉水）。随后在§<link;mhera:chemical_reaction_pool#overview;化学反应池>中与 1,000 mB 热水及 2 份§<item;mhera:sulfur_dust> 反应即可。"
+        },
+        {
+          "type": "machine_recipe",
+          "machine": "mhera:macerator",
+          "machine_name": "打粉机：粉碎神能晶片",
+          "inputs": [
+            {
+              "item": "avera:divine_crystal_wafer",
+              "count": 1
+            }
+          ],
+          "outputs": [
+            {
+              "item": "avera:divine_crystal_dust",
+              "count": 2
+            }
+          ],
+          "energy_per_tick": 2,
+          "duration_ticks": 300,
+          "fluid_input": "",
+          "fluid_output": "",
+          "progress_style": "macerate"
+        }
+      ]
+    }
+  ]
+}

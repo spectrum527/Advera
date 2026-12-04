@@ -1,62 +1,126 @@
 {
   "id": "high_voltage_executioner",
-  "category": "combat_alchemy",
-  "order": 50,
+  "category": "combat_machines",
+  "order": 10,
   "title": "High-Voltage Executioner",
-  "summary": "HV (512 EU/pkt) 3x3x2 mob harvester with Looting 0 to 3 Loot Drop mode and max-health Fluid Harvest mode.",
+  "summary": "HV area harvester that strikes targets in a 3x3x2 zone above the block, switching between Looting 0 to 3 item collection and nonlinear mana fluid harvesting.",
   "icon": "avera:high_voltage_executioner",
-  "tags": ["high voltage executioner", "looting", "fluid harvest", "creature categories", "HV"],
+  "tags": [
+    "high-voltage executioner",
+    "mob grinder",
+    "looting",
+    "fluid mode",
+    "hv"
+  ],
   "item_bindings": [
     "avera:high_voltage_executioner"
   ],
   "sections": [
     {
-      "id": "modes",
-      "title": "Loot Drop and Fluid Harvest modes",
+      "id": "overview",
+      "title": "Overview and specifications",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;avera:high_voltage_executioner> High-Voltage Executioner is an HV machine (512 EU/pkt, 200,000 EU buffer) that deals 8.0 damage every 10 ticks (down to 2 ticks when overclocked) to up to 8 hostile targets in the 3x3x2 area above it."
+          "text": "The §<item;avera:high_voltage_executioner> is an HV-tier (Tier 3, 512 EU/pkt) mob harvester. Every 10 ticks at base speed, it shocks up to 8 valid targets inside the `3x3x2` space directly above the block for 8.0 base damage (16 DPS), operating in either Loot Mode or Fluid Mode."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Parameter",
+            "Specification"
+          ],
+          "rows": [
+            [
+              "Voltage tier and buffer",
+              "HV (Tier 3, 512 EU/pkt), 200,000 EU internal buffer"
+            ],
+            [
+              "Strike zone and cadence",
+              "3x3x2 area above block; every 10 ticks at base speed (up to 8 targets, 8.0 base damage)"
+            ],
+            [
+              "Output tanks",
+              "Two 16,000 mB tanks (inorganic mana and organic mana)"
+            ],
+            [
+              "Inventory slots",
+              "9 internal loot slots (3x3) + 4 upgrade slots"
+            ],
+            [
+              "Supported upgrades",
+              "§<item;mhera:overclocker_upgrade>, §<item;mhera:transformer_upgrade>, §<item;mhera:energy_storage_upgrade>, §<item;mhera:ejector_upgrade>, §<item;mhera:fluid_ejector_upgrade>, §<item;mhera:redstone_inverter_upgrade>"
+            ]
+          ]
         },
         {
           "type": "recipe",
           "item": "avera:high_voltage_executioner",
-          "title": "High-Voltage Executioner recipe"
+          "title": "Crafting recipe"
+        }
+      ]
+    },
+    {
+      "id": "operating_modes",
+      "title": "Loot mode and fluid mode formulas",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Loot Mode provides Looting buttons from 0 to 3, costing `64 * 2^L` EU per target per strike (64, 128, 256, or 512 EU) and routing drops into the 9 internal slots. Fluid Mode charges the base 64 EU per target per strike, suppresses item drops, XP orbs, and Ice and Fire corpse blood extraction, and awards mana fluid once on kill using `V(mB) = min(2500, max(40, round(25 * min(maxHealth, 600)^0.72)))`."
         },
         {
-          "type": "bullets",
-          "items": [
-            "Loot Drop mode lets you pick Looting 0 to 3 in the GUI, costing 64, 128, 256, or 512 EU per target per pulse and storing drops in the internal 3x3 grid.",
-            "Fluid Harvest mode spends a flat 64 EU per target per pulse, suppresses item drops and XP orbs, and fills Inorganic or Organic Mana on kill."
+          "type": "table",
+          "headers": [
+            "Target max health",
+            "Total fluid yielded on kill",
+            "Hybrid mob split"
+          ],
+          "rows": [
+            [
+              "20 HP (common mob)",
+              "216 mB",
+              "108 mB inorganic + 108 mB organic"
+            ],
+            [
+              "50 HP (elite mob)",
+              "418 mB",
+              "209 mB inorganic + 209 mB organic"
+            ],
+            [
+              "100 HP (mini-boss)",
+              "689 mB",
+              "Split by entity inorganic/organic weights"
+            ],
+            [
+              "200 HP (boss)",
+              "1,134 mB",
+              "Split by entity inorganic/organic weights"
+            ],
+            [
+              "300 HP (late boss)",
+              "1,519 mB",
+              "Split by entity inorganic/organic weights"
+            ],
+            [
+              "600+ HP (cap)",
+              "2,500 mB",
+              "Split by entity inorganic/organic weights"
+            ]
           ]
         }
       ]
     },
     {
-      "id": "fluid_formula",
-      "title": "Fluid yield formula and mob categories",
+      "id": "filtering_and_bosses",
+      "title": "Exemptions and boss mechanics",
       "blocks": [
-        {
-          "type": "paragraph",
-          "text": "Fluid Harvest calculates output once on kill from target max health (capped at 600 HP): `V = min(2500, max(40, round(25 * min(maxHealth, 600)^0.72)))`. A 20 HP mob yields 216 mB, a 200 HP boss yields 1,134 mB, and 600+ HP caps at 2,500 mB."
-        },
         {
           "type": "bullets",
           "items": [
-            "Organic (`#avera:organic_mobs`): 100% Organic Mana (beasts, creepers, dragons, sea serpents).",
-            "Inorganic (`#avera:inorganic_mobs`): 100% Inorganic Mana (golems, blazes, shulkers, mechanical and stone bosses).",
-            "Hybrid (`#avera:hybrid_mobs`): 50% Inorganic and 50% Organic by default, with optional datapack weight overrides (undead, planar, and magical mobs)."
+            "Players, armor stands, tamed pets and mounts (`TamableAnimal` and `OwnableEntity`), and `#avera:executioner_blacklist` entities (villagers, wandering traders, allays, Questing Ram, Loyal Zombie, and Aether Whirlwinds) are never targeted.",
+            "Strikes pass through standard `FakePlayer` hurt hooks and never bypass Lich shields, Snow Queen ice shields, Slider pickaxe-only immunity, Sun Spirit ice-ball mechanics, Cataclysm per-hit damage caps, or Creaking Heart links.",
+            "Player-created iron golems apply `playerCreatedIronGolemMultiplier = 0.5` in Fluid Mode by default."
           ]
-        }
-      ]
-    },
-    {
-      "id": "safety",
-      "title": "Immunities and boss shields",
-      "blocks": [
-        {
-          "type": "paragraph",
-          "text": "Players, tamed pets, armor stands, and `#avera:executioner_blacklist` mobs (villagers, wandering traders, allays, quest rams) are always immune. Attacks fire standard damage events and never bypass boss shields or damage caps."
         }
       ]
     }

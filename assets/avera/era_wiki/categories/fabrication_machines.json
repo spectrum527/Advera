@@ -1,0 +1,10 @@
+{
+  "id": "fabrication_machines",
+  "parent": "",
+  "order": 30,
+  "icon": "avera:mana_assembler",
+  "title": {
+    "zh_cn": "压模与制造设备",
+    "en_us": "Mold and fabrication machines"
+  }
+}

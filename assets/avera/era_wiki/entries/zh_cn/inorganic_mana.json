@@ -1,0 +1,94 @@
+{
+  "id": "inorganic_mana",
+  "category": "fluids",
+  "order": 10,
+  "title": "无机魔力流体",
+  "summary": "秘银青蓝色基础魔力源液，由元素、构装体与矿晶类材料转化产出，用于发电与制造，也可用于武器淬火及合成不稳定魔力流体。",
+  "icon": "avera:inorganic_mana_cell",
+  "tags": [
+    "无机魔力流体",
+    "无机魔力流体单元",
+    "无机魔力流体桶",
+    "魔力源液"
+  ],
+  "item_bindings": [
+    "avera:inorganic_mana",
+    "avera:inorganic_mana_cell",
+    "avera:inorganic_mana_bucket"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "流体属性与容器形态",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "无机魔力流体（`avera:inorganic_mana`）是冒险纪元的两种基础魔力源液之一，外观呈秘银青蓝色，放置于世界中提供 7 级光照且无法形成 2×2 无限水源。"
+        },
+        {
+          "type": "item_showcase",
+          "title": "无机魔力流体容器",
+          "items": [
+            {
+              "item": "avera:inorganic_mana_cell",
+              "label": "流体单元（64 堆叠）"
+            },
+            {
+              "item": "avera:inorganic_mana_bucket",
+              "label": "流体桶（1 堆叠）"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "headers": [
+            "属性项",
+            "参数值"
+          ],
+          "rows": [
+            [
+              "流体 ID / 通用标签",
+              "`avera:inorganic_mana` / `#c:inorganic_mana`（Forge 1.19.2 为 `#forge:inorganic_mana`）"
+            ],
+            [
+              "密度 / 粘度 / 温度",
+              "1,500 kg/m³ / 2,000 / 320 K"
+            ],
+            [
+              "方块亮度 / 无限水源",
+              "光照等级 7 / 禁止 2×2 无限水"
+            ],
+            [
+              "对应单元与桶",
+              "§<item;avera:inorganic_mana_cell>（1,000 mB，堆叠 64）、§<item;avera:inorganic_mana_bucket>（1,000 mB，堆叠 1）"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sources_and_uses",
+      "title": "获取途径与工业用途",
+      "blocks": [
+        {
+          "type": "bullets",
+          "items": [
+            "材料转化：在§<link;avera:solar_mana_converter#overview;太阳能怪物材料转化机>或§<link;avera:thermal_mana_converter#overview;热能怪物材料转化机>中投入烈焰粉、烈焰棒、岩浆膏、海晶碎片、潜影壳、重锤核心，或骨头、末影珍珠、下界之星等混合材料。",
+            "处决收割：使用§<link;avera:high_voltage_executioner#overview;高压处决台>的流体模式击杀 `#avera:inorganic_mobs`（如烈焰人、铁傀儡、潜影贝、滑行者）或 `#avera:hybrid_mobs`。",
+            "主要用途：在§<link;avera:mana_fluid_generator#overview;魔力流体发电机>内以 2 mB/t 输出 160 EU/t（与有机魔力同时供应时输出 360 EU/t）；驱动§<link;avera:mana_caster#overview;熔铸机>、§<link;avera:mana_assembler#overview;组装机>与§<link;avera:mana_quencher#overview;淬火机>；在§<link;mhera:chemical_reaction_pool#overview;化学反应池>中合成§<link;avera:unstable_mana#overview;不稳定魔力流体>。"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "containers",
+      "title": "通用流体单元自动重命名",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "使用机电纪元§<item;mhera:fluid_cell> 盛装满 1,000 mB 无机魔力流体时，物品会自动转为可 64 堆叠的§<item;avera:inorganic_mana_cell>；排空流体后返还空的§<item;mhera:fluid_cell>。"
+        }
+      ]
+    }
+  ]
+}

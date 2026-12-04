@@ -1,0 +1,104 @@
+{
+  "id": "fragile_casting_mold",
+  "category": "molds_materials",
+  "order": 30,
+  "title": "Fragile Casting Mold",
+  "summary": "Limited-use casting mold imprinted with 16 Clay Balls for controlled replication of rare artifacts such as Totems of Undying, Enchanted Golden Apples, and Life Shards.",
+  "icon": "avera:fragile_casting_mold",
+  "tags": [
+    "fragile casting mold",
+    "limited mold",
+    "totem of undying",
+    "enchanted golden apple",
+    "life shard"
+  ],
+  "item_bindings": [
+    "avera:fragile_casting_mold"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Overview and durability rules",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "A §<item;avera:fragile_casting_mold> is produced when imprinting rare single-use or boss artifacts in the §<link;avera:mold_press#overview;Mold Press>, consuming 16 Clay Balls without consuming the template item. Each mold has 2 to 5 uses, rejects Unbreaking and Mending, loses 1 use per completed cast in the §<link;avera:mana_caster#overview;Mana Caster>, and shatters at 0 remaining uses."
+        }
+      ]
+    },
+    {
+      "id": "artifact_table",
+      "title": "Supported artifacts and per-cast costs",
+      "blocks": [
+        {
+          "type": "table",
+          "headers": [
+            "Target artifact",
+            "Uses",
+            "Solid ingredients",
+            "Inorganic + organic mana",
+            "Power and time"
+          ],
+          "rows": [
+            [
+              "Totem of Undying",
+              "4",
+              "4 Gold Plate + 4 Emerald Dust + 1 Advanced Circuit",
+              "2,500 + 2,500 mB",
+              "128 EU/t, 1,200t"
+            ],
+            [
+              "Enchanted Golden Apple",
+              "3",
+              "2 Dense Gold Plate + 2 Iridium Shard + 1 Apple",
+              "2,000 + 4,000 mB",
+              "128 EU/t, 1,200t"
+            ],
+            [
+              "Heavy Core (1.21+)",
+              "3",
+              "4 Dense Steel Plate + 2 Dense Obsidian Plate + 3 Iridium Shard",
+              "4,000 + 0 mB",
+              "128 EU/t, 1,400t"
+            ],
+            [
+              "Charm of Life II / Keeping III",
+              "4",
+              "1 Dense Gold Plate + 1 Energy Crystal + 1 Advanced Circuit",
+              "3,000 + 3,000 mB",
+              "128 EU/t, 1,200t"
+            ],
+            [
+              "Aether Life Shard",
+              "5",
+              "2 Iridium Shard + 4 Lapis Plate + 1 Energy Crystal",
+              "1,500 + 4,500 mB",
+              "128 EU/t, 1,400t"
+            ],
+            [
+              "Ice and Fire Hydra Heart",
+              "4",
+              "1 Lapotron Crystal + 4 Advanced Alloy + 4 Steel Plate",
+              "0 + 6,000 mB",
+              "128 EU/t, 1,400t"
+            ],
+            [
+              "Ice and Fire Cyclops Eye",
+              "4",
+              "1 Energy Crystal + 2 Advanced Alloy + 4 Steel Plate",
+              "0 + 4,000 mB",
+              "128 EU/t, 1,200t"
+            ],
+            [
+              "Dragon Eggs (config off by default)",
+              "2",
+              "2 Iridium Plate + 2 Lapotron Crystal + 4 Heat Conductor",
+              "4,000 + 8,000 mB",
+              "128 EU/t, 2,000t"
+            ]
+          ]
+        }
+      ]
+    }
+  ]
+}

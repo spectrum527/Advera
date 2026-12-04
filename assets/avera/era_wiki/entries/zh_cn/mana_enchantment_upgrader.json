@@ -1,0 +1,135 @@
+{
+  "id": "mana_enchantment_upgrader",
+  "category": "combat_machines",
+  "order": 40,
+  "title": "魔力升级台",
+  "summary": "HV 级附魔强化基座，消耗不稳定魔力流体、青金石粉与电能，将装备或附魔书上的常规多级附魔提升至原版上限之上。",
+  "icon": "avera:mana_enchantment_upgrader",
+  "tags": [
+    "魔力升级台",
+    "附魔升级",
+    "超限附魔",
+    "不稳定魔力流体",
+    "青金石粉"
+  ],
+  "item_bindings": [
+    "avera:mana_enchantment_upgrader"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "设备概述与技术规格",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;avera:mana_enchantment_upgrader> 是 0.75 格高的 HV 级（Tier 3，512 EU/pkt）附魔强化基座。放入已附魔的武器与工具，或放入盔甲及附魔书后，界面右侧滚动列表会列出物品当前的全部附魔及单级提升所需的流体、青金石粉与电量，选中目标词条并点击「开始升级」即可逐级强化。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "参数项",
+            "规格数值"
+          ],
+          "rows": [
+            [
+              "电压等级与缓存",
+              "HV（Tier 3，512 EU/pkt），内置 500,000 EU 缓存"
+            ],
+            [
+              "方块碰撞体积",
+              "高度 12 像素基座（0.75 格高）"
+            ],
+            [
+              "流体输入槽",
+              "1 个 16,000 mB 不稳定魔力流体槽"
+            ],
+            [
+              "槽位配置",
+              "1 个目标物品/附魔书槽 + 1 个青金石粉槽 + 1 个流体容器槽 + 2 个升级槽"
+            ],
+            [
+              "兼容升级",
+              "§<item;mhera:overclocker_upgrade>、§<item;mhera:transformer_upgrade>、§<item;mhera:energy_storage_upgrade>、§<item;mhera:fluid_pulling_upgrade>"
+            ]
+          ]
+        },
+        {
+          "type": "recipe",
+          "item": "avera:mana_enchantment_upgrader",
+          "title": "魔力升级台合成"
+        }
+      ]
+    },
+    {
+      "id": "cost_curve",
+      "title": "等级上限与分段消耗表",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "默认配置允许将常规多级附魔提升至 `min(10, 原版上限 + 3)`（例如锋利 V 升至 VIII，保护 IV 升至 VII，耐久 III 升至 VI）。设升级后的目标等级超出原版上限的阶数为 `k = max(0, 目标等级 - 原版上限)`，各阶消耗如下。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "升级阶段",
+            "不稳定魔力流体",
+            "§<item;mhera:lapis_dust> 数量",
+            "功率与耗时",
+            "单次总耗电"
+          ],
+          "rows": [
+            [
+              "原版上限内补升（k = 0）",
+              "500 mB",
+              "4",
+              "128 EU/t × 250t",
+              "32,000 EU"
+            ],
+            [
+              "超限 +1 级（k = 1）",
+              "1,000 mB",
+              "4",
+              "256 EU/t × 250t",
+              "64,000 EU"
+            ],
+            [
+              "超限 +2 级（k = 2）",
+              "2,000 mB",
+              "8",
+              "256 EU/t × 500t",
+              "128,000 EU"
+            ],
+            [
+              "超限 +3 级（k = 3）",
+              "4,000 mB",
+              "16",
+              "256 EU/t × 1,000t",
+              "256,000 EU"
+            ],
+            [
+              "更高配置超限（k >= 1）",
+              "1,000 × 2^(k-1) mB",
+              "4 × 2^(k-1)",
+              "256 EU/t × (250 × 2^(k-1))t",
+              "64,000 × 2^(k-1) EU"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "restrictions_and_supply",
+      "title": "禁升规则与供液方式",
+      "blocks": [
+        {
+          "type": "bullets",
+          "items": [
+            "禁升附魔：`#avera:upgrade_forbidden_enchantments` 中的§<link;avera:arcane_strike#overview;附术>与§<link;avera:decay#overview;衰变>仅限在§<link;avera:mana_quencher#overview;淬火机>内升级，本机固定灰显禁止。",
+            "单级附魔过滤：原版最大等级为 1 的附魔（如经验修补、精准采集、无限、火矢、水下速掘、多重射击及绑定与消失诅咒）无高级数值收益，不可在本机升级。",
+            "供液途径：支持流体管道自动输入、手持§<item;avera:unstable_mana_cell> 或桶直接右键基座倒入，或放入界面左下角的流体容器槽自动排空。"
+          ]
+        }
+      ]
+    }
+  ]
+}

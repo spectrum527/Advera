@@ -1,0 +1,75 @@
+{
+  "id": "aether_slider_seal",
+  "category": "aether_seals",
+  "order": 10,
+  "title": "Slider Rematch Seal",
+  "summary": "Optional Aether rematch item crafted without a mold in the Mana Assembler to summon Slider (`aether:slider`).",
+  "icon": "avera:aether_slider_seal",
+  "tags": [
+    "slider rematch seal",
+    "aether",
+    "boss rematch",
+    "mana assembler"
+  ],
+  "item_bindings": [
+    "avera:aether_slider_seal"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Seal specifications and assembly recipe",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The §<item;avera:aether_slider_seal> (max stack 16) is an optional Aether (`aether`, supported on 1.19.2 and 1.21.1) dungeon boss rematch item, active whenever The Aether is loaded and the boss entity is registered."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Parameter",
+            "Specification"
+          ],
+          "rows": [
+            [
+              "Summoned boss",
+              "Slider (`aether:slider`)"
+            ],
+            [
+              "Machine",
+              "§<link;avera:mana_assembler#overview;Mana Assembler> (no mold required)"
+            ],
+            [
+              "Solid ingredients",
+              "4 Zanite Gemstone (`aether:zanite_gemstone`), 2 §<item;mhera:steel_plate>, 1 §<item;mhera:circuit>"
+            ],
+            [
+              "Mana fluid cost",
+              "1,600 mB Inorganic + 600 mB Organic Mana Fluid"
+            ],
+            [
+              "Power and duration",
+              "128 EU/t for 600 ticks (76,800 EU)"
+            ],
+            [
+              "Executioner category",
+              "Inorganic (100% Inorganic Mana Fluid)"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "summoning",
+      "title": "Clearance check and encounter notes",
+      "blocks": [
+        {
+          "type": "bullets",
+          "items": [
+            "Right-clicking a block verifies a clear 3-block vertical column (`dy = 0..2`) before consuming 1 seal (unconsumed in Creative mode) and spawning the boss.",
+            "The Slider retains its native Aether rule of taking damage only from pickaxe-class tools; non-pickaxe attacks and High-Voltage Executioner shocks do not bypass that check."
+          ]
+        }
+      ]
+    }
+  ]
+}

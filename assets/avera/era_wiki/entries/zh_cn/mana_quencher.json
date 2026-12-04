@@ -1,56 +1,119 @@
 {
   "id": "mana_quencher",
-  "category": "combat_alchemy",
-  "order": 55,
-  "title": "淬火机与专属附魔：附术与衰变",
-  "summary": "EV 级武器淬炼设备，逐级为近战武器赋予可共存的专属附魔「附术」与「衰变」。",
+  "category": "combat_machines",
+  "order": 20,
+  "title": "淬火机",
+  "summary": "EV 级武器强化设备，消耗无机与有机魔力流体及高压电，为近战武器逐级赋予 1 至 3 级「附术」与「衰变」。",
   "icon": "avera:mana_quencher",
-  "tags": ["淬火机", "附术", "衰变", "专属附魔", "EV"],
+  "tags": [
+    "淬火机",
+    "附术",
+    "衰变",
+    "武器强化",
+    "EV"
+  ],
   "item_bindings": [
     "avera:mana_quencher"
   ],
   "sections": [
     {
-      "id": "quenching_curve",
-      "title": "EV 淬火机与逐级消耗",
+      "id": "overview",
+      "title": "设备概述与技术规格",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;avera:mana_quencher> 淬火机为 EV 级（2,048 EU/pkt，1,000,000 EU 缓存，双 16,000 mB 液槽，4 升级槽）。放入 `#avera:enchantable/quench_weapon` 近战武器（剑与斧、三叉戟与重锤，以及长矛和联动近战武器），切换目标附魔后按 `0 → 1 → 2 → 3` 逐级淬炼。"
+          "text": "§<item;avera:mana_quencher> 是 EV 级（Tier 4，2,048 EU/pkt）高级武器淬炼设备，内置 1,000,000 EU 储电缓存与 2 个 16,000 mB 魔力流体槽。通过界面顶部的切换按钮选择§<link;avera:arcane_strike#overview;附术>或§<link;avera:decay#overview;衰变>后，机器会将槽内近战武器的对应附魔从 0 级逐级强化至 3 级。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "参数项",
+            "规格数值"
+          ],
+          "rows": [
+            [
+              "电压等级与缓存",
+              "EV（Tier 4，2,048 EU/pkt），内置 1,000,000 EU 缓存"
+            ],
+            [
+              "流体输入槽",
+              "2 个 16,000 mB 流体槽（无机魔力槽 + 有机魔力槽）"
+            ],
+            [
+              "槽位配置",
+              "1 个武器槽 + 1 个附魔目标切换按钮 + 4 个升级槽"
+            ],
+            [
+              "兼容升级",
+              "§<item;mhera:overclocker_upgrade>、§<item;mhera:transformer_upgrade>、§<item;mhera:energy_storage_upgrade>、§<item;mhera:ejector_upgrade>、§<item;mhera:pulling_upgrade>、§<item;mhera:fluid_pulling_upgrade>、§<item;mhera:redstone_inverter_upgrade>"
+            ]
+          ]
         },
         {
           "type": "recipe",
           "item": "avera:mana_quencher",
           "title": "淬火机合成"
+        }
+      ]
+    },
+    {
+      "id": "quenching_tiers",
+      "title": "逐级淬火成本与效果",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "「附术」与「衰变」只能通过淬火机获取，两者可同时存在于同一把近战武器上，并且兼容锋利、亡灵杀手与节肢杀手，以及横扫之刃和致密附魔。"
         },
         {
           "type": "table",
-          "headers": ["阶段", "耗时与功率", "总耗电", "双魔力流体各消耗"],
+          "headers": [
+            "强化阶段",
+            "功率与耗时",
+            "单次总耗电",
+            "无机 + 有机流体消耗",
+            "附术效果",
+            "衰变效果"
+          ],
           "rows": [
-            ["0 → Lv.1", "200t @ 256 EU/t", "51,200 EU", "2,000 mB"],
-            ["1 → Lv.2", "400t @ 512 EU/t", "204,800 EU", "4,000 mB"],
-            ["2 → Lv.3", "600t @ 1,024 EU/t", "614,400 EU", "8,000 mB"]
+            [
+              "0 升至 Lv.1",
+              "256 EU/t × 200t",
+              "51,200 EU",
+              "2,000 + 2,000 mB",
+              "+20% 护甲穿透法术伤害",
+              "4 秒凋零 I（amp=0）"
+            ],
+            [
+              "1 升至 Lv.2",
+              "512 EU/t × 400t",
+              "204,800 EU",
+              "4,000 + 4,000 mB",
+              "+50% 护甲穿透法术伤害",
+              "4 秒凋零 II（amp=1）"
+            ],
+            [
+              "2 升至 Lv.3",
+              "1,024 EU/t × 600t",
+              "614,400 EU",
+              "8,000 + 8,000 mB",
+              "+100% 护甲穿透法术伤害",
+              "4 秒凋零 IV（amp=3）"
+            ]
           ]
         }
       ]
     },
     {
-      "id": "arcane_strike",
-      "title": "专属附魔：附术（Arcane Strike）",
+      "id": "eligible_weapons",
+      "title": "适用武器范围（`#avera:enchantable/quench_weapon`）",
       "blocks": [
         {
-          "type": "paragraph",
-          "text": "「§b附术§r」在每次近战攻击（含横扫）命中后，追加原伤害 §e+20% / +50% / +100%§r 的穿透护甲法术伤害（`avera:arcane_strike`）。内置重入守卫防止自触发，并在结算前后临时清除与恢复目标无敌帧以防吞伤，同时遵守首领伤限事件。"
-        }
-      ]
-    },
-    {
-      "id": "decay",
-      "title": "专属附魔：衰变（Decay）与共存规则",
-      "blocks": [
-        {
-          "type": "paragraph",
-          "text": "「§5衰变§r」在每次近战攻击（含横扫）命中后施加 4 秒（80 tick）凋零效果，1 / 2 / 3 级分别对应§e凋零 I / II / IV§r（amplifier 0 / 1 / 3）。「附术」与「衰变」可共存于同一把武器，并与锋利、亡灵杀手和横扫之刃兼容；两者均无法通过附魔台与村民交易，或战利品和魔力升级台获取与提升。"
+          "type": "bullets",
+          "items": [
+            "原版近战武器：全部剑类、斧类、三叉戟、重锤（1.21+）及矛类（26.x+）。",
+            "联动近战武器：暮色森林巨人剑、寒冰剑、玻璃剑、牛头人战斧、迷宫破坏者、链球；天境女武神长矛、Kingbdogz 之锤与六把特色名剑；灾变焚烧炉、灵魂粉碎者、湮灭者、地狱与虚空锻锤、潮汐之爪、风暴锚矛、雷枪、三款护手与碎肉电锯；冰与火龙骨剑、附血龙骨剑、三系龙钢剑斧、幽灵剑与潮汐三叉戟。",
+            "两项专属附魔均以 3 级为上限，不可在§<link;avera:mana_enchantment_upgrader#overview;魔力升级台>中继续突破等级。"
+          ]
         }
       ]
     }

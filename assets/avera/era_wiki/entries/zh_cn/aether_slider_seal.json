@@ -1,0 +1,75 @@
+{
+  "id": "aether_slider_seal",
+  "category": "aether_seals",
+  "order": 10,
+  "title": "滑行者重战印记",
+  "summary": "天境可选联动重战媒介，在组装机中无需模具合成，右键开阔地面召唤滑行者（`aether:slider`）。",
+  "icon": "avera:aether_slider_seal",
+  "tags": [
+    "滑行者重战印记",
+    "天境",
+    "首领重战",
+    "组装机"
+  ],
+  "item_bindings": [
+    "avera:aether_slider_seal"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "印记规格与组装配方",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;avera:aether_slider_seal>（最大堆叠 16）是面向天境（`aether`，适用 1.19.2 与 1.21.1 端）的地牢首领重战印记，仅在已安装天境且对应首领实体存在时激活合成与召唤功能。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "参数项",
+            "规格数值"
+          ],
+          "rows": [
+            [
+              "召唤实体",
+              "滑行者（`aether:slider`）"
+            ],
+            [
+              "合成设备",
+              "§<link;avera:mana_assembler#overview;组装机>（模具槽留空）"
+            ],
+            [
+              "固体原料",
+              "紫晶宝石（`aether:zanite_gemstone`）×4、§<item;mhera:steel_plate> ×2、§<item;mhera:circuit> ×1"
+            ],
+            [
+              "魔力流体消耗",
+              "无机魔力流体 1,600 mB + 有机魔力流体 600 mB"
+            ],
+            [
+              "功率与耗时",
+              "128 EU/t × 600 tick（总计 76,800 EU）"
+            ],
+            [
+              "处决台生物分类",
+              "无机生物（100% 无机魔力流体）"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "summoning",
+      "title": "召唤空间检查与战斗说明",
+      "blocks": [
+        {
+          "type": "bullets",
+          "items": [
+            "手持印记对方块右键时，系统检查生成点竖直 3 格空间（`dy = 0..2`）无固体阻挡后消耗 1 枚印记（创造模式不消耗）并生成首领。",
+            "滑行者保留天境原生的岩石免疫机制，仅受镐类工具伤害，普通剑击或高压处决台电击不会强行穿透其非镐伤免疫。"
+          ]
+        }
+      ]
+    }
+  ]
+}

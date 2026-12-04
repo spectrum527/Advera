@@ -1,0 +1,75 @@
+{
+  "id": "aether_sun_spirit_seal",
+  "category": "aether_seals",
+  "order": 30,
+  "title": "Sun Spirit Rematch Seal",
+  "summary": "Optional Aether rematch item crafted without a mold in the Mana Assembler to summon Sun Spirit (`aether:sun_spirit`).",
+  "icon": "avera:aether_sun_spirit_seal",
+  "tags": [
+    "sun spirit rematch seal",
+    "aether",
+    "boss rematch",
+    "mana assembler"
+  ],
+  "item_bindings": [
+    "avera:aether_sun_spirit_seal"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Seal specifications and assembly recipe",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The §<item;avera:aether_sun_spirit_seal> (max stack 16) is an optional Aether (`aether`, supported on 1.19.2 and 1.21.1) dungeon boss rematch item, active whenever The Aether is loaded and the boss entity is registered."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Parameter",
+            "Specification"
+          ],
+          "rows": [
+            [
+              "Summoned boss",
+              "Sun Spirit (`aether:sun_spirit`)"
+            ],
+            [
+              "Machine",
+              "§<link;avera:mana_assembler#overview;Mana Assembler> (no mold required)"
+            ],
+            [
+              "Solid ingredients",
+              "2 Enchanted Gravitite (`aether:enchanted_gravitite`), 4 §<item;mhera:heat_conductor>, 1 §<item;mhera:energy_crystal>"
+            ],
+            [
+              "Mana fluid cost",
+              "2,400 mB Inorganic + 1,200 mB Organic Mana Fluid"
+            ],
+            [
+              "Power and duration",
+              "128 EU/t for 800 ticks (102,400 EU)"
+            ],
+            [
+              "Executioner category",
+              "Inorganic (100% Inorganic Mana Fluid)"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "summoning",
+      "title": "Clearance check and encounter notes",
+      "blocks": [
+        {
+          "type": "bullets",
+          "items": [
+            "Right-clicking a block verifies a clear 3-block vertical column (`dy = 0..2`) before consuming 1 seal (unconsumed in Creative mode) and spawning the boss.",
+            "The Sun Spirit keeps its Gold Dungeon ice-crystal mechanic and remains invulnerable until struck by a reflected ice projectile."
+          ]
+        }
+      ]
+    }
+  ]
+}

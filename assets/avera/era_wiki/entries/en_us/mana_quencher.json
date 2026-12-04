@@ -1,56 +1,119 @@
 {
   "id": "mana_quencher",
-  "category": "combat_alchemy",
-  "order": 55,
-  "title": "Mana Quencher: Arcane Strike and Decay",
-  "summary": "EV weapon quencher that applies Levels 1 to 3 of the Arcane Strike and Decay enchantments.",
+  "category": "combat_machines",
+  "order": 20,
+  "title": "Mana Quencher",
+  "summary": "EV weapon enhancement machine that consumes both mana fluids and high-voltage EU to apply Levels 1 to 3 of Arcane Strike and Decay.",
   "icon": "avera:mana_quencher",
-  "tags": ["mana quencher", "arcane strike", "decay", "exclusive enchantments", "EV"],
+  "tags": [
+    "mana quencher",
+    "arcane strike",
+    "decay",
+    "weapon quenching",
+    "ev"
+  ],
   "item_bindings": [
     "avera:mana_quencher"
   ],
   "sections": [
     {
-      "id": "quenching_curve",
-      "title": "EV Quencher and cost per level",
+      "id": "overview",
+      "title": "Overview and specifications",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;avera:mana_quencher> Mana Quencher is an EV machine (2,048 EU/pkt, 1,000,000 EU buffer, dual 16,000 mB tanks, 4 upgrade slots). Place any `#avera:enchantable/quench_weapon` melee weapon (swords, axes, tridents, maces, spears, and modded melee weapons), choose the enchantment, and upgrade one level at a time from 0 to 3."
+          "text": "The §<item;avera:mana_quencher> is an EV-tier (Tier 4, 2,048 EU/pkt) weapon enhancement machine with a 1,000,000 EU internal buffer and two 16,000 mB mana tanks. Use the top toggle button to select either §<link;avera:arcane_strike#overview;Arcane Strike> or §<link;avera:decay#overview;Decay> and temper a melee weapon step by step from Level 0 to Level 3."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Parameter",
+            "Specification"
+          ],
+          "rows": [
+            [
+              "Voltage tier and buffer",
+              "EV (Tier 4, 2,048 EU/pkt), 1,000,000 EU internal buffer"
+            ],
+            [
+              "Input tanks",
+              "Two 16,000 mB tanks (inorganic mana and organic mana)"
+            ],
+            [
+              "Inventory slots",
+              "1 weapon slot + target toggle button + 4 upgrade slots"
+            ],
+            [
+              "Supported upgrades",
+              "§<item;mhera:overclocker_upgrade>, §<item;mhera:transformer_upgrade>, §<item;mhera:energy_storage_upgrade>, §<item;mhera:ejector_upgrade>, §<item;mhera:pulling_upgrade>, §<item;mhera:fluid_pulling_upgrade>, §<item;mhera:redstone_inverter_upgrade>"
+            ]
+          ]
         },
         {
           "type": "recipe",
           "item": "avera:mana_quencher",
-          "title": "Mana Quencher recipe"
+          "title": "Crafting recipe"
+        }
+      ]
+    },
+    {
+      "id": "quenching_tiers",
+      "title": "Sequential quenching costs and effects",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Arcane Strike and Decay can only be applied in the Mana Quencher. Both enchantments can coexist on the same weapon alongside Sharpness, Smite, Bane of Arthropods, Sweeping Edge, and Density."
         },
         {
           "type": "table",
-          "headers": ["Stage", "Duration and power", "Total EU", "Each mana fluid"],
+          "headers": [
+            "Upgrade step",
+            "Power and time",
+            "Total EU",
+            "Inorganic + organic mana",
+            "Arcane Strike",
+            "Decay"
+          ],
           "rows": [
-            ["0 to Lv. 1", "200t @ 256 EU/t", "51,200 EU", "2,000 mB"],
-            ["1 to Lv. 2", "400t @ 512 EU/t", "204,800 EU", "4,000 mB"],
-            ["2 to Lv. 3", "600t @ 1,024 EU/t", "614,400 EU", "8,000 mB"]
+            [
+              "0 to Lv.1",
+              "256 EU/t, 200t",
+              "51,200 EU",
+              "2,000 + 2,000 mB",
+              "+20% armor-bypassing magic damage",
+              "4s Wither I (amp=0)"
+            ],
+            [
+              "1 to Lv.2",
+              "512 EU/t, 400t",
+              "204,800 EU",
+              "4,000 + 4,000 mB",
+              "+50% armor-bypassing magic damage",
+              "4s Wither II (amp=1)"
+            ],
+            [
+              "2 to Lv.3",
+              "1,024 EU/t, 600t",
+              "614,400 EU",
+              "8,000 + 8,000 mB",
+              "+100% armor-bypassing magic damage",
+              "4s Wither IV (amp=3)"
+            ]
           ]
         }
       ]
     },
     {
-      "id": "arcane_strike",
-      "title": "Arcane Strike",
+      "id": "eligible_weapons",
+      "title": "Supported weapons (`#avera:enchantable/quench_weapon`)",
       "blocks": [
         {
-          "type": "paragraph",
-          "text": "§bArcane Strike§r adds armor-bypassing magic damage (`avera:arcane_strike`) equal to §e+20% / +50% / +100%§r of the melee hit, including sweep attacks. A re-entrancy guard blocks self-trigger loops, and invulnerability frames are cleared and restored around the hit so bonus damage is not lost while still respecting boss damage caps."
-        }
-      ]
-    },
-    {
-      "id": "decay",
-      "title": "Decay and compatibility",
-      "blocks": [
-        {
-          "type": "paragraph",
-          "text": "§5Decay§r applies 4 seconds (80 ticks) of Wither on melee and sweep hits at §eWither I / II / IV§r (amplifiers 0 / 1 / 3) for Levels 1 / 2 / 3. Arcane Strike and Decay can coexist on the same weapon with Sharpness, Smite, and Sweeping Edge, and neither appears in enchanting tables, villager trades, loot, or the Mana Enchantment Upgrader."
+          "type": "bullets",
+          "items": [
+            "All vanilla swords, axes, Tridents, Maces (1.21+), and spears (26.x+) are accepted.",
+            "Optional adventure melee weapons include Twilight Forest Giant Sword, Ice Sword, Glass Sword, Minotaur Axes, Mazebreaker, and Block and Chain; Aether Valkyrie Lance, Hammer of Kingbdogz, and 6 elemental or specialty swords; Cataclysm Incinerator, Soul Render, Annihilator, Infernal/Void Forges, Tidal Claws, Ceraunus, Astrape, gauntlets, and Meat Shredder; Ice and Fire Dragonbone and Dragonsteel swords/axes, Ghost Sword, and Tide Trident.",
+            "Both exclusive enchantments cap at Level 3 and cannot be raised further in the §<link;avera:mana_enchantment_upgrader#overview;Mana Enchantment Upgrader>."
+          ]
         }
       ]
     }

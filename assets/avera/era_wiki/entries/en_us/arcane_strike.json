@@ -1,0 +1,71 @@
+{
+  "id": "arcane_strike",
+  "category": "enchantments",
+  "order": 10,
+  "title": "Arcane Strike",
+  "summary": "Mana Quencher exclusive 3-level melee enchantment that adds 20%, 50%, or 100% of hit damage as armor-bypassing magic damage.",
+  "icon": "avera:mana_quencher",
+  "tags": [
+    "arcane strike",
+    "mana quencher",
+    "enchantment",
+    "magic damage",
+    "armor bypass"
+  ],
+  "item_bindings": [],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Enchantment specs and acquisition",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Arcane Strike (`avera:arcane_strike`) is a 3-level melee enchantment applied exclusively in the §<link;avera:mana_quencher#overview;Mana Quencher> to `#avera:enchantable/quench_weapon` items. It never spawns in enchanting tables, villager trades, loot chests, or enchanted books, and it cannot be upgraded in the §<link;avera:mana_enchantment_upgrader#overview;Mana Enchantment Upgrader>."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Level",
+            "Bonus magic damage",
+            "Required step",
+            "Quencher EU and fluid cost"
+          ],
+          "rows": [
+            [
+              "Arcane Strike I",
+              "20% of hit damage",
+              "0 to Lv.1",
+              "51,200 EU (256 EU/t, 200t), 2,000 mB each mana fluid"
+            ],
+            [
+              "Arcane Strike II",
+              "50% of hit damage",
+              "1 to Lv.2",
+              "204,800 EU (512 EU/t, 400t), 4,000 mB each mana fluid"
+            ],
+            [
+              "Arcane Strike III",
+              "100% of hit damage",
+              "2 to Lv.3",
+              "614,400 EU (1,024 EU/t, 600t), 8,000 mB each mana fluid"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "damage_mechanics",
+      "title": "Immunity frames, recursion guard, and compatibility",
+      "blocks": [
+        {
+          "type": "bullets",
+          "items": [
+            "On both primary melee hits and sweep hits, the handler saves the target's `invulnerableTime`, zeroes it for the armor-bypassing `avera:arcane_strike` magic hit, and restores the saved timer afterward so hurt-time frames do not swallow the bonus damage.",
+            "A thread-local `RecursionGuard` prevents the bonus magic hit from triggering Arcane Strike again.",
+            "Stacks with §<link;avera:decay#overview;Decay>, Sharpness, Smite, Bane of Arthropods, Sweeping Edge, and Density while passing through standard damage events so boss shields and damage caps still apply."
+          ]
+        }
+      ]
+    }
+  ]
+}

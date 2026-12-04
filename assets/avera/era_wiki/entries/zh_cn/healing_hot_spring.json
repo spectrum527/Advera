@@ -1,0 +1,121 @@
+{
+  "id": "healing_hot_spring",
+  "category": "fluids",
+  "order": 40,
+  "title": "治愈温泉水",
+  "summary": "由机电纪元热水、硫粉与神能晶片粉合成的疗愈流体，为浸入其中的玩家与友方生物回血并清除中毒和凋零。",
+  "icon": "avera:healing_hot_spring_cell",
+  "tags": [
+    "治愈温泉水",
+    "治愈温泉水单元",
+    "治愈温泉水桶",
+    "治疗",
+    "清毒"
+  ],
+  "item_bindings": [
+    "avera:healing_hot_spring",
+    "avera:healing_hot_spring_cell",
+    "avera:healing_hot_spring_bucket"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "流体属性与容器形态",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "治愈温泉水（`avera:healing_hot_spring`）是暖玉天青色的功能性疗愈流体，伴随柔和蒸汽粒子与 5 级环境光照，禁止形成 2×2 无限水源。"
+        },
+        {
+          "type": "item_showcase",
+          "title": "治愈温泉水容器",
+          "items": [
+            {
+              "item": "avera:healing_hot_spring_cell",
+              "label": "流体单元（64 堆叠）"
+            },
+            {
+              "item": "avera:healing_hot_spring_bucket",
+              "label": "流体桶（1 堆叠）"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "headers": [
+            "属性项",
+            "参数值"
+          ],
+          "rows": [
+            [
+              "流体 ID / 通用标签",
+              "`avera:healing_hot_spring` / `#c:healing_hot_spring`（Forge 1.19.2 为 `#forge:healing_hot_spring`）"
+            ],
+            [
+              "密度 / 粘度 / 温度",
+              "1,020 kg/m³ / 1,050 / 315 K"
+            ],
+            [
+              "方块亮度 / 无限水源",
+              "光照等级 5 / 禁止 2×2 无限水"
+            ],
+            [
+              "对应单元与桶",
+              "§<item;avera:healing_hot_spring_cell>（1,000 mB，堆叠 64）、§<item;avera:healing_hot_spring_bucket>（1,000 mB，堆叠 1）"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "synthesis",
+      "title": "化学反应池合成配方",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "在默认两槽配置的§<link;mhera:chemical_reaction_pool#overview;化学反应池>中（无需流体罐扩展升级），输入 1,000 mB 机电纪元热水（`mhera:hot_water`）、2 份§<item;mhera:sulfur_dust>（`#c:dusts/sulfur`）与 1 份§<link;avera:divine_crystal_dust#overview;神能晶片粉>，以 12 EU/t 运行 160 tick（总计 1,920 EU）即可产出 1,000 mB 治愈温泉水。"
+        },
+        {
+          "type": "machine_recipe",
+          "machine": "mhera:chemical_reaction_pool",
+          "machine_name": "化学反应池：合成治愈温泉水",
+          "inputs": [
+            {
+              "item": "mhera:sulfur_dust",
+              "count": 2
+            },
+            {
+              "item": "avera:divine_crystal_dust",
+              "count": 1
+            }
+          ],
+          "outputs": [
+            {
+              "item": "avera:healing_hot_spring_cell",
+              "count": 1
+            }
+          ],
+          "energy_per_tick": 12,
+          "duration_ticks": 160,
+          "fluid_input": "1,000 mB",
+          "fluid_output": "1,000 mB",
+          "progress_style": "arrow"
+        }
+      ]
+    },
+    {
+      "id": "bath_effects",
+      "title": "世界泡池效果与敌我识别",
+      "blocks": [
+        {
+          "type": "bullets",
+          "items": [
+            "周期回血与再生：玩家、被动动物与已驯服宠物浸入温泉水时，每 20 tick 直接回复 2.0 点生命值（1 颗心），并刷新 40 tick 的生命恢复 II（`amplifier = 1`）。",
+            "负面效果净化：每次触发同时移除目标身上的中毒（`Poison`）与凋零（`Wither`）状态。",
+            "敌对生物过滤：一切敌对怪物（`Enemy`）浸入治愈温泉水均不会获得回血、生命恢复或清毒效果，可在首领战场地边缘安全布置恢复池。"
+          ]
+        }
+      ]
+    }
+  ]
+}

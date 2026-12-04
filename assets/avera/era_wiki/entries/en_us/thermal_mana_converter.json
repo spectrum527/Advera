@@ -1,0 +1,122 @@
+{
+  "id": "thermal_mana_converter",
+  "category": "converters_generators",
+  "order": 20,
+  "title": "Thermal Mana Converter",
+  "summary": "Heat-driven (HU) converter that processes materials in as little as 12 ticks and scales T2 to T5 yields up to 2.0x.",
+  "icon": "avera:thermal_mana_converter",
+  "tags": [
+    "thermal mana converter",
+    "heat",
+    "hu",
+    "yield bonus",
+    "conversion"
+  ],
+  "item_bindings": [
+    "avera:thermal_mana_converter"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Overview and specifications",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The §<item;avera:thermal_mana_converter> runs on Heat Units (HU) pulled from adjacent Machinera heat sources with no EU connection required. Each operation consumes 1,200 HU, completing in 12 ticks (0.6 seconds) at the maximum 100 HU/t intake while multiplying T2 to T5 yields up to 2.0x."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Parameter",
+            "Specification"
+          ],
+          "rows": [
+            [
+              "Energy input",
+              "Heat only (up to 100 HU/t intake, 10,000 HU internal buffer)"
+            ],
+            [
+              "Heat per cycle",
+              "1,200 HU per operation (12 ticks at 100 HU/t)"
+            ],
+            [
+              "Output tanks",
+              "Two 16,000 mB tanks (inorganic mana and organic mana)"
+            ],
+            [
+              "Inventory slots",
+              "1 input slot + 2 upgrade slots"
+            ],
+            [
+              "Supported upgrades",
+              "§<item;mhera:fluid_ejector_upgrade>, §<item;mhera:pulling_upgrade>, §<item;mhera:advanced_pulling_upgrade>, §<item;mhera:redstone_inverter_upgrade>"
+            ]
+          ]
+        },
+        {
+          "type": "recipe",
+          "item": "avera:thermal_mana_converter",
+          "title": "Crafting recipe"
+        }
+      ]
+    },
+    {
+      "id": "heat_and_yield",
+      "title": "Heat source placement and tier multipliers",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Place a §<item;mhera:solid_heat_generator>, §<item;mhera:fluid_heat_generator>, §<item;mhera:electric_heat_generator>, §<item;mhera:rt_heat_generator>, or §<item;mhera:liquid_heat_exchanger> directly against the converter with its heat-output face pointing into the machine. When the input slot is empty or either output tank cannot fit the next batch, the converter requests 0 HU so adjacent fireboxes do not waste fuel."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Material tier",
+            "Thermal multiplier",
+            "Sample yield (solar base to thermal output)"
+          ],
+          "rows": [
+            [
+              "T1",
+              "1.00x",
+              "Rotten Flesh: 50 mB to 50 mB organic mana"
+            ],
+            [
+              "T2",
+              "1.20x",
+              "Blaze Rod: 200 mB to 240 mB inorganic; Ender Pearl: 120 mB to 144 mB total"
+            ],
+            [
+              "T3",
+              "1.35x",
+              "Ghast Tear: 250 mB to 338 mB organic; Wither Skeleton Skull: 400 mB to 540 mB total"
+            ],
+            [
+              "T4",
+              "1.60x",
+              "Heart of the Sea: 800 mB to 1,280 mB total; Fiery Blood: 750 mB to 1,200 mB organic"
+            ],
+            [
+              "T5",
+              "2.00x",
+              "Nether Star: 2,000 mB to 4,000 mB total; Twilight Boss Trophy: 1,500 mB to 3,000 mB total"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "automation",
+      "title": "Fluid and item automation",
+      "blocks": [
+        {
+          "type": "bullets",
+          "items": [
+            "Install a §<item;mhera:fluid_ejector_upgrade> to push inorganic and organic mana automatically into adjacent tanks, pipes, or a §<link;avera:mana_fluid_generator#overview;Mana Fluid Generator>.",
+            "Install a §<item;mhera:pulling_upgrade> to pull valid conversion items from neighboring storage while ignoring non-convertible drops."
+          ]
+        }
+      ]
+    }
+  ]
+}

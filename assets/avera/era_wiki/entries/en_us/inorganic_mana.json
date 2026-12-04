@@ -1,0 +1,94 @@
+{
+  "id": "inorganic_mana",
+  "category": "fluids",
+  "order": 10,
+  "title": "Inorganic Mana Fluid",
+  "summary": "Cyan-blue base mana fluid extracted from elemental, construct, and crystalline materials for power generation, fabrication, quenching, and alchemy.",
+  "icon": "avera:inorganic_mana_cell",
+  "tags": [
+    "inorganic mana",
+    "inorganic mana cell",
+    "inorganic mana bucket",
+    "fluid"
+  ],
+  "item_bindings": [
+    "avera:inorganic_mana",
+    "avera:inorganic_mana_cell",
+    "avera:inorganic_mana_bucket"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Fluid properties and containers",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Inorganic Mana Fluid (`avera:inorganic_mana`) is one of Advera's two primary mana fluids. Tinted cyan-blue (`0xFF58C4E8`), it emits light level 7 in the world and cannot form a 2x2 infinite source."
+        },
+        {
+          "type": "item_showcase",
+          "title": "Inorganic Mana Fluid containers",
+          "items": [
+            {
+              "item": "avera:inorganic_mana_cell",
+              "label": "Cell (stacks to 64)"
+            },
+            {
+              "item": "avera:inorganic_mana_bucket",
+              "label": "Bucket (stacks to 1)"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Property",
+            "Value"
+          ],
+          "rows": [
+            [
+              "Fluid ID and tag",
+              "`avera:inorganic_mana` / `#c:inorganic_mana` (`#forge:inorganic_mana` on 1.19.2)"
+            ],
+            [
+              "Density / viscosity / temperature",
+              "1,500 kg/m³ / 2,000 / 320 K"
+            ],
+            [
+              "Light level / infinite source",
+              "Light level 7 / 2x2 infinite source disabled"
+            ],
+            [
+              "Containers",
+              "§<item;avera:inorganic_mana_cell> (1,000 mB, stack 64), §<item;avera:inorganic_mana_bucket> (1,000 mB, stack 1)"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sources_and_uses",
+      "title": "Sources and industrial uses",
+      "blocks": [
+        {
+          "type": "bullets",
+          "items": [
+            "Process Blaze Powder, Blaze Rods, Magma Cream, Prismarine, Shulker Shells, Heavy Cores, or mixed drops such as Bones, Ender Pearls, and Nether Stars in the §<link;avera:solar_mana_converter#overview;Solar Mana Converter> or §<link;avera:thermal_mana_converter#overview;Thermal Mana Converter>.",
+            "Kill `#avera:inorganic_mobs` (Blazes, Iron Golems, Shulkers, Slider) or `#avera:hybrid_mobs` using Fluid Mode on the §<link;avera:high_voltage_executioner#overview;High-Voltage Executioner>.",
+            "Generates 160 EU/t at 2 mB/t in the §<link;avera:mana_fluid_generator#overview;Mana Fluid Generator> (or 360 EU/t in Dual Resonance with organic mana), supplies the §<link;avera:mana_caster#overview;Mana Caster>, §<link;avera:mana_assembler#overview;Mana Assembler>, and §<link;avera:mana_quencher#overview;Mana Quencher>, and reacts with organic mana and lava in the §<link;mhera:chemical_reaction_pool#overview;Chemical Reaction Pool> to form §<link;avera:unstable_mana#overview;Unstable Mana Fluid>."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "containers",
+      "title": "Universal Fluid Cell integration",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Filling a Machinera §<item;mhera:fluid_cell> with 1,000 mB of Inorganic Mana Fluid converts it into a 64-stackable §<item;avera:inorganic_mana_cell>; draining the cell returns an empty §<item;mhera:fluid_cell>."
+        }
+      ]
+    }
+  ]
+}

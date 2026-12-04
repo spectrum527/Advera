@@ -1,0 +1,94 @@
+{
+  "id": "organic_mana",
+  "category": "fluids",
+  "order": 20,
+  "title": "Organic Mana Fluid",
+  "summary": "Emerald-green base mana fluid extracted from beasts, plants, and dragons. It carries high energy per millibucket and supplies fabrication and weapon quenching.",
+  "icon": "avera:organic_mana_cell",
+  "tags": [
+    "organic mana",
+    "organic mana cell",
+    "organic mana bucket",
+    "fluid"
+  ],
+  "item_bindings": [
+    "avera:organic_mana",
+    "avera:organic_mana_cell",
+    "avera:organic_mana_bucket"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Fluid properties and containers",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Organic Mana Fluid (`avera:organic_mana`) is Advera's emerald-green (`0xFF38D478`) base mana fluid. Placed in the world, it emits light level 7 and cannot form a 2x2 infinite source."
+        },
+        {
+          "type": "item_showcase",
+          "title": "Organic Mana Fluid containers",
+          "items": [
+            {
+              "item": "avera:organic_mana_cell",
+              "label": "Cell (stacks to 64)"
+            },
+            {
+              "item": "avera:organic_mana_bucket",
+              "label": "Bucket (stacks to 1)"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Property",
+            "Value"
+          ],
+          "rows": [
+            [
+              "Fluid ID and tag",
+              "`avera:organic_mana` / `#c:organic_mana` (`#forge:organic_mana` on 1.19.2)"
+            ],
+            [
+              "Density / viscosity / temperature",
+              "1,100 kg/m³ / 1,800 / 310 K"
+            ],
+            [
+              "Light level / infinite source",
+              "Light level 7 / 2x2 infinite source disabled"
+            ],
+            [
+              "Containers",
+              "§<item;avera:organic_mana_cell> (1,000 mB, stack 64), §<item;avera:organic_mana_bucket> (1,000 mB, stack 1)"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sources_and_uses",
+      "title": "Sources and industrial uses",
+      "blocks": [
+        {
+          "type": "bullets",
+          "items": [
+            "Convert Rotten Flesh, Spider Eyes, Slime Balls, Ghast Tears, Turtle Scutes, Naga Scales, Fiery Blood, Dragon Scales, Dragon Blood, or Dragon Hearts in the §<link;avera:solar_mana_converter#overview;Solar Mana Converter> or §<link;avera:thermal_mana_converter#overview;Thermal Mana Converter>.",
+            "Kill `#avera:organic_mobs` (creepers, spiders, slimes, piglins, Hydras) or `#avera:hybrid_mobs` in Fluid Mode on the §<link;avera:high_voltage_executioner#overview;High-Voltage Executioner>.",
+            "Generates 100 EU/t at 1 mB/t (100,000 EU per cell) in the §<link;avera:mana_fluid_generator#overview;Mana Fluid Generator> or 360 EU/t alongside inorganic mana, while supplying the §<link;avera:mana_caster#overview;Mana Caster>, §<link;avera:mana_assembler#overview;Mana Assembler>, §<link;avera:mana_quencher#overview;Mana Quencher>, and §<link;mhera:chemical_reaction_pool#overview;Chemical Reaction Pool>."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "containers",
+      "title": "Universal Fluid Cell integration",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "A Machinera §<item;mhera:fluid_cell> filled to 1,000 mB with Organic Mana Fluid becomes a 64-stackable §<item;avera:organic_mana_cell> and reverts to an empty §<item;mhera:fluid_cell> once drained."
+        }
+      ]
+    }
+  ]
+}

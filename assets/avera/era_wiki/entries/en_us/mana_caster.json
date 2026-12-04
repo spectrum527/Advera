@@ -1,0 +1,122 @@
+{
+  "id": "mana_caster",
+  "category": "fabrication_machines",
+  "order": 20,
+  "title": "Mana Caster",
+  "summary": "MV casting machine that produces armor sets, shields, heavy blades, charms, Divine Crystal Wafers, and moldless Dragonsteel Ingots.",
+  "icon": "avera:mana_caster",
+  "tags": [
+    "mana caster",
+    "casting",
+    "divine crystal wafer",
+    "dragonsteel",
+    "mv"
+  ],
+  "item_bindings": [
+    "avera:mana_caster"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Overview and specifications",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The §<item;avera:mana_caster> is an MV-tier (Tier 2, 128 EU/pkt) casting machine equipped with 1 mold slot, 3 solid ingredient slots, and two 16,000 mB mana tanks for monolithic armor, blades, baubles, and ingots."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Parameter",
+            "Specification"
+          ],
+          "rows": [
+            [
+              "Voltage tier and buffer",
+              "MV (Tier 2, 128 EU/pkt), 128,000 EU internal buffer"
+            ],
+            [
+              "Power and duration",
+              "64 to 128 EU/t for 300 to 2,000 ticks (recipe-dependent)"
+            ],
+            [
+              "Input tanks",
+              "Two 16,000 mB tanks (inorganic mana and organic mana)"
+            ],
+            [
+              "Inventory slots",
+              "1 mold slot + 3 input slots + 1 output slot + 4 upgrade slots"
+            ],
+            [
+              "Supported upgrades",
+              "§<item;mhera:overclocker_upgrade>, §<item;mhera:transformer_upgrade>, §<item;mhera:energy_storage_upgrade>, §<item;mhera:ejector_upgrade>, §<item;mhera:pulling_upgrade>, §<item;mhera:fluid_pulling_upgrade>, §<item;mhera:redstone_inverter_upgrade>"
+            ]
+          ]
+        },
+        {
+          "type": "recipe",
+          "item": "avera:mana_caster",
+          "title": "Crafting recipe"
+        }
+      ]
+    },
+    {
+      "id": "casting_lines",
+      "title": "Mold-based casting lines",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "With an imprinted §<link;avera:casting_mold#overview;Casting Mold> or §<link;avera:fragile_casting_mold#overview;Fragile Casting Mold> in the mold slot, the machine combines Machinera plates, Industrial Diamonds, Advanced Alloys, and adventure ingots with mana fluids. Standard molds never wear out; fragile molds lose 1 use per completed output."
+        },
+        {
+          "type": "bullets",
+          "items": [
+            "Vanilla: Diamond and Netherite armor, Turtle Shell, Wolf Armor (1.21+), Netherite Upgrade Smithing Template, plus fragile-mold Totem of Undying (4 uses), Enchanted Golden Apple (3 uses), and Heavy Core (3 uses).",
+            "Twilight Forest and The Aether: Naga, Ironwood, Steeleaf, Knightmetal, Fiery, Arctic, Yeti, and Phantom armor; Aether Zanite, Gravitite, Neptune, Phoenix, Obsidian, and Valkyrie sets (including gloves), Shield of Repulsion, Regeneration Stone, charms, and Life Shard (5 uses).",
+            "Cataclysm and Ice and Fire: Ignitium, Cursium, and Bone Reptile sets, The Incinerator, Soul Render, The Annihilator, Infernal Forge, Void Forge, Tidal Claws, Ceraunus; Ice and Fire Dragonsteel armor and tools, Ghost Sword, Tide Trident, Hydra Heart (4 uses), and Cyclops Eye (4 uses)."
+          ]
+        }
+      ]
+    },
+    {
+      "id": "moldless_casting",
+      "title": "Moldless direct casting",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "When the mold slot is left empty, the Mana Caster runs direct metallurgical recipes including §<link;avera:divine_crystal_wafer#overview;Divine Crystal Wafer>, Aether Victory Medals, configurable Bronze/Silver/Gold Dungeon Key recasting, and Fire/Ice/Lightning Dragonsteel Ingots."
+        },
+        {
+          "type": "machine_recipe",
+          "machine": "avera:mana_caster",
+          "machine_name": "Moldless casting: Divine Crystal Wafer",
+          "inputs": [
+            {
+              "item": "mhera:energy_crystal",
+              "count": 1
+            },
+            {
+              "item": "mhera:silicon_dioxide_dust",
+              "count": 2
+            },
+            {
+              "item": "mhera:gold_plate",
+              "count": 2
+            }
+          ],
+          "outputs": [
+            {
+              "item": "avera:divine_crystal_wafer",
+              "count": 2
+            }
+          ],
+          "energy_per_tick": 64,
+          "duration_ticks": 300,
+          "fluid_input": "500+500 mB",
+          "fluid_output": "",
+          "progress_style": "smelt"
+        }
+      ]
+    }
+  ]
+}

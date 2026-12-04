@@ -1,0 +1,68 @@
+{
+  "id": "casting_mold",
+  "category": "molds_materials",
+  "order": 10,
+  "title": "Casting Mold",
+  "summary": "Reusable mold imprinted with 4 Clay Balls in the Mold Press for mass-producing standard armor, shields, heavy blades, and baubles in the Mana Caster.",
+  "icon": "avera:casting_mold",
+  "tags": [
+    "casting mold",
+    "mold",
+    "mold press",
+    "mana caster"
+  ],
+  "item_bindings": [
+    "avera:casting_mold"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Overview and imprinting specs",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "A §<item;avera:casting_mold> is a reusable blueprint mold created in the §<link;avera:mold_press#overview;Mold Press> from 4 Clay Balls and a supported casting template item. Stacking to 1, it sits in the mold slot of the §<link;avera:mana_caster#overview;Mana Caster> and never loses durability."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Parameter",
+            "Specification"
+          ],
+          "rows": [
+            [
+              "Item ID and stack size",
+              "`avera:casting_mold` / 1"
+            ],
+            [
+              "Imprinting cost",
+              "4 Clay Balls + template item (not consumed), 16 EU/t for 200 ticks (3,200 EU)"
+            ],
+            [
+              "Target machine and wear",
+              "§<link;avera:mana_caster#overview;Mana Caster> (reusable indefinitely)"
+            ],
+            [
+              "Stored component",
+              "`avera:mold_blueprint` (`category = casting`, clean target item ID only)"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "supported_targets",
+      "title": "Supported casting targets",
+      "blocks": [
+        {
+          "type": "bullets",
+          "items": [
+            "Vanilla: Diamond and Netherite armor sets, Turtle Shell, Wolf Armor (1.21+), and Netherite Upgrade Smithing Template.",
+            "Twilight Forest and The Aether: Naga, Ironwood, Steeleaf, Knightmetal, Fiery, Arctic, Yeti, and Phantom armor, Knightmetal Shield, Charm of Life I, Charm of Keeping I; Aether Zanite, Gravitite, Neptune, Phoenix, Obsidian, and Valkyrie sets (with gloves), Sentry Boots, Shield of Repulsion, Regeneration Stone, Iron Bubble, Invisibility Cloak, Golden Feather, and Valkyrie Cape.",
+            "Cataclysm and Ice and Fire: Ignitium, Cursium, and Bone Reptile armor, The Incinerator, Soul Render, The Annihilator, Infernal Forge, Void Forge, Monstrous Helm, Tidal Claws, Ceraunus; Ice and Fire Fire/Ice/Lightning Dragonsteel armor and tools, Ghost Sword, Tide Trident, and Dragonbone Sword."
+          ]
+        }
+      ]
+    }
+  ]
+}

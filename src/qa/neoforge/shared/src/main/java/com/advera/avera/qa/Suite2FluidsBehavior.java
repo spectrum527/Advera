@@ -88,13 +88,24 @@ final class Suite2FluidsBehavior {
                         + ", removal="
                         + unstableVictim.getRemovalReason());
 
-        // 3. Verify healing_hot_spring healed friendly Villager & cleared Poison + Wither
+        // 3. Verify healing_hot_spring healed friendly Villager, extinguished fire & cleared Poison + Wither
         boolean friendlyHealed =
                 friendlyPatient.isAlive()
                         && friendlyPatient.tickCount >= 20
                         && friendlyPatient.getHealth() > 10.0F;
         boolean poisonCleared = !friendlyPatient.hasEffect(MobEffects.POISON);
         boolean witherCleared = !friendlyPatient.hasEffect(MobEffects.WITHER);
+        var healingFluid = QaChecks.fluid(AveraConstants.HEALING_HOT_SPRING_ID);
+        boolean fireExtinguished =
+                !friendlyPatient.isOnFire()
+                        && healingFluid.getFluidType().canExtinguish(friendlyPatient);
+        checks.check(
+                "s2.fluid.healing_spring_extinguishes_fire",
+                fireExtinguished,
+                "onFire="
+                        + friendlyPatient.isOnFire()
+                        + ", canExtinguish="
+                        + healingFluid.getFluidType().canExtinguish(friendlyPatient));
         checks.check(
                 "s2.fluid.healing_spring_heals_friendly",
                 friendlyHealed,
@@ -207,6 +218,7 @@ final class Suite2FluidsBehavior {
                         healingFriendlyOrigin.getZ() + 1.5);
         friendlyPatient.setNoAi(false);
         friendlyPatient.setHealth(10.0F);
+        friendlyPatient.setRemainingFireTicks(200);
         friendlyPatient.addEffect(new MobEffectInstance(MobEffects.POISON, 200, 0));
         friendlyPatient.addEffect(new MobEffectInstance(MobEffects.WITHER, 200, 0));
 

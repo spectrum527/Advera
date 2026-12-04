@@ -15,11 +15,13 @@ import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.event.AnvilUpdateEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 import net.neoforged.neoforge.event.entity.living.LivingDropsEvent;
 import net.neoforged.neoforge.event.entity.living.LivingExperienceDropEvent;
+import net.neoforged.neoforge.event.entity.living.LivingKnockBackEvent;
 
 /**
  * Combat and anvil event hooks for Advera:
@@ -39,14 +41,42 @@ public final class AveraCombatEvents {
     public record ActiveExecution(HighVoltageExecutionerBlockEntity machine, ExecutionMode mode) {}
 
     private static final Map<UUID, ActiveExecution> ACTIVE_EXECUTIONS = new ConcurrentHashMap<>();
+    private static final ThreadLocal<Boolean> SUPPRESS_KNOCKBACK =
+            ThreadLocal.withInitial(() -> Boolean.FALSE);
 
     private AveraCombatEvents() {}
 
     public static void register(IEventBus gameBus) {
         gameBus.addListener(AveraCombatEvents::onLivingDamagePost);
+        gameBus.addListener(AveraCombatEvents::onLivingKnockBack);
         gameBus.addListener(AveraCombatEvents::onLivingDrops);
         gameBus.addListener(AveraCombatEvents::onLivingXpDrop);
         gameBus.addListener(AveraCombatEvents::onAnvilUpdate);
+    }
+
+    /**
+     * Executes a damage call with knockback completely suppressed and the target's velocity vector
+     * preserved unchanged (used by High-Voltage Executioner strikes and Unstable Mana burns).
+     */
+    public static void runWithoutKnockback(LivingEntity target, Runnable damageAction) {
+        Vec3 savedMotion = target.getDeltaMovement();
+        boolean savedHurtMarked = target.hurtMarked;
+        boolean prev = SUPPRESS_KNOCKBACK.get();
+        SUPPRESS_KNOCKBACK.set(Boolean.TRUE);
+        try {
+            damageAction.run();
+        } finally {
+            SUPPRESS_KNOCKBACK.set(prev);
+            target.setDeltaMovement(savedMotion);
+            target.hurtMarked = savedHurtMarked;
+        }
+    }
+
+    private static void onLivingKnockBack(LivingKnockBackEvent event) {
+        if (SUPPRESS_KNOCKBACK.get()) {
+            event.setStrength(0.0F);
+            event.setCanceled(true);
+        }
     }
 
     public static void beginExecutionStrike(
