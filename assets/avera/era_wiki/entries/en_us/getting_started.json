@@ -2,53 +2,53 @@
   "id": "getting_started",
   "category": "getting_started",
   "order": 10,
-  "title": "Advera Overview & Progression Loop",
-  "summary": "Integrate vanilla mobs and four optional adventure mods into the Machinera industrial ecosystem.",
+  "title": "Advera overview and progression",
+  "summary": "Bring vanilla mobs and four optional adventure mods into Machinera production lines.",
   "icon": "avera:solar_mana_converter",
   "tags": ["Advera", "getting started", "mana", "Machinera", "progression"],
   "item_bindings": [],
   "sections": [
     {
       "id": "overview",
-      "title": "Core Concept",
+      "title": "Overview",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§lAdvera§r is an exploration-and-combat industrial expansion for Machinera (`mhera >= 2.2.0`). Machinera is its sole required dependency: vanilla mobs alone support the full loop of mana conversion, resonant power generation, hot-spring healing, industrial replication, high-voltage execution, arcane quenching, and enchantment overcapping."
+          "text": "Advera is an exploration and combat expansion for Machinera (`mhera >= 2.2.0`). Machinera is its only required dependency: vanilla mobs alone cover mana conversion, dual-fluid power generation, hot-spring healing, mold fabrication, high-voltage execution, weapon quenching, and enchantment upgrading."
         },
         {
           "type": "bullets",
           "items": [
-            "Dual Source Mana: Convert mob drops or hostile entities into §bInorganic Mana Fluid§r and §aOrganic Mana Fluid§r.",
-            "Chemical Expansion: Combine fluids inside Machinera's §<item;mhera:chemical_reaction_pool> Chemical Reaction Pool to synthesize §dUnstable Mana Fluid§r and §3Healing Hot Spring Water§r.",
-            "Explore Once, Mass-Produce: Imprint clean blueprints non-destructively in the §<item;avera:mold_press> Mold Press and fabricate gear with Machinera components.",
-            "Endgame Arsenal: Quench melee weapons with Arcane Strike and Decay in the §<item;avera:mana_quencher> Mana Quencher, or exceed vanilla caps in the §<item;avera:mana_enchantment_upgrader> Mana Enchantment Upgrader."
+            "Convert mob drops or hostile mobs into §bInorganic Mana Fluid§r and §aOrganic Mana Fluid§r.",
+            "React fluids in Machinera's §<item;mhera:chemical_reaction_pool> Chemical Reaction Pool to make §dUnstable Mana Fluid§r and §3Healing Hot Spring Water§r.",
+            "Imprint found gear in the §<item;avera:mold_press> Mold Press without consuming the original item, then mass-produce clean copies using Machinera parts.",
+            "Quench melee weapons with Arcane Strike and Decay in the §<item;avera:mana_quencher> Mana Quencher, or push standard enchantments past vanilla caps in the §<item;avera:mana_enchantment_upgrader> Mana Enchantment Upgrader."
           ]
         }
       ]
     },
     {
       "id": "progression",
-      "title": "Recommended Progression",
+      "title": "Progression path",
       "blocks": [
         {
           "type": "bullets",
           "items": [
-            "1. Power-Free Start: Craft a §<item;avera:solar_mana_converter> Solar Mana Converter to process early drops into Inorganic and Organic Mana.",
-            "2. Thermal Boost & Resonance Power: Feed HU into a §<item;avera:thermal_mana_converter> Thermal Mana Converter (up to 2.0x yield on T5 drops) and fuel a §<item;avera:mana_fluid_generator> Mana Fluid Generator for 360 EU/t Dual Resonance output.",
-            "3. Automated Harvesting & Fabrication: Deploy a §<item;avera:high_voltage_executioner> High-Voltage Executioner and build your Mold Press + Mana Caster / Assembler line.",
-            "4. Endgame Alchemy & Enhancement: Synthesize Healing Hot Spring Water and Unstable Mana in the Chemical Reaction Pool to unlock the Bomb Maker, Enchantment Upgrader, and EV Mana Quencher."
+            "1. Craft a §<item;avera:solar_mana_converter> Solar Mana Converter to turn early mob drops into Inorganic and Organic Mana without EU or HU.",
+            "2. Supply HU to a §<item;avera:thermal_mana_converter> Thermal Mana Converter (up to 2.0x yield on T5 drops) and run a §<item;avera:mana_fluid_generator> Mana Fluid Generator in 360 EU/t Dual Resonance mode.",
+            "3. Set up a §<item;avera:high_voltage_executioner> High-Voltage Executioner and build a Mold Press, Mana Caster, and Mana Assembler line.",
+            "4. Produce Healing Hot Spring Water and Unstable Mana in the Chemical Reaction Pool to run the Mana Bomb Maker, Mana Enchantment Upgrader, and EV Mana Quencher."
           ]
         }
       ]
     },
     {
       "id": "compat",
-      "title": "Optional Adventure Mod Integration",
+      "title": "Optional adventure mods",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Advera offers zero-dependency optional integration with §eTwilight Forest§r, §eThe Aether§r, §eCataclysm§r, and §eIce and Fire§r. Missing mods or version-specific items are silently pruned at runtime, and unfinished WIP items are blacklisted by default."
+          "text": "Advera integrates optionally with §eTwilight Forest§r, §eThe Aether§r, §eCataclysm§r, and §eIce and Fire§r without requiring any of them. Recipes for uninstalled mods or missing version-specific items are hidden at runtime, and unfinished WIP items are blacklisted by default."
         }
       ]
     }

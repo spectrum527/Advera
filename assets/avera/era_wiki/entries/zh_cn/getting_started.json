@@ -2,53 +2,53 @@
   "id": "getting_started",
   "category": "getting_started",
   "order": 10,
-  "title": "冒险纪元总览与科技闭环",
-  "summary": "将原版怪物及四大可选冒险模组的战利品、神器与首领重战无缝融入机电纪元工业体系。",
+  "title": "冒险纪元总览",
+  "summary": "说明冒险纪元的机器、魔力流体与可选模组联动内容。",
   "icon": "avera:solar_mana_converter",
   "tags": ["冒险纪元", "Advera", "入门", "魔力流体", "机电纪元", "路线"],
   "item_bindings": [],
   "sections": [
     {
       "id": "overview",
-      "title": "核心定位",
+      "title": "模组简介",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§l冒险纪元（Advera）§r 是面向探索与战斗的机电纪元工业扩展模组，唯一必需前置为机电纪元（`mhera >= 2.2.0`）。你可以仅凭原版怪物体验完整的采集、发电、疗愈、工业复刻、高压处决、终局淬火与附魔突破上限闭环。"
+          "text": "§l冒险纪元（Advera）§r是机电纪元（`mhera >= 2.2.0`）的扩展模组。仅使用原版怪物即可使用全部核心功能：怪物材料转化为魔力流体、魔力流体发电、治愈温泉水、模具复刻、高压处决、武器淬火和附魔升级。"
         },
         {
           "type": "bullets",
           "items": [
-            "双源魔力流体：将怪物材料或生物本体转化为§b无机魔力流体§r与§a有机魔力流体§r。",
-            "化工深化：利用§<item;mhera:chemical_reaction_pool> 化学反应池合成§d不稳定魔力流体§r与§3治愈温泉水§r。",
-            "探索解锁→工业量产：获得第一件稀有装备后，以§<item;avera:mold_press> 模具机无损压模，在熔铸机与组装机中复用机电纪元零件进行工业量产。",
-            "终局武装：以§<item;avera:mana_quencher> 淬火机赋予专属附魔「附术」与「衰变」，并用§<item;avera:mana_enchantment_upgrader> 魔力升级台突破常规附魔上限。"
+            "魔力流体：将怪物掉落物或敌对生物转化为§b无机魔力流体§r与§a有机魔力流体§r。",
+            "化工合成：在§<item;mhera:chemical_reaction_pool> 化学反应池中合成§d不稳定魔力流体§r与§3治愈温泉水§r。",
+            "模具复制：用§<item;avera:mold_press> 模具机压印装备蓝图，在熔铸机与组装机中使用机电纪元零件制作副本。",
+            "武器与附魔：用§<item;avera:mana_quencher> 淬火机赋予「附术」与「衰变」，用§<item;avera:mana_enchantment_upgrader> 魔力升级台提升常规附魔等级。"
           ]
         }
       ]
     },
     {
       "id": "progression",
-      "title": "推荐发展路线",
+      "title": "常规使用顺序",
       "blocks": [
         {
           "type": "bullets",
           "items": [
-            "1. 前期免电起步：制造§<item;avera:solar_mana_converter> 太阳能怪物材料转化机，将腐肉、骨头、烈焰棒等转化为首批无机与有机魔力流体。",
-            "2. 热能提速与共振发电：接入机电纪元热发生机驱动§<item;avera:thermal_mana_converter> 热能怪物材料转化机（T2~T5 最高 2.0× 产率加成），将双流体送入§<item;avera:mana_fluid_generator> 魔力流体发电机触发 360 EU/t 共振发电。",
-            "3. 自动化收割与复刻：架设§<item;avera:high_voltage_executioner> 高压处决台获取稳定战利品或魔力流体，并搭建模具机 + 熔铸机 / 组装机产线。",
-            "4. 终局化工与强化：在化学反应池生产治愈温泉水与不稳定魔力流体，解锁魔力炸药机、魔力升级台与 EV 级淬火机。"
+            "1. 制作§<item;avera:solar_mana_converter> 太阳能怪物材料转化机，在白昼将腐肉、骨头与烈焰棒等转化为无机和有机魔力流体。",
+            "2. 用机电纪元热发生机为§<item;avera:thermal_mana_converter> 热能怪物材料转化机供热，将双流体通入§<item;avera:mana_fluid_generator> 魔力流体发电机输出最高 360 EU/t。",
+            "3. 放置§<item;avera:high_voltage_executioner> 高压处决台收集掉落物或魔力流体，并搭建模具机、熔铸机与组装机。",
+            "4. 在化学反应池制作治愈温泉水与不稳定魔力流体，用于魔力炸药机、魔力升级台与淬火机。"
           ]
         }
       ]
     },
     {
       "id": "compat",
-      "title": "可选冒险模组联动与安全边界",
+      "title": "可选冒险模组联动",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "冒险纪元对§e暮色森林§r、§e天境§r、§e灾变§r与§e冰与火§r提供纯可选深度联动，无需将它们作为必需前置。未安装或跨版本缺失的条目会由运行时目录裁剪器静默隐藏，且默认屏蔽未实装 WIP 物品。"
+          "text": "冒险纪元可选联动§e暮色森林§r与§e天境§r，以及§e灾变§r和§e冰与火§r，均不作为必需前置。未安装的模组或跨版本缺失的物品会在运行时自动隐藏，未实装 WIP 物品默认列入黑名单。"
         }
       ]
     }

@@ -49,6 +49,18 @@ public abstract class AveraBaseMachineMenu<T extends AveraBaseMachineBlockEntity
         return data;
     }
 
+    public static int packLo(int value) {
+        return value & 0xFFFF;
+    }
+
+    public static int packHi(int value) {
+        return (value >>> 16) & 0xFFFF;
+    }
+
+    public static int unpackInt(ContainerData data, int loIndex, int hiIndex) {
+        return (data.get(loIndex) & 0xFFFF) | ((data.get(hiIndex) & 0xFFFF) << 16);
+    }
+
     protected void addPlayerSlots(Inventory inv, int startX, int startY, int hotbarY) {
         for (int row = 0; row < 3; row++) {
             for (int col = 0; col < 9; col++) {

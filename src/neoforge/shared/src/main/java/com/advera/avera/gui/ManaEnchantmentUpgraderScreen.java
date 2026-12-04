@@ -199,6 +199,17 @@ public final class ManaEnchantmentUpgraderScreen
     }
 
     @Override
+    protected boolean handleMouseScroll(int relX, int relY, double scrollY) {
+        List<EnchantmentEntry> entries = currentEntries();
+        int maxScroll = Math.max(0, entries.size() - VISIBLE_ROWS);
+        if (maxScroll > 0 && scrollY != 0.0) {
+            scrollOffset = Math.max(0, Math.min(maxScroll, scrollOffset - (scrollY > 0 ? 1 : -1)));
+            return true;
+        }
+        return false;
+    }
+
+    @Override
     protected void drawTooltips(
             AveraCanvas canvas, int relMouseX, int relMouseY, int screenX, int screenY) {
         if (AveraGuiHelper.hitBox(relMouseX, relMouseY, 8, 20, 12, 54)) {

@@ -4,7 +4,7 @@ license="LGPL-3.0-only"
 
 [[mods]]
 modId="avera_qa"
-version="2.2.0"
+version="2.2.1"
 displayName="Advera Forge 1.19.2 QA"
 description="Two-phase headless dedicated-server end-to-end verification suite for Advera on Forge 1.19.2."
 

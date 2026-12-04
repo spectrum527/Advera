@@ -54,14 +54,12 @@ public final class MoldPressMenu extends AveraMenuBase {
     public static MoldPressMenu fromNetwork(
             int containerId, Inventory playerInv, FriendlyByteBuf buf) {
         BlockPos pos = buf.readBlockPos();
-        if (playerInv.player.level().getBlockEntity(pos) instanceof MoldPressBlockEntity be) {
-            return new MoldPressMenu(containerId, playerInv, be);
-        }
+        Container container =
+                playerInv.player.level().getBlockEntity(pos) instanceof MoldPressBlockEntity be
+                        ? be
+                        : new SimpleContainer(MoldPressBlockEntity.INVENTORY_SIZE);
         return new MoldPressMenu(
-                containerId,
-                playerInv,
-                new SimpleContainer(MoldPressBlockEntity.INVENTORY_SIZE),
-                new SimpleContainerData(DATA_COUNT));
+                containerId, playerInv, container, new SimpleContainerData(DATA_COUNT));
     }
 
     private MoldPressMenu(

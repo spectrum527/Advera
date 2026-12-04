@@ -12,14 +12,14 @@ Machinera (`mhera` v2.2.0 or newer) is the only required dependency. Support for
 
 Install [Machinera](https://github.com/spectrum527/Machinera) (`mhera` v2.2.0+) for your Minecraft version first, then put the matching `avera` JAR into your instance's `mods/` folder. Multiplayer requires the mod on both the client and the dedicated server.
 
-[v2.2.0 release](https://github.com/spectrum527/Advera/releases/tag/v2.2.0) · [Design specification](spec/DESIGN.md) · [Registry and API contracts](spec/CONTRACTS.md)
+[v2.2.1 release](https://github.com/spectrum527/Advera/releases/tag/v2.2.1) · [Design specification](spec/DESIGN.md) · [Registry and API contracts](spec/CONTRACTS.md)
 
 | Minecraft | Loader | Java | Release file |
 | --- | --- | ---: | --- |
-| 1.19.2 | Forge 43.5.0 | 17 | `avera-forge-1.19.2-2.2.0.jar` |
-| 1.21.1 | NeoForge 21.1.265 | 21 | `avera-neoforge-1.21.1-2.2.0.jar` |
-| 26.1.2 | NeoForge 26.1.2.128 | 25 | `avera-neoforge-26.1.2-2.2.0.jar` |
-| 26.2 | NeoForge 26.2.0.95 | 25 | `avera-neoforge-26.2-2.2.0.jar` |
+| 1.19.2 | Forge 43.5.0 | 17 | `avera-forge-1.19.2-2.2.1.jar` |
+| 1.21.1 | NeoForge 21.1.265 | 21 | `avera-neoforge-1.21.1-2.2.1.jar` |
+| 26.1.2 | NeoForge 26.1.2.128 | 25 | `avera-neoforge-26.1.2-2.2.1.jar` |
+| 26.2 | NeoForge 26.2.0.95 | 25 | `avera-neoforge-26.2-2.2.1.jar` |
 
 Every companion mod is optional. Uninstalled mods, version-specific items, and unfinished WIP items are skipped silently at runtime.
 
@@ -94,14 +94,14 @@ The repository uses a root Gradle build for `:common`, `:test`, and the three Ne
 
 - JDK 17 for Forge 1.19.2, JDK 21 for `:common` unit tests and NeoForge 1.21.1, and JDK 25 for NeoForge 26.1.2 and 26.2.
 - Python 3 with Pillow for multi-version datagen, texture and GUI verification, and JAR bytecode audits.
-- External [Machinera v2.2.0](https://github.com/spectrum527/Machinera/releases/tag/v2.2.0) JARs placed in the read-only sibling folder `../.mhera-libs/` (you can also set `-Pmhera_libs_dir=<path>` or `AVERA_MHERA_LIBS_DIR`, and the build falls back to `../Ecolera/.mhera-libs` and `../Transitera/.mhera-deps` if needed).
+- External [Machinera v2.2.1](https://github.com/spectrum527/Machinera/releases/tag/v2.2.1) JARs placed in the read-only sibling folder `../.mhera-libs/` (you can also set `-Pmhera_libs_dir=<path>` or `AVERA_MHERA_LIBS_DIR`, and the build falls back to `../Ecolera/.mhera-libs` and `../Transitera/.mhera-deps` if needed).
 
 ```text
 ../.mhera-libs/
-├── mhera-forge-1.19.2-2.2.0.jar
-├── mhera-neoforge-1.21.1-2.2.0.jar
-├── mhera-neoforge-26.1.2-2.2.0.jar
-└── mhera-neoforge-26.2-2.2.0.jar
+├── mhera-forge-1.19.2-2.2.1.jar
+├── mhera-neoforge-1.21.1-2.2.1.jar
+├── mhera-neoforge-26.1.2-2.2.1.jar
+└── mhera-neoforge-26.2-2.2.1.jar
 ```
 
 ### Build and verification commands
@@ -124,10 +124,10 @@ python3 tools/ci/audit_jars.py
 
 The build writes the four release JARs to:
 
-- `forge-1.19.2/forge/1.19.2/build/libs/avera-forge-1.19.2-2.2.0.jar`
-- `src/neoforge/1.21.1/build/libs/avera-neoforge-1.21.1-2.2.0.jar`
-- `src/neoforge/26.1.2/build/libs/avera-neoforge-26.1.2-2.2.0.jar`
-- `src/neoforge/26.2/build/libs/avera-neoforge-26.2-2.2.0.jar`
+- `forge-1.19.2/forge/1.19.2/build/libs/avera-forge-1.19.2-2.2.1.jar`
+- `src/neoforge/1.21.1/build/libs/avera-neoforge-1.21.1-2.2.1.jar`
+- `src/neoforge/26.1.2/build/libs/avera-neoforge-26.1.2-2.2.1.jar`
+- `src/neoforge/26.2/build/libs/avera-neoforge-26.2-2.2.1.jar`
 
 ## License and notice
 

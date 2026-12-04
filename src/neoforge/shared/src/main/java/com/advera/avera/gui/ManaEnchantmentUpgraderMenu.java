@@ -59,16 +59,13 @@ public final class ManaEnchantmentUpgraderMenu extends AveraMenuBase {
     public static ManaEnchantmentUpgraderMenu fromNetwork(
             int containerId, Inventory playerInv, FriendlyByteBuf buf) {
         BlockPos pos = buf.readBlockPos();
-        if (playerInv.player.level().getBlockEntity(pos)
-                instanceof ManaEnchantmentUpgraderBlockEntity be) {
-            return new ManaEnchantmentUpgraderMenu(containerId, playerInv, be);
-        }
+        Container container =
+                playerInv.player.level().getBlockEntity(pos)
+                                instanceof ManaEnchantmentUpgraderBlockEntity be
+                        ? be
+                        : new SimpleContainer(ManaEnchantmentUpgraderBlockEntity.INVENTORY_SIZE);
         return new ManaEnchantmentUpgraderMenu(
-                containerId,
-                playerInv,
-                pos,
-                new SimpleContainer(ManaEnchantmentUpgraderBlockEntity.INVENTORY_SIZE),
-                new SimpleContainerData(DATA_COUNT));
+                containerId, playerInv, pos, container, new SimpleContainerData(DATA_COUNT));
     }
 
     private ManaEnchantmentUpgraderMenu(

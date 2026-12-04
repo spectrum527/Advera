@@ -92,8 +92,11 @@ public final class AveraNamedCellItem extends Item {
                     ? InteractionResult.CONSUME
                     : InteractionResult.PASS;
         }
-        return FluidUtil.getFluidHandler(level, ctx.getClickedPos(), ctx.getClickedFace())
-                        .isPresent()
+        return level.getBlockEntity(ctx.getClickedPos())
+                                instanceof com.machinera.mhera.access.MachineAccessTarget
+                        || FluidUtil.getFluidHandler(
+                                        level, ctx.getClickedPos(), ctx.getClickedFace())
+                                .isPresent()
                 ? InteractionResult.SUCCESS
                 : InteractionResult.PASS;
     }

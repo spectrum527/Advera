@@ -37,6 +37,10 @@ public abstract class AveraScreenBase<M extends AbstractContainerMenu> extends D
         return false;
     }
 
+    protected boolean handleMouseScroll(int relX, int relY, double scrollY) {
+        return false;
+    }
+
     @Override
     protected void renderBg(GuiGraphics graphics, float partialTick, int mouseX, int mouseY) {
         drawBackground(canvas(graphics, leftPos, topPos), mouseX - leftPos, mouseY - topPos);
@@ -51,7 +55,7 @@ public abstract class AveraScreenBase<M extends AbstractContainerMenu> extends D
     protected void renderPanel(GuiGraphics graphics, int mouseX, int mouseY, float partialTick) {
         super.renderPanel(graphics, mouseX, mouseY, partialTick);
         renderTooltip(graphics, mouseX, mouseY);
-        if (menu.getCarried().isEmpty()) {
+        if (menu.getCarried().isEmpty() && (hoveredSlot == null || !hoveredSlot.hasItem())) {
             drawTooltips(
                     canvas(graphics, leftPos, topPos),
                     mouseX - leftPos,
@@ -69,6 +73,16 @@ public abstract class AveraScreenBase<M extends AbstractContainerMenu> extends D
             return true;
         }
         return super.panelMouseClicked(mouseX, mouseY, button);
+    }
+
+    @Override
+    protected boolean panelMouseScrolled(double mouseX, double mouseY, double dx, double dy) {
+        int relX = (int) Math.floor(mouseX - leftPos);
+        int relY = (int) Math.floor(mouseY - topPos);
+        if (handleMouseScroll(relX, relY, dy)) {
+            return true;
+        }
+        return super.panelMouseScrolled(mouseX, mouseY, dx, dy);
     }
 
     private static ResourceLocation texture(String path) {

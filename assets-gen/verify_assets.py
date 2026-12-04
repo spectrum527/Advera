@@ -75,9 +75,9 @@ class Verifier:
         # 2. Also check local mhera JAR fallback if Machinera repo isn't present
         if not ids:
             jar_candidates = [
-                REPO_ROOT.parent / ".mhera-libs" / "mhera-neoforge-1.21.1-2.2.0.jar",
-                REPO_ROOT.parent / "Ecolera" / ".mhera-libs" / "mhera-neoforge-1.21.1-2.2.0.jar",
-                REPO_ROOT.parent / "Transitera" / ".mhera-deps" / "mhera-neoforge-1.21.1-2.2.0.jar",
+                REPO_ROOT.parent / ".mhera-libs" / "mhera-neoforge-1.21.1-2.2.1.jar",
+                REPO_ROOT.parent / "Ecolera" / ".mhera-libs" / "mhera-neoforge-1.21.1-2.2.1.jar",
+                REPO_ROOT.parent / "Transitera" / ".mhera-deps" / "mhera-neoforge-1.21.1-2.2.1.jar",
             ]
             for jc in jar_candidates:
                 if jc.is_file():

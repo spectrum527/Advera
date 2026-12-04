@@ -15,7 +15,7 @@ public final class MoldPressMenu extends AveraBaseMachineMenu<MoldPressBlockEnti
                 id,
                 playerInv,
                 (MoldPressBlockEntity) playerInv.player.level.getBlockEntity(extra.readBlockPos()),
-                new SimpleContainerData(4));
+                new SimpleContainerData(6));
     }
 
     public MoldPressMenu(int id, Inventory playerInv, MoldPressBlockEntity be, ContainerData data) {
@@ -43,10 +43,10 @@ public final class MoldPressMenu extends AveraBaseMachineMenu<MoldPressBlockEnti
     }
 
     public int storedEu() {
-        return data.get(2);
+        return unpackInt(data, 2, 4);
     }
 
     public int maxEu() {
-        return Math.max(1, data.get(3));
+        return Math.max(1, unpackInt(data, 3, 5));
     }
 }

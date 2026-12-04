@@ -55,14 +55,12 @@ public final class ManaBombMakerMenu extends AveraMenuBase {
     public static ManaBombMakerMenu fromNetwork(
             int containerId, Inventory playerInv, FriendlyByteBuf buf) {
         BlockPos pos = buf.readBlockPos();
-        if (playerInv.player.level().getBlockEntity(pos) instanceof ManaBombMakerBlockEntity be) {
-            return new ManaBombMakerMenu(containerId, playerInv, be);
-        }
+        Container container =
+                playerInv.player.level().getBlockEntity(pos) instanceof ManaBombMakerBlockEntity be
+                        ? be
+                        : new SimpleContainer(ManaBombMakerBlockEntity.INVENTORY_SIZE);
         return new ManaBombMakerMenu(
-                containerId,
-                playerInv,
-                new SimpleContainer(ManaBombMakerBlockEntity.INVENTORY_SIZE),
-                new SimpleContainerData(DATA_COUNT));
+                containerId, playerInv, container, new SimpleContainerData(DATA_COUNT));
     }
 
     private ManaBombMakerMenu(

@@ -12,6 +12,10 @@ import com.advera.avera.common.mana.ConversionInput;
 import com.advera.avera.common.mold.FabricatorRecipe;
 import com.advera.avera.common.mold.MoldRule;
 import com.advera.avera.platform.AveraPlatform;
+import com.google.gson.JsonElement;
+import com.google.gson.JsonObject;
+import com.google.gson.JsonParser;
+import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.net.JarURLConnection;
 import java.net.URI;
@@ -218,6 +222,13 @@ public final class AveraExternalRecipes {
         if (cl == null) {
             return;
         }
+        String dataPrefix = "data/avera/avera_data/";
+        if (resourceDir.startsWith(dataPrefix)) {
+            String category = resourceDir.substring(dataPrefix.length());
+            if (loadCategoryFromManifest(cl, category, consumer)) {
+                return;
+            }
+        }
         try {
             var urls = cl.getResources(resourceDir);
             while (urls.hasMoreElements()) {
@@ -288,6 +299,45 @@ public final class AveraExternalRecipes {
             }
         } catch (Exception ex) {
             LOG.debug("Skipping bundled scan of {}: {}", resourceDir, ex.getMessage());
+        }
+    }
+
+    private static boolean loadCategoryFromManifest(
+            ClassLoader cl, String category, JsonEntryConsumer consumer) {
+        try (InputStream manifestStream =
+                cl.getResourceAsStream("data/avera/avera_data_manifest.json")) {
+            if (manifestStream == null) {
+                return false;
+            }
+            String manifestText = new String(manifestStream.readAllBytes(), StandardCharsets.UTF_8);
+            JsonElement parsed = JsonParser.parseString(manifestText);
+            if (!parsed.isJsonObject()) {
+                return false;
+            }
+            JsonObject root = parsed.getAsJsonObject();
+            if (!root.has(category) || !root.get(category).isJsonArray()) {
+                return false;
+            }
+            int loaded = 0;
+            for (JsonElement el : root.getAsJsonArray(category)) {
+                String stem = el.getAsString();
+                if (stem == null || stem.isBlank()) {
+                    continue;
+                }
+                String path = "data/avera/avera_data/" + category + "/" + stem + ".json";
+                try (InputStream entryStream = cl.getResourceAsStream(path)) {
+                    if (entryStream == null) {
+                        continue;
+                    }
+                    String json = new String(entryStream.readAllBytes(), StandardCharsets.UTF_8);
+                    consumer.accept("avera:" + stem, json);
+                    loaded++;
+                }
+            }
+            return loaded > 0;
+        } catch (Exception ex) {
+            LOG.debug("Manifest load failed for {}: {}", category, ex.getMessage());
+            return false;
         }
     }
 

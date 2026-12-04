@@ -16,7 +16,7 @@ public final class ManaBombMakerMenu extends AveraBaseMachineMenu<ManaBombMakerB
                 playerInv,
                 (ManaBombMakerBlockEntity)
                         playerInv.player.level.getBlockEntity(extra.readBlockPos()),
-                new SimpleContainerData(5));
+                new SimpleContainerData(7));
     }
 
     public ManaBombMakerMenu(
@@ -43,11 +43,11 @@ public final class ManaBombMakerMenu extends AveraBaseMachineMenu<ManaBombMakerB
     }
 
     public int storedEu() {
-        return data.get(2);
+        return unpackInt(data, 2, 5);
     }
 
     public int maxEu() {
-        return Math.max(1, data.get(3));
+        return Math.max(1, unpackInt(data, 3, 6));
     }
 
     public int unstableMb() {
