@@ -6,8 +6,6 @@ import com.machinera.mhera.industrial.WorkshopPlatform;
 import com.machinera.mhera.logistics.CellFamily;
 import com.machinera.mhera.logistics.CellItem;
 import com.machinera.mhera.logistics.TransportPlatform;
-import java.util.Arrays;
-import java.util.LinkedHashSet;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.neoforged.neoforge.fluids.FluidStack;
@@ -18,9 +16,11 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
- * Integrates Advera's four named fluid cells with Machinera's {@link TransportPlatform} across all
- * 6 hooks: {@code readCellFluid}, {@code withCellContents}, {@code retype}, {@code cells}, {@code
- * cellContents}, and {@code emptyCellRemainder}.
+ * Integrates Advera's four named fluid cells with Machinera's {@link TransportPlatform} across its
+ * content/retype hooks ({@code readCellFluid}, {@code withCellContents}, {@code retype}, {@code
+ * cellContents}, and {@code emptyCellRemainder}). Fluid item capabilities for Advera's cells are
+ * registered directly in Advera's own {@code RegisterCapabilitiesEvent} listener via {@link
+ * TransportPlatformAccessor} to avoid multi-mod cancellation collisions on {@code cells()}.
  */
 @Mixin(value = TransportPlatform.class, remap = false)
 public final class TransportPlatformMixin {
@@ -111,26 +111,6 @@ public final class TransportPlatformMixin {
             cir.setReturnValue(replacement);
         } else {
             cir.setReturnValue(stack.copy());
-        }
-    }
-
-    @Inject(method = "cells", at = @At("RETURN"), cancellable = true)
-    private static void avera$attachCapabilitiesToExternalCells(
-            CallbackInfoReturnable<Item[]> cir) {
-        var extraIds = AveraExternalRecipes.namedCellItemIds();
-        if (extraIds.isEmpty()) {
-            return;
-        }
-        var combined = new LinkedHashSet<>(Arrays.asList(cir.getReturnValue()));
-        boolean changed = false;
-        for (String id : extraIds) {
-            Item item = AveraPlatform.findItem(id);
-            if (item != null && combined.add(item)) {
-                changed = true;
-            }
-        }
-        if (changed) {
-            cir.setReturnValue(combined.toArray(Item[]::new));
         }
     }
 }

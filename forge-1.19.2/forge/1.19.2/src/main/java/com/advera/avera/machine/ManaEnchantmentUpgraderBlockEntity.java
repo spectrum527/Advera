@@ -63,13 +63,17 @@ public final class ManaEnchantmentUpgraderBlockEntity extends AveraBaseMachineBl
             new ContainerData() {
                 @Override
                 public int get(int index) {
+                    int eu = (int) Math.min(Integer.MAX_VALUE, Math.floor(storedEu));
+                    int cap = (int) Math.min(Integer.MAX_VALUE, Math.floor(euCapacity()));
                     return switch (index) {
                         case 0 -> engine.getProgressTicks();
                         case 1 -> Math.max(1, currentDuration);
-                        case 2 -> (int) Math.min(Integer.MAX_VALUE, Math.floor(storedEu));
-                        case 3 -> (int) Math.min(Integer.MAX_VALUE, Math.floor(euCapacity()));
+                        case 2 -> AveraBaseMachineMenu.packLo(eu);
+                        case 3 -> AveraBaseMachineMenu.packLo(cap);
                         case 4 -> unstableTank.getFluidAmount();
                         case 5 -> upgradeArmed ? 1 : 0;
+                        case 6 -> AveraBaseMachineMenu.packHi(eu);
+                        case 7 -> AveraBaseMachineMenu.packHi(cap);
                         default -> 0;
                     };
                 }
@@ -79,7 +83,7 @@ public final class ManaEnchantmentUpgraderBlockEntity extends AveraBaseMachineBl
 
                 @Override
                 public int getCount() {
-                    return 6;
+                    return 8;
                 }
             };
 

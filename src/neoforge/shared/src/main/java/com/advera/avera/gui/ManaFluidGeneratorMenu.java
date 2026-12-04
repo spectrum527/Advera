@@ -58,15 +58,13 @@ public final class ManaFluidGeneratorMenu extends AveraMenuBase {
     public static ManaFluidGeneratorMenu fromNetwork(
             int containerId, Inventory playerInv, FriendlyByteBuf buf) {
         BlockPos pos = buf.readBlockPos();
-        if (playerInv.player.level().getBlockEntity(pos)
-                instanceof ManaFluidGeneratorBlockEntity be) {
-            return new ManaFluidGeneratorMenu(containerId, playerInv, be);
-        }
+        Container container =
+                playerInv.player.level().getBlockEntity(pos)
+                                instanceof ManaFluidGeneratorBlockEntity be
+                        ? be
+                        : new SimpleContainer(ManaFluidGeneratorBlockEntity.INVENTORY_SIZE);
         return new ManaFluidGeneratorMenu(
-                containerId,
-                playerInv,
-                new SimpleContainer(ManaFluidGeneratorBlockEntity.INVENTORY_SIZE),
-                new SimpleContainerData(DATA_COUNT));
+                containerId, playerInv, container, new SimpleContainerData(DATA_COUNT));
     }
 
     private ManaFluidGeneratorMenu(

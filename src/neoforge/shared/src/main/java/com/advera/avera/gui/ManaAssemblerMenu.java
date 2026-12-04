@@ -57,14 +57,12 @@ public final class ManaAssemblerMenu extends AveraMenuBase {
     public static ManaAssemblerMenu fromNetwork(
             int containerId, Inventory playerInv, FriendlyByteBuf buf) {
         BlockPos pos = buf.readBlockPos();
-        if (playerInv.player.level().getBlockEntity(pos) instanceof ManaAssemblerBlockEntity be) {
-            return new ManaAssemblerMenu(containerId, playerInv, be);
-        }
+        Container container =
+                playerInv.player.level().getBlockEntity(pos) instanceof ManaAssemblerBlockEntity be
+                        ? be
+                        : new SimpleContainer(MACHINE_SLOTS);
         return new ManaAssemblerMenu(
-                containerId,
-                playerInv,
-                new SimpleContainer(MACHINE_SLOTS),
-                new SimpleContainerData(DATA_COUNT));
+                containerId, playerInv, container, new SimpleContainerData(DATA_COUNT));
     }
 
     private ManaAssemblerMenu(

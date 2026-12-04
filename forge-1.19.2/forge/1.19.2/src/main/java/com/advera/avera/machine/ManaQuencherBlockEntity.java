@@ -68,14 +68,18 @@ public final class ManaQuencherBlockEntity extends AveraBaseMachineBlockEntity {
             new ContainerData() {
                 @Override
                 public int get(int index) {
+                    int eu = (int) Math.min(Integer.MAX_VALUE, Math.floor(storedEu));
+                    int cap = (int) Math.min(Integer.MAX_VALUE, Math.floor(euCapacity()));
                     return switch (index) {
                         case 0 -> engine.getProgressTicks();
                         case 1 -> Math.max(1, currentDuration);
-                        case 2 -> (int) Math.min(Integer.MAX_VALUE, Math.floor(storedEu));
-                        case 3 -> (int) Math.min(Integer.MAX_VALUE, Math.floor(euCapacity()));
+                        case 2 -> AveraBaseMachineMenu.packLo(eu);
+                        case 3 -> AveraBaseMachineMenu.packLo(cap);
                         case 4 -> inorganicTank.getFluidAmount();
                         case 5 -> organicTank.getFluidAmount();
                         case 6 -> targetKind.ordinal();
+                        case 7 -> AveraBaseMachineMenu.packHi(eu);
+                        case 8 -> AveraBaseMachineMenu.packHi(cap);
                         default -> 0;
                     };
                 }
@@ -85,7 +89,7 @@ public final class ManaQuencherBlockEntity extends AveraBaseMachineBlockEntity {
 
                 @Override
                 public int getCount() {
-                    return 7;
+                    return 9;
                 }
             };
 

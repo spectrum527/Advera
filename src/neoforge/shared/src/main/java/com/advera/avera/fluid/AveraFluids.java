@@ -192,17 +192,7 @@ public final class AveraFluids {
     }
 
     private static DeferredHolder<FluidType, FluidType> registerFluidType(FluidProperties props) {
-        return FLUID_TYPES.register(
-                props.path(),
-                () ->
-                        new FluidType(
-                                FluidType.Properties.create()
-                                        .descriptionId("fluid_type.avera." + props.path())
-                                        .density(props.density())
-                                        .viscosity(props.viscosity())
-                                        .temperature(props.temperatureKelvin())
-                                        .lightLevel(props.lightLevel())
-                                        .canConvertToSource(false)));
+        return FLUID_TYPES.register(props.path(), () -> AveraPlatform.createFluidType(props));
     }
 
     private static DeferredBlock<AveraLiquidBlockBase> registerLiquidBlock(

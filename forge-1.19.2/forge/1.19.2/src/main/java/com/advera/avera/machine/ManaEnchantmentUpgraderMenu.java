@@ -20,7 +20,7 @@ public final class ManaEnchantmentUpgraderMenu
                 playerInv,
                 (ManaEnchantmentUpgraderBlockEntity)
                         playerInv.player.level.getBlockEntity(extra.readBlockPos()),
-                new SimpleContainerData(6));
+                new SimpleContainerData(8));
     }
 
     public ManaEnchantmentUpgraderMenu(
@@ -61,11 +61,11 @@ public final class ManaEnchantmentUpgraderMenu
     }
 
     public int storedEu() {
-        return data.get(2);
+        return unpackInt(data, 2, 6);
     }
 
     public int maxEu() {
-        return Math.max(1, data.get(3));
+        return Math.max(1, unpackInt(data, 3, 7));
     }
 
     public int unstableMb() {

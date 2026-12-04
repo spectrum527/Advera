@@ -35,6 +35,10 @@ public abstract class AveraScreenBase<M extends AbstractContainerMenu> extends D
         return false;
     }
 
+    protected boolean handleMouseScroll(int relX, int relY, double scrollY) {
+        return false;
+    }
+
     @Override
     public void extractContents(
             GuiGraphicsExtractor graphics, int mouseX, int mouseY, float partialTick) {
@@ -50,7 +54,7 @@ public abstract class AveraScreenBase<M extends AbstractContainerMenu> extends D
     @Override
     protected void extractTooltip(GuiGraphicsExtractor graphics, int mouseX, int mouseY) {
         super.extractTooltip(graphics, mouseX, mouseY);
-        if (menu.getCarried().isEmpty()) {
+        if (menu.getCarried().isEmpty() && (hoveredSlot == null || !hoveredSlot.hasItem())) {
             drawTooltips(
                     canvas(graphics, leftPos, topPos),
                     mouseX - leftPos,
@@ -68,6 +72,16 @@ public abstract class AveraScreenBase<M extends AbstractContainerMenu> extends D
             return true;
         }
         return super.panelMouseClicked(event, twice);
+    }
+
+    @Override
+    protected boolean panelMouseScrolled(double mouseX, double mouseY, double dx, double dy) {
+        int relX = (int) Math.floor(mouseX - leftPos);
+        int relY = (int) Math.floor(mouseY - topPos);
+        if (handleMouseScroll(relX, relY, dy)) {
+            return true;
+        }
+        return super.panelMouseScrolled(mouseX, mouseY, dx, dy);
     }
 
     private static Identifier texture(String path) {
@@ -124,15 +138,23 @@ public abstract class AveraScreenBase<M extends AbstractContainerMenu> extends D
                                 .getModelManager()
                                 .getFluidStateModelSet()
                                 .get(state);
+                var still = model.stillMaterial();
+                if (still == null) {
+                    return;
+                }
                 var tint = model.fluidTintSource();
+                int color = tint == null ? -1 : tint.color(state);
+                if ((color & 0xFF000000) == 0 && color != 0) {
+                    color |= 0xFF000000;
+                }
                 graphics.blitSprite(
                         RenderPipelines.GUI_TEXTURED,
-                        model.stillMaterial().sprite(),
+                        still.sprite(),
                         originX + x,
                         originY + y,
                         width,
                         height,
-                        tint == null ? -1 : tint.color(state));
+                        color);
             }
 
             @Override

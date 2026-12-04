@@ -16,7 +16,7 @@ public final class ManaAssemblerMenu extends AveraBaseMachineMenu<ManaAssemblerB
                 playerInv,
                 (ManaAssemblerBlockEntity)
                         playerInv.player.level.getBlockEntity(extra.readBlockPos()),
-                new SimpleContainerData(6));
+                new SimpleContainerData(8));
     }
 
     public ManaAssemblerMenu(
@@ -48,11 +48,11 @@ public final class ManaAssemblerMenu extends AveraBaseMachineMenu<ManaAssemblerB
     }
 
     public int storedEu() {
-        return data.get(2);
+        return unpackInt(data, 2, 6);
     }
 
     public int maxEu() {
-        return Math.max(1, data.get(3));
+        return Math.max(1, unpackInt(data, 3, 7));
     }
 
     public int inorganicMb() {

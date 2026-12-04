@@ -17,7 +17,7 @@ public final class ManaQuencherMenu extends AveraBaseMachineMenu<ManaQuencherBlo
                 playerInv,
                 (ManaQuencherBlockEntity)
                         playerInv.player.level.getBlockEntity(extra.readBlockPos()),
-                new SimpleContainerData(7));
+                new SimpleContainerData(9));
     }
 
     public ManaQuencherMenu(
@@ -44,11 +44,11 @@ public final class ManaQuencherMenu extends AveraBaseMachineMenu<ManaQuencherBlo
     }
 
     public int storedEu() {
-        return data.get(2);
+        return unpackInt(data, 2, 7);
     }
 
     public int maxEu() {
-        return Math.max(1, data.get(3));
+        return Math.max(1, unpackInt(data, 3, 8));
     }
 
     public int inorganicMb() {

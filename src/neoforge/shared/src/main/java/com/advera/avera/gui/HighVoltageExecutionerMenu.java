@@ -60,16 +60,13 @@ public final class HighVoltageExecutionerMenu extends AveraMenuBase {
     public static HighVoltageExecutionerMenu fromNetwork(
             int containerId, Inventory playerInv, FriendlyByteBuf buf) {
         BlockPos pos = buf.readBlockPos();
-        if (playerInv.player.level().getBlockEntity(pos)
-                instanceof HighVoltageExecutionerBlockEntity be) {
-            return new HighVoltageExecutionerMenu(containerId, playerInv, be);
-        }
+        Container container =
+                playerInv.player.level().getBlockEntity(pos)
+                                instanceof HighVoltageExecutionerBlockEntity be
+                        ? be
+                        : new SimpleContainer(HighVoltageExecutionerBlockEntity.INVENTORY_SIZE);
         return new HighVoltageExecutionerMenu(
-                containerId,
-                playerInv,
-                pos,
-                new SimpleContainer(HighVoltageExecutionerBlockEntity.INVENTORY_SIZE),
-                new SimpleContainerData(DATA_COUNT));
+                containerId, playerInv, pos, container, new SimpleContainerData(DATA_COUNT));
     }
 
     private HighVoltageExecutionerMenu(

@@ -11,6 +11,7 @@ import net.minecraft.world.entity.Mob;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.state.BlockState;
+import net.minecraft.world.phys.Vec3;
 
 /**
  * Suite 2: Verifies 4-fluid world behaviors:
@@ -125,6 +126,25 @@ final class Suite2FluidsBehavior {
                         + hostilePatient.tickCount
                         + ", hasRegen="
                         + hostilePatient.hasEffect(MobEffects.REGENERATION));
+
+        // 5. Regression: all 4 custom FluidTypes implement swim movement (never freeze player/mob)
+        for (var fp : AveraConstants.ALL_FLUIDS) {
+            var fluid = QaChecks.fluid(fp.id());
+            double beforeZ = friendlyPatient.getZ();
+            friendlyPatient.setDeltaMovement(0.0, 0.0, 0.15);
+            boolean handled =
+                    fluid.getFluidType()
+                            .move(
+                                    fluid.defaultFluidState(),
+                                    friendlyPatient,
+                                    new Vec3(0.0, 0.0, 1.0),
+                                    0.08);
+            double movedDist = Math.abs(friendlyPatient.getZ() - beforeZ);
+            checks.check(
+                    "s2.fluid.swim_physics_moves_entity." + fp.path(),
+                    handled && movedDist > 0.01,
+                    "handled=" + handled + ", movedDist=" + movedDist);
+        }
 
         // Cleanup entities so they don't wander or interfere
         if (unstableVictim.isAlive()) {

@@ -3,7 +3,7 @@
   "category": "mana_energy",
   "order": 30,
   "title": "魔力流体发电机与双流混合共振",
-  "summary": "HV 级 512 EU/pkt 魔力流体发电枢纽，同时通入无机与有机魔力流体触发 360 EU/t 共振增益。",
+  "summary": "HV 级（512 EU/pkt）发电机，同时通入无机与有机魔力流体时触发 360 EU/t 双流共振。",
   "icon": "avera:mana_fluid_generator",
   "tags": ["魔力流体发电机", "双流共振", "HV", "发电", "EU"],
   "item_bindings": [
@@ -12,11 +12,11 @@
   "sections": [
     {
       "id": "modes",
-      "title": "三态运行模式",
+      "title": "三种运行模式",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;avera:mana_fluid_generator> 魔力流体发电机属于 HV（Tier 3，512 EU/pkt）电源，内置 500,000 EU 缓存、双 16,000 mB 液槽、1 格充电槽与 2 格升级槽。注意：不稳定魔力流体与治愈温泉水不可投入本机燃烧。"
+          "text": "§<item;avera:mana_fluid_generator> 魔力流体发电机为 HV（Tier 3，512 EU/pkt）电源，内置 500,000 EU 缓存与双 16,000 mB 液槽，配 1 格充电槽和 2 格升级槽。不稳定魔力流体与治愈温泉水不可投入本机燃烧。"
         },
         {
           "type": "recipe",
@@ -27,33 +27,33 @@
           "type": "table",
           "headers": ["运行模式", "燃料消耗", "发电功率", "能量密度"],
           "rows": [
-            ["无机爆发态", "无机 2 mB/t", "160 EU/t", "80 EU/mB"],
-            ["有机续航态", "有机 1 mB/t", "100 EU/t", "100 EU/mB"],
-            ["双流体混合共振态", "无机 2 + 有机 1 mB/t", "360 EU/t", "120 EU/mB (+38.5%)"]
+            ["单燃无机模式", "无机 2 mB/t", "160 EU/t", "80 EU/mB"],
+            ["单燃有机模式", "有机 1 mB/t", "100 EU/t", "100 EU/mB"],
+            ["双流共振模式", "无机 2 + 有机 1 mB/t", "360 EU/t", "120 EU/mB (+38.5%)"]
           ]
         }
       ]
     },
     {
       "id": "resonance",
-      "title": "共振增效原理",
+      "title": "共振增益",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "独立燃烧 2 mB 无机与 1 mB 有机魔力流体合计产出 260 EU；当双液槽均有余量时，发电机自动切换至§b双流体混合共振态§r，将输出提升至 360 EU/t，总能量与功率同步提升 38.5%。"
+          "text": "分别燃烧 2 mB 无机与 1 mB 有机魔力流体共产生 260 EU；双液槽同时有余量时自动进入§b双流体混合共振态§r，功率升至 360 EU/t，单位体积发电量与输出功率同步提高 38.5%。"
         }
       ]
     },
     {
       "id": "automation",
-      "title": "供电与自动化",
+      "title": "并网与升级",
       "blocks": [
         {
           "type": "bullets",
           "items": [
-            "可直接接入机电纪元 HV 级电网，或安装§<item;mhera:transformer_upgrade> 升压升级升至 EV 档位。",
-            "支持安装§<item;mhera:fluid_pulling_upgrade> 流体抽入升级与§<item;mhera:energy_storage_upgrade> 储能升级。",
-            "界面内置充电槽可为电池与电动工具直接充电。"
+            "可直接连入机电纪元 HV 电网，或加装§<item;mhera:transformer_upgrade> 高压升级升至 EV 输出。",
+            "兼容§<item;mhera:fluid_pulling_upgrade> 流体抽入升级与§<item;mhera:energy_storage_upgrade> 储能升级。",
+            "内置充电槽可直接为电池与电动工具充电。"
           ]
         }
       ]

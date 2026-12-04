@@ -2,8 +2,8 @@
   "id": "bombs_and_upgrader",
   "category": "combat_alchemy",
   "order": 60,
-  "title": "Mana Bomb Maker & Enchantment Upgrader",
-  "summary": "Unstable Mana exclusive machines: terrain-safe magic bombs and interactive overcap enchantment upgrading.",
+  "title": "Mana Bomb Maker and Enchantment Upgrader",
+  "summary": "Unstable Mana machines for block-safe magic bombs and overcap enchantment upgrades.",
   "icon": "avera:mana_enchantment_upgrader",
   "tags": ["mana bomb maker", "unstable mana bomb", "enchantment upgrader", "overcap", "lapis dust"],
   "item_bindings": [
@@ -14,62 +14,62 @@
   "sections": [
     {
       "id": "bomb_maker",
-      "title": "Mana Bomb Maker & Unstable Mana Bomb",
+      "title": "Mana Bomb Maker and Unstable Mana Bomb",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;avera:mana_bomb_maker> Mana Bomb Maker (LV 32 EU/t, 16,000 EU buffer, 8,000 mB Unstable Mana tank) condenses §<item;avera:unstable_mana_bomb> Unstable Mana Bombs directly without casings: 10 mB Unstable Mana + 2 EU/t x 100 ticks (200 EU) per bomb."
+          "text": "The §<item;avera:mana_bomb_maker> Mana Bomb Maker (LV 32 EU/t, 16,000 EU buffer, 8,000 mB Unstable Mana tank) forms §<item;avera:unstable_mana_bomb> Unstable Mana Bombs without casings at 10 mB Unstable Mana and 2 EU/t for 100 ticks (200 EU) per bomb."
         },
         {
           "type": "recipe",
           "item": "avera:mana_bomb_maker",
-          "title": "Mana Bomb Maker Recipe"
+          "title": "Mana Bomb Maker recipe"
         },
         {
           "type": "bullets",
           "items": [
-            "Zero Terrain Damage: Never breaks blocks or spawns fire, making it safe for dungeons, arenas, and bases.",
-            "Magic Falloff: 4.0-block radius dealing 30.0 armor-bypassing magic damage at center down to 6.0 at the edge; stacks to 16 with a 15-tick cooldown.",
-            "Targeting: Exempts tamed pets and armor stands, but can injure the thrower at point-blank range."
+            "Never breaks blocks or sets fire, so it is safe to throw inside dungeons, arenas, and bases.",
+            "Hits a 4.0-block radius for 30.0 armor-bypassing magic damage at the center down to 6.0 at the edge; stacks to 16 with a 15-tick throw cooldown.",
+            "Spares tamed pets and armor stands, though standing close to the blast can hurt the thrower."
           ]
         }
       ]
     },
     {
       "id": "upgrader_ui",
-      "title": "Mana Enchantment Upgrader & 3-Way Fluid Supply",
+      "title": "Mana Enchantment Upgrader",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;avera:mana_enchantment_upgrader> Mana Enchantment Upgrader (HV 512 EU/pkt, 500,000 EU buffer, 16,000 mB Unstable Mana tank) features a 12px pedestal profile and accepts Unstable Mana via side pipes, right-clicking with buckets/cells, or its built-in GUI container slot."
+          "text": "The §<item;avera:mana_enchantment_upgrader> Mana Enchantment Upgrader (HV 512 EU/pkt, 500,000 EU buffer, 16,000 mB Unstable Mana tank) has a 12-pixel pedestal block model and accepts Unstable Mana from side pipes, held buckets or cells, or its GUI container slot."
         },
         {
           "type": "recipe",
           "item": "avera:mana_enchantment_upgrader",
-          "title": "Mana Enchantment Upgrader Recipe"
+          "title": "Mana Enchantment Upgrader recipe"
         },
         {
           "type": "paragraph",
-          "text": "Insert an enchanted item or Enchanted Book plus Lapis Dust to populate the scrollable enchantment list on the right. Select an eligible enchantment and click Upgrade to raise it by one level."
+          "text": "Place an enchanted item or Enchanted Book with Lapis Dust to list its enchantments on the right. Select an eligible enchantment and click Upgrade to raise it by 1 level."
         }
       ]
     },
     {
       "id": "overcap_cost",
-      "title": "Overcap Limits & Exponential Cost Curve",
+      "title": "Overcap limits and cost table",
       "blocks": [
         {
           "type": "bullets",
           "items": [
-            "Forbidden List: Arcane Strike, Decay, and single-level enchantments (Silk Touch, Mending, Infinity, Curses, etc.) can never be upgraded.",
-            "Soft Cap: Defaults to `min(10, vanillaMax + 3)` (e.g. Sharpness VIII, Protection VII, Unbreaking VI), configurable on the server."
+            "Arcane Strike, Decay, and single-level enchantments (Silk Touch, Mending, Infinity, Curses, and similar) cannot be upgraded.",
+            "Default level cap is `min(10, vanillaMax + 3)` (such as Sharpness VIII, Protection VII, and Unbreaking VI) and can be changed in server config."
           ]
         },
         {
           "type": "table",
-          "headers": ["Stage", "Unstable Mana", "Lapis Dust", "Power & Duration"],
+          "headers": ["Stage", "Unstable Mana", "Lapis Dust", "Power and duration"],
           "rows": [
-            ["Within Vanilla Cap (k=0)", "500 mB", "4", "128 EU/t x 250t (32,000 EU)"],
+            ["Within vanilla cap (k=0)", "500 mB", "4", "128 EU/t x 250t (32,000 EU)"],
             ["Overcap +1 (k=1)", "1,000 mB", "4", "256 EU/t x 250t (64,000 EU)"],
             ["Overcap +2 (k=2)", "2,000 mB", "8", "256 EU/t x 500t (128,000 EU)"],
             ["Overcap +3 (k=3)", "4,000 mB", "16", "256 EU/t x 1,000t (256,000 EU)"]

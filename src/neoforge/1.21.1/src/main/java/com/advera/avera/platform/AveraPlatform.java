@@ -1,11 +1,15 @@
 package com.advera.avera.platform;
 
 import com.advera.avera.common.AveraConstants;
+import com.advera.avera.common.AveraConstants.FluidProperties;
+import com.advera.avera.fluid.AveraFluids;
+import com.advera.avera.mixin.TransportPlatformAccessor;
 import com.machinera.mhera.access.MachineAccess;
 import com.machinera.mhera.access.MachinePorts;
 import com.machinera.mhera.access.ProcessingItemPort;
 import com.machinera.mhera.logistics.CellFamily;
 import com.machinera.mhera.logistics.CellItem;
+import com.machinera.mhera.logistics.TransportPlatform;
 import com.mojang.authlib.GameProfile;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
@@ -39,6 +43,7 @@ import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.MoverType;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
@@ -51,7 +56,9 @@ import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockBehaviour;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.FluidState;
 import net.minecraft.world.level.material.Fluids;
+import net.minecraft.world.phys.Vec3;
 import net.neoforged.bus.api.EventPriority;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModList;
@@ -63,8 +70,11 @@ import net.neoforged.neoforge.common.util.TriState;
 import net.neoforged.neoforge.event.AddReloadListenerEvent;
 import net.neoforged.neoforge.event.entity.player.PlayerInteractEvent;
 import net.neoforged.neoforge.fluids.FluidStack;
+import net.neoforged.neoforge.fluids.FluidType;
 import net.neoforged.neoforge.fluids.FluidUtil;
 import net.neoforged.neoforge.fluids.capability.IFluidHandler;
+import net.neoforged.neoforge.fluids.capability.IFluidHandlerItem;
+import net.neoforged.neoforge.fluids.capability.templates.FluidHandlerItemStack;
 import net.neoforged.neoforge.items.ItemHandlerHelper;
 import net.neoforged.neoforge.network.event.RegisterPayloadHandlersEvent;
 import net.neoforged.neoforge.network.handling.IPayloadHandler;
@@ -124,6 +134,51 @@ public final class AveraPlatform {
 
     public static BlockBehaviour.Properties fluidNonSolid(BlockBehaviour.Properties properties) {
         return properties.noCollission();
+    }
+
+    /**
+     * Creates a {@link FluidType} implementing smooth water-like swim physics so players and mobs
+     * can swim, rise with jump, and climb out of custom Advera fluids.
+     */
+    public static FluidType createFluidType(FluidProperties props) {
+        return new FluidType(
+                FluidType.Properties.create()
+                        .descriptionId("fluid_type.avera." + props.path())
+                        .density(props.density())
+                        .viscosity(props.viscosity())
+                        .temperature(props.temperatureKelvin())
+                        .lightLevel(props.lightLevel())
+                        .canSwim(true)
+                        .canConvertToSource(false)) {
+            @Override
+            public boolean move(
+                    FluidState state, LivingEntity entity, Vec3 movementVector, double gravity) {
+                double startY = entity.getY();
+                boolean falling = entity.getDeltaMovement().y <= 0.0;
+                float drag = entity.isSprinting() ? 0.9F : 0.8F;
+                entity.moveRelative(0.02F, movementVector);
+                entity.move(MoverType.SELF, entity.getDeltaMovement());
+                Vec3 motion = entity.getDeltaMovement();
+                if (entity.horizontalCollision && entity.onClimbable()) {
+                    motion = new Vec3(motion.x, 0.2, motion.z);
+                }
+                motion = motion.multiply(drag, 0.8, drag);
+                Vec3 adjusted = entity.getFluidFallingAdjustedMovement(gravity, falling, motion);
+                entity.setDeltaMovement(adjusted);
+                if (entity.horizontalCollision
+                        && entity.level()
+                                .noCollision(
+                                        entity,
+                                        entity.getBoundingBox()
+                                                .move(
+                                                        adjusted.x,
+                                                        adjusted.y + 0.6 - entity.getY() + startY,
+                                                        adjusted.z))) {
+                    entity.setDeltaMovement(adjusted.x, 0.3, adjusted.z);
+                }
+                return true;
+            }
+        };
     }
 
     public static void registerReloadListener(
@@ -208,7 +263,39 @@ public final class AveraPlatform {
                                     return new TankHandler(view);
                                 });
                     }
+                    event.registerItem(
+                            Capabilities.FluidHandler.ITEM,
+                            (stack, ctx) -> createCellHandler(stack),
+                            AveraFluids.INORGANIC_MANA_CELL.get(),
+                            AveraFluids.ORGANIC_MANA_CELL.get(),
+                            AveraFluids.UNSTABLE_MANA_CELL.get(),
+                            AveraFluids.HEALING_HOT_SPRING_CELL.get());
                 });
+    }
+
+    private static IFluidHandlerItem createCellHandler(ItemStack stack) {
+        return new FluidHandlerItemStack(
+                TransportPlatform::cellFluidComponent, stack, CellFamily.CAPACITY) {
+            @Override
+            public FluidStack getFluid() {
+                return TransportPlatformAccessor.avera$readCellFluid(container);
+            }
+
+            @Override
+            public boolean canFillFluidType(FluidStack resource) {
+                return TransportPlatformAccessor.avera$cellAdmits(container, resource);
+            }
+
+            @Override
+            protected void setFluid(FluidStack fluid) {
+                container = TransportPlatformAccessor.avera$withCellContents(container, fluid);
+            }
+
+            @Override
+            protected void setContainerToEmpty() {
+                setFluid(FluidStack.EMPTY);
+            }
+        };
     }
 
     public static <T extends CustomPacketPayload> void registerServerboundPayload(
@@ -674,13 +761,34 @@ public final class AveraPlatform {
         if (view == null || view.tankCount() <= 0) {
             return false;
         }
-        if (player.getItemInHand(hand).getCapability(Capabilities.FluidHandler.ITEM) == null) {
+        var itemHandler = player.getItemInHand(hand).getCapability(Capabilities.FluidHandler.ITEM);
+        if (itemHandler == null) {
             return false;
         }
         if (!(be.getLevel() instanceof ServerLevel)) {
-            return true;
+            return canClientAttemptFluidExchange(itemHandler, view);
         }
         return FluidUtil.interactWithFluidHandler(player, hand, new TankHandler(view));
+    }
+
+    private static boolean canClientAttemptFluidExchange(
+            IFluidHandlerItem itemHandler, AveraFluidTankView view) {
+        boolean itemHasFluid = false;
+        for (int i = 0; i < itemHandler.getTanks(); i++) {
+            var stored = itemHandler.getFluidInTank(i);
+            if (!stored.isEmpty()) {
+                itemHasFluid = true;
+                if (view.allowsInput() && stored.getComponentsPatch().isEmpty()) {
+                    String fid = fluidId(stored);
+                    for (int t = 0; t < view.tankCount(); t++) {
+                        if (view.acceptsFluid(t, fid)) {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+        return !itemHasFluid && view.allowsOutput();
     }
 
     public static int pushItemToNeighbor(

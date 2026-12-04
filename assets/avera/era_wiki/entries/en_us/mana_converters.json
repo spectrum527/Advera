@@ -2,8 +2,8 @@
   "id": "mana_converters",
   "category": "mana_energy",
   "order": 25,
-  "title": "Solar & Thermal Mana Converters",
-  "summary": "Power-free solar extraction and HU-driven high-yield thermal conversion of mob drops.",
+  "title": "Solar and Thermal Mana Converters",
+  "summary": "Power-free daytime extraction and HU-powered thermal conversion of mob drops.",
   "icon": "avera:thermal_mana_converter",
   "tags": ["solar mana converter", "thermal mana converter", "HU", "mob drops", "yield bonus"],
   "item_bindings": [
@@ -17,18 +17,18 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;avera:solar_mana_converter> Solar Mana Converter requires neither EU nor HU. Place it under an unobstructed daytime sky to convert mob drops into Inorganic and Organic Mana across dual 8,000 mB tanks with built-in container draining slots."
+          "text": "The §<item;avera:solar_mana_converter> Solar Mana Converter needs no EU or HU. Place it under open daytime sky to convert mob drops into Inorganic and Organic Mana across dual 8,000 mB tanks with container filling slots."
         },
         {
           "type": "recipe",
           "item": "avera:solar_mana_converter",
-          "title": "Solar Mana Converter Recipe"
+          "title": "Solar Mana Converter recipe"
         },
         {
           "type": "bullets",
           "items": [
-            "Baseline Yield: Fixed 1.0x output across all tiers with a 200-400 tick cycle.",
-            "Output-Full Guard: Pauses cleanly whenever either output tank lacks space for the full batch, never voiding items or fluid."
+            "Outputs at a fixed 1.0x multiplier across all material tiers over a 200 to 400 tick cycle.",
+            "Pauses whenever either output tank lacks room for the full batch, so items and fluid are never voided."
           ]
         }
       ]
@@ -39,35 +39,35 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;avera:thermal_mana_converter> Thermal Mana Converter pulls HU from adjacent Machinera heat generators (Solid, Fluid, Electric, RT, or Exchanger) at up to 100 HU/t into a 10,000 HU buffer, featuring dual 16,000 mB tanks and 2 upgrade slots."
+          "text": "The §<item;avera:thermal_mana_converter> Thermal Mana Converter draws up to 100 HU/t from adjacent Machinera heat generators (Solid, Fluid, Electric, RT, or Exchanger) into a 10,000 HU buffer, with dual 16,000 mB tanks and 2 upgrade slots."
         },
         {
           "type": "recipe",
           "item": "avera:thermal_mana_converter",
-          "title": "Thermal Mana Converter Recipe"
+          "title": "Thermal Mana Converter recipe"
         },
         {
           "type": "bullets",
           "items": [
-            "High Throughput: Consumes 1,200 HU per operation—down to 12 ticks at full 100 HU/t supply.",
-            "Zero Idle Waste: Only pulls heat when the internal buffer needs refilling and the heat transmitter faces the converter."
+            "Uses 1,200 HU per operation, finishing in 12 ticks at a full 100 HU/t supply.",
+            "Pulls heat only when its internal buffer has space and the heat source faces the converter."
           ]
         }
       ]
     },
     {
       "id": "material_tiers",
-      "title": "Tiered Thermal Yield Multipliers",
+      "title": "Thermal yield multipliers",
       "blocks": [
         {
           "type": "table",
-          "headers": ["Tier", "Thermal Bonus", "Example Drops"],
+          "headers": ["Tier", "Thermal multiplier", "Example drops"],
           "rows": [
-            ["T1 Common", "1.00x", "Rotten Flesh, String, Spider Eye, Bone, Gunpowder, Slimeball"],
-            ["T2 Uncommon", "1.20x", "Blaze Rod, Ender Pearl, Phantom Membrane, Prismarine, Breeze Rod"],
-            ["T3 Rare", "1.35x", "Ghast Tear, Shulker Shell, Wither Skeleton Skull, Echo Shard"],
-            ["T4 Elite", "1.60x", "Heart of the Sea, Totem of Undying, Heavy Core, Fiery Blood, Life Shard"],
-            ["T5 Endgame", "2.00x", "Nether Star, Dragon's Breath, Boss Trophies, Ignitium/Cursium, Dragon Hearts/Steel"]
+            ["Tier 1", "1.00x", "Rotten Flesh, String, Spider Eye, Bone, Gunpowder, Slimeball"],
+            ["Tier 2", "1.20x", "Blaze Rod, Ender Pearl, Phantom Membrane, Prismarine, Breeze Rod"],
+            ["Tier 3", "1.35x", "Ghast Tear, Shulker Shell, Wither Skeleton Skull, Echo Shard"],
+            ["Tier 4", "1.60x", "Heart of the Sea, Totem of Undying, Heavy Core, Fiery Blood, Life Shard"],
+            ["Tier 5", "2.00x", "Nether Star, Dragon's Breath, Boss Trophies, Ignitium/Cursium, Dragon Hearts/Steel"]
           ]
         }
       ]

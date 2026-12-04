@@ -18,7 +18,7 @@ public final class ManaFluidGeneratorMenu
                 playerInv,
                 (ManaFluidGeneratorBlockEntity)
                         playerInv.player.level.getBlockEntity(extra.readBlockPos()),
-                new SimpleContainerData(6));
+                new SimpleContainerData(8));
     }
 
     public ManaFluidGeneratorMenu(
@@ -44,11 +44,11 @@ public final class ManaFluidGeneratorMenu
     }
 
     public int storedEu() {
-        return data.get(0);
+        return unpackInt(data, 0, 6);
     }
 
     public int maxEu() {
-        return Math.max(1, data.get(1));
+        return Math.max(1, unpackInt(data, 1, 7));
     }
 
     public int inorganicMb() {

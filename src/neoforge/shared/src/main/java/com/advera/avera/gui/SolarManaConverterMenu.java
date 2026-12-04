@@ -52,15 +52,13 @@ public final class SolarManaConverterMenu extends AveraMenuBase {
     public static SolarManaConverterMenu fromNetwork(
             int containerId, Inventory playerInv, FriendlyByteBuf buf) {
         BlockPos pos = buf.readBlockPos();
-        if (playerInv.player.level().getBlockEntity(pos)
-                instanceof SolarManaConverterBlockEntity be) {
-            return new SolarManaConverterMenu(containerId, playerInv, be);
-        }
+        Container container =
+                playerInv.player.level().getBlockEntity(pos)
+                                instanceof SolarManaConverterBlockEntity be
+                        ? be
+                        : new SimpleContainer(SolarManaConverterBlockEntity.INVENTORY_SIZE);
         return new SolarManaConverterMenu(
-                containerId,
-                playerInv,
-                new SimpleContainer(SolarManaConverterBlockEntity.INVENTORY_SIZE),
-                new SimpleContainerData(DATA_COUNT));
+                containerId, playerInv, container, new SimpleContainerData(DATA_COUNT));
     }
 
     private SolarManaConverterMenu(

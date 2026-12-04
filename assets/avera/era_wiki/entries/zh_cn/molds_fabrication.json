@@ -2,8 +2,8 @@
   "id": "molds_fabrication",
   "category": "fabrication_bosses",
   "order": 40,
-  "title": "模具机、熔铸机与组装机量产体系",
-  "summary": "无损压印白板蓝图、无限模具与限次易碎神器模具，以及复用机电纪元零件的工业化装备量产线。",
+  "title": "模具机、熔铸机与组装机",
+  "summary": "压印模具、区分可复用与易碎模具，以及使用机电纪元零件制作装备副本。",
   "icon": "avera:mold_press",
   "tags": ["模具机", "熔铸机", "组装机", "易碎模具", "量产", "龙钢"],
   "item_bindings": [
@@ -18,11 +18,11 @@
   "sections": [
     {
       "id": "mold_press",
-      "title": "模具机：无损压印与白板净化",
+      "title": "模具机与模具压印",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;avera:mold_press> 模具机（LV 32 EU/t，16,000 EU 缓存）消耗黏土球将你探索获得的原版或冒险模组装备压印为蓝图模具。§e压印过程绝不消耗原物品§r，且强制剥离原物品的附魔、重命名、耐久损毁与自定义组件/NBT，确保产物为纯净白板并杜绝复制实体 UUID 的崩服隐患。"
+          "text": "§<item;avera:mold_press> 模具机（LV 32 EU/t，16,000 EU 缓存）消耗黏土球将原版或可选模组装备压印为模具。§e压印不消耗原物品§r，仅记录物品类型，不保留附魔、重命名、耐久损耗和自定义 NBT/组件数据。"
         },
         {
           "type": "recipe",
@@ -32,7 +32,7 @@
         {
           "type": "bullets",
           "items": [
-            "§<item;avera:casting_mold> 熔铸模具 / §<item;avera:assembly_mold> 组装模具：常规可量产装备消耗 4 个黏土球，无限次复用。",
+            "§<item;avera:casting_mold> 熔铸模具 / §<item;avera:assembly_mold> 组装模具：常规装备压印消耗 4 个黏土球，可无限次复用。",
             "未实装 WIP 物品默认列入黑名单，不可压印。"
           ]
         }
@@ -44,7 +44,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;avera:mana_caster> 熔铸机与§<item;avera:mana_assembler> 组装机均为 MV 级（128 EU/pkt，128,000 EU 缓存，双 16,000 mB 液槽，4 升级槽），100% 复用机电纪元板材、外壳、转轴、马达与电路板等既有零件："
+          "text": "§<item;avera:mana_caster> 熔铸机与§<item;avera:mana_assembler> 组装机均为 MV 级（128 EU/pkt，128,000 EU 缓存，双 16,000 mB 液槽，4 升级槽），配方直接复用机电纪元的板材、外壳，以及转轴、马达与电路板等零件。"
         },
         {
           "type": "recipe",
@@ -59,19 +59,19 @@
         {
           "type": "bullets",
           "items": [
-            "熔铸机（1 模具 + 3 材料）：负责盔甲、盾牌、大剑/锻锤、护符、奖章，以及无模具直造神能晶片与冰与火三系龙钢锭。",
-            "组装机（1 可选模具 + 4 材料）：负责分体武器、法杖、机械肩炮、特色补给、冰与火龙血瓶及全部首领重战印记。"
+            "熔铸机（1 模具 + 3 材料）：制造盔甲、盾牌、大剑/锻锤、护符与奖章，并可无模具直造神能晶片与冰与火三系龙钢锭。",
+            "组装机（1 可选模具 + 4 材料）：制造分体武器、法杖、机械肩炮、补给品、冰与火龙血瓶及全部首领重战印记。"
           ]
         }
       ]
     },
     {
       "id": "fragile_artifacts",
-      "title": "限次易碎神器模具",
+      "title": "限次易碎模具",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "针对极稀有一次性神器（如不死图腾、附魔金苹果、重锤核心、玻璃剑、矿石磁铁、生命碎片、美杜莎头颅等），模具机会消耗 16 个黏土球产出§<item;avera:fragile_casting_mold> 易碎熔铸模具或§<item;avera:fragile_assembly_mold> 易碎组装模具。易碎模具自带使用次数耐久条（2~6 次），不可附耐久或经验修补，次数归零后自动碎裂。"
+          "text": "压印不死图腾与附魔金苹果、重锤核心与玻璃剑，或矿石磁铁、生命碎片及美杜莎头颅等稀有物品时，模具机消耗 16 个黏土球产出§<item;avera:fragile_casting_mold> 易碎熔铸模具或§<item;avera:fragile_assembly_mold> 易碎组装模具。易碎模具可使用 2~6 次，不可附耐久或经验修补，次数归零后损坏。"
         }
       ]
     }

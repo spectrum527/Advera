@@ -64,13 +64,17 @@ public final class ManaFluidGeneratorBlockEntity extends AveraBaseMachineBlockEn
             new ContainerData() {
                 @Override
                 public int get(int index) {
+                    int eu = (int) Math.min(Integer.MAX_VALUE, Math.floor(storedEu));
+                    int cap = (int) Math.min(Integer.MAX_VALUE, Math.floor(euCapacity()));
                     return switch (index) {
-                        case 0 -> (int) Math.min(Integer.MAX_VALUE, Math.floor(storedEu));
-                        case 1 -> (int) Math.min(Integer.MAX_VALUE, Math.floor(euCapacity()));
+                        case 0 -> AveraBaseMachineMenu.packLo(eu);
+                        case 1 -> AveraBaseMachineMenu.packLo(cap);
                         case 2 -> inorganicTank.getFluidAmount();
                         case 3 -> organicTank.getFluidAmount();
                         case 4 -> engine.getActiveMode().ordinal();
                         case 5 -> lastOutputEu;
+                        case 6 -> AveraBaseMachineMenu.packHi(eu);
+                        case 7 -> AveraBaseMachineMenu.packHi(cap);
                         default -> 0;
                     };
                 }
@@ -80,7 +84,7 @@ public final class ManaFluidGeneratorBlockEntity extends AveraBaseMachineBlockEn
 
                 @Override
                 public int getCount() {
-                    return 6;
+                    return 8;
                 }
             };
 

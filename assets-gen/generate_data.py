@@ -381,8 +381,8 @@ def build_lang_tables() -> Tuple[Dict[str, str], Dict[str, str]]:
         ("gui.avera.sun.lit", "日照充足（运行中）", "Sunlight Active"),
         ("gui.avera.sun.blocked", "天空受阻或非白昼", "Sky Blocked or Night"),
         ("gui.avera.generator.idle", "待机（0 EU/t）", "Idle (0 EU/t)"),
-        ("gui.avera.generator.inorganic", "无机爆发（160 EU/t）", "Inorganic Burst (160 EU/t)"),
-        ("gui.avera.generator.organic", "有机续航（100 EU/t）", "Organic Endurance (100 EU/t)"),
+        ("gui.avera.generator.inorganic", "无机模式（160 EU/t）", "Inorganic Mode (160 EU/t)"),
+        ("gui.avera.generator.organic", "有机模式（100 EU/t）", "Organic Mode (100 EU/t)"),
         ("gui.avera.generator.resonance", "双流共振（360 EU/t）", "Dual Resonance (360 EU/t)"),
         ("gui.avera.executioner.mode.loot", "掉落物模式", "Loot Mode"),
         ("gui.avera.executioner.mode.fluid", "流体模式", "Fluid Mode"),
@@ -392,31 +392,31 @@ def build_lang_tables() -> Tuple[Dict[str, str], Dict[str, str]]:
         ("gui.avera.upgrader.confirm", "开始升级", "Upgrade"),
         ("gui.avera.upgrader.no_enchants", "放入已附魔物品或附魔书", "Insert enchanted item or book"),
         ("gui.avera.upgrader.cost", "消耗：%1$s mB + %2$s 青金石粉 + %3$s EU", "Cost: %1$s mB + %2$s Lapis Dust + %3$s EU"),
-        ("gui.avera.upgrader.deny.forbidden", "禁止升级此专属附魔", "Exclusive enchantment cannot be upgraded"),
+        ("gui.avera.upgrader.deny.forbidden", "该附魔不可在此机器升级", "Cannot upgrade this enchantment"),
         ("gui.avera.upgrader.deny.single_level", "单级附魔不可升级", "Single-level enchantment cannot be upgraded"),
-        ("gui.avera.upgrader.deny.cap_reached", "已达超限上限", "Overcap limit reached"),
+        ("gui.avera.upgrader.deny.cap_reached", "已达等级上限", "Level limit reached"),
         ("gui.avera.upgrader.deny.insufficient", "流体、青金石粉或能量不足", "Insufficient fluid, lapis dust, or EU"),
 
         # Tooltips
-        ("tooltip.avera.mold.blank", "空白模具（在模具机中无损压印目标蓝图）", "Blank Mold (imprint in Mold Press without consuming template)"),
-        ("tooltip.avera.mold.target", "蓝图目标：%1$s", "Blueprint Target: %1$s"),
-        ("tooltip.avera.mold.infinite", "无限次复用（压印产物为纯净白板）", "Infinite Uses (produces clean unenchanted item)"),
-        ("tooltip.avera.mold.fragile", "易碎神器模具：剩余 %1$s / %2$s 次", "Fragile Artifact Mold: %1$s / %2$s uses left"),
-        ("tooltip.avera.bomb.desc", "投掷引爆：不破方块，半径 4 格 30→6 点穿透护甲法伤，豁免宠物。", "Thrown: Zero block damage, 4-block 30->6 magic falloff, spares tamed pets."),
-        ("tooltip.avera.seal.use", "右键空地或遗迹消耗印记召唤首领重战。", "Right-click open ground or arena to summon boss rematch."),
-        ("tooltip.avera.seal.mod_missing", "需要安装对应可选冒险模组方可激活。", "Requires the corresponding optional adventure mod."),
-        ("tooltip.avera.fluid.no_infinite", "不可形成 2×2 无限水源", "Cannot form 2x2 infinite source"),
-        ("tooltip.avera.fluid.healing", "泡入快速回血并清除中毒与凋零（绝不治疗敌对生物）", "Rapidly heals and clears Poison/Wither (never heals hostiles)"),
-        ("tooltip.avera.fluid.unstable", "高危反应流体：不可发电，接触造成穿透护甲魔力灼伤", "Volatile fluid: non-combustible, inflicts armor-bypassing mana burn"),
+        ("tooltip.avera.mold.blank", "空白模具，放入模具机压印蓝图", "Blank mold; imprint a blueprint in the Mold Press"),
+        ("tooltip.avera.mold.target", "目标：%1$s", "Target: %1$s"),
+        ("tooltip.avera.mold.infinite", "可重复使用（产物不含附魔与耐久损耗）", "Reusable (produces an unenchanted item at full durability)"),
+        ("tooltip.avera.mold.fragile", "易碎模具：剩余 %1$s / %2$s 次", "Fragile Mold: %1$s / %2$s uses left"),
+        ("tooltip.avera.bomb.desc", "右键投掷；不破坏方块，半径 4 格内造成 30~6 点无视护甲法伤，不伤害驯服宠物", "Throw to detonate; no block damage, 30->6 armor-bypassing magic damage within 4 blocks, spares tamed pets"),
+        ("tooltip.avera.seal.use", "右键地面消耗印记召唤对应首领", "Right-click ground to consume and summon the boss"),
+        ("tooltip.avera.seal.mod_missing", "需要安装对应可选模组", "Requires the corresponding optional mod"),
+        ("tooltip.avera.fluid.no_infinite", "无法形成 2×2 无限水源", "Cannot form a 2x2 infinite source"),
+        ("tooltip.avera.fluid.healing", "浸入恢复生命并清除中毒与凋零，对敌对生物无效", "Restores health and clears Poison/Wither; does not heal hostiles"),
+        ("tooltip.avera.fluid.unstable", "不可用于发电；接触造成无视护甲的持续伤害", "Not usable as generator fuel; deals armor-bypassing damage on contact"),
 
         # JEI / EMI / Wikiera Recipe Categories
         ("jei.avera.mana_conversion", "怪物材料魔力转化", "Mob Material Mana Conversion"),
         ("jei.avera.mold_press", "模具压印", "Mold Imprinting"),
         ("jei.avera.mana_caster", "魔力熔铸", "Mana Casting"),
         ("jei.avera.mana_assembler", "魔力组装", "Mana Assembling"),
-        ("jei.avera.mana_quencher", "终局淬火", "Arcane Quenching"),
+        ("jei.avera.mana_quencher", "武器淬火", "Weapon Quenching"),
         ("jei.avera.mana_bomb_maker", "魔力炸药成型", "Mana Bomb Making"),
-        ("jei.avera.mana_enchantment_upgrader", "附魔超限升级", "Mana Enchantment Upgrading"),
+        ("jei.avera.mana_enchantment_upgrader", "附魔升级", "Enchantment Upgrading"),
     ]
     zh: Dict[str, str] = {}
     en: Dict[str, str] = {}
@@ -860,10 +860,13 @@ def slug(item_id: str) -> str:
 def generate_avera_data(out_root: Path, cfg: TargetConfig) -> int:
     count = 0
     base = out_root / "data" / MOD_ID / "avera_data"
+    manifest: Dict[str, List[str]] = {}
 
     def emit(sub: str, name: str, obj: Any) -> None:
         nonlocal count
         write_json(base / sub / f"{name}.json", obj)
+        if sub != "chemical_reaction":
+            manifest.setdefault(sub, []).append(name)
         count += 1
 
     # 4.1 creature_categories/*.json
@@ -1501,6 +1504,12 @@ def generate_avera_data(out_root: Path, cfg: TargetConfig) -> int:
             "duration_ticks": 160,
         },
     )
+
+    write_json(
+        out_root / "data" / MOD_ID / "avera_data_manifest.json",
+        {k: sorted(v) for k, v in sorted(manifest.items())},
+    )
+    count += 1
 
     return count
 

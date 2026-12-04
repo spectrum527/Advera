@@ -52,15 +52,13 @@ public final class ThermalManaConverterMenu extends AveraMenuBase {
     public static ThermalManaConverterMenu fromNetwork(
             int containerId, Inventory playerInv, FriendlyByteBuf buf) {
         BlockPos pos = buf.readBlockPos();
-        if (playerInv.player.level().getBlockEntity(pos)
-                instanceof ThermalManaConverterBlockEntity be) {
-            return new ThermalManaConverterMenu(containerId, playerInv, be);
-        }
+        Container container =
+                playerInv.player.level().getBlockEntity(pos)
+                                instanceof ThermalManaConverterBlockEntity be
+                        ? be
+                        : new SimpleContainer(ThermalManaConverterBlockEntity.INVENTORY_SIZE);
         return new ThermalManaConverterMenu(
-                containerId,
-                playerInv,
-                new SimpleContainer(ThermalManaConverterBlockEntity.INVENTORY_SIZE),
-                new SimpleContainerData(DATA_COUNT));
+                containerId, playerInv, container, new SimpleContainerData(DATA_COUNT));
     }
 
     private ThermalManaConverterMenu(

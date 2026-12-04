@@ -2,8 +2,8 @@
   "id": "mana_fluid_generator",
   "category": "mana_energy",
   "order": 30,
-  "title": "Mana Fluid Generator & Dual Resonance",
-  "summary": "HV (512 EU/pkt) generator achieving 360 EU/t Dual Resonance when fueled by Inorganic and Organic Mana together.",
+  "title": "Mana Fluid Generator and Dual Resonance",
+  "summary": "HV (512 EU/pkt) generator producing 360 EU/t in Dual Resonance when supplied with both Inorganic and Organic Mana.",
   "icon": "avera:mana_fluid_generator",
   "tags": ["mana fluid generator", "dual resonance", "HV", "EU", "power"],
   "item_bindings": [
@@ -12,23 +12,23 @@
   "sections": [
     {
       "id": "modes",
-      "title": "Three Operating Modes",
+      "title": "Three operating modes",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;avera:mana_fluid_generator> Mana Fluid Generator outputs HV power (Tier 3, 512 EU/pkt) with a 500,000 EU internal buffer, dual 16,000 mB tanks, 1 charging slot, and 2 upgrade slots. Unstable Mana and Healing Hot Spring Water cannot be burned here."
+          "text": "The §<item;avera:mana_fluid_generator> Mana Fluid Generator outputs HV power (Tier 3, 512 EU/pkt) with a 500,000 EU buffer, dual 16,000 mB tanks, 1 charging slot, and 2 upgrade slots. It does not accept Unstable Mana or Healing Hot Spring Water."
         },
         {
           "type": "recipe",
           "item": "avera:mana_fluid_generator",
-          "title": "Mana Fluid Generator Recipe"
+          "title": "Mana Fluid Generator recipe"
         },
         {
           "type": "table",
-          "headers": ["Mode", "Consumption", "Output", "Energy Density"],
+          "headers": ["Mode", "Consumption", "Output", "Energy density"],
           "rows": [
-            ["Inorganic Burst", "2 mB/t Inorganic", "160 EU/t", "80 EU/mB"],
-            ["Organic Endurance", "1 mB/t Organic", "100 EU/t", "100 EU/mB"],
+            ["Inorganic Mode", "2 mB/t Inorganic", "160 EU/t", "80 EU/mB"],
+            ["Organic Mode", "1 mB/t Organic", "100 EU/t", "100 EU/mB"],
             ["Dual Resonance", "2 mB/t Inorg + 1 mB/t Org", "360 EU/t", "120 EU/mB (+38.5%)"]
           ]
         }
@@ -36,24 +36,24 @@
     },
     {
       "id": "resonance",
-      "title": "Resonance Bonus",
+      "title": "Resonance bonus",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Burning 2 mB Inorganic and 1 mB Organic separately yields 260 EU. Feeding both tanks simultaneously engages §bDual Resonance§r, boosting output to 360 EU/t—a +38.5% gain in both power and total energy per millibucket."
+          "text": "Burning 2 mB Inorganic and 1 mB Organic separately produces 260 EU. Supplying both tanks at the same time activates §bDual Resonance§r at 360 EU/t, increasing both power and energy per millibucket by 38.5%."
         }
       ]
     },
     {
       "id": "automation",
-      "title": "Grid & Automation",
+      "title": "Grid and upgrades",
       "blocks": [
         {
           "type": "bullets",
           "items": [
-            "Connects directly to Machinera HV cables, or accepts §<item;mhera:transformer_upgrade> Transformer Upgrades for EV output.",
-            "Compatible with §<item;mhera:fluid_pulling_upgrade> Fluid Pulling Upgrades and §<item;mhera:energy_storage_upgrade> Energy Storage Upgrades.",
-            "Built-in charging slot recharges batteries and electric tools directly."
+            "Wires directly to Machinera HV cables, or steps up to EV with §<item;mhera:transformer_upgrade> Transformer Upgrades.",
+            "Accepts §<item;mhera:fluid_pulling_upgrade> Fluid Pulling Upgrades and §<item;mhera:energy_storage_upgrade> Energy Storage Upgrades.",
+            "Charges batteries and electric tools in its internal charging slot."
           ]
         }
       ]

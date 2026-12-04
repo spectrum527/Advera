@@ -60,15 +60,12 @@ public final class ManaQuencherMenu extends AveraMenuBase {
     public static ManaQuencherMenu fromNetwork(
             int containerId, Inventory playerInv, FriendlyByteBuf buf) {
         BlockPos pos = buf.readBlockPos();
-        if (playerInv.player.level().getBlockEntity(pos) instanceof ManaQuencherBlockEntity be) {
-            return new ManaQuencherMenu(containerId, playerInv, be);
-        }
+        Container container =
+                playerInv.player.level().getBlockEntity(pos) instanceof ManaQuencherBlockEntity be
+                        ? be
+                        : new SimpleContainer(ManaQuencherBlockEntity.INVENTORY_SIZE);
         return new ManaQuencherMenu(
-                containerId,
-                playerInv,
-                pos,
-                new SimpleContainer(ManaQuencherBlockEntity.INVENTORY_SIZE),
-                new SimpleContainerData(DATA_COUNT));
+                containerId, playerInv, pos, container, new SimpleContainerData(DATA_COUNT));
     }
 
     private ManaQuencherMenu(

@@ -2,8 +2,8 @@
   "id": "molds_fabrication",
   "category": "fabrication_bosses",
   "order": 40,
-  "title": "Mold Press, Mana Caster & Mana Assembler",
-  "summary": "Non-destructive blueprint imprinting, infinite vs fragile artifact molds, and Machinera-component mass production.",
+  "title": "Mold Press, Mana Caster, and Mana Assembler",
+  "summary": "Non-destructive blueprint imprinting, infinite and fragile molds, and gear fabrication with Machinera parts.",
   "icon": "avera:mold_press",
   "tags": ["mold press", "mana caster", "mana assembler", "fragile mold", "dragonsteel", "replication"],
   "item_bindings": [
@@ -18,21 +18,21 @@
   "sections": [
     {
       "id": "mold_press",
-      "title": "Mold Press: Clean Non-Destructive Imprinting",
+      "title": "Mold Press: clean imprinting",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;avera:mold_press> Mold Press (LV 32 EU/t, 16,000 EU buffer) consumes Clay Balls to imprint discovered gear into reusable molds. §eThe template item is never consumed§r, and all enchantments, renames, damage, and custom NBT/Data Components are stripped to prevent unsafe entity-UUID cloning."
+          "text": "The §<item;avera:mold_press> Mold Press (LV 32 EU/t, 16,000 EU buffer) uses Clay Balls to imprint found gear into molds. §eImprinting never consumes the original item§r and strips enchantments, custom names, durability wear, and custom NBT or Data Components so outputs stay clean and cannot duplicate entity UUIDs."
         },
         {
           "type": "recipe",
           "item": "avera:mold_press",
-          "title": "Mold Press Recipe"
+          "title": "Mold Press recipe"
         },
         {
           "type": "bullets",
           "items": [
-            "§<item;avera:casting_mold> Casting Mold & §<item;avera:assembly_mold> Assembly Mold: Standard gear consumes 4 Clay Balls and can be reused infinitely.",
+            "§<item;avera:casting_mold> Casting Mold and §<item;avera:assembly_mold> Assembly Mold: standard gear uses 4 Clay Balls and creates an unbreakable reusable mold.",
             "Unfinished WIP items are blacklisted by default and cannot be imprinted."
           ]
         }
@@ -40,38 +40,38 @@
     },
     {
       "id": "caster_assembler",
-      "title": "Mana Caster vs Mana Assembler",
+      "title": "Mana Caster and Mana Assembler",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Both the §<item;avera:mana_caster> Mana Caster and §<item;avera:mana_assembler> Mana Assembler are MV machines (128 EU/pkt, 128,000 EU buffer, dual 16,000 mB tanks, 4 upgrade slots) that reuse 100% existing Machinera plates, casings, shafts, motors, and circuits:"
+          "text": "The §<item;avera:mana_caster> Mana Caster and §<item;avera:mana_assembler> Mana Assembler are MV machines (128 EU/pkt, 128,000 EU buffer, dual 16,000 mB tanks, 4 upgrade slots) whose recipes use standard Machinera plates, casings, shafts, motors, and circuits."
         },
         {
           "type": "recipe",
           "item": "avera:mana_caster",
-          "title": "Mana Caster Recipe"
+          "title": "Mana Caster recipe"
         },
         {
           "type": "recipe",
           "item": "avera:mana_assembler",
-          "title": "Mana Assembler Recipe"
+          "title": "Mana Assembler recipe"
         },
         {
           "type": "bullets",
           "items": [
-            "Mana Caster (1 mold + 3 inputs): Armor sets, shields, greatswords, warhammers, charms, medals, plus moldless Divine Crystal Wafers and Ice & Fire Dragonsteel Ingots.",
-            "Mana Assembler (1 optional mold + 4 inputs): Complex weapons, staves, shoulder cannons, specialty supplies, Dragon Blood bottles, and all Boss Rematch Seals."
+            "Mana Caster (1 mold + 3 inputs): casts armor, shields, greatswords, warhammers, charms, and medals, plus moldless Divine Crystal Wafers and Ice and Fire Dragonsteel Ingots.",
+            "Mana Assembler (1 optional mold + 4 inputs): builds multi-part weapons, staves, shoulder cannons, supplies, Dragon Blood bottles, and all Boss Rematch Seals."
           ]
         }
       ]
     },
     {
       "id": "fragile_artifacts",
-      "title": "Fragile Artifact Molds",
+      "title": "Fragile limited-use molds",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "For ultra-rare or single-use artifacts (Totem of Undying, Enchanted Golden Apple, Heavy Core, Glass Sword, Ore Magnet, Life Shard, Gorgon Head, etc.), imprinting consumes 16 Clay Balls and yields a §<item;avera:fragile_casting_mold> Fragile Casting Mold or §<item;avera:fragile_assembly_mold> Fragile Assembly Mold with 2-6 finite uses. Fragile molds cannot accept Unbreaking or Mending and shatter upon reaching zero uses."
+          "text": "Rare or single-use items (such as Totem of Undying, Enchanted Golden Apple, Heavy Core, Glass Sword, Ore Magnet, Life Shard, and Gorgon Head) require 16 Clay Balls to imprint into a §<item;avera:fragile_casting_mold> Fragile Casting Mold or §<item;avera:fragile_assembly_mold> Fragile Assembly Mold with 2 to 6 uses. Fragile molds reject Unbreaking and Mending and break at zero uses."
         }
       ]
     }
