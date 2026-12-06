@@ -3,12 +3,12 @@
   "category": "fabrication_machines",
   "order": 20,
   "title": "Mana Caster",
-  "summary": "MV casting machine that produces armor sets, shields, heavy blades, charms, Divine Crystal Wafers, and moldless Dragonsteel Ingots.",
+  "summary": "MV casting machine that produces armor sets, shields, heavy blades, charms, Ambrosium Shard Dust, and moldless Dragonsteel Ingots.",
   "icon": "avera:mana_caster",
   "tags": [
     "mana caster",
     "casting",
-    "divine crystal wafer",
+    "ambrosium shard dust",
     "dragonsteel",
     "mv"
   ],
@@ -84,12 +84,12 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "When the mold slot is left empty, the Mana Caster runs direct metallurgical recipes including §<link;avera:divine_crystal_wafer#overview;Divine Crystal Wafer>, Aether Victory Medals, configurable Bronze/Silver/Gold Dungeon Key recasting, and Fire/Ice/Lightning Dragonsteel Ingots."
+          "text": "When the mold slot is left empty, the Mana Caster runs direct metallurgical recipes including §<link;avera:divine_crystal_dust#overview;Ambrosium Shard Dust> (industrial fallback when The Aether is not installed), Aether Victory Medals, configurable Bronze/Silver/Gold Dungeon Key recasting, and Fire/Ice/Lightning Dragonsteel Ingots."
         },
         {
           "type": "machine_recipe",
           "machine": "avera:mana_caster",
-          "machine_name": "Moldless casting: Divine Crystal Wafer",
+          "machine_name": "Moldless casting: Ambrosium Shard Dust",
           "inputs": [
             {
               "item": "mhera:energy_crystal",
@@ -106,8 +106,8 @@
           ],
           "outputs": [
             {
-              "item": "avera:divine_crystal_wafer",
-              "count": 2
+              "item": "avera:divine_crystal_dust",
+              "count": 4
             }
           ],
           "energy_per_tick": 64,

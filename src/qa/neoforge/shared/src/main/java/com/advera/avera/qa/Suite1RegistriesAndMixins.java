@@ -75,15 +75,15 @@ final class Suite1RegistriesAndMixins {
                     "maxStack=" + bucketStack.getMaxStackSize());
         }
 
-        // 3. 4 molds, wafer, dust, bomb (+ entity), 11 BOSS rematch seals
+        // 3. 4 molds, dust (no duplicate wafer item), bomb (+ entity), 11 BOSS rematch seals
         for (String path : AveraConstants.ALL_MOLD_PATHS) {
             String id = AveraConstants.id(path);
             checks.check("s1.reg.mold." + path, QaChecks.hasItem(id), id);
         }
         checks.check(
-                "s1.reg.divine_crystal_wafer",
-                QaChecks.hasItem(AveraConstants.DIVINE_CRYSTAL_WAFER_ID),
-                AveraConstants.DIVINE_CRYSTAL_WAFER_ID);
+                "s1.reg.no_duplicate_divine_crystal_wafer",
+                !QaChecks.hasItem("avera:divine_crystal_wafer"),
+                "avera:divine_crystal_wafer must not be registered");
         checks.check(
                 "s1.reg.divine_crystal_dust",
                 QaChecks.hasItem(AveraConstants.DIVINE_CRYSTAL_DUST_ID),
@@ -162,7 +162,7 @@ final class Suite1RegistriesAndMixins {
                                 + ", items="
                                 + healingRecipe.itemInputs().size());
 
-        // 6. ProcessingRecipes Mixin: divine_crystal_wafer -> 2x divine_crystal_dust in macerator
+        // 6. ProcessingRecipes Mixin: minecraft:shulker_shell -> 2x mhera:obsidian_dust in macerator
         Class<?> procClass = Class.forName("com.machinera.mhera.content.ProcessingRecipes");
         Field builtinField = procClass.getDeclaredField("BUILTIN");
         builtinField.setAccessible(true);
@@ -171,21 +171,21 @@ final class Suite1RegistriesAndMixins {
                 procClass.getDeclaredMethod("find", String.class, String.class, Predicate.class);
         findMethod.setAccessible(true);
         Predicate<String> noTag = tag -> false;
-        ProcessingMachine.Recipe waferRecipe =
+        ProcessingMachine.Recipe shulkerRecipe =
                 (ProcessingMachine.Recipe)
                         findMethod.invoke(
                                 procBuiltin,
                                 "macerator",
-                                AveraConstants.DIVINE_CRYSTAL_WAFER_ID,
+                                "minecraft:shulker_shell",
                                 noTag);
         checks.check(
-                "s1.mixin.processing_macerator_wafer",
-                waferRecipe != null
-                        && AveraConstants.DIVINE_CRYSTAL_DUST_ID.equals(waferRecipe.output())
-                        && waferRecipe.outputCount() == 2,
-                waferRecipe == null
+                "s1.mixin.processing_macerator_shulker",
+                shulkerRecipe != null
+                        && "mhera:obsidian_dust".equals(shulkerRecipe.output())
+                        && shulkerRecipe.outputCount() == 2,
+                shulkerRecipe == null
                         ? "missing"
-                        : waferRecipe.output() + " x" + waferRecipe.outputCount());
+                        : shulkerRecipe.output() + " x" + shulkerRecipe.outputCount());
 
         Method allProcMethod = procClass.getDeclaredMethod("all", String.class);
         allProcMethod.setAccessible(true);
@@ -196,11 +196,10 @@ final class Suite1RegistriesAndMixins {
                 maceratorAll.stream()
                         .anyMatch(
                                 r ->
-                                        AveraConstants.DIVINE_CRYSTAL_WAFER_ID.equals(r.input())
-                                                && AveraConstants.DIVINE_CRYSTAL_DUST_ID.equals(
-                                                        r.output())
+                                        "minecraft:shulker_shell".equals(r.input())
+                                                && "mhera:obsidian_dust".equals(r.output())
                                                 && r.outputCount() == 2);
-        checks.check("s1.mixin.processing_all_contains_wafer", inAll, "maceratorCount=" + maceratorAll.size());
+        checks.check("s1.mixin.processing_all_contains_shulker", inAll, "maceratorCount=" + maceratorAll.size());
 
         // 7. WorkshopRecipes Mixin: centrifuge injections present
         Class<?> workshopRecipesClass =

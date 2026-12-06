@@ -3,12 +3,12 @@
   "category": "fabrication_machines",
   "order": 20,
   "title": "熔铸机",
-  "summary": "MV 级整体魔力铸造设备，制造全套盔甲与重型大剑、护符与奖章，以及无需模具的神能晶片和龙钢锭。",
+  "summary": "MV 级整体魔力铸造设备，制造全套盔甲与重型大剑、护符与奖章，以及无需模具的神能晶片粉和龙钢锭。",
   "icon": "avera:mana_caster",
   "tags": [
     "熔铸机",
     "铸造",
-    "神能晶片",
+    "神能晶片粉",
     "龙钢锭",
     "MV"
   ],
@@ -84,12 +84,12 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "模具槽留空时，熔铸机可直接执行内置工业冶炼配方，涵盖§<link;avera:divine_crystal_wafer#overview;神能晶片>和天境胜利奖章，同时支持可配置的天境铜、银与金地牢钥匙重铸，以及冰与火的炎、冰与雷三种龙钢锭冶炼。"
+          "text": "模具槽留空时，熔铸机可直接执行内置工业冶炼配方，涵盖§<link;avera:divine_crystal_dust#overview;神能晶片粉>（未安装天境时的工业制取路径）和天境胜利奖章，同时支持可配置的天境铜、银与金地牢钥匙重铸，以及冰与火的炎、冰与雷三种龙钢锭冶炼。"
         },
         {
           "type": "machine_recipe",
           "machine": "avera:mana_caster",
-          "machine_name": "无需模具：铸造神能晶片",
+          "machine_name": "无需模具：工业合成神能晶片粉",
           "inputs": [
             {
               "item": "mhera:energy_crystal",
@@ -106,8 +106,8 @@
           ],
           "outputs": [
             {
-              "item": "avera:divine_crystal_wafer",
-              "count": 2
+              "item": "avera:divine_crystal_dust",
+              "count": 4
             }
           ],
           "energy_per_tick": 64,

@@ -52,8 +52,7 @@
 
 | 规范 ID (`avera:*`) | 堆叠上限 | Data Component (1.21+) / NBT (1.19.2) | 说明 |
 |---|---:|---|---|
-| `avera:divine_crystal_wafer` | `64` | 无 | **神能晶片**（`avera:mana_caster` 无模具铸造） |
-| `avera:divine_crystal_dust` | `64` | 无 | **神能晶片粉**（`mhera:macerator` 粉碎神能晶片 1→2） |
+| `avera:divine_crystal_dust` | `64` | 无 | **神能晶片粉**（`mhera:macerator` 粉碎天境 `aether:ambrosium_shard` 1→2；无天境时亦可在 `avera:mana_caster` 无模具工业合成 4 份） |
 | `avera:unstable_mana_bomb` | `16` | 无 | **不稳定魔力炸弹**（实体 `avera:unstable_mana_bomb`，15t 冷却，不破方块，半径 4.0 格中心 30 点法伤衰减至 6 点） |
 | `avera:casting_mold` | `1` | `avera:mold_blueprint` (`target`, `category="casting"`) | 无限复用熔铸模具 |
 | `avera:assembly_mold` | `1` | `avera:mold_blueprint` (`target`, `category="assembling"`) | 无限复用组装模具 |
@@ -89,7 +88,7 @@
 | 包名 (`com.advera.avera.common.*`) | 核心类型 / 接口签名 | 强制数学不变量（JUnit 5 必测） |
 |---|---|---|
 | `common` | `AveraConstants` | 所有 ID、流体容积 `1000`、默认电压与机器常量单一来源 |
-| `common.mana` | `ManaKind` (`INORGANIC`, `ORGANIC`, `MIXED`)<br>`record ManaAmount(int inorganicMb, int organicMb)`<br>`record ConversionInput(String itemId, int inputCount, ManaAmount baseOutput, int tier, int baseTicks, double thermalBonusMultiplier)`<br>`SolarConverterEngine` / `ThermalConverterEngine` / `ManaGeneratorEngine` | 热能阶梯默认倍率：`T1=1.0`, `T2=1.20`, `T3=1.35`, `T4=1.60`, `T5=2.00`；热能吸热上限 `100 HU/t`，每次转化 `1200 HU`；发电机无机 `2 mB/t → 160 EU/t`、有机 `1 mB/t → 100 EU/t`、双流共振 `2+1 mB/t → 360 EU/t`；输出满暂停不吞物 |
+| `common.mana` | `ManaKind` (`INORGANIC`, `ORGANIC`, `MIXED`)<br>`record ManaAmount(int inorganicMb, int organicMb)`<br>`record ConversionInput(String itemId, int inputCount, ManaAmount baseOutput, int tier, int baseTicks, double thermalBonusMultiplier)`<br>`SolarConverterEngine` / `ThermalConverterEngine`（含 `HeatFace` 侧面受热判定） / `ManaGeneratorEngine` | 热能阶梯默认倍率：`T1=1.0`, `T2=1.20`, `T3=1.35`, `T4=1.60`, `T5=2.00`；热能吸热仅接受水平非正面三侧（左/右/背，拒绝正面/顶面/底面），上限 `100 HU/t`，每次转化 `1200 HU`；发电机无机 `2 mB/t → 160 EU/t`、有机 `1 mB/t → 100 EU/t`、双流共振 `2+1 mB/t → 360 EU/t`；输出满暂停不吞物 |
 | `common.mold` | `MoldCategory` (`CASTING`, `ASSEMBLING`)<br>`MoldDurabilityKind` (`INFINITE`, `FRAGILE_ARTIFACT`)<br>`record MoldBlueprint(String targetItemId, MoldCategory category, MoldDurabilityKind durabilityKind, int maxUses, int remainingUses)`<br>`MoldPressEngine` / `ManaFabricatorEngine` | 压印绝不消耗原物品且仅录纯净 `targetItemId`；普通模具 `consumeUse()` 返回自身；易碎模具 `remainingUses` 每次 `-1` 归零返回 `Optional.empty()`；支持无模具直造配方校验 |
 | `common.execution` | `CreatureCategory` (`ORGANIC`, `INORGANIC`, `HYBRID`, `EXCLUDED`)<br>`ExecutionMode` (`LOOT_DROP`, `FLUID_HARVEST`)<br>`ExecutionerEngine` | 玩家与驯服生物恒判 `EXCLUDED`；掉落物模式 `E_strike(L) = 64 * 2^L`（$L \in \{0..3\}$）；流体模式按 `L=0` 扣电，击杀瞬间产液 `V = min(2500, max(40, round(25 * pow(min(maxHealth, 600.0), 0.72))))`；`HYBRID` 分流 `floor(V/2)` 无机 + `ceil(V/2)` 有机 |
 | `common.quench` | `QuenchEnchantmentKind` (`ARCANE_STRIKE`, `DECAY`)<br>`record QuenchCost(int targetLevel, int inorganicMb, int organicMb, int totalEu, int durationTicks)`<br>`QuencherEngine` / `RecursionGuard` | 严格逐级 `0→1→2→3`；两附魔可共存；费用：`Lv1(2k/2k mB, 51200 EU, 200t)`、`Lv2(4k/4k mB, 204800 EU, 400t)`、`Lv3(8k/8k mB, 614400 EU, 600t)`；附术倍率 `0.20 / 0.50 / 1.00`；衰变时长 `80t` 且 amplifier 严格为 **`0 / 1 / 3`**（I/II/IV 级） |
@@ -114,12 +113,12 @@
 
 | Mixin 类 | 目标类 (`com.machinera.mhera.*`) | 目标方法 / 注入点 | 适用平台 |
 |---|---|---|---|
-| `WorkshopNodeHeatAccessor` | `industrial.WorkshopNode` | `@Invoker("pullHeat") int avera$pullHeat(ServerLevel, Direction, int)`（先校验 `BlockStateProperties.FACING == side.getOpposite()`） | 四端共用 |
+| `WorkshopNodeHeatAccessor` | `industrial.WorkshopNode` | `@Invoker("pullHeat") int avera$pullHeat(ServerLevel, Direction, int)`（经 `AveraHeatPuller` 仅检查本机水平非正面三侧导热口，并先校验邻块 `FACING`/`HORIZONTAL_FACING == side.getOpposite()`） | 四端共用 |
 | `CableBlockMixin` | NF: `gameplay.CableBlock`<br>Forge: `forge.content.CableBlock` | `@Inject(method="updateConnection", at=@At("RETURN"), cancellable=true)` 补齐客户端放线首帧视觉连线 | 四端（分包） |
 | `CellFamilyMixin` | `logistics.CellFamily` | `@Inject` `itemPath(String)`、`of(String)`、`resultingPath(String, int)`（将全部 4 种命名单元接入 `UNIVERSAL` 家族） | 四端共用 |
 | `TransportPlatformMixin` | `logistics.TransportPlatform` | NF：`readCellFluid`、`withCellContents`、`retype`、`cells()`、`cellContents`、`emptyCellRemainder`<br>Forge：`cellContents`、`emptyCellRemainder` | 四端（NF 完整 / Forge 轻量） |
 | `CellItemMixin` | `logistics.CellItem` | `path(ItemStack)`、`contents(ItemStack)`、`withContents(ItemStack, FluidStack)`、`retype(ItemStack, String)`（配合 `AveraNamedCellItem` 支持全部 4 种命名单元） | **仅 Forge 1.19.2** |
-| `ProcessingRecipesMixin` | `targets = "com.machinera.mhera.content.ProcessingRecipes"` | `find(String, String, Predicate)` + `all(String)`（同步执行与 JEI/EMI，含 `avera:divine_crystal_wafer → 2× divine_crystal_dust`） | 四端共用 |
+| `ProcessingRecipesMixin` | `targets = "com.machinera.mhera.content.ProcessingRecipes"` | `find(String, String, Predicate)` + `all(String)`（同步执行与 JEI/EMI，含 `aether:ambrosium_shard → 2× avera:divine_crystal_dust`） | 四端共用 |
 | `WorkshopRecipesMixin` | `targets = "com.machinera.mhera.industrial.WorkshopRecipes"` | `forType(String)`（revision cache 动态合并离心机等配方，同步执行与 JEI/EMI） | 四端共用 |
 | `WorkshopPlansMixin` | `targets = "com.machinera.mhera.industrial.WorkshopPlans"` | `matches(ItemStack, @Coerce Object)` 防装罐误吞满液 `mhera:fluid_cell` | 四端共用 |
 

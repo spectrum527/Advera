@@ -110,10 +110,10 @@ class MoldAndFabricatorTest {
     }
 
     @Test
-    void fabricatorSupportsMoldlessDivineCrystalWaferAndFragileMoldDecrement() {
-        FabricatorRecipe waferRecipe =
+    void fabricatorSupportsMoldlessAmbrosiumDustAndFragileMoldDecrement() {
+        FabricatorRecipe dustRecipe =
                 new FabricatorRecipe(
-                        "avera:caster/divine_crystal_wafer",
+                        "avera:caster/divine_crystal_dust",
                         AveraConstants.MANA_CASTER_PATH,
                         false,
                         null,
@@ -125,8 +125,8 @@ class MoldAndFabricatorTest {
                         500,
                         64,
                         300,
-                        AveraConstants.DIVINE_CRYSTAL_WAFER_ID,
-                        2,
+                        AveraConstants.DIVINE_CRYSTAL_DUST_ID,
+                        4,
                         null);
 
         ManaFabricatorEngine caster = new ManaFabricatorEngine(AveraConstants.MANA_CASTER_PATH);
@@ -139,7 +139,7 @@ class MoldAndFabricatorTest {
 
         // Works without any mold
         Optional<FabricatorRecipe> matched =
-                caster.findMatchingRecipe(List.of(waferRecipe), null, inv, 500, 500);
+                caster.findMatchingRecipe(List.of(dustRecipe), null, inv, 500, 500);
         assertTrue(matched.isPresent());
 
         ManaFabricatorEngine.TickResult last = null;
@@ -148,8 +148,8 @@ class MoldAndFabricatorTest {
         }
         assertNotNull(last);
         assertTrue(last.completed());
-        assertEquals(AveraConstants.DIVINE_CRYSTAL_WAFER_ID, last.outputItemId());
-        assertEquals(2, last.outputCount());
+        assertEquals(AveraConstants.DIVINE_CRYSTAL_DUST_ID, last.outputItemId());
+        assertEquals(4, last.outputCount());
         assertEquals(500, last.inorganicConsumedMb());
         assertEquals(500, last.organicConsumedMb());
         assertFalse(last.moldConsumed());

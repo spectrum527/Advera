@@ -71,7 +71,9 @@ import net.minecraft.world.level.GameRules;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
+import net.minecraft.world.level.block.entity.DispenserBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.Fluid;
@@ -200,8 +202,11 @@ final class AveraQaRunner {
     private final BlockPos s8BombMakerPos = new BlockPos(0, SURFACE_Y, 68);
     private final BlockPos s8UpgraderPos = new BlockPos(4, SURFACE_Y, 68);
     private final BlockPos s8BombCenterPos = new BlockPos(20, SURFACE_Y, 68);
+    private final BlockPos s8BombDispenserPos = new BlockPos(20, SURFACE_Y, 76);
     private Zombie s8BombZombie;
     private Wolf s8BombWolf;
+    private Zombie s8DispenserZombie;
+    private float s8DispenserZombieHpBefore;
     private boolean s8BombChecked = false;
     private boolean s8BombMakerChecked = false;
     private boolean s8UpgraderChecked = false;
@@ -381,8 +386,8 @@ final class AveraQaRunner {
         // Materials, 4 molds, bomb + entity, 11 BOSS seals
         qa.check(
                 "s1.materials_and_bomb",
-                ForgeRegistries.ITEMS.containsKey(
-                                new ResourceLocation(AveraConstants.DIVINE_CRYSTAL_WAFER_ID))
+                !ForgeRegistries.ITEMS.containsKey(
+                                new ResourceLocation("avera:divine_crystal_wafer"))
                         && ForgeRegistries.ITEMS.containsKey(
                                 new ResourceLocation(AveraConstants.DIVINE_CRYSTAL_DUST_ID))
                         && ForgeRegistries.ITEMS.containsKey(
@@ -391,7 +396,7 @@ final class AveraQaRunner {
                                 == 16
                         && ForgeRegistries.ENTITY_TYPES.containsKey(
                                 new ResourceLocation(AveraConstants.UNSTABLE_MANA_BOMB_ID)),
-                "wafer, dust, bomb (stack 16) & entity registered");
+                "no duplicate wafer, dust, bomb (stack 16) & entity registered");
 
         for (String moldPath : AveraConstants.ALL_MOLD_PATHS) {
             ResourceLocation id = new ResourceLocation(AveraConstants.MOD_ID, moldPath);
@@ -468,15 +473,15 @@ final class AveraQaRunner {
                         && healingChem.fluidOutputs().get(0).amountMb() == 1000,
                 "found=" + (healingChem != null));
 
-        // ProcessingRecipesMixin: avera:divine_crystal_wafer -> 2x avera:divine_crystal_dust
-        ProcessingMachine.Recipe waferMac =
-                ProcessingMachine.recipe("macerator", AveraConstants.DIVINE_CRYSTAL_WAFER_ID);
+        // ProcessingRecipesMixin: minecraft:shulker_shell -> 2x mhera:obsidian_dust
+        ProcessingMachine.Recipe shulkerMac =
+                ProcessingMachine.recipe("macerator", "minecraft:shulker_shell");
         qa.check(
                 "s1.mixin_processing_recipes_find",
-                waferMac != null
-                        && AveraConstants.DIVINE_CRYSTAL_DUST_ID.equals(waferMac.output())
-                        && waferMac.outputCount() == 2,
-                "waferMac=" + waferMac);
+                shulkerMac != null
+                        && "mhera:obsidian_dust".equals(shulkerMac.output())
+                        && shulkerMac.outputCount() == 2,
+                "shulkerMac=" + shulkerMac);
         Class<?> procRecipesClass = Class.forName("com.machinera.mhera.content.ProcessingRecipes");
         var builtinField = procRecipesClass.getDeclaredField("BUILTIN");
         builtinField.setAccessible(true);
@@ -486,17 +491,16 @@ final class AveraQaRunner {
         @SuppressWarnings("unchecked")
         List<ProcessingMachine.Recipe> allMac =
                 (List<ProcessingMachine.Recipe>) allMethod.invoke(builtinObj, "macerator");
-        boolean allContainsWafer =
+        boolean allContainsShulker =
                 allMac.stream()
                         .anyMatch(
                                 r ->
-                                        AveraConstants.DIVINE_CRYSTAL_WAFER_ID.equals(r.input())
-                                                && AveraConstants.DIVINE_CRYSTAL_DUST_ID.equals(
-                                                        r.output())
+                                        "minecraft:shulker_shell".equals(r.input())
+                                                && "mhera:obsidian_dust".equals(r.output())
                                                 && r.outputCount() == 2);
         qa.check(
                 "s1.mixin_processing_recipes_all",
-                allContainsWafer,
+                allContainsShulker,
                 "macerator total recipes=" + allMac.size());
 
         // WorkshopRecipesMixin: centrifuge injections
@@ -967,7 +971,7 @@ final class AveraQaRunner {
                         MoldPressBlockEntity.SLOT_TEMPLATE,
                         new ItemStack(Items.TOTEM_OF_UNDYING, 1));
 
-        // 3) Moldless Mana Caster: divine_crystal_wafer (energy_crystal x1, silicon_dioxide_dust x2, gold_plate x2)
+        // 3) Moldless Mana Caster: divine_crystal_dust (energy_crystal x1, silicon_dioxide_dust x2, gold_plate x2)
         level.setBlock(
                 s5CasterMoldlessPos,
                 AveraRegistries.MANA_CASTER_BLOCK.get().defaultBlockState(),
@@ -1133,8 +1137,8 @@ final class AveraQaRunner {
         }
 
         qa.check(
-                "s5.caster_moldless_divine_crystal_wafer",
-                waferOut.is(AveraRegistries.DIVINE_CRYSTAL_WAFER.get()) && waferOut.getCount() == 2,
+                "s5.caster_moldless_divine_crystal_dust",
+                waferOut.is(AveraRegistries.DIVINE_CRYSTAL_DUST.get()) && waferOut.getCount() == 4,
                 "output=" + waferOut);
         qa.check(
                 "s5.assembler_experience_bottle",
@@ -1530,6 +1534,55 @@ final class AveraQaRunner {
         bomb.setDeltaMovement(0.0, -0.5, 0.0);
         level.addFreshEntity(bomb);
 
+        // 2b) Dispenser firing Unstable Mana Bomb facing EAST -> zombie at +2 -> glass wall at +3
+        for (int dx = 0; dx <= 3; dx++) {
+            level.setBlock(
+                    s8BombDispenserPos.offset(dx, -1, 0),
+                    Blocks.STONE.defaultBlockState(),
+                    Block.UPDATE_ALL);
+            if (dx >= 1 && dx <= 2) {
+                level.setBlock(
+                        s8BombDispenserPos.east(dx),
+                        Blocks.AIR.defaultBlockState(),
+                        Block.UPDATE_ALL);
+                level.setBlock(
+                        s8BombDispenserPos.east(dx).above(),
+                        Blocks.AIR.defaultBlockState(),
+                        Block.UPDATE_ALL);
+            }
+        }
+        level.setBlock(
+                s8BombDispenserPos.east(3), Blocks.GLASS.defaultBlockState(), Block.UPDATE_ALL);
+        level.setBlock(
+                s8BombDispenserPos.east(3).above(),
+                Blocks.GLASS.defaultBlockState(),
+                Block.UPDATE_ALL);
+        level.setBlock(
+                s8BombDispenserPos,
+                Blocks.DISPENSER
+                        .defaultBlockState()
+                        .setValue(DispenserBlock.FACING, Direction.EAST),
+                Block.UPDATE_ALL);
+        DispenserBlockEntity s8Dispenser =
+                (DispenserBlockEntity) level.getBlockEntity(s8BombDispenserPos);
+        s8Dispenser.setItem(0, new ItemStack(AveraRegistries.UNSTABLE_MANA_BOMB.get(), 2));
+        s8DispenserZombie = EntityType.ZOMBIE.create(level);
+        s8DispenserZombie.moveTo(
+                s8BombDispenserPos.getX() + 2.4,
+                s8BombDispenserPos.getY(),
+                s8BombDispenserPos.getZ() + 0.5,
+                0,
+                0);
+        s8DispenserZombie.setNoAi(true);
+        s8DispenserZombie.setPersistenceRequired();
+        s8DispenserZombie.setItemSlot(EquipmentSlot.HEAD, new ItemStack(Items.LEATHER_HELMET));
+        s8DispenserZombieHpBefore = s8DispenserZombie.getHealth();
+        level.addFreshEntity(s8DispenserZombie);
+        level.setBlock(
+                s8BombDispenserPos.above(),
+                Blocks.REDSTONE_BLOCK.defaultBlockState(),
+                Block.UPDATE_ALL);
+
         // 3) Mana Enchantment Upgrader: Sharpness V -> VI (overcap!), deny Mending/Arcane/Decay
         level.setBlock(
                 s8UpgraderPos,
@@ -1596,7 +1649,7 @@ final class AveraQaRunner {
     }
 
     private void tickScenario8Wait(ServerLevel level) {
-        if (!s8BombChecked && stageTicks >= 10) {
+        if (!s8BombChecked && stageTicks >= 16) {
             boolean glassIntact =
                     level.getBlockState(s8BombCenterPos.offset(1, 0, 0)).is(Blocks.GLASS)
                             && level.getBlockState(s8BombCenterPos.offset(-1, 0, 0)).is(Blocks.GLASS)
@@ -1613,8 +1666,36 @@ final class AveraQaRunner {
                     "s8.bomb_spares_tamed_wolf",
                     s8BombWolf.isAlive() && s8BombWolf.getHealth() == s8BombWolf.getMaxHealth(),
                     "wolfHp=" + s8BombWolf.getHealth());
+            DispenserBlockEntity s8Dispenser =
+                    (DispenserBlockEntity) level.getBlockEntity(s8BombDispenserPos);
+            int remaining = s8Dispenser == null ? -1 : s8Dispenser.getItem(0).getCount();
+            long droppedBombs =
+                    level.getEntitiesOfClass(
+                                    ItemEntity.class,
+                                    new AABB(s8BombDispenserPos).inflate(6.0),
+                                    e -> e.getItem().is(AveraRegistries.UNSTABLE_MANA_BOMB.get()))
+                            .size();
+            boolean dispGlassIntact =
+                    level.getBlockState(s8BombDispenserPos.east(3)).is(Blocks.GLASS);
+            boolean dispHostileDamaged =
+                    !s8DispenserZombie.isAlive()
+                            || s8DispenserZombie.getHealth() < s8DispenserZombieHpBefore - 5.0F;
+            qa.check(
+                    "s8.bomb_dispenser_fires_projectile_and_detonates",
+                    remaining == 1 && droppedBombs == 0 && dispGlassIntact && dispHostileDamaged,
+                    "remaining="
+                            + remaining
+                            + ", droppedBombs="
+                            + droppedBombs
+                            + ", glassIntact="
+                            + dispGlassIntact
+                            + ", zombieAlive="
+                            + s8DispenserZombie.isAlive()
+                            + ", hp="
+                            + s8DispenserZombie.getHealth());
             if (s8BombZombie != null) s8BombZombie.discard();
             if (s8BombWolf != null) s8BombWolf.discard();
+            if (s8DispenserZombie != null) s8DispenserZombie.discard();
             s8BombChecked = true;
         }
 
@@ -1907,12 +1988,12 @@ final class AveraQaRunner {
         boolean chemActive =
                 ChemicalReactionRecipes.all().stream()
                         .anyMatch(r -> "avera:chemical_reaction/unstable_mana".equals(r.id()));
-        ProcessingMachine.Recipe waferMac =
-                ProcessingMachine.recipe("macerator", AveraConstants.DIVINE_CRYSTAL_WAFER_ID);
+        ProcessingMachine.Recipe shulkerMac =
+                ProcessingMachine.recipe("macerator", "minecraft:shulker_shell");
         qa.check(
                 "read.apis_and_mixins_active_after_restart",
-                chemActive && waferMac != null && waferMac.outputCount() == 2,
-                "chemActive=" + chemActive + ", waferMac=" + waferMac);
+                chemActive && shulkerMac != null && shulkerMac.outputCount() == 2,
+                "chemActive=" + chemActive + ", shulkerMac=" + shulkerMac);
 
         // 1) Solar Mana Converter
         SolarManaConverterBlockEntity pSolar =

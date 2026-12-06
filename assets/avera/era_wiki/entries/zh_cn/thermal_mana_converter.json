@@ -33,7 +33,7 @@
           "rows": [
             [
               "能量输入",
-              "纯 HU 热能（单跳吸热上限 100 HU/t，内部缓存 10,000 HU）"
+              "纯 HU 热能，仅通过水平侧面导热口（左、右、背面）吸热（上限 100 HU/t，内部缓存 10,000 HU）"
             ],
             [
               "单次耗热与速度",
@@ -66,7 +66,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "将§<item;mhera:solid_heat_generator> 或§<item;mhera:fluid_heat_generator>，以及§<item;mhera:electric_heat_generator>、§<item;mhera:rt_heat_generator>或§<item;mhera:liquid_heat_exchanger>紧贴本机放置，并令热发生机的橙色导热口正对本机即可供热。输入槽为空或输出流体槽空间不足时，机器停止向热源拉取热量，避免空载消耗燃料。"
+          "text": "本机除正面的双液柱仪表盘、顶部散热格栅与底面底座外，左、右、背三个水平侧面均设有与机电纪元需热机器一致的嵌入式铜质导热口（受热运行时泛起炽热橙光）。将§<item;mhera:solid_heat_generator>、§<item;mhera:fluid_heat_generator>、§<item;mhera:electric_heat_generator>、§<item;mhera:rt_heat_generator>或§<item;mhera:liquid_heat_exchanger>紧贴本机任意一侧导热口，并令热源设备的铜质导热输出口正对本机侧面即可供热（必要时可用扳手调整朝向）；正、顶、底面不接受热量输入。输入槽为空或输出流体槽空间不足时，机器停止向热源拉取热量，避免空载消耗燃料。"
         },
         {
           "type": "table",

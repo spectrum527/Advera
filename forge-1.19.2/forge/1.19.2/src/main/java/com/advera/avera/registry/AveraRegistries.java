@@ -507,10 +507,6 @@ public final class AveraRegistries {
                                     AveraConstants.HEALING_HOT_SPRING_PROPS,
                                     tabItemProperties()));
 
-    public static final RegistryObject<Item> DIVINE_CRYSTAL_WAFER =
-            ITEMS.register(
-                    AveraConstants.DIVINE_CRYSTAL_WAFER_PATH,
-                    () -> new Item(tabItemProperties().stacksTo(64)));
     public static final RegistryObject<Item> DIVINE_CRYSTAL_DUST =
             ITEMS.register(
                     AveraConstants.DIVINE_CRYSTAL_DUST_PATH,

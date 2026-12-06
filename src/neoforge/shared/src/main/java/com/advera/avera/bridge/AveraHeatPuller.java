@@ -1,5 +1,7 @@
 package com.advera.avera.bridge;
 
+import com.advera.avera.common.mana.ThermalConverterEngine;
+import com.advera.avera.common.mana.ThermalConverterEngine.HeatFace;
 import com.advera.avera.mixin.WorkshopNodeHeatAccessor;
 import com.machinera.mhera.industrial.WorkshopNode;
 import net.minecraft.core.BlockPos;
@@ -9,7 +11,8 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 /**
- * Safely pulls heat units (HU) from adjacent Machinera heat generators via {@link
+ * Safely pulls heat units (HU) from adjacent Machinera heat generators connected to a converter's
+ * horizontal side heat-input ports (left, right, and back — never front, top, or bottom) via {@link
  * WorkshopNodeHeatAccessor}, pre-checking {@link BlockStateProperties#FACING} so heat generators
  * never waste fuel when not facing the consumer.
  */
@@ -18,23 +21,43 @@ public final class AveraHeatPuller {
     private AveraHeatPuller() {}
 
     /**
-     * Pulls up to {@code maxHu} from adjacent Machinera heat generators facing {@code pos}.
+     * Returns whether a converter facing {@code machineFacing} exposes a heat-input port on {@code
+     * side}, delegating to {@link ThermalConverterEngine#acceptsHeatFrom(HeatFace, HeatFace)}.
+     *
+     * @param machineFacing horizontal front facing of the converter
+     * @param side candidate world face of the converter
+     * @return {@code true} iff {@code side} is an accepted horizontal side heat-input port
+     */
+    public static boolean acceptsHeatSide(Direction machineFacing, Direction side) {
+        return ThermalConverterEngine.acceptsHeatFrom(toHeatFace(machineFacing), toHeatFace(side));
+    }
+
+    /**
+     * Pulls up to {@code maxHu} from adjacent Machinera heat generators facing {@code pos} through
+     * the converter's accepted side heat-input ports.
      *
      * @param level server level
      * @param pos consumer machine position
+     * @param machineFacing horizontal front facing of the converter
      * @param maxHu maximum HU requested this tick
      * @return total HU pulled
      */
-    public static int pullFromNeighbors(ServerLevel level, BlockPos pos, int maxHu) {
-        if (level == null || pos == null || maxHu <= 0) {
+    public static int pullFromNeighbors(
+            ServerLevel level, BlockPos pos, Direction machineFacing, int maxHu) {
+        if (level == null
+                || pos == null
+                || machineFacing == null
+                || !machineFacing.getAxis().isHorizontal()
+                || maxHu <= 0) {
             return 0;
         }
         int remaining = maxHu;
         int pulledTotal = 0;
-        for (Direction side : Direction.values()) {
+        for (HeatFace port : ThermalConverterEngine.heatInputFaces(toHeatFace(machineFacing))) {
             if (remaining <= 0) {
                 break;
             }
+            Direction side = toDirection(port);
             BlockPos neighborPos = pos.relative(side);
             if (!level.hasChunkAt(neighborPos)) {
                 continue;
@@ -64,5 +87,30 @@ public final class AveraHeatPuller {
             return state.getValue(BlockStateProperties.HORIZONTAL_FACING) == expectedFacing;
         }
         return false;
+    }
+
+    private static HeatFace toHeatFace(Direction dir) {
+        if (dir == null) {
+            return null;
+        }
+        return switch (dir) {
+            case DOWN -> HeatFace.DOWN;
+            case UP -> HeatFace.UP;
+            case NORTH -> HeatFace.NORTH;
+            case SOUTH -> HeatFace.SOUTH;
+            case WEST -> HeatFace.WEST;
+            case EAST -> HeatFace.EAST;
+        };
+    }
+
+    private static Direction toDirection(HeatFace face) {
+        return switch (face) {
+            case DOWN -> Direction.DOWN;
+            case UP -> Direction.UP;
+            case NORTH -> Direction.NORTH;
+            case SOUTH -> Direction.SOUTH;
+            case WEST -> Direction.WEST;
+            case EAST -> Direction.EAST;
+        };
     }
 }

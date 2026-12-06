@@ -6,7 +6,7 @@ Generates:
   - 4 bucket_contents overlays (reusing exact 36px Machinera distilled_water mask)
   - 4 animated world fluid strips (16x512 still + 32x1024 flow + .mcmeta)
   - 10 machine block texture sets (front, front_lit, side, top, bottom = 50 PNGs)
-  - 18 standalone item sprites (wafer, dust, bomb, 4 molds, 11 BOSS seals)
+  - 17 standalone item sprites (dust, bomb, 4 molds, 11 BOSS seals)
   - 10 GUI textures (256x256 RGBA) rendered directly from gui_coordinates.json
   - assets/SOURCES.md registering every asset file under assets/ (CC BY-SA 4.0)
 """
@@ -305,6 +305,49 @@ def draw_dual_gauge_front(
         px(img, 7, 7, PAL["bevel_white"])
 
 
+def draw_heat_port_face(img: Image.Image, lit: bool) -> None:
+    """Draw an Era-ecosystem recessed beveled copper-square heat input port on a 16x16 casing."""
+    # Metallic bezel ring (2..13) preserving bright corner mounting pins
+    for i in range(3, 13):
+        px(img, i, 2, PAL["border_dark"])
+        px(img, i, 13, PAL["border_dark"])
+        px(img, 2, i, PAL["border_dark"])
+        px(img, 13, i, PAL["border_dark"])
+    for cx, cy in ((2, 2), (13, 2), (2, 13), (13, 13)):
+        px(img, cx, cy, PAL["slate_light"])
+
+    # Deep recessed socket well (3..12) and inner dark bronze collar (4..11)
+    fill_rect(img, 3, 3, 10, 10, PAL["outline"])
+    bronze_deep = (54, 24, 14, 255)
+    fill_rect(img, 4, 4, 8, 8, bronze_deep)
+
+    if not lit:
+        # 6x6 beveled copper conductor plate (5..10)
+        fill_rect(img, 5, 5, 6, 6, PAL["copper_mid"])
+        for i in range(5, 10):
+            px(img, i, 5, PAL["copper_hi"])
+            px(img, 5, i, PAL["copper_hi"])
+        for i in range(5, 11):
+            px(img, i, 10, PAL["copper_dark"])
+            px(img, 10, i, PAL["copper_dark"])
+        # Top-left specular highlight and bottom-right inner shadow corner
+        px(img, 6, 6, (250, 202, 156, 255))
+        px(img, 7, 6, PAL["copper_hi"])
+        px(img, 6, 7, PAL["copper_hi"])
+        px(img, 9, 9, (88, 42, 20, 255))
+    else:
+        # Active incandescent concentric heat core matching Era heat-port glow
+        amber_edge = (132, 68, 20, 255)
+        for i in range(5, 11):
+            px(img, i, 4, amber_edge)
+            px(img, i, 11, amber_edge)
+            px(img, 4, i, amber_edge)
+            px(img, 11, i, amber_edge)
+        fill_rect(img, 5, 5, 6, 6, (234, 82, 22, 255))
+        fill_rect(img, 6, 6, 4, 4, (255, 158, 36, 255))
+        fill_rect(img, 7, 7, 2, 2, PAL["gold_hi"])
+
+
 def generate_machine_blocks() -> None:
     bdir = TEX_ROOT / "block"
 
@@ -334,14 +377,18 @@ def generate_machine_blocks() -> None:
     draw_dual_gauge_front(front_lit, PAL["inorg_hi"], PAL["org_hi"], PAL["gold_hi"], lit=True)
     save_machine("solar_mana_converter", front, front_lit, side, top, bottom)
 
-    # 2. thermal_mana_converter
-    side = make_casing_tile(seed=111, accent=PAL["copper_mid"])
-    for yy in (5, 7, 9, 11):
-        for xx in range(4, 12):
-            px(side, xx, yy, PAL["copper_dark"] if yy % 4 == 1 else PAL["copper_mid"])
-    top = make_casing_tile(seed=112, accent=PAL["copper_hi"])
-    draw_rect_border(top, 4, 4, 8, 8, PAL["copper_dark"])
-    fill_rect(top, 5, 5, 6, 6, PAL["copper_mid"])
+    # 2. thermal_mana_converter (copper heat-input ports on horizontal non-front sides; louver exhaust cap on top)
+    side = make_casing_tile(seed=111, rivets=False)
+    draw_heat_port_face(side, lit=False)
+    side_lit = make_casing_tile(seed=111, rivets=False)
+    draw_heat_port_face(side_lit, lit=True)
+    top = make_casing_tile(seed=112, accent=PAL["copper_mid"])
+    make_bevel_box(top, 3, 3, 10, 10, fill=PAL["lcd_bg"], raised=False, hi=PAL["slate_light"], lo=PAL["border_dark"])
+    for yy in (4, 6, 8, 10):
+        for xx in range(5, 11):
+            px(top, xx, yy, PAL["slate_light"] if yy in (4, 8) else PAL["slate_mid"])
+        px(top, 4, yy, PAL["copper_dark"])
+        px(top, 11, yy, PAL["copper_dark"])
     bottom = make_casing_tile(base=PAL["slate_dark"], seed=113)
     front = make_casing_tile(seed=114)
     draw_dual_gauge_front(front, PAL["inorg_mid"], PAL["org_mid"], PAL["orange_mid"], lit=False)
@@ -350,6 +397,7 @@ def generate_machine_blocks() -> None:
     for xx in (5, 6, 9, 10):
         px(front_lit, xx, 12, PAL["orange_mid"])
     save_machine("thermal_mana_converter", front, front_lit, side, top, bottom)
+    save_png(side_lit, bdir / "thermal_mana_converter_side_lit.png")
 
     # 3. mana_fluid_generator
     side = make_casing_tile(seed=121, accent=PAL["org_mid"])
@@ -584,57 +632,41 @@ def draw_seal_medallion(emblem_fn, rim_hi: RGBA, rim_mid: RGBA, rim_lo: RGBA, bg
 def generate_items() -> None:
     idir = TEX_ROOT / "item"
 
-    # 1. divine_crystal_wafer
+    # 1. divine_crystal_dust (Ambrosium Shard Dust — matching The Aether's luminous golden-yellow ambrosium_shard)
     img = Image.new("RGBA", (16, 16), PAL["transparent"])
-    for y in range(2, 14):
-        for x in range(2, 14):
-            if abs(x - 7.5) + abs(y - 7.5) <= 8.2:
-                if abs(x - 7.5) < 2.2 and abs(y - 7.5) < 2.2:
-                    col = PAL["gold_hi"]
-                elif (x + y) % 3 == 0:
-                    col = PAL["spring_hi"]
-                elif x < 8 and y < 8:
-                    col = PAL["inorg_hi"]
-                else:
-                    col = PAL["inorg_mid"]
-                px(img, x, y, col)
-    draw_rect_border(img, 5, 5, 6, 6, PAL["gold_mid"])
-    save_png(add_item_outline(img), idir / "divine_crystal_wafer.png")
-
-    # 2. divine_crystal_dust
-    img = Image.new("RGBA", (16, 16), PAL["transparent"])
-    dust_mask = [
+    ambrosium_pal = {
+        ".": PAL["transparent"],
+        "O": (108, 62, 12, 255),    # warm dark amber-brown outline
+        "d": (176, 108, 16, 255),   # deep amber-ochre shadow
+        "m": (224, 158, 22, 255),   # rich warm honey-gold
+        "g": (248, 204, 46, 255),   # vibrant Ambrosium golden-yellow
+        "b": (255, 232, 98, 255),   # luminous lemon-gold upper facet
+        "c": (255, 248, 178, 255),  # pale cream-yellow crystal glow
+        "s": (255, 254, 234, 255),  # crisp white-gold crystal sparkle
+    }
+    dust_grid = [
         "................",
-        "................",
-        ".......##.......",
-        "......####......",
-        ".....######.....",
-        "....########....",
-        "...##########...",
-        "..############..",
-        "..############..",
-        ".##############.",
-        ".##############.",
-        "..############..",
-        "...##########...",
-        ".....######.....",
-        "................",
+        ".......OO.......",
+        "......OcbO......",
+        ".....OcsgbO.....",
+        "....OcbgggmO....",
+        "...ObbgsggmdO...",
+        "..OcbgcbggmmdO..",
+        "..ObgccggmgmdO..",
+        ".ObgbggmggcsmdO.",
+        ".ObbggmgggcbmdO.",
+        ".OmgmggbggmmdmO.",
+        "..OmmggcgmddmO..",
+        "...OdmmmmddmO...",
+        "....OOddddOO....",
+        "......OOOO......",
         "................",
     ]
-    for y, row in enumerate(dust_mask):
+    for y, row in enumerate(dust_grid):
         for x, ch in enumerate(row):
-            if ch == "#":
-                h = det_hash(x, y, 202)
-                if h > 0.82:
-                    col = PAL["gold_hi"]
-                elif h > 0.55:
-                    col = PAL["spring_hi"]
-                elif y < 8:
-                    col = PAL["inorg_hi"]
-                else:
-                    col = PAL["inorg_mid"]
-                px(img, x, y, col)
-    save_png(add_item_outline(img), idir / "divine_crystal_dust.png")
+            if ch != ".":
+                px(img, x, y, ambrosium_pal[ch])
+    save_png(img, idir / "divine_crystal_dust.png")
 
     # 3. unstable_mana_bomb
     img = Image.new("RGBA", (16, 16), PAL["transparent"])
@@ -974,6 +1006,16 @@ def generate_guis() -> None:
 
 def write_sources_md() -> int:
     today = date.today().isoformat()
+    sources_path = ASSETS_ROOT / "SOURCES.md"
+    existing_dates: Dict[str, str] = {}
+    existing_sources: Dict[str, str] = {}
+    if sources_path.is_file():
+        for line in sources_path.read_text(encoding="utf-8").splitlines():
+            cells = [c.strip().strip("`") for c in line.split("|") if c.strip()]
+            if len(cells) >= 6 and cells[1] == "new":
+                existing_sources[cells[0]] = cells[4]
+                existing_dates[cells[0]] = cells[5]
+
     tracked_files: List[Path] = []
     for p in sorted(ASSETS_ROOT.rglob("*")):
         if not p.is_file():
@@ -987,13 +1029,16 @@ def write_sources_md() -> int:
         "",
         "本表登记 `assets/` 目录下所有生产美术、动画元数据与百科静态资源，全部按 **CC BY-SA 4.0** 协议发布（详见仓库根目录 `LICENSE-ASSETS`）。",
         "其中 4 种流体单元与 4 种流体桶液面纹理严格基于同生态前置模组 **机电纪元（Machinera）** 的 CC BY-SA 4.0 模板像素掩码衍生重绘；其余方块、流体长条、道具、印记、GUI 与双语百科均为 Advera 项目原创生成。",
+        "项目图标与封面由 OpenAI ImageGen 辅助生成，参考同生态模组的品牌视觉风格。",
         "",
         "| resource_path | status | author | license | source | date |",
         "|---|---|---|---|---|---|",
     ]
     for p in tracked_files:
         rel = p.relative_to(REPO_ROOT).as_posix()
-        if rel in MHERA_DERIVED_PATHS:
+        if rel.startswith("assets/brand/") and rel in existing_sources:
+            src = existing_sources[rel]
+        elif rel in MHERA_DERIVED_PATHS:
             if rel.endswith("_cell.png"):
                 src = "Derived from Machinera (CC BY-SA 4.0) fluid_cell.png casing + recolored 40px window via assets-gen/generate_art.py"
             else:
@@ -1006,9 +1051,9 @@ def write_sources_md() -> int:
             src = "Original Advera procedural animated fluid texture/mcmeta via assets-gen/generate_art.py"
         else:
             src = "Original Advera procedural pixel art via assets-gen/generate_art.py"
-        lines.append(f"| `{rel}` | new | Advera 项目 | CC BY-SA 4.0 | {src} | {today} |")
+        entry_date = existing_dates.get(rel, today)
+        lines.append(f"| `{rel}` | new | Advera 项目 | CC BY-SA 4.0 | {src} | {entry_date} |")
 
-    sources_path = ASSETS_ROOT / "SOURCES.md"
     sources_path.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return len(tracked_files)
 

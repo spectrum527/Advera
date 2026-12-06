@@ -371,8 +371,6 @@ public final class AveraRegistries {
                             ManaEnchantmentUpgraderMenu::fromNetwork);
 
     // ---- Standalone Items, Molds, Bomb & Entity ----
-    public static final DeferredHolder<Item, Item> DIVINE_CRYSTAL_WAFER =
-            AveraPlatform.registerSimpleItem(ITEMS, AveraConstants.DIVINE_CRYSTAL_WAFER_PATH);
     public static final DeferredHolder<Item, Item> DIVINE_CRYSTAL_DUST =
             AveraPlatform.registerSimpleItem(ITEMS, AveraConstants.DIVINE_CRYSTAL_DUST_PATH);
     public static final DeferredHolder<Item, UnstableManaBombItem> UNSTABLE_MANA_BOMB =
@@ -500,7 +498,6 @@ public final class AveraRegistries {
                                                         AveraFluids.HEALING_HOT_SPRING_BUCKET
                                                                 .get());
                                                 // Materials, Bomb & Molds
-                                                out.accept(DIVINE_CRYSTAL_WAFER.get());
                                                 out.accept(DIVINE_CRYSTAL_DUST.get());
                                                 out.accept(UNSTABLE_MANA_BOMB.get());
                                                 out.accept(CASTING_MOLD.get());

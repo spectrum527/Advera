@@ -73,7 +73,6 @@ ALL_SEALS = TF_SEALS + AETHER_SEALS
 
 STANDALONE_ITEMS = (
     [
-        "divine_crystal_wafer",
         "divine_crystal_dust",
         "unstable_mana_bomb",
     ]
@@ -228,16 +227,21 @@ def generate_assets(out_root: Path, cfg: TargetConfig) -> int:
                     particle=f"{MOD_ID}:block/{m}_side",
                 ),
             )
+            lit_side = (
+                f"{MOD_ID}:block/{m}_side_lit"
+                if m == "thermal_mana_converter"
+                else f"{MOD_ID}:block/{m}_side"
+            )
             emit(
                 f"models/block/{m}_lit.json",
                 cube_model(
                     up=f"{MOD_ID}:block/{m}_top",
                     down=f"{MOD_ID}:block/{m}_bottom",
                     north=f"{MOD_ID}:block/{m}_front_lit",
-                    south=f"{MOD_ID}:block/{m}_side",
-                    east=f"{MOD_ID}:block/{m}_side",
-                    west=f"{MOD_ID}:block/{m}_side",
-                    particle=f"{MOD_ID}:block/{m}_side",
+                    south=lit_side,
+                    east=lit_side,
+                    west=lit_side,
+                    particle=lit_side,
                 ),
             )
         emit(f"models/item/{m}.json", {"parent": f"{MOD_ID}:block/{m}"})
@@ -334,8 +338,7 @@ def build_lang_tables() -> Tuple[Dict[str, str], Dict[str, str]]:
         ("item.avera.healing_hot_spring_bucket", "治愈温泉水桶", "Healing Hot Spring Bucket"),
 
         # Alchemy, Bomb & Molds
-        ("item.avera.divine_crystal_wafer", "神能晶片", "Divine Crystal Wafer"),
-        ("item.avera.divine_crystal_dust", "神能晶片粉", "Divine Crystal Dust"),
+        ("item.avera.divine_crystal_dust", "神能晶片粉", "Ambrosium Shard Dust"),
         ("item.avera.unstable_mana_bomb", "不稳定魔力炸弹", "Unstable Mana Bomb"),
         ("item.avera.casting_mold", "熔铸模具", "Casting Mold"),
         ("item.avera.assembly_mold", "组装模具", "Assembly Mold"),
@@ -1324,12 +1327,12 @@ def generate_avera_data(out_root: Path, cfg: TargetConfig) -> int:
             4000, 8000, 128, 2000, "iceandfire", config_flag="enableDragonEggReplication",
         )
 
-    # --- D. Moldless Recipes (Divine Crystal Wafer, 11 BOSS Seals, Aether/Cataclysm/IaF Relief, Supplies) ---
-    # Divine Crystal Wafer (zero adventure mod dependency!)
+    # --- D. Moldless Recipes (Ambrosium Shard Dust fallback, 11 BOSS Seals, Aether/Cataclysm/IaF Relief, Supplies) ---
+    # Industrial Ambrosium Shard Dust synthesis (zero adventure mod dependency when Aether is absent!)
     add_moldless(
-        "divine_crystal_wafer", "mana_caster",
+        "divine_crystal_dust", "mana_caster",
         [("mhera:energy_crystal", 1), ("mhera:silicon_dioxide_dust", 2), ("mhera:gold_plate", 2)],
-        500, 500, 64, 300, f"{MOD_ID}:divine_crystal_wafer", out_count=2,
+        500, 500, 64, 300, f"{MOD_ID}:divine_crystal_dust", out_count=4,
     )
 
     # Twilight Forest 8 BOSS Rematch Seals (progression-gated!)
@@ -1434,8 +1437,8 @@ def generate_avera_data(out_root: Path, cfg: TargetConfig) -> int:
         ("ext_iaf_pixie_dust", "extractor", ("iceandfire:pixie_dust", 1), [("mhera:energium_dust", 2)], {}, "iceandfire"),
         ("ext_iaf_myrmex_desert_resin", "extractor", ("iceandfire:myrmex_desert_resin", 1), [("mhera:rubber", 3)], {}, "iceandfire"),
         ("ext_iaf_myrmex_jungle_resin", "extractor", ("iceandfire:myrmex_jungle_resin", 1), [("mhera:rubber", 3)], {}, "iceandfire"),
-        # Macerator (including divine_crystal_wafer -> 2x divine_crystal_dust!)
-        ("mac_divine_crystal_wafer", "macerator", (f"{MOD_ID}:divine_crystal_wafer", 1), [(f"{MOD_ID}:divine_crystal_dust", 2)], {}, None),
+        # Macerator (including aether:ambrosium_shard -> 2x divine_crystal_dust when Aether is loaded)
+        ("mac_aether_ambrosium_shard", "macerator", ("aether:ambrosium_shard", 1), [(f"{MOD_ID}:divine_crystal_dust", 2)], {}, "aether"),
         ("mac_shulker_shell", "macerator", ("minecraft:shulker_shell", 1), [("mhera:obsidian_dust", 2)], {}, None),
         ("mac_prismarine_shard", "macerator", ("minecraft:prismarine_shard", 2), [("mhera:lapis_dust", 1)], {}, None),
         ("mac_echo_shard", "macerator", ("minecraft:echo_shard", 1), [("mhera:ender_pearl_dust", 2)], {}, None),

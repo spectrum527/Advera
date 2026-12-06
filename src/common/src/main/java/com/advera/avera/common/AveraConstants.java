@@ -252,11 +252,10 @@ public final class AveraConstants {
     // -------------------------------------------------------------------------
     // Materials, throwables, and molds
     // -------------------------------------------------------------------------
-    public static final String DIVINE_CRYSTAL_WAFER_PATH = "divine_crystal_wafer";
+    public static final String AETHER_AMBROSIUM_SHARD_ID = "aether:ambrosium_shard";
     public static final String DIVINE_CRYSTAL_DUST_PATH = "divine_crystal_dust";
     public static final String UNSTABLE_MANA_BOMB_PATH = "unstable_mana_bomb";
 
-    public static final String DIVINE_CRYSTAL_WAFER_ID = id(DIVINE_CRYSTAL_WAFER_PATH);
     public static final String DIVINE_CRYSTAL_DUST_ID = id(DIVINE_CRYSTAL_DUST_PATH);
     public static final String UNSTABLE_MANA_BOMB_ID = id(UNSTABLE_MANA_BOMB_PATH);
 

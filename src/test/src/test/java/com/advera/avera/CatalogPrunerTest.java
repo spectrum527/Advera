@@ -77,7 +77,7 @@ class CatalogPrunerTest {
                                 "minecraft:rotten_flesh",
                                 "minecraft:glass_bottle",
                                 "mhera:iridium",
-                                "avera:divine_crystal_wafer",
+                                "aether:ambrosium_shard",
                                 "avera:divine_crystal_dust",
                                 "twilightforest:cube_of_annihilation",
                                 "twilightforest:fiery_blood",
@@ -173,15 +173,15 @@ class CatalogPrunerTest {
         List<MheraInjectionRecipe> injections =
                 List.of(
                         new MheraInjectionRecipe(
-                                "avera:macerator/divine_crystal_wafer",
+                                "avera:macerator/aether_ambrosium_shard",
                                 "macerator",
-                                AveraConstants.DIVINE_CRYSTAL_WAFER_ID,
+                                AveraConstants.AETHER_AMBROSIUM_SHARD_ID,
                                 1,
                                 List.of(
                                         new MheraInjectionRecipe.OutputStack(
                                                 AveraConstants.DIVINE_CRYSTAL_DUST_ID, 2)),
                                 0,
-                                null),
+                                "aether"),
                         new MheraInjectionRecipe(
                                 "avera:macerator/missing_item",
                                 "macerator",

@@ -3,7 +3,7 @@
   "category": "fluids",
   "order": 40,
   "title": "Healing Hot Spring Water",
-  "summary": "Restorative fluid synthesized from Machinera Hot Water, Sulfur Dust, and Divine Crystal Dust that heals non-hostile entities and clears Poison and Wither.",
+  "summary": "Restorative fluid synthesized from Machinera Hot Water, Sulfur Dust, and Ambrosium Shard Dust that heals non-hostile entities and clears Poison and Wither.",
   "icon": "avera:healing_hot_spring_cell",
   "tags": [
     "healing hot spring",
@@ -73,7 +73,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "In a standard §<link;mhera:chemical_reaction_pool#overview;Chemical Reaction Pool> (no tank expansion required), combine 1,000 mB Machinera Hot Water (`mhera:hot_water`), 2 §<item;mhera:sulfur_dust> (`#c:dusts/sulfur`), and 1 §<link;avera:divine_crystal_dust#overview;Divine Crystal Dust> at 12 EU/t for 160 ticks (1,920 EU) to produce 1,000 mB of Healing Hot Spring Water."
+          "text": "In a standard §<link;mhera:chemical_reaction_pool#overview;Chemical Reaction Pool> (no tank expansion required), combine 1,000 mB Machinera Hot Water (`mhera:hot_water`), 2 §<item;mhera:sulfur_dust> (`#c:dusts/sulfur`), and 1 §<link;avera:divine_crystal_dust#overview;Ambrosium Shard Dust> at 12 EU/t for 160 ticks (1,920 EU) to produce 1,000 mB of Healing Hot Spring Water."
         },
         {
           "type": "machine_recipe",

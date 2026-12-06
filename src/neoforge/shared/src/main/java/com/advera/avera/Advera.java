@@ -5,14 +5,22 @@ import com.advera.avera.combat.AveraCombatEvents;
 import com.advera.avera.common.AveraConstants;
 import com.advera.avera.common.alchemy.AveraChemicalRecipes;
 import com.advera.avera.fluid.AveraFluids;
+import com.advera.avera.item.UnstableManaBombEntity;
 import com.advera.avera.network.AveraMachineActionPayload;
 import com.advera.avera.platform.AveraPlatform;
 import com.machinera.mhera.content.ChemicalReactionRecipe;
 import com.machinera.mhera.content.ChemicalReactionRecipes;
+import net.minecraft.core.Direction;
+import net.minecraft.core.Position;
+import net.minecraft.core.dispenser.BlockSource;
+import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.DispenserBlock;
 import net.neoforged.api.distmarker.Dist;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.common.Mod;
+import net.neoforged.fml.event.lifecycle.FMLCommonSetupEvent;
 import net.neoforged.neoforge.common.NeoForge;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -36,6 +44,7 @@ public final class Advera {
 
         AveraFluids.register(modBus, dist);
         AveraRegistries.register(modBus);
+        modBus.addListener(FMLCommonSetupEvent.class, Advera::onCommonSetup);
         AveraPlatform.registerServerboundPayload(
                 modBus,
                 AveraMachineActionPayload.TYPE,
@@ -55,6 +64,46 @@ public final class Advera {
 
         var metadata = container.getModInfo();
         LOG.info("Initialized {} {}", metadata.getDisplayName(), metadata.getVersion());
+    }
+
+    private static void onCommonSetup(FMLCommonSetupEvent event) {
+        event.enqueueWork(
+                () ->
+                        DispenserBlock.registerBehavior(
+                                AveraRegistries.UNSTABLE_MANA_BOMB.get(),
+                                new DefaultDispenseItemBehavior() {
+                                    @Override
+                                    protected ItemStack execute(
+                                            BlockSource source, ItemStack stack) {
+                                        Direction direction =
+                                                source.state().getValue(DispenserBlock.FACING);
+                                        Position position =
+                                                DispenserBlock.getDispensePosition(source);
+                                        UnstableManaBombEntity bomb =
+                                                new UnstableManaBombEntity(
+                                                        AveraRegistries.UNSTABLE_MANA_BOMB_ENTITY
+                                                                .get(),
+                                                        position.x(),
+                                                        position.y(),
+                                                        position.z(),
+                                                        source.level(),
+                                                        stack.copyWithCount(1));
+                                        bomb.shoot(
+                                                direction.getStepX(),
+                                                direction.getStepY() + 0.1F,
+                                                direction.getStepZ(),
+                                                1.35F,
+                                                4.0F);
+                                        source.level().addFreshEntity(bomb);
+                                        stack.shrink(1);
+                                        return stack;
+                                    }
+
+                                    @Override
+                                    protected void playSound(BlockSource source) {
+                                        source.level().levelEvent(1002, source.pos(), 0);
+                                    }
+                                }));
     }
 
     /**
