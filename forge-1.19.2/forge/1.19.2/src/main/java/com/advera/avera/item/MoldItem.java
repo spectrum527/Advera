@@ -25,7 +25,7 @@ import org.jetbrains.annotations.Nullable;
  * <p>Fragile molds display a durability bar reflecting remaining uses and unconditionally forbid
  * enchanting, mending, and anvil repair.
  */
-public final class MoldItem extends Item {
+public class MoldItem extends Item {
 
     public static final String NBT_BLUEPRINT = AveraConstants.MOLD_BLUEPRINT_COMPONENT_ID;
     private static final String KEY_TARGET = "target";
@@ -73,7 +73,7 @@ public final class MoldItem extends Item {
         CompoundTag root = new CompoundTag();
         CompoundTag bp = new CompoundTag();
         bp.putString(KEY_TARGET, blueprint.targetItemId());
-        bp.putString(KEY_CATEGORY, blueprint.category().name().toLowerCase());
+        bp.putString(KEY_CATEGORY, blueprint.moldTypeId());
         bp.putString(KEY_DURABILITY_KIND, blueprint.durabilityKind().name().toLowerCase());
         if (blueprint.isFragile()) {
             bp.putInt(KEY_MAX_USES, blueprint.maxUses());
@@ -84,7 +84,7 @@ public final class MoldItem extends Item {
     }
 
     public static Optional<MoldBlueprint> readBlueprint(ItemStack stack) {
-        if (stack == null || stack.isEmpty() || !(stack.getItem() instanceof MoldItem moldItem)) {
+        if (stack == null || stack.isEmpty()) {
             return Optional.empty();
         }
         CompoundTag tag = stack.getTag();
@@ -96,21 +96,33 @@ public final class MoldItem extends Item {
         if (target.isBlank()) {
             return Optional.empty();
         }
+        MoldItem moldItem = stack.getItem() instanceof MoldItem mi ? mi : null;
         try {
-            MoldCategory cat =
+            String rawCategory =
                     bp.contains(KEY_CATEGORY)
-                            ? MoldCategory.fromName(bp.getString(KEY_CATEGORY))
-                            : moldItem.category();
+                            ? bp.getString(KEY_CATEGORY)
+                            : (moldItem != null
+                                    ? moldItem.category().serializedName()
+                                    : MoldCategory.ASSEMBLING.serializedName());
+            MoldCategory cat;
+            try {
+                cat = MoldCategory.fromName(rawCategory);
+            } catch (IllegalArgumentException ignored) {
+                cat = moldItem != null ? moldItem.category() : null;
+            }
             MoldDurabilityKind kind =
                     bp.contains(KEY_DURABILITY_KIND)
                             ? MoldDurabilityKind.fromName(bp.getString(KEY_DURABILITY_KIND))
-                            : moldItem.durabilityKind();
+                            : (moldItem != null
+                                    ? moldItem.durabilityKind()
+                                    : MoldDurabilityKind.INFINITE);
             if (kind == MoldDurabilityKind.FRAGILE_ARTIFACT) {
                 int max = Math.max(1, bp.getInt(KEY_MAX_USES));
                 int rem = Mth.clamp(bp.getInt(KEY_REMAINING_USES), 0, max);
-                return Optional.of(new MoldBlueprint(target, cat, kind, max, rem));
+                return Optional.of(new MoldBlueprint(target, cat, kind, max, rem, rawCategory));
             }
-            return Optional.of(MoldBlueprint.infinite(target, cat));
+            return Optional.of(
+                    new MoldBlueprint(target, cat, MoldDurabilityKind.INFINITE, 0, 0, rawCategory));
         } catch (IllegalArgumentException ignored) {
             return Optional.empty();
         }

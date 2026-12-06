@@ -1,5 +1,6 @@
 package com.advera.avera.qa;
 
+import com.advera.avera.Advera;
 import com.advera.avera.common.AveraConstants;
 import com.advera.avera.gui.HighVoltageExecutionerMenu;
 import com.advera.avera.gui.ManaAssemblerMenu;
@@ -16,14 +17,14 @@ import com.advera.avera.platform.AveraPlatform;
 import com.machinera.mhera.content.ChemicalReactionRecipe;
 import com.machinera.mhera.content.ChemicalReactionRecipes;
 import com.machinera.mhera.content.ProcessingMachine;
+import com.machinera.mhera.industrial.WorkshopRecipe;
+import com.machinera.mhera.industrial.WorkshopRecipeRegistry;
 import com.machinera.mhera.logistics.CellFamily;
 import com.machinera.mhera.logistics.CellItem;
-import com.machinera.mhera.logistics.TransportPlatform;
+import com.machinera.mhera.logistics.CellPlatform;
+import com.machinera.mhera.power.CableConnectable;
 import io.netty.buffer.Unpooled;
-import java.lang.reflect.Field;
-import java.lang.reflect.Method;
 import java.util.List;
-import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.network.FriendlyByteBuf;
@@ -33,9 +34,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 
 /**
- * Suite 1: Verifies all Advera registries, data-driven enchantments/damage types, Machinera 2.2.0
- * ChemicalReactionRecipes addon API registrations, ProcessingRecipes &amp; WorkshopRecipes Mixin
- * injections, and CellFamily / TransportPlatform universal cell retype for all 4 fluids.
+ * Suite 1: Verifies all Advera registries, data-driven enchantments/damage types, zero-Mixin
+ * Machinera 3.0.0 public API integrations ({@link ChemicalReactionRecipes}, {@link
+ * ProcessingMachine}, {@link WorkshopRecipeRegistry}, {@link CellFamily}, {@link CellPlatform},
+ * {@link CableConnectable}), and universal cell retype for all 4 fluids.
  */
 final class Suite1RegistriesAndMixins {
 
@@ -162,24 +164,27 @@ final class Suite1RegistriesAndMixins {
                                 + ", items="
                                 + healingRecipe.itemInputs().size());
 
-        // 6. ProcessingRecipes Mixin: minecraft:shulker_shell -> 2x mhera:obsidian_dust in macerator
-        Class<?> procClass = Class.forName("com.machinera.mhera.content.ProcessingRecipes");
-        Field builtinField = procClass.getDeclaredField("BUILTIN");
-        builtinField.setAccessible(true);
-        Object procBuiltin = builtinField.get(null);
-        Method findMethod =
-                procClass.getDeclaredMethod("find", String.class, String.class, Predicate.class);
-        findMethod.setAccessible(true);
-        Predicate<String> noTag = tag -> false;
-        ProcessingMachine.Recipe shulkerRecipe =
-                (ProcessingMachine.Recipe)
-                        findMethod.invoke(
-                                procBuiltin,
-                                "macerator",
-                                "minecraft:shulker_shell",
-                                noTag);
+        // 5b. Zero-Mixin & CableConnectable contract verification
         checks.check(
-                "s1.mixin.processing_macerator_shulker",
+                "s1.api.zero_mixins_in_jar",
+                Advera.class.getClassLoader().getResource("avera.mixins.json") == null,
+                "avera.mixins.json must not exist");
+        var genBlock = QaChecks.block(AveraConstants.MANA_FLUID_GENERATOR_ID);
+        var solarBlock = QaChecks.block(AveraConstants.SOLAR_MANA_CONVERTER_ID);
+        checks.check(
+                "s1.api.cable_connectable",
+                genBlock instanceof CableConnectable genConn
+                        && genConn.connectsCable(genBlock.defaultBlockState(), Direction.WEST)
+                        && solarBlock instanceof CableConnectable solarConn
+                        && !solarConn.connectsCable(solarBlock.defaultBlockState(), Direction.WEST),
+                "electric=true, nonElectric=false");
+
+        // 6. ProcessingMachine public dynamic recipe API: minecraft:shulker_shell -> 2x
+        // mhera:obsidian_dust in macerator
+        ProcessingMachine.Recipe shulkerRecipe =
+                ProcessingMachine.recipe("macerator", "minecraft:shulker_shell", tag -> false);
+        checks.check(
+                "s1.api.processing_macerator_shulker",
                 shulkerRecipe != null
                         && "mhera:obsidian_dust".equals(shulkerRecipe.output())
                         && shulkerRecipe.outputCount() == 2,
@@ -187,11 +192,7 @@ final class Suite1RegistriesAndMixins {
                         ? "missing"
                         : shulkerRecipe.output() + " x" + shulkerRecipe.outputCount());
 
-        Method allProcMethod = procClass.getDeclaredMethod("all", String.class);
-        allProcMethod.setAccessible(true);
-        @SuppressWarnings("unchecked")
-        List<ProcessingMachine.Recipe> maceratorAll =
-                (List<ProcessingMachine.Recipe>) allProcMethod.invoke(procBuiltin, "macerator");
+        List<ProcessingMachine.Recipe> maceratorAll = ProcessingMachine.allRecipes("macerator");
         boolean inAll =
                 maceratorAll.stream()
                         .anyMatch(
@@ -199,23 +200,22 @@ final class Suite1RegistriesAndMixins {
                                         "minecraft:shulker_shell".equals(r.input())
                                                 && "mhera:obsidian_dust".equals(r.output())
                                                 && r.outputCount() == 2);
-        checks.check("s1.mixin.processing_all_contains_shulker", inAll, "maceratorCount=" + maceratorAll.size());
-
-        // 7. WorkshopRecipes Mixin: centrifuge injections present
-        Class<?> workshopRecipesClass =
-                Class.forName("com.machinera.mhera.industrial.WorkshopRecipes");
-        Method forTypeMethod = workshopRecipesClass.getDeclaredMethod("forType", String.class);
-        forTypeMethod.setAccessible(true);
-        @SuppressWarnings("unchecked")
-        List<?> centrifugeRecipes = (List<?>) forTypeMethod.invoke(null, "centrifuge");
-        boolean hasAveraCentrifuge =
-                centrifugeRecipes.stream().anyMatch(r -> r.toString().contains("avera:"));
         checks.check(
-                "s1.mixin.workshop_centrifuge_injected",
+                "s1.api.processing_all_contains_shulker",
+                inAll,
+                "maceratorCount=" + maceratorAll.size());
+
+        // 7. WorkshopRecipeRegistry public dynamic recipe API: centrifuge injections present
+        List<WorkshopRecipe> centrifugeRecipes =
+                WorkshopRecipeRegistry.recipesFor(WorkshopRecipeRegistry.CENTRIFUGE);
+        boolean hasAveraCentrifuge =
+                centrifugeRecipes.stream().anyMatch(r -> r.id().contains("avera:"));
+        checks.check(
+                "s1.api.workshop_centrifuge_injected",
                 hasAveraCentrifuge,
                 "centrifugeCount=" + centrifugeRecipes.size());
 
-        // 8. CellFamily + TransportPlatform universal fluid cell retype for all 4 fluids
+        // 8. CellFamily + CellPlatform universal fluid cell retype for all 4 fluids
         for (var fp : AveraConstants.ALL_FLUIDS) {
             ItemStack emptyCell = AveraPlatform.itemStack("mhera:fluid_cell", 1);
             checks.check(
@@ -235,15 +235,15 @@ final class Suite1RegistriesAndMixins {
                                     + " ("
                                     + filled.amountMb()
                                     + " mB)");
-            CellFamily.Contents contents = TransportPlatform.cellContents(filled.resultingItem());
+            CellFamily.Contents contents = CellPlatform.contents(filled.resultingItem());
             checks.check(
                     "s1.cell.contents_read." + fp.path(),
                     contents != null
                             && fp.id().equals(contents.id())
-                            && contents.amount() == CellFamily.CAPACITY,
+                            && contents.amount() == CellFamily.CAPACITY
+                            && CellPlatform.containsFluid(filled.resultingItem()),
                     contents == null ? "null" : contents.id() + "@" + contents.amount());
-            ItemStack emptyRemainder =
-                    TransportPlatform.emptyCellRemainder(filled.resultingItem());
+            ItemStack emptyRemainder = CellPlatform.emptyRemainder(filled.resultingItem());
             checks.check(
                     "s1.cell.empty_remainder." + fp.path(),
                     "mhera:fluid_cell".equals(AveraPlatform.itemId(emptyRemainder)),

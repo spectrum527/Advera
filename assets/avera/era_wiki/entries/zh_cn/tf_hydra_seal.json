@@ -3,7 +3,7 @@
   "category": "twilight_seals",
   "order": 40,
   "title": "九头蛇重战印记",
-  "summary": "暮色森林可选联动重战媒介，在组装机中无需模具合成，右键开阔地面召唤暮色九头蛇（`twilightforest:hydra`）。",
+  "summary": "暮色森林可选联动重战媒介，在组装机中无需模具合成，右键开阔地面召唤九头蛇（`twilightforest:hydra`）。",
   "icon": "avera:tf_hydra_seal",
   "tags": [
     "九头蛇重战印记",
@@ -32,7 +32,7 @@
           "rows": [
             [
               "召唤实体",
-              "暮色九头蛇（`twilightforest:hydra`）"
+              "九头蛇（`twilightforest:hydra`）"
             ],
             [
               "合成设备",

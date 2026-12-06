@@ -3,6 +3,8 @@ package com.advera.avera.machine;
 import com.advera.avera.bridge.AveraBridgePlatform;
 import com.advera.avera.bridge.AveraEnergyHelper;
 import com.advera.avera.common.AveraConstants;
+import com.advera.avera.common.alchemy.BombMakerRecipe;
+import com.advera.avera.common.alchemy.BombMakerRecipeRegistry;
 import com.advera.avera.common.alchemy.ManaBombMakerEngine;
 import com.advera.avera.registry.AveraRegistries;
 import net.minecraft.core.BlockPos;
@@ -14,17 +16,20 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
+import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.fluids.capability.templates.FluidTank;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Mana Bomb Maker ({@code avera:mana_bomb_maker}) BlockEntity: LV 32 EU/pkt, 16k EU buffer, 8B
- * {@code avera:unstable_mana} tank, {@code 2 EU/t * 100t + 10 mB -> 1x avera:unstable_mana_bomb}.
+ * Mana Bomb Maker ({@code avera:mana_bomb_maker}) BlockEntity: LV 32 EU/pkt, 16k EU buffer, 8B tank
+ * accepting any fluid registered in {@link BombMakerRecipeRegistry} (default: {@code 2 EU/t * 100t
+ * + 10 mB avera:unstable_mana -> 1x avera:unstable_mana_bomb}).
  */
-public final class ManaBombMakerBlockEntity extends AveraBaseMachineBlockEntity {
+public class ManaBombMakerBlockEntity extends AveraBaseMachineBlockEntity {
 
     public static final int SLOT_OUTPUT = 0;
     public static final int SLOT_UPGRADE_START = 1;
@@ -57,6 +62,9 @@ public final class ManaBombMakerBlockEntity extends AveraBaseMachineBlockEntity 
                         case 4 -> unstableTank.getFluidAmount();
                         case 5 -> AveraBaseMachineMenu.packHi(eu);
                         case 6 -> AveraBaseMachineMenu.packHi(cap);
+                        case 7 ->
+                                AveraBridgePlatform.fluidRegistryId(
+                                        AveraBridgePlatform.fluidId(unstableTank.getFluid()));
                         default -> 0;
                     };
                 }
@@ -66,12 +74,16 @@ public final class ManaBombMakerBlockEntity extends AveraBaseMachineBlockEntity 
 
                 @Override
                 public int getCount() {
-                    return 7;
+                    return 8;
                 }
             };
 
     public ManaBombMakerBlockEntity(BlockPos pos, BlockState state) {
-        super(AveraRegistries.MANA_BOMB_MAKER_BE.get(), pos, state, 5);
+        this(AveraRegistries.MANA_BOMB_MAKER_BE.get(), pos, state);
+    }
+
+    protected ManaBombMakerBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state, 5);
     }
 
     public ManaBombMakerEngine engine() {
@@ -134,39 +146,53 @@ public final class ManaBombMakerBlockEntity extends AveraBaseMachineBlockEntity 
             return;
         }
 
+        String tankFluidId = AveraBridgePlatform.fluidId(unstableTank.getFluid());
+        BombMakerRecipe recipe =
+                BombMakerRecipeRegistry.findMatch(tankFluidId, unstableTank.getFluidAmount())
+                        .orElse(null);
+
         ItemStack outStack = inventory.getStackInSlot(SLOT_OUTPUT);
-        int currentCount =
-                outStack.isEmpty()
-                        ? 0
-                        : (outStack.is(AveraRegistries.UNSTABLE_MANA_BOMB.get())
-                                ? outStack.getCount()
-                                : ManaBombMakerEngine.BOMB_MAX_STACK);
+        Item outItem = recipe != null ? AveraBridgePlatform.findItem(recipe.outputItemId()) : null;
+        boolean canAcceptOutput = false;
+        if (recipe != null && outItem != null) {
+            int maxStack = new ItemStack(outItem).getMaxStackSize();
+            if (outStack.isEmpty()) {
+                canAcceptOutput = recipe.outputCount() <= maxStack;
+            } else {
+                canAcceptOutput =
+                        outStack.is(outItem)
+                                && outStack.getCount() + recipe.outputCount() <= maxStack;
+            }
+        }
 
         int overclockers = installedUpgrades().overclockers();
-        currentDuration = ManaBombMakerEngine.effectiveDurationTicks(overclockers);
+        if (recipe != null) {
+            currentDuration =
+                    ManaBombMakerEngine.effectiveDurationTicks(
+                            recipe.durationTicks(), overclockers);
+        } else {
+            currentDuration = ManaBombMakerEngine.effectiveDurationTicks(overclockers);
+        }
 
-        ManaBombMakerEngine.TickResult result =
-                engine.tick(
+        ManaBombMakerEngine.RecipeTickResult result =
+                engine.tickRecipe(
+                        recipe,
                         unstableTank.getFluidAmount(),
                         (int) Math.floor(storedEu),
-                        currentCount,
+                        canAcceptOutput,
                         overclockers);
 
         if (result.euConsumed() > 0) {
             consumeEu(result.euConsumed());
         }
-        if (result.completed()) {
-            if (result.unstableManaConsumedMb() > 0) {
-                unstableTank.drain(
-                        result.unstableManaConsumedMb(), IFluidHandler.FluidAction.EXECUTE);
+        if (result.completed() && outItem != null) {
+            if (result.consumedFluidMb() > 0) {
+                unstableTank.drain(result.consumedFluidMb(), IFluidHandler.FluidAction.EXECUTE);
             }
             if (outStack.isEmpty()) {
-                inventory.setStackInSlot(
-                        SLOT_OUTPUT,
-                        new ItemStack(
-                                AveraRegistries.UNSTABLE_MANA_BOMB.get(), result.bombsProduced()));
+                inventory.setStackInSlot(SLOT_OUTPUT, new ItemStack(outItem, result.outputCount()));
             } else {
-                outStack.grow(result.bombsProduced());
+                outStack.grow(result.outputCount());
             }
             setChanged();
         }
@@ -177,6 +203,9 @@ public final class ManaBombMakerBlockEntity extends AveraBaseMachineBlockEntity 
     protected void saveMachineData(CompoundTag tag) {
         tag.put("UnstableTank", unstableTank.writeToNBT(new CompoundTag()));
         tag.putInt("Progress", engine.getProgressTicks());
+        if (engine.getActiveRecipeId() != null) {
+            tag.putString("ActiveRecipe", engine.getActiveRecipeId());
+        }
     }
 
     @Override
@@ -185,6 +214,8 @@ public final class ManaBombMakerBlockEntity extends AveraBaseMachineBlockEntity 
             unstableTank.readFromNBT(tag.getCompound("UnstableTank"));
         }
         engine.setProgressTicks(tag.getInt("Progress"));
+        engine.setActiveRecipeId(
+                tag.contains("ActiveRecipe") ? tag.getString("ActiveRecipe") : null);
     }
 
     @Override

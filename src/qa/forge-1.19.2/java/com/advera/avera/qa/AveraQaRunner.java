@@ -1,5 +1,6 @@
 package com.advera.avera.qa;
 
+import com.advera.avera.Advera;
 import com.advera.avera.bridge.AveraCellHelper;
 import com.advera.avera.common.AveraConstants;
 import com.advera.avera.common.AveraConstants.FluidProperties;
@@ -29,11 +30,13 @@ import com.advera.avera.registry.AveraRegistries;
 import com.machinera.mhera.content.ChemicalReactionRecipe;
 import com.machinera.mhera.content.ChemicalReactionRecipes;
 import com.machinera.mhera.content.ProcessingMachine;
+import com.machinera.mhera.industrial.WorkshopRecipe;
+import com.machinera.mhera.industrial.WorkshopRecipeRegistry;
 import com.machinera.mhera.logistics.CellFamily;
-import com.machinera.mhera.logistics.TransportPlatform;
+import com.machinera.mhera.logistics.CellPlatform;
+import com.machinera.mhera.power.CableConnectable;
 import com.mojang.authlib.GameProfile;
 import java.io.Reader;
-import java.lang.reflect.Method;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.LinkedHashMap;
@@ -97,7 +100,7 @@ import net.minecraftforge.registries.ForgeRegistries;
  * <ol>
  *   <li>Registries, all 8 Forge Mixins, and Chemical Reaction Pool public API
  *   <li>4 fluids world behavior (no 2x2 infinite source, unstable burn, healing hot spring)
- *   <li>Solar &amp; Thermal converters + Machinera HU pull via {@code WorkshopNodeHeatAccessor}
+ *   <li>Solar &amp; Thermal converters + Machinera HU pull via {@code WorldHeat.pull}
  *   <li>Dual-resonance Mana Fluid Generator (360 EU/t) + EU grid transfer + fluid rejection
  *   <li>Mold Press NBT stripping &amp; non-consumption + Caster + Assembler + fragile mold wear
  *   <li>High-Voltage Executioner in Fluid Harvest and Loot Drop modes + tamed/villager safety
@@ -473,24 +476,24 @@ final class AveraQaRunner {
                         && healingChem.fluidOutputs().get(0).amountMb() == 1000,
                 "found=" + (healingChem != null));
 
-        // ProcessingRecipesMixin: minecraft:shulker_shell -> 2x mhera:obsidian_dust
+        // Zero-Mixin contract verification
+        qa.check(
+                "s1.api_zero_mixins",
+                Advera.class.getClassLoader().getResource("avera.mixins.json") == null
+                        && Advera.class.getClassLoader().getResource("avera.refmap.json") == null,
+                "avera.mixins.json and avera.refmap.json absent");
+
+        // ProcessingMachine public dynamic recipe API: minecraft:shulker_shell -> 2x
+        // mhera:obsidian_dust
         ProcessingMachine.Recipe shulkerMac =
                 ProcessingMachine.recipe("macerator", "minecraft:shulker_shell");
         qa.check(
-                "s1.mixin_processing_recipes_find",
+                "s1.api_processing_recipes_find",
                 shulkerMac != null
                         && "mhera:obsidian_dust".equals(shulkerMac.output())
                         && shulkerMac.outputCount() == 2,
                 "shulkerMac=" + shulkerMac);
-        Class<?> procRecipesClass = Class.forName("com.machinera.mhera.content.ProcessingRecipes");
-        var builtinField = procRecipesClass.getDeclaredField("BUILTIN");
-        builtinField.setAccessible(true);
-        Object builtinObj = builtinField.get(null);
-        Method allMethod = procRecipesClass.getDeclaredMethod("all", String.class);
-        allMethod.setAccessible(true);
-        @SuppressWarnings("unchecked")
-        List<ProcessingMachine.Recipe> allMac =
-                (List<ProcessingMachine.Recipe>) allMethod.invoke(builtinObj, "macerator");
+        List<ProcessingMachine.Recipe> allMac = ProcessingMachine.allRecipes("macerator");
         boolean allContainsShulker =
                 allMac.stream()
                         .anyMatch(
@@ -499,26 +502,22 @@ final class AveraQaRunner {
                                                 && "mhera:obsidian_dust".equals(r.output())
                                                 && r.outputCount() == 2);
         qa.check(
-                "s1.mixin_processing_recipes_all",
+                "s1.api_processing_recipes_all",
                 allContainsShulker,
                 "macerator total recipes=" + allMac.size());
 
-        // WorkshopRecipesMixin: centrifuge injections
-        Class<?> workshopRecipesClass =
-                Class.forName("com.machinera.mhera.industrial.WorkshopRecipes");
-        Method forTypeMethod = workshopRecipesClass.getDeclaredMethod("forType", String.class);
-        forTypeMethod.setAccessible(true);
-        @SuppressWarnings("unchecked")
-        List<Object> centrifugeRecipes = (List<Object>) forTypeMethod.invoke(null, "centrifuge");
+        // WorkshopRecipeRegistry public dynamic recipe API: centrifuge injections
+        List<WorkshopRecipe> centrifugeRecipes =
+                WorkshopRecipeRegistry.recipesFor(WorkshopRecipeRegistry.CENTRIFUGE);
         boolean hasAveraCentrifuge =
                 centrifugeRecipes.stream()
-                        .anyMatch(r -> String.valueOf(r).contains("cen_nether_star"));
+                        .anyMatch(r -> r.id().contains("cen_nether_star"));
         qa.check(
-                "s1.mixin_workshop_recipes_centrifuge",
+                "s1.api_workshop_recipes_centrifuge",
                 hasAveraCentrifuge,
                 "centrifuge total recipes=" + centrifugeRecipes.size());
 
-        // CellFamilyMixin + CellItemMixin + TransportPlatformMixin for all 4 fluids
+        // CellFamily + CellPlatform public API for all 4 fluids
         Item emptyMheraCellItem =
                 ForgeRegistries.ITEMS.getValue(new ResourceLocation("mhera", "fluid_cell"));
         qa.check("s1.mhera_fluid_cell_exists", emptyMheraCellItem != null, "mhera:fluid_cell");
@@ -530,12 +529,12 @@ final class AveraQaRunner {
                             emptyCell, new FluidStack(fluid, CellFamily.CAPACITY));
             ResourceLocation filledKey = ForgeRegistries.ITEMS.getKey(filled.getItem());
             FluidStack readBack = AveraCellHelper.readContents(filled);
-            CellFamily.Contents tpContents = TransportPlatform.cellContents(filled);
-            ItemStack remainder = TransportPlatform.emptyCellRemainder(filled);
+            CellFamily.Contents tpContents = CellPlatform.contents(filled);
+            ItemStack remainder = CellPlatform.emptyRemainder(filled);
             ResourceLocation remKey = ForgeRegistries.ITEMS.getKey(remainder.getItem());
 
             qa.check(
-                    "s1.mixin_cell_retype_" + props.path(),
+                    "s1.api_cell_retype_" + props.path(),
                     filled.getItem() instanceof AveraNamedCellItem
                             && props.cellId().equals(String.valueOf(filledKey))
                             && filled.getMaxStackSize() == 64
@@ -544,33 +543,41 @@ final class AveraQaRunner {
                             && tpContents != null
                             && tpContents.amount() == CellFamily.CAPACITY
                             && props.id().equals(tpContents.id())
+                            && CellPlatform.containsFluid(filled)
                             && "mhera:fluid_cell".equals(String.valueOf(remKey))
+                            && !CellPlatform.containsFluid(remainder)
                             && AveraCellHelper.readContents(remainder).isEmpty(),
                     "retyped=" + filledKey + ", remainder=" + remKey);
         }
 
-        // WorkshopPlansMixin: verify filled mhera:fluid_cell and named cell rejected for empty cell
-        Class<?> workshopPlansClass = Class.forName("com.machinera.mhera.industrial.WorkshopPlans");
-        Class<?> wsStackClass =
-                Class.forName("com.machinera.mhera.industrial.WorkshopRecipes$Stack");
-        var stackCtor = wsStackClass.getDeclaredConstructor(String.class, int.class);
-        stackCtor.setAccessible(true);
-        Method matchesMethod =
-                workshopPlansClass.getDeclaredMethod("matches", ItemStack.class, wsStackClass);
-        matchesMethod.setAccessible(true);
-        Object expectedEmptyCell = stackCtor.newInstance("mhera:fluid_cell", 1);
+        // Native Machinera 3.0.0 empty-cell protection: named cell reports containsFluid == true
         ItemStack filledNamedCell = new ItemStack(AveraRegistries.INORGANIC_MANA_CELL.get(), 1);
-        boolean namedMatchesEmpty =
-                (boolean) matchesMethod.invoke(null, filledNamedCell, expectedEmptyCell);
         qa.check(
-                "s1.mixin_workshop_plans_protects_filled_cells",
-                !namedMatchesEmpty,
-                "filled named cell rejected as empty fluid_cell");
+                "s1.api_filled_cell_protected",
+                CellPlatform.containsFluid(filledNamedCell)
+                        && !CellFamily.isEmptyShell(AveraConstants.INORGANIC_MANA_PROPS.cellId()),
+                "filled named cell recognized as non-empty cell by Machinera");
 
-        // CableBlockMixin: glass_fibre_cable visually connects to mana_fluid_generator
+        // CableConnectable public API: glass_fibre_cable visually connects to mana_fluid_generator
         Block cableBlock =
                 ForgeRegistries.BLOCKS.getValue(new ResourceLocation("mhera", "glass_fibre_cable"));
         qa.check("s1.mhera_cable_exists", cableBlock != null, "mhera:glass_fibre_cable");
+        qa.check(
+                "s1.api_cable_connectable_interface",
+                AveraRegistries.MANA_FLUID_GENERATOR_BLOCK.get() instanceof CableConnectable genConn
+                        && genConn.connectsCable(
+                                AveraRegistries.MANA_FLUID_GENERATOR_BLOCK
+                                        .get()
+                                        .defaultBlockState(),
+                                Direction.WEST)
+                        && AveraRegistries.SOLAR_MANA_CONVERTER_BLOCK.get()
+                                instanceof CableConnectable solarConn
+                        && !solarConn.connectsCable(
+                                AveraRegistries.SOLAR_MANA_CONVERTER_BLOCK
+                                        .get()
+                                        .defaultBlockState(),
+                                Direction.WEST),
+                "CableConnectable electric=true, nonElectric=false");
         level.setBlock(
                 s1GenPos,
                 AveraRegistries.MANA_FLUID_GENERATOR_BLOCK.get().defaultBlockState(),
@@ -586,7 +593,7 @@ final class AveraQaRunner {
                                 s1GenPos);
         level.setBlock(s1CablePos, updatedCable, Block.UPDATE_ALL);
         qa.check(
-                "s1.mixin_cable_block_connects",
+                "s1.api_cable_block_connects",
                 updatedCable.hasProperty(BlockStateProperties.WEST)
                         && updatedCable.getValue(BlockStateProperties.WEST),
                 "cable WEST arm connected to mana_fluid_generator");
@@ -1984,14 +1991,15 @@ final class AveraQaRunner {
         }
         qa.checkEquals("read.write_phase_passed", "PASSED", prev.getProperty("status"));
 
-        // Verify Chemical Reaction Pool API & ProcessingRecipesMixin active on cold restart too
+        // Verify Chemical Reaction Pool API & ProcessingMachine dynamic recipes active after cold
+        // restart
         boolean chemActive =
                 ChemicalReactionRecipes.all().stream()
                         .anyMatch(r -> "avera:chemical_reaction/unstable_mana".equals(r.id()));
         ProcessingMachine.Recipe shulkerMac =
                 ProcessingMachine.recipe("macerator", "minecraft:shulker_shell");
         qa.check(
-                "read.apis_and_mixins_active_after_restart",
+                "read.apis_active_after_restart",
                 chemActive && shulkerMac != null && shulkerMac.outputCount() == 2,
                 "chemActive=" + chemActive + ", shulkerMac=" + shulkerMac);
 

@@ -3,7 +3,7 @@
 
 Generates:
   - 4 fluid cells (reusing exact 140px Machinera casing + recoloring 40px window)
-  - 4 bucket_contents overlays (reusing exact 36px Machinera distilled_water mask)
+  - 4 bucket_contents overlays (reusing exact 24px Machinera distilled_water mask)
   - 4 animated world fluid strips (16x512 still + 32x1024 flow + .mcmeta)
   - 10 machine block texture sets (front, front_lit, side, top, bottom = 50 PNGs)
   - 17 standalone item sprites (dust, bomb, 4 molds, 11 BOSS seals)
@@ -177,9 +177,9 @@ def generate_bucket_contents() -> None:
             for x in range(16):
                 alpha = template.getpixel((x, y))[3]
                 if alpha > 0:
-                    # Meniscus curve shading across x in [3..12], y in [3..7]
+                    # Meniscus curve shading across x in [3..12], y in [3..5] (24px)
                     nx = (x - 3) / 9.0
-                    ny = (y - 3) / 4.0
+                    ny = (y - 3) / 2.0
                     if y == 3 and 5 <= x <= 9:
                         col = c_hi
                     elif y == 4 and x in (5, 6):
@@ -1042,7 +1042,7 @@ def write_sources_md() -> int:
             if rel.endswith("_cell.png"):
                 src = "Derived from Machinera (CC BY-SA 4.0) fluid_cell.png casing + recolored 40px window via assets-gen/generate_art.py"
             else:
-                src = "Derived from Machinera (CC BY-SA 4.0) bucket_contents/distilled_water.png 36px mask via assets-gen/generate_art.py"
+                src = "Derived from Machinera (CC BY-SA 4.0) bucket_contents/distilled_water.png 24px mask via assets-gen/generate_art.py"
         elif "/era_wiki/" in rel:
             src = "Original Advera bilingual Wikiera encyclopedia JSON"
         elif "/textures/gui/" in rel:

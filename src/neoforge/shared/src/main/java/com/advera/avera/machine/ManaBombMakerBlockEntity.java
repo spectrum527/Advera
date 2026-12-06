@@ -2,11 +2,14 @@ package com.advera.avera.machine;
 
 import com.advera.avera.AveraRegistries;
 import com.advera.avera.common.AveraConstants;
+import com.advera.avera.common.alchemy.BombMakerRecipe;
+import com.advera.avera.common.alchemy.BombMakerRecipeRegistry;
 import com.advera.avera.common.alchemy.ManaBombMakerEngine;
 import com.advera.avera.gui.ManaBombMakerMenu;
 import com.advera.avera.platform.AveraDataReader;
 import com.advera.avera.platform.AveraDataWriter;
 import com.advera.avera.platform.AveraFluidTankView;
+import com.advera.avera.platform.AveraPlatform;
 import com.machinera.mhera.access.MachineAccess;
 import com.machinera.mhera.energy.graph.EnergyGraph;
 import com.machinera.mhera.logistics.FluidContents;
@@ -21,13 +24,15 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Mana Bomb Maker ({@code avera:mana_bomb_maker}): LV Tier 1 (32 EU/pkt), 16,000 EU buffer, 8,000
- * mB unstable mana input tank, 2 EU/t * 100t + 10 mB -> 1 Unstable Mana Bomb, 4 upgrades.
+ * mB dynamic input tank accepting any registered {@link BombMakerRecipeRegistry} fluid (default: 10
+ * mB {@code avera:unstable_mana} + 2 EU/t * 100t -> 1x Unstable Mana Bomb), 4 upgrades.
  */
-public final class ManaBombMakerBlockEntity extends AveraMachineBlockEntityBase
+public class ManaBombMakerBlockEntity extends AveraMachineBlockEntityBase
         implements WorldPowerPort, EuBuffer {
 
     public static final int SLOT_OUTPUT = 0;
@@ -39,14 +44,20 @@ public final class ManaBombMakerBlockEntity extends AveraMachineBlockEntityBase
 
     private final ManaBombMakerEngine engine = new ManaBombMakerEngine();
     private final SimpleManaTank unstableTank =
-            new SimpleManaTank(
-                    AveraConstants.UNSTABLE_MANA_ID, AveraConstants.BOMB_MAKER_TANK_CAPACITY);
+            SimpleManaTank.filtered(
+                    ManaBombMakerEngine::isAcceptedFluid,
+                    AveraConstants.BOMB_MAKER_TANK_CAPACITY,
+                    AveraConstants.UNSTABLE_MANA_ID);
 
     private double storedEu;
     private int lastTotalTicks = ManaBombMakerEngine.BASE_DURATION_TICKS;
 
     public ManaBombMakerBlockEntity(BlockPos pos, BlockState state) {
-        super(AveraRegistries.MANA_BOMB_MAKER_BE.get(), pos, state, INVENTORY_SIZE);
+        this(AveraRegistries.MANA_BOMB_MAKER_BE.get(), pos, state);
+    }
+
+    protected ManaBombMakerBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state, INVENTORY_SIZE);
     }
 
     @Override
@@ -64,7 +75,6 @@ public final class ManaBombMakerBlockEntity extends AveraMachineBlockEntityBase
         if (storedEu > cap) {
             storedEu = cap;
         }
-        lastTotalTicks = ManaBombMakerEngine.effectiveDurationTicks(up.overclockers());
 
         if (isDisabledByRedstone(level, SLOT_UPGRADE_START, UPGRADE_COUNT)) {
             syncLitState(level, state, false);
@@ -72,32 +82,38 @@ public final class ManaBombMakerBlockEntity extends AveraMachineBlockEntityBase
             return;
         }
 
-        ItemStack out = items.get(SLOT_OUTPUT);
-        int currentOutCount =
-                out.isEmpty()
-                        ? 0
-                        : (out.is(AveraRegistries.UNSTABLE_MANA_BOMB.get())
-                                ? out.getCount()
-                                : ManaBombMakerEngine.BOMB_MAX_STACK);
+        BombMakerRecipe recipe =
+                BombMakerRecipeRegistry.findMatch(unstableTank.fluidId(), unstableTank.amount())
+                        .orElse(null);
+        int baseDuration =
+                recipe != null ? recipe.durationTicks() : ManaBombMakerEngine.BASE_DURATION_TICKS;
+        lastTotalTicks =
+                ManaBombMakerEngine.effectiveDurationTicks(baseDuration, up.overclockers());
+
+        boolean canAcceptOutput = false;
+        if (recipe != null) {
+            ItemStack preview =
+                    AveraPlatform.itemStack(recipe.outputItemId(), recipe.outputCount());
+            canAcceptOutput = !preview.isEmpty() && canMergeIntoSlot(SLOT_OUTPUT, preview);
+        }
 
         var result =
-                engine.tick(
+                engine.tickRecipe(
+                        recipe,
                         unstableTank.amount(),
                         (int) Math.floor(storedEu),
-                        currentOutCount,
+                        canAcceptOutput,
                         up.overclockers());
 
         if (result.euConsumed() > 0) {
             storedEu = Math.max(0.0, storedEu - result.euConsumed());
             changed = true;
         }
-        if (result.completed()) {
-            unstableTank.drain(
-                    AveraConstants.UNSTABLE_MANA_ID, result.unstableManaConsumedMb(), false);
-            mergeIntoSlot(
-                    SLOT_OUTPUT,
-                    new ItemStack(
-                            AveraRegistries.UNSTABLE_MANA_BOMB.get(), result.bombsProduced()));
+        if (result.completed() && result.outputItemId() != null) {
+            unstableTank.drain(result.consumedFluidId(), result.consumedFluidMb(), false);
+            ItemStack produced =
+                    AveraPlatform.itemStack(result.outputItemId(), result.outputCount());
+            mergeIntoSlot(SLOT_OUTPUT, produced);
             changed = true;
         }
 
@@ -194,6 +210,9 @@ public final class ManaBombMakerBlockEntity extends AveraMachineBlockEntityBase
         unstableTank.save(out, "avera_unstable");
         out.putDouble("avera_eu", storedEu);
         out.putInt("avera_progress", engine.getProgressTicks());
+        out.putString(
+                "avera_active_recipe",
+                engine.getActiveRecipeId() == null ? "" : engine.getActiveRecipeId());
     }
 
     @Override
@@ -202,10 +221,16 @@ public final class ManaBombMakerBlockEntity extends AveraMachineBlockEntityBase
         unstableTank.load(in, "avera_unstable");
         storedEu = Math.max(0.0, in.getDouble("avera_eu", 0.0));
         engine.setProgressTicks(in.getInt("avera_progress", 0));
+        String active = in.getString("avera_active_recipe", "");
+        engine.setActiveRecipeId(active.isEmpty() ? null : active);
     }
 
     public int unstableMb() {
         return unstableTank.amount();
+    }
+
+    public String tankFluidId() {
+        return unstableTank.fluidId();
     }
 
     public double storedEu() {

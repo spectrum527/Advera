@@ -1,5 +1,6 @@
 package com.advera.avera.machine;
 
+import com.advera.avera.api.AveraTelemetryProvider;
 import com.advera.avera.platform.AveraBlockEntityBase;
 import com.advera.avera.platform.AveraCapabilityProvider;
 import com.advera.avera.platform.AveraFluidTankView;
@@ -8,9 +9,11 @@ import com.machinera.mhera.access.MachineAccess;
 import com.machinera.mhera.access.MachineAccessTarget;
 import com.machinera.mhera.access.ProcessingSlots;
 import com.machinera.mhera.content.ProcessingUpgrades;
+import com.machinera.mhera.content.UpgradeIds;
 import com.machinera.mhera.energy.graph.EnergyGraph;
 import com.machinera.mhera.logistics.FluidContents;
 import com.machinera.mhera.platform.CapabilityFacade;
+import com.machinera.mhera.power.EuBuffer;
 import com.machinera.mhera.power.WorldEnergy;
 import com.machinera.mhera.power.WorldPowerPort;
 import com.machinera.mhera.world.MachineAutomation;
@@ -41,7 +44,11 @@ import net.minecraft.world.level.block.state.BlockState;
  * {@code lit} state synchronization.
  */
 public abstract class AveraMachineBlockEntityBase extends AveraBlockEntityBase
-        implements MachineAccessTarget, AveraCapabilityProvider, ProcessingSlots, MenuProvider {
+        implements MachineAccessTarget,
+                AveraCapabilityProvider,
+                ProcessingSlots,
+                MenuProvider,
+                AveraTelemetryProvider {
 
     protected static final EnergyGraph.Ports SINK_PORTS =
             new EnergyGraph.Ports(Set.of(CapabilityFacade.Face.values()), Set.of(), false);
@@ -62,6 +69,40 @@ public abstract class AveraMachineBlockEntityBase extends AveraBlockEntityBase
 
     public List<FluidContents> fluidContents() {
         return List.of();
+    }
+
+    /** Override in subclasses to append machine-specific telemetry lines (heat, mode, target). */
+    protected void appendMachineTelemetry(AveraTelemetryProvider.Collector collector) {}
+
+    @Override
+    public void collectAveraTelemetry(AveraTelemetryProvider.Collector collector) {
+        if (this instanceof EuBuffer euBuffer) {
+            var reading = euBuffer.bufferedEu();
+            collector.energy(
+                    (long) Math.floor(reading.stored()), (long) Math.floor(reading.capacity()));
+        }
+        appendMachineTelemetry(collector);
+        AveraFluidTankView view = fluidCapabilityTank(null);
+        if (view != null && view.tankCount() > 0) {
+            for (int i = 0; i < view.tankCount(); i++) {
+                String fid = view.fluidId(i);
+                int amt = view.fluidAmount(i);
+                int cap = view.tankCapacity(i);
+                String name =
+                        amt > 0 && !fid.isEmpty()
+                                ? AveraPlatform.fluidDisplayName(fid).getString()
+                                : "";
+                collector.tank(fid, name, amt, cap);
+            }
+        } else {
+            for (FluidContents fc : fluidContents()) {
+                collector.tank(
+                        "",
+                        fc.name() == null ? "" : fc.name().getString(),
+                        fc.amount(),
+                        fc.capacity());
+            }
+        }
     }
 
     public boolean isMachineLit() {
@@ -160,91 +201,102 @@ public abstract class AveraMachineBlockEntityBase extends AveraBlockEntityBase
         }
         String id = AveraPlatform.itemId(stack);
         return MachineAutomation.isProcessingUpgrade(stack)
-                || "mhera:fluid_ejector_upgrade".equals(id)
-                || "mhera:fluid_pulling_upgrade".equals(id)
-                || "mhera:redstone_signal_inverter_upgrade".equals(id);
+                || UpgradeIds.FLUID_EJECTOR.equals(id)
+                || UpgradeIds.FLUID_PULLING.equals(id)
+                || UpgradeIds.REDSTONE_INVERTER.equals(id);
     }
 
     protected boolean hasRedstoneInverter(int firstUpgradeSlot, int count) {
-        for (ItemStack s : upgradeStacks(firstUpgradeSlot, count)) {
-            if ("mhera:redstone_signal_inverter_upgrade".equals(AveraPlatform.itemId(s))) {
-                return true;
-            }
-        }
-        return false;
+        return MachineAutomation.hasUpgrade(
+                upgradeStacks(firstUpgradeSlot, count), UpgradeIds.REDSTONE_INVERTER);
     }
 
     protected boolean isDisabledByRedstone(ServerLevel level, int firstUpgradeSlot, int count) {
-        if (hasRedstoneInverter(firstUpgradeSlot, count)) {
-            return !level.hasNeighborSignal(worldPosition);
-        }
-        return false;
+        return MachineAutomation.isRedstoneSuppressed(
+                level, worldPosition, upgradeStacks(firstUpgradeSlot, count));
     }
 
     protected boolean runFluidEjectorUpgrades(
             ServerLevel level, int firstUpgradeSlot, int count, SimpleManaTank... outputTanks) {
-        boolean changed = false;
-        for (ItemStack upgrade : upgradeStacks(firstUpgradeSlot, count)) {
-            if (!"mhera:fluid_ejector_upgrade".equals(AveraPlatform.itemId(upgrade))) {
-                continue;
-            }
-            int rate = Math.min(4_000, 250 * Math.max(1, upgrade.getCount()));
-            for (Direction face : MachineAutomation.faces(upgrade)) {
-                if (!MachineAccess.allowsUpgrade(this, face, true, true)) {
-                    continue;
-                }
-                BlockPos neighbor = worldPosition.relative(face);
-                for (SimpleManaTank tank : outputTanks) {
-                    if (tank.amount() <= 0) {
-                        continue;
-                    }
-                    int offer = Math.min(rate, tank.amount());
-                    int pushed =
-                            AveraPlatform.pushFluidToNeighbor(
-                                    level, neighbor, face.getOpposite(), tank.fluidId(), offer);
-                    if (pushed > 0) {
-                        tank.drain(tank.fluidId(), pushed, false);
-                        changed = true;
-                    }
-                }
-            }
+        var upgrades = upgradeStacks(firstUpgradeSlot, count);
+        if (upgrades.isEmpty() || outputTanks == null || outputTanks.length == 0) {
+            return false;
         }
-        return changed;
+        return MachineAutomation.transferFluids(
+                level,
+                worldPosition,
+                upgrades,
+                new MachineAutomation.FluidTransferTarget() {
+                    @Override
+                    public int pushFluid(
+                            ServerLevel srv,
+                            Direction machineFace,
+                            BlockPos neighbor,
+                            Direction neighborFace,
+                            int maxAmount) {
+                        int moved = 0;
+                        for (SimpleManaTank tank : outputTanks) {
+                            if (tank.amount() <= 0) {
+                                continue;
+                            }
+                            int remaining = maxAmount - moved;
+                            if (remaining <= 0) {
+                                break;
+                            }
+                            int offer = Math.min(remaining, tank.amount());
+                            int pushed =
+                                    AveraPlatform.pushFluidToNeighbor(
+                                            srv, neighbor, neighborFace, tank.fluidId(), offer);
+                            if (pushed > 0) {
+                                tank.drain(tank.fluidId(), pushed, false);
+                                moved += pushed;
+                            }
+                        }
+                        return moved;
+                    }
+                });
     }
 
     protected boolean runFluidPullingUpgrades(
             ServerLevel level, int firstUpgradeSlot, int count, SimpleManaTank... inputTanks) {
-        boolean changed = false;
-        for (ItemStack upgrade : upgradeStacks(firstUpgradeSlot, count)) {
-            if (!"mhera:fluid_pulling_upgrade".equals(AveraPlatform.itemId(upgrade))) {
-                continue;
-            }
-            int rate = Math.min(4_000, 250 * Math.max(1, upgrade.getCount()));
-            for (Direction face : MachineAutomation.faces(upgrade)) {
-                if (!MachineAccess.allowsUpgrade(this, face, false, true)) {
-                    continue;
-                }
-                BlockPos neighbor = worldPosition.relative(face);
-                for (SimpleManaTank tank : inputTanks) {
-                    int space = tank.freeSpace();
-                    if (space <= 0) {
-                        continue;
-                    }
-                    var pulled =
-                            AveraPlatform.pullFluidFromNeighbor(
-                                    level,
-                                    neighbor,
-                                    face.getOpposite(),
-                                    tank::accepts,
-                                    Math.min(rate, space));
-                    if (pulled != null && pulled.amountMb() > 0) {
-                        tank.fill(pulled.fluidId(), pulled.amountMb(), false);
-                        changed = true;
-                    }
-                }
-            }
+        var upgrades = upgradeStacks(firstUpgradeSlot, count);
+        if (upgrades.isEmpty() || inputTanks == null || inputTanks.length == 0) {
+            return false;
         }
-        return changed;
+        return MachineAutomation.transferFluids(
+                level,
+                worldPosition,
+                upgrades,
+                new MachineAutomation.FluidTransferTarget() {
+                    @Override
+                    public int pullFluid(
+                            ServerLevel srv,
+                            Direction machineFace,
+                            BlockPos neighbor,
+                            Direction neighborFace,
+                            int maxAmount) {
+                        int moved = 0;
+                        for (SimpleManaTank tank : inputTanks) {
+                            int space = tank.freeSpace();
+                            int remaining = maxAmount - moved;
+                            if (space <= 0 || remaining <= 0) {
+                                continue;
+                            }
+                            var pulled =
+                                    AveraPlatform.pullFluidFromNeighbor(
+                                            srv,
+                                            neighbor,
+                                            neighborFace,
+                                            tank::accepts,
+                                            Math.min(remaining, space));
+                            if (pulled != null && pulled.amountMb() > 0) {
+                                tank.fill(pulled.fluidId(), pulled.amountMb(), false);
+                                moved += pulled.amountMb();
+                            }
+                        }
+                        return moved;
+                    }
+                });
     }
 
     protected boolean runItemAutomation(
@@ -327,16 +379,7 @@ public abstract class AveraMachineBlockEntityBase extends AveraBlockEntityBase
     // ---- Voltage Tier Helper ----
 
     protected static int tierVoltage(int tier) {
-        int clamped = Math.max(1, Math.min(7, tier));
-        return switch (clamped) {
-            case 1 -> 32;
-            case 2 -> 128;
-            case 3 -> 512;
-            case 4 -> 2_048;
-            case 5 -> 8_192;
-            case 6 -> 32_768;
-            default -> 131_072;
-        };
+        return MachineAutomation.tierVoltage(tier);
     }
 
     // ---- Container ----

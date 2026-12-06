@@ -11,8 +11,10 @@ import java.util.Set;
  *
  * <p>Allows multi-level enchantments on gear or enchanted books to exceed their vanilla cap up to
  * {@code min(globalHardCap, vanillaMaxLevel + maxOvercapLevels)}, while unconditionally forbidding
- * {@code avera:arcane_strike}, {@code avera:decay}, configured forbidden enchantments, and any
- * single-level enchantment ({@code vanillaMaxLevel <= 1}).
+ * {@code avera:arcane_strike}, {@code avera:decay}, configured/tagged/overridden forbidden
+ * enchantments, and any single-level enchantment ({@code vanillaMaxLevel <= 1}). Consults {@link
+ * UpgraderOverrideRegistry} for per-enchantment {@code forbidden}, {@code maxOvercap}, {@code
+ * costMultiplier}, and {@code catalystTag} overrides.
  */
 public final class EnchantmentUpgraderEngine {
 
@@ -41,11 +43,13 @@ public final class EnchantmentUpgraderEngine {
      * @param currentLevel current enchantment level on the item/book
      * @param targetLevel proposed next level ({@code currentLevel + 1} when allowed)
      * @param unstableManaMb required {@code avera:unstable_mana} in mB
-     * @param lapisDust required {@code mhera:lapis_dust} count
+     * @param lapisDust required catalyst count (lapis dust or custom {@code catalystTag})
      * @param energyPerTick base EU/t draw
      * @param durationTicks base processing time in ticks
      * @param allowed whether this upgrade is permitted
      * @param denyReason machine-readable reason code when {@code allowed == false}, empty otherwise
+     * @param catalystTag optional custom catalyst item or {@code #tag} override (nullable for
+     *     default lapis dust)
      */
     public record UpgradeQuote(
             String enchantId,
@@ -56,11 +60,47 @@ public final class EnchantmentUpgraderEngine {
             int energyPerTick,
             int durationTicks,
             boolean allowed,
-            String denyReason) {
+            String denyReason,
+            String catalystTag) {
+
+        public UpgradeQuote {
+            if (catalystTag != null && catalystTag.isBlank()) {
+                catalystTag = null;
+            }
+        }
+
+        /** Backwards-compatible 9-argument constructor using default lapis dust catalyst. */
+        public UpgradeQuote(
+                String enchantId,
+                int currentLevel,
+                int targetLevel,
+                int unstableManaMb,
+                int lapisDust,
+                int energyPerTick,
+                int durationTicks,
+                boolean allowed,
+                String denyReason) {
+            this(
+                    enchantId,
+                    currentLevel,
+                    targetLevel,
+                    unstableManaMb,
+                    lapisDust,
+                    energyPerTick,
+                    durationTicks,
+                    allowed,
+                    denyReason,
+                    null);
+        }
 
         /** Returns total EU cost ({@code energyPerTick * durationTicks}). */
         public int totalEu() {
             return energyPerTick * durationTicks;
+        }
+
+        /** Returns whether this quote requires a custom catalyst instead of default lapis dust. */
+        public boolean hasCustomCatalyst() {
+            return catalystTag != null && !catalystTag.isBlank();
         }
     }
 
@@ -116,29 +156,32 @@ public final class EnchantmentUpgraderEngine {
     private int activeTargetLevel;
 
     /**
-     * Checks whether an enchantment ID is forbidden by built-in rules or an extra forbidden set.
-     *
-     * @param enchantId enchantment registry ID
-     * @param extraForbiddenIds optional additional forbidden IDs (e.g. from tag/config)
-     * @return {@code true} if forbidden
+     * Checks whether an enchantment ID is forbidden by built-in rules, extra forbidden set, or
+     * registered {@link UpgraderOverrideRegistry} rules.
      */
     public static boolean isForbidden(String enchantId, Set<String> extraForbiddenIds) {
+        return isForbidden(
+                enchantId,
+                extraForbiddenIds,
+                UpgraderOverrideRegistry.find(enchantId).orElse(null));
+    }
+
+    /** Checks whether an enchantment ID is forbidden considering an explicit override. */
+    public static boolean isForbidden(
+            String enchantId, Set<String> extraForbiddenIds, UpgraderOverride override) {
         if (enchantId == null || enchantId.isBlank()) {
             return true;
         }
-        return ALWAYS_FORBIDDEN.contains(enchantId)
-                || (extraForbiddenIds != null && extraForbiddenIds.contains(enchantId));
+        if (ALWAYS_FORBIDDEN.contains(enchantId)) {
+            return true;
+        }
+        if (extraForbiddenIds != null && extraForbiddenIds.contains(enchantId)) {
+            return true;
+        }
+        return override != null && override.forbidden();
     }
 
-    /**
-     * Computes the effective maximum level allowed for an enchantment.
-     *
-     * @param vanillaMaxLevel enchantment's vanilla maximum level
-     * @param maxOvercapLevels configured maximum overcap levels above vanilla cap (default 3)
-     * @param globalHardCap configured global maximum ceiling (default 10)
-     * @return effective cap ({@code min(globalHardCap, vanillaMaxLevel + maxOvercapLevels)} for
-     *     multi-level enchantments)
-     */
+    /** Computes the effective maximum level allowed for an enchantment. */
     public static int effectiveMaxLevel(
             int vanillaMaxLevel, int maxOvercapLevels, int globalHardCap) {
         if (vanillaMaxLevel <= 1) {
@@ -149,15 +192,87 @@ public final class EnchantmentUpgraderEngine {
     }
 
     /**
-     * Produces an {@link UpgradeQuote} for upgrading an enchantment by +1 level.
-     *
-     * @param enchantId full enchantment registry ID
-     * @param currentLevel current level on item/book
-     * @param vanillaMaxLevel enchantment's vanilla max level
-     * @param extraForbiddenIds optional tag/config forbidden enchantment IDs
-     * @param maxOvercapLevels max overcap above vanilla cap (default 3)
-     * @param globalHardCap global level cap (default 10)
-     * @return upgrade quote with exact costs or deny reason
+     * Produces an {@link UpgradeQuote} using an explicit {@link UpgraderOverride} (nullable).
+     * Built-in quench exclusives ({@code avera:arcane_strike}, {@code avera:decay}) and
+     * single-level enchantments ({@code vanillaMaxLevel <= 1}) are ALWAYS denied regardless of any
+     * override.
+     */
+    public static UpgradeQuote quote(
+            String enchantId,
+            int currentLevel,
+            int vanillaMaxLevel,
+            Set<String> extraForbiddenIds,
+            int maxOvercapLevels,
+            int globalHardCap,
+            UpgraderOverride override) {
+        if (enchantId == null || enchantId.isBlank() || currentLevel < 1) {
+            return denied(enchantId == null ? "" : enchantId, currentLevel, DENY_INVALID_LEVEL);
+        }
+        if (isForbidden(enchantId, extraForbiddenIds, override)) {
+            return denied(enchantId, currentLevel, DENY_FORBIDDEN);
+        }
+        if (vanillaMaxLevel <= 1) {
+            return denied(enchantId, currentLevel, DENY_SINGLE_LEVEL);
+        }
+
+        int effectiveOvercap =
+                override != null && override.maxOvercap() != null
+                        ? override.maxOvercap()
+                        : maxOvercapLevels;
+        int cap = effectiveMaxLevel(vanillaMaxLevel, effectiveOvercap, globalHardCap);
+        int targetLevel = currentLevel + 1;
+        if (targetLevel > cap) {
+            return denied(enchantId, currentLevel, DENY_AT_CAP);
+        }
+
+        double costMult = override != null ? override.costMultiplier() : 1.0;
+        String catalystTag = override != null ? override.catalystTag() : null;
+
+        int k = Math.max(0, targetLevel - vanillaMaxLevel);
+        int baseMana;
+        int baseCatalyst;
+        int euPerTick;
+        int baseDuration;
+        if (k == 0) {
+            baseMana = IN_CAP_UNSTABLE_MANA_MB;
+            baseCatalyst = IN_CAP_LAPIS_DUST;
+            euPerTick = IN_CAP_EU_PER_TICK;
+            baseDuration = IN_CAP_DURATION_TICKS;
+        } else {
+            int shift = Math.min(k - 1, 20);
+            int factor = 1 << shift;
+            baseMana = OVERCAP_BASE_MANA_MB * factor;
+            baseCatalyst = OVERCAP_BASE_LAPIS_DUST * factor;
+            euPerTick = OVERCAP_EU_PER_TICK;
+            baseDuration = OVERCAP_BASE_DURATION_TICKS * factor;
+        }
+
+        int finalMana = scaleCost(baseMana, costMult);
+        int finalCatalyst = scaleCost(baseCatalyst, costMult);
+        int finalDuration = scaleCost(baseDuration, costMult);
+
+        return new UpgradeQuote(
+                enchantId,
+                currentLevel,
+                targetLevel,
+                finalMana,
+                finalCatalyst,
+                euPerTick,
+                finalDuration,
+                true,
+                "",
+                catalystTag);
+    }
+
+    private static int scaleCost(int base, double multiplier) {
+        if (Math.abs(multiplier - 1.0) < 1e-9) {
+            return base;
+        }
+        return Math.max(1, (int) Math.round(base * multiplier));
+    }
+
+    /**
+     * Produces an {@link UpgradeQuote} consulting {@link UpgraderOverrideRegistry} automatically.
      */
     public static UpgradeQuote quote(
             String enchantId,
@@ -166,48 +281,14 @@ public final class EnchantmentUpgraderEngine {
             Set<String> extraForbiddenIds,
             int maxOvercapLevels,
             int globalHardCap) {
-        if (enchantId == null || enchantId.isBlank() || currentLevel < 1) {
-            return denied(enchantId == null ? "" : enchantId, currentLevel, DENY_INVALID_LEVEL);
-        }
-        if (isForbidden(enchantId, extraForbiddenIds)) {
-            return denied(enchantId, currentLevel, DENY_FORBIDDEN);
-        }
-        if (vanillaMaxLevel <= 1) {
-            return denied(enchantId, currentLevel, DENY_SINGLE_LEVEL);
-        }
-
-        int cap = effectiveMaxLevel(vanillaMaxLevel, maxOvercapLevels, globalHardCap);
-        int targetLevel = currentLevel + 1;
-        if (targetLevel > cap) {
-            return denied(enchantId, currentLevel, DENY_AT_CAP);
-        }
-
-        int k = Math.max(0, targetLevel - vanillaMaxLevel);
-        if (k == 0) {
-            return new UpgradeQuote(
-                    enchantId,
-                    currentLevel,
-                    targetLevel,
-                    IN_CAP_UNSTABLE_MANA_MB,
-                    IN_CAP_LAPIS_DUST,
-                    IN_CAP_EU_PER_TICK,
-                    IN_CAP_DURATION_TICKS,
-                    true,
-                    "");
-        }
-
-        int shift = Math.min(k - 1, 20);
-        int factor = 1 << shift;
-        return new UpgradeQuote(
+        return quote(
                 enchantId,
                 currentLevel,
-                targetLevel,
-                OVERCAP_BASE_MANA_MB * factor,
-                OVERCAP_BASE_LAPIS_DUST * factor,
-                OVERCAP_EU_PER_TICK,
-                OVERCAP_BASE_DURATION_TICKS * factor,
-                true,
-                "");
+                vanillaMaxLevel,
+                extraForbiddenIds,
+                maxOvercapLevels,
+                globalHardCap,
+                UpgraderOverrideRegistry.find(enchantId).orElse(null));
     }
 
     /** Convenience overload using default config caps ({@code maxOvercap=3, globalHardCap=10}). */
@@ -226,20 +307,11 @@ public final class EnchantmentUpgraderEngine {
     }
 
     private static UpgradeQuote denied(String enchantId, int currentLevel, String reason) {
-        return new UpgradeQuote(enchantId, currentLevel, currentLevel, 0, 0, 0, 0, false, reason);
+        return new UpgradeQuote(
+                enchantId, currentLevel, currentLevel, 0, 0, 0, 0, false, reason, null);
     }
 
-    /**
-     * Advances an active upgrade operation by one server tick.
-     *
-     * @param quote active selected upgrade quote, or {@code null} if idle
-     * @param availableUnstableManaMb current {@code avera:unstable_mana} in tank (mB)
-     * @param availableLapisDust current lapis dust count in reagent slot
-     * @param availableEu current EU stored in machine buffer
-     * @param euPerTickOverride optional upgraded EU/t ({@code <= 0} uses quote default)
-     * @param durationTicksOverride optional upgraded duration ({@code <= 0} uses quote default)
-     * @return tick outcome
-     */
+    /** Advances an active upgrade operation by one server tick. */
     public TickResult tick(
             UpgradeQuote quote,
             int availableUnstableManaMb,

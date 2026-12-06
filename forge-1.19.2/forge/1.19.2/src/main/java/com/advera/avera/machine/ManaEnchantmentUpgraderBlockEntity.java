@@ -6,13 +6,17 @@ import com.advera.avera.bridge.AveraFluidHelper;
 import com.advera.avera.common.AveraConstants;
 import com.advera.avera.common.alchemy.EnchantmentUpgraderEngine;
 import com.advera.avera.common.alchemy.EnchantmentUpgraderEngine.UpgradeQuote;
+import com.advera.avera.common.alchemy.UpgraderOverride;
+import com.advera.avera.common.alchemy.UpgraderOverrideRegistry;
 import com.advera.avera.config.AveraConfig;
 import com.advera.avera.registry.AveraRegistries;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Set;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
@@ -25,6 +29,7 @@ import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.enchantment.Enchantment;
 import net.minecraft.world.item.enchantment.EnchantmentHelper;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.fluids.capability.templates.FluidTank;
@@ -33,10 +38,11 @@ import org.jetbrains.annotations.Nullable;
 /**
  * Mana Enchantment Upgrader ({@code avera:mana_enchantment_upgrader}) BlockEntity: HV 512 EU/pkt,
  * 500k EU buffer, 16B {@code avera:unstable_mana} tank, supports both enchanted gear and enchanted
- * books, forbids {@code arcane_strike}, {@code decay}, single-level, and configured forbidden
- * enchantments.
+ * books, forbids {@code arcane_strike}, {@code decay}, single-level, tag-forbidden ({@code
+ * #avera:upgrade_forbidden_enchantments}), config-forbidden, and {@link
+ * UpgraderOverrideRegistry}-forbidden enchantments.
  */
-public final class ManaEnchantmentUpgraderBlockEntity extends AveraBaseMachineBlockEntity {
+public class ManaEnchantmentUpgraderBlockEntity extends AveraBaseMachineBlockEntity {
 
     public static final int SLOT_TARGET = 0;
     public static final int SLOT_LAPIS = 1;
@@ -88,7 +94,12 @@ public final class ManaEnchantmentUpgraderBlockEntity extends AveraBaseMachineBl
             };
 
     public ManaEnchantmentUpgraderBlockEntity(BlockPos pos, BlockState state) {
-        super(AveraRegistries.MANA_ENCHANTMENT_UPGRADER_BE.get(), pos, state, 5);
+        this(AveraRegistries.MANA_ENCHANTMENT_UPGRADER_BE.get(), pos, state);
+    }
+
+    protected ManaEnchantmentUpgraderBlockEntity(
+            BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state, 5);
     }
 
     public EnchantmentUpgraderEngine engine() {
@@ -146,14 +157,18 @@ public final class ManaEnchantmentUpgraderBlockEntity extends AveraBaseMachineBl
         if (enchants.isEmpty()) {
             return List.of();
         }
-        var extraForbidden = AveraConfig.extraForbiddenEnchantments();
+        Set<String> extraForbidden = new HashSet<>(AveraConfig.extraForbiddenEnchantments());
         int maxOvercap = AveraConfig.enchantUpgraderMaxOvercap();
         int hardCap = AveraConfig.enchantUpgraderGlobalHardCap();
         List<UpgradeQuote> quotes = new ArrayList<>(enchants.size());
         for (Map.Entry<Enchantment, Integer> entry : enchants.entrySet()) {
-            String id = AveraBridgePlatform.enchantmentId(entry.getKey());
+            Enchantment ench = entry.getKey();
+            String id = AveraBridgePlatform.enchantmentId(ench);
+            if (AveraBridgePlatform.isEnchantmentForbiddenByTag(ench)) {
+                extraForbidden.add(id);
+            }
             int cur = entry.getValue();
-            int vanillaMax = entry.getKey().getMaxLevel();
+            int vanillaMax = ench.getMaxLevel();
             quotes.add(
                     EnchantmentUpgraderEngine.quote(
                             id, cur, vanillaMax, extraForbidden, maxOvercap, hardCap));
@@ -171,6 +186,22 @@ public final class ManaEnchantmentUpgraderBlockEntity extends AveraBaseMachineBl
             }
         }
         return null;
+    }
+
+    private static boolean isAcceptedCatalyst(ItemStack stack) {
+        if (stack.isEmpty()) {
+            return false;
+        }
+        if (AveraBridgePlatform.isLapisDust(stack)) {
+            return true;
+        }
+        for (UpgraderOverride override : UpgraderOverrideRegistry.all().values()) {
+            if (override.hasCustomCatalyst()
+                    && AveraBridgePlatform.matchesCatalyst(stack, override.catalystTag())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     @Override
@@ -214,7 +245,7 @@ public final class ManaEnchantmentUpgraderBlockEntity extends AveraBaseMachineBl
     @Override
     protected boolean isSlotValid(int slot, ItemStack stack) {
         if (slot == SLOT_LAPIS) {
-            return AveraBridgePlatform.isLapisDust(stack);
+            return isAcceptedCatalyst(stack);
         }
         return super.isSlotValid(slot, stack);
     }
@@ -246,8 +277,11 @@ public final class ManaEnchantmentUpgraderBlockEntity extends AveraBaseMachineBl
             return;
         }
 
-        ItemStack lapisStack = inventory.getStackInSlot(SLOT_LAPIS);
-        int lapisCount = AveraBridgePlatform.isLapisDust(lapisStack) ? lapisStack.getCount() : 0;
+        ItemStack catalystStack = inventory.getStackInSlot(SLOT_LAPIS);
+        int catalystCount =
+                AveraBridgePlatform.matchesCatalyst(catalystStack, quote.catalystTag())
+                        ? catalystStack.getCount()
+                        : 0;
 
         var installed = installedUpgrades();
         int effectiveEu =
@@ -261,7 +295,7 @@ public final class ManaEnchantmentUpgraderBlockEntity extends AveraBaseMachineBl
                 engine.tick(
                         quote,
                         unstableTank.getFluidAmount(),
-                        lapisCount,
+                        catalystCount,
                         (int) Math.floor(storedEu),
                         effectiveEu,
                         effectiveDuration);
@@ -275,8 +309,8 @@ public final class ManaEnchantmentUpgraderBlockEntity extends AveraBaseMachineBl
                         result.unstableManaConsumedMb(), IFluidHandler.FluidAction.EXECUTE);
             }
             if (result.lapisDustConsumed() > 0) {
-                lapisStack.shrink(result.lapisDustConsumed());
-                if (lapisStack.isEmpty()) {
+                catalystStack.shrink(result.lapisDustConsumed());
+                if (catalystStack.isEmpty()) {
                     inventory.setStackInSlot(SLOT_LAPIS, ItemStack.EMPTY);
                 }
             }

@@ -1,7 +1,7 @@
 package com.advera.avera.gui;
 
 import com.advera.avera.common.AveraConstants;
-import com.advera.avera.common.quench.QuenchEnchantmentKind;
+import com.advera.avera.common.quench.QuenchRecipe;
 import com.advera.avera.network.AveraMachineActionPayload;
 import com.advera.avera.platform.AveraCanvas;
 import com.advera.avera.platform.AveraClientPlatform;
@@ -50,17 +50,22 @@ public final class ManaQuencherScreen extends AveraScreenBase<ManaQuencherMenu> 
                 190,
                 18);
 
-        // Target toggle button [70, 20, 58, 16]
-        boolean decay = menu.targetKind() == QuenchEnchantmentKind.DECAY;
-        canvas.blit(TEX, 70, 20, 178, decay ? 90 : 72, 58, 16);
-        canvas.drawCenteredText(
-                Component.translatable(
-                        decay
-                                ? "gui.avera.quencher.target.decay"
-                                : "gui.avera.quencher.target.arcane_strike"),
-                99,
-                24,
-                0xFFFFFFFF);
+        // Target selector button [70, 20, 58, 16] cycling all registered QuenchRecipe entries
+        QuenchRecipe recipe = menu.targetRecipe();
+        boolean altStyle = (menu.targetRecipeIndex() % 2) == 1;
+        canvas.blit(TEX, 70, 20, 178, altStyle ? 90 : 72, 58, 16);
+        Component btnLabel;
+        if (AveraConstants.ARCANE_STRIKE_ID.equals(recipe.enchantmentId())) {
+            btnLabel = Component.translatable("gui.avera.quencher.target.arcane_strike");
+        } else if (AveraConstants.DECAY_ID.equals(recipe.enchantmentId())) {
+            btnLabel = Component.translatable("gui.avera.quencher.target.decay");
+        } else {
+            btnLabel =
+                    Component.translatable(
+                            "gui.avera.quencher.target",
+                            Component.translatable(recipe.displayNameKey()));
+        }
+        canvas.drawCenteredText(btnLabel, 99, 24, 0xFFFFFFFF);
 
         // Progress bar [98, 46, 24, 15]
         AveraGuiHelper.drawHorizontalBar(
@@ -111,15 +116,18 @@ public final class ManaQuencherScreen extends AveraScreenBase<ManaQuencherMenu> 
                     screenX,
                     screenY);
         } else if (AveraGuiHelper.hitBox(relMouseX, relMouseY, 70, 20, 58, 16)) {
-            boolean decay = menu.targetKind() == QuenchEnchantmentKind.DECAY;
-            canvas.renderTooltip(
-                    List.of(
-                            Component.translatable(
-                                    decay
-                                            ? "enchantment.avera.decay.desc"
-                                            : "enchantment.avera.arcane_strike.desc")),
-                    screenX,
-                    screenY);
+            QuenchRecipe recipe = menu.targetRecipe();
+            Component desc;
+            if (AveraConstants.ARCANE_STRIKE_ID.equals(recipe.enchantmentId())) {
+                desc = Component.translatable("enchantment.avera.arcane_strike.desc");
+            } else if (AveraConstants.DECAY_ID.equals(recipe.enchantmentId())) {
+                desc = Component.translatable("enchantment.avera.decay.desc");
+            } else {
+                desc =
+                        Component.translatable(recipe.displayNameKey())
+                                .append(Component.literal(" (Max Lv." + recipe.maxLevel() + ")"));
+            }
+            canvas.renderTooltip(List.of(desc), screenX, screenY);
         }
     }
 }

@@ -2,6 +2,8 @@ package com.advera.avera.gui;
 
 import com.advera.avera.AveraRegistries;
 import com.advera.avera.common.quench.QuenchEnchantmentKind;
+import com.advera.avera.common.quench.QuenchRecipe;
+import com.advera.avera.common.quench.QuenchRecipeRegistry;
 import com.advera.avera.machine.ManaQuencherBlockEntity;
 import com.advera.avera.platform.AveraMenuBase;
 import net.minecraft.core.BlockPos;
@@ -40,7 +42,7 @@ public final class ManaQuencherMenu extends AveraMenuBase {
                             case 3 -> AveraGuiHelper.getHi(eu);
                             case 4 -> AveraGuiHelper.getLo(cap);
                             case 5 -> AveraGuiHelper.getHi(cap);
-                            case 6 -> be.targetKind().ordinal();
+                            case 6 -> be.targetRecipeIndex();
                             case 7 -> be.progressTicks();
                             case 8 -> be.totalTicks();
                             default -> 0;
@@ -123,10 +125,17 @@ public final class ManaQuencherMenu extends AveraMenuBase {
         return Math.max(1, AveraGuiHelper.unpackInt(data, 4, 5));
     }
 
+    public int targetRecipeIndex() {
+        return Math.max(0, data.get(6));
+    }
+
+    public QuenchRecipe targetRecipe() {
+        return QuenchRecipeRegistry.byIndex(targetRecipeIndex())
+                .orElseGet(QuenchRecipeRegistry::defaultRecipe);
+    }
+
     public QuenchEnchantmentKind targetKind() {
-        return data.get(6) == QuenchEnchantmentKind.DECAY.ordinal()
-                ? QuenchEnchantmentKind.DECAY
-                : QuenchEnchantmentKind.ARCANE_STRIKE;
+        return targetRecipe().toLegacyKind().orElse(QuenchEnchantmentKind.ARCANE_STRIKE);
     }
 
     public int progressTicks() {

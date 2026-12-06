@@ -3,25 +3,19 @@ package com.advera.avera.bridge;
 import com.advera.avera.common.AveraConstants;
 import com.advera.avera.common.AveraConstants.FluidProperties;
 import com.machinera.mhera.logistics.CellFamily;
-import com.machinera.mhera.logistics.CellItem;
-import java.lang.invoke.MethodHandle;
-import java.lang.invoke.MethodHandles;
-import java.lang.invoke.MethodType;
+import com.machinera.mhera.logistics.CellPlatform;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.fluids.FluidStack;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 
 /**
  * Bridge helper connecting all 4 Advera named universal fluid cells ({@code inorganic_mana_cell},
  * {@code organic_mana_cell}, {@code unstable_mana_cell}, {@code healing_hot_spring_cell}) with
- * Machinera's {@link CellItem} and {@link CellFamily}.
+ * Machinera &gt;= 3.0.0's public {@link CellFamily} and {@link CellPlatform} APIs (zero Mixins,
+ * zero private reflection).
  */
 public final class AveraCellHelper {
-
-    private static final Logger LOG = LoggerFactory.getLogger(AveraCellHelper.class);
 
     private static final Map<String, String> CELL_TO_FLUID;
     private static final Map<String, String> FLUID_TO_CELL;
@@ -37,13 +31,6 @@ public final class AveraCellHelper {
         FLUID_TO_CELL = Map.copyOf(f2c);
     }
 
-    private static volatile MethodHandle contentsHandle;
-    private static volatile MethodHandle withContentsHandle;
-    private static volatile MethodHandle familyOfHandle;
-    private static volatile MethodHandle familyAdmitsHandle;
-    private static volatile boolean bound;
-    private static volatile boolean failed;
-
     private AveraCellHelper() {}
 
     public static boolean isNamedCell(String itemId) {
@@ -51,99 +38,52 @@ public final class AveraCellHelper {
     }
 
     public static String fluidForNamedCell(String cellItemId) {
-        return cellItemId == null ? null : CELL_TO_FLUID.get(cellItemId);
+        if (cellItemId == null) {
+            return null;
+        }
+        String local = CELL_TO_FLUID.get(cellItemId);
+        return local != null ? local : CellFamily.fluidForNamedCell(cellItemId);
     }
 
     public static String namedCellForFluid(String fluidId) {
-        return fluidId == null ? null : FLUID_TO_CELL.get(fluidId);
+        if (fluidId == null) {
+            return null;
+        }
+        String local = FLUID_TO_CELL.get(fluidId);
+        return local != null
+                ? local
+                : CellFamily.namedCellIdForFluid(CellFamily.UNIVERSAL, fluidId);
     }
 
     public static FluidStack readContents(ItemStack stack) {
         if (stack == null || stack.isEmpty()) {
             return FluidStack.EMPTY;
         }
-        if (ensureBound()) {
-            try {
-                return (FluidStack) contentsHandle.invoke(stack);
-            } catch (Throwable failure) {
-                LOG.error("Failed to invoke Machinera CellItem.contents", failure);
-            }
+        CellFamily.Contents contents = CellPlatform.contents(stack);
+        if (contents == null
+                || contents.amount() <= 0
+                || contents.id() == null
+                || contents.id().isEmpty()) {
+            return FluidStack.EMPTY;
         }
-        String fluidId = fluidForNamedCell(AveraBridgePlatform.itemId(stack));
-        return fluidId == null
-                ? FluidStack.EMPTY
-                : AveraBridgePlatform.fluidStack(fluidId, CellFamily.CAPACITY);
+        return AveraBridgePlatform.fluidStack(contents.id(), contents.amount());
     }
 
     public static ItemStack withContents(ItemStack stack, FluidStack fluid) {
         if (stack == null || stack.isEmpty()) {
             return ItemStack.EMPTY;
         }
-        if (ensureBound()) {
-            try {
-                return (ItemStack) withContentsHandle.invoke(stack, fluid);
-            } catch (Throwable failure) {
-                LOG.error("Failed to invoke Machinera CellItem.withContents", failure);
-            }
+        if (fluid == null || fluid.isEmpty()) {
+            return CellPlatform.withContents(stack, "", 0);
         }
-        return stack.copy();
+        return CellPlatform.withContents(
+                stack, AveraBridgePlatform.fluidId(fluid), fluid.getAmount());
     }
 
     public static boolean cellAdmits(ItemStack cellStack, FluidStack fluid) {
         if (cellStack == null || cellStack.isEmpty() || fluid == null || fluid.isEmpty()) {
             return false;
         }
-        String itemId = AveraBridgePlatform.itemId(cellStack);
-        String fluidId = AveraBridgePlatform.fluidId(fluid);
-        if (ensureBound()) {
-            try {
-                CellFamily family = (CellFamily) familyOfHandle.invoke(itemId);
-                return (boolean) familyAdmitsHandle.invoke(family, fluidId);
-            } catch (Throwable failure) {
-                LOG.error("Failed to invoke Machinera CellFamily admission check", failure);
-            }
-        }
-        return true;
-    }
-
-    private static boolean ensureBound() {
-        if (bound) {
-            return true;
-        }
-        if (failed) {
-            return false;
-        }
-        try {
-            var base = MethodHandles.lookup();
-            var cellLookup = MethodHandles.privateLookupIn(CellItem.class, base);
-            contentsHandle =
-                    cellLookup.findStatic(
-                            CellItem.class,
-                            "contents",
-                            MethodType.methodType(FluidStack.class, ItemStack.class));
-            withContentsHandle =
-                    cellLookup.findStatic(
-                            CellItem.class,
-                            "withContents",
-                            MethodType.methodType(
-                                    ItemStack.class, ItemStack.class, FluidStack.class));
-            var familyLookup = MethodHandles.privateLookupIn(CellFamily.class, base);
-            familyOfHandle =
-                    familyLookup.findStatic(
-                            CellFamily.class,
-                            "of",
-                            MethodType.methodType(CellFamily.class, String.class));
-            familyAdmitsHandle =
-                    familyLookup.findVirtual(
-                            CellFamily.class,
-                            "admits",
-                            MethodType.methodType(boolean.class, String.class));
-            bound = true;
-            return true;
-        } catch (Throwable failure) {
-            failed = true;
-            LOG.error("Failed to bind Machinera CellItem/CellFamily handles", failure);
-            return false;
-        }
+        return CellPlatform.admits(cellStack, AveraBridgePlatform.fluidId(fluid));
     }
 }

@@ -15,8 +15,8 @@ public record QuenchCost(
         int targetLevel, int inorganicMb, int organicMb, int totalEu, int durationTicks) {
 
     public QuenchCost {
-        if (targetLevel < 1 || targetLevel > QuencherEngine.MAX_LEVEL) {
-            throw new IllegalArgumentException("targetLevel must be in [1, 3]: " + targetLevel);
+        if (targetLevel < 1) {
+            throw new IllegalArgumentException("targetLevel must be >= 1: " + targetLevel);
         }
         if (inorganicMb < 0 || organicMb < 0 || totalEu < 0 || durationTicks < 1) {
             throw new IllegalArgumentException("Invalid quench cost parameters");

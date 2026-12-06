@@ -1,15 +1,18 @@
 package com.advera.avera.common.quench;
 
+import java.util.Collection;
+import java.util.Objects;
 import java.util.Optional;
 
 /**
  * Pure Java state machine and combat formulas for the Mana Quencher ({@code avera:mana_quencher})
- * and its two exclusive weapon enchantments ({@code avera:arcane_strike}, {@code avera:decay}).
+ * and its sequential weapon enchantments (built-in {@code avera:arcane_strike}, {@code
+ * avera:decay}, plus any custom {@link QuenchRecipe} in {@link QuenchRecipeRegistry}).
  *
- * <p>Enforces strict sequential progression {@code 0 -> 1 -> 2 -> 3}, allows both enchantments to
- * coexist on the same weapon, computes Arcane Strike magic bonus damage ({@code 20% / 50% / 100%}),
- * and maps Decay levels 1/2/3 to 4-second ({@code 80t}) Wither amplifiers {@code 0 / 1 / 3} (I / II
- * / IV).
+ * <p>Enforces strict sequential progression {@code 0 -> 1 -> ... -> maxLevel}, checks recipe-level
+ * enchantment incompatibilities, computes Arcane Strike magic bonus damage ({@code 20% / 50% /
+ * 100%}), and maps Decay levels 1/2/3 to 4-second ({@code 80t}) Wither amplifiers {@code 0 / 1 / 3}
+ * (I / II / IV).
  */
 public final class QuencherEngine {
 
@@ -28,7 +31,7 @@ public final class QuencherEngine {
         RUNNING
     }
 
-    /** Outcome of ticking {@link QuencherEngine}. */
+    /** Legacy outcome of ticking {@link QuencherEngine} with {@link QuenchEnchantmentKind}. */
     public record TickResult(
             Status status,
             boolean completed,
@@ -65,15 +68,57 @@ public final class QuencherEngine {
         }
     }
 
+    /** Generalized outcome of ticking {@link QuencherEngine} with any {@link QuenchRecipe}. */
+    public record RecipeTickResult(
+            Status status,
+            boolean completed,
+            String enchantmentId,
+            int newLevel,
+            int euConsumed,
+            int inorganicConsumedMb,
+            int organicConsumedMb) {
+
+        public static RecipeTickResult idle() {
+            return new RecipeTickResult(Status.IDLE, false, null, 0, 0, 0, 0);
+        }
+
+        public static RecipeTickResult insufficientFluid(String enchantmentId) {
+            return new RecipeTickResult(
+                    Status.INSUFFICIENT_FLUID, false, enchantmentId, 0, 0, 0, 0);
+        }
+
+        public static RecipeTickResult noPower(String enchantmentId) {
+            return new RecipeTickResult(Status.NO_POWER, false, enchantmentId, 0, 0, 0, 0);
+        }
+
+        public static RecipeTickResult running(String enchantmentId, int euConsumed) {
+            return new RecipeTickResult(Status.RUNNING, false, enchantmentId, 0, euConsumed, 0, 0);
+        }
+
+        public static RecipeTickResult completed(
+                String enchantmentId,
+                int newLevel,
+                int euConsumed,
+                int inorganicMb,
+                int organicMb) {
+            return new RecipeTickResult(
+                    Status.RUNNING,
+                    true,
+                    enchantmentId,
+                    newLevel,
+                    euConsumed,
+                    inorganicMb,
+                    organicMb);
+        }
+    }
+
     private int progressTicks;
     private QuenchEnchantmentKind activeKind;
+    private String activeEnchantmentId;
     private int activeTargetLevel;
 
     /**
-     * Returns the cost to advance from {@code currentLevel} to {@code currentLevel + 1}.
-     *
-     * @param currentLevel current enchantment level ({@code 0}, {@code 1}, or {@code 2})
-     * @return next-tier {@link QuenchCost}, or empty if already maxed or invalid
+     * Returns the built-in cost to advance from {@code currentLevel} to {@code currentLevel + 1}.
      */
     public static Optional<QuenchCost> costForCurrentLevel(int currentLevel) {
         return switch (currentLevel) {
@@ -85,10 +130,7 @@ public final class QuencherEngine {
     }
 
     /**
-     * Returns the cost for a specific target level ({@code 1}, {@code 2}, or {@code 3}).
-     *
-     * @param targetLevel desired level
-     * @return {@link QuenchCost}, or empty if out of range
+     * Returns the built-in cost for a specific target level ({@code 1}, {@code 2}, or {@code 3}).
      */
     public static Optional<QuenchCost> costForTargetLevel(int targetLevel) {
         return switch (targetLevel) {
@@ -99,27 +141,19 @@ public final class QuencherEngine {
         };
     }
 
-    /**
-     * Checks whether a weapon can advance strictly sequentially from {@code currentLevel} to {@code
-     * targetLevel} ({@code 0->1->2->3}).
-     *
-     * @param currentLevel current level on the weapon
-     * @param targetLevel requested target level
-     * @return {@code true} only if {@code currentLevel in [0, 2]} and {@code targetLevel ==
-     *     currentLevel + 1}
-     */
+    /** Checks sequential progression for built-in 3-level quench enchantments. */
     public static boolean canAdvanceSequentially(int currentLevel, int targetLevel) {
-        return currentLevel >= 0 && currentLevel < MAX_LEVEL && targetLevel == currentLevel + 1;
+        return canAdvanceSequentially(currentLevel, targetLevel, MAX_LEVEL);
+    }
+
+    /** Checks strict sequential progression {@code 0 -> 1 -> ... -> maxLevel}. */
+    public static boolean canAdvanceSequentially(int currentLevel, int targetLevel, int maxLevel) {
+        return currentLevel >= 0 && currentLevel < maxLevel && targetLevel == currentLevel + 1;
     }
 
     /**
-     * Checks whether a weapon can be quenched with the selected enchantment. Both {@code
-     * arcane_strike} and {@code decay} may coexist at any levels (0..3).
-     *
-     * @param isEligibleWeapon whether item matches {@code #avera:enchantable/quench_weapon}
-     * @param currentSelectedLevel current level of the selected quench enchantment
-     * @param currentOtherLevel current level of the other quench enchantment (always compatible)
-     * @return {@code true} if quenching is allowed
+     * Checks whether a weapon can be quenched with one of the built-in quench enchantments (which
+     * may coexist at any levels 0..3).
      */
     public static boolean canQuench(
             boolean isEligibleWeapon, int currentSelectedLevel, int currentOtherLevel) {
@@ -130,11 +164,26 @@ public final class QuencherEngine {
     }
 
     /**
+     * Checks whether a weapon can be quenched with the given {@link QuenchRecipe}, enforcing
+     * sequential level bounds and {@link QuenchRecipe#incompatibleEnchantments()}.
+     */
+    public static boolean canQuench(
+            boolean isEligibleWeapon,
+            QuenchRecipe recipe,
+            int currentLevel,
+            Collection<String> existingEnchantmentIds) {
+        if (!isEligibleWeapon || recipe == null) {
+            return false;
+        }
+        if (currentLevel < 0 || currentLevel >= recipe.maxLevel()) {
+            return false;
+        }
+        return !recipe.hasConflictWith(existingEnchantmentIds);
+    }
+
+    /**
      * Returns the bonus magic damage multiplier for Arcane Strike level 1/2/3 ({@code 0.20 / 0.50 /
      * 1.00}).
-     *
-     * @param level enchantment level
-     * @return multiplier ({@code 0.0} if {@code level <= 0})
      */
     public static double arcaneStrikeMultiplier(int level) {
         return switch (level) {
@@ -144,13 +193,7 @@ public final class QuencherEngine {
         };
     }
 
-    /**
-     * Computes bonus Arcane Strike magic damage for a melee or sweep hit.
-     *
-     * @param originalDamage melee hit damage before bonus
-     * @param level Arcane Strike level (1..3)
-     * @return bonus damage ({@code 0.0} when level or originalDamage is non-positive)
-     */
+    /** Computes bonus Arcane Strike magic damage for a melee or sweep hit. */
     public static double arcaneStrikeBonusDamage(double originalDamage, int level) {
         if (originalDamage <= 0.0 || level <= 0) {
             return 0.0;
@@ -159,10 +202,7 @@ public final class QuencherEngine {
     }
 
     /**
-     * Returns the fixed Wither duration in ticks applied by Decay ({@value #DECAY_DURATION_TICKS}
-     * ticks = 4 seconds).
-     *
-     * @return {@code 80}
+     * Returns the fixed Wither duration in ticks applied by Decay ({@value #DECAY_DURATION_TICKS}).
      */
     public static int decayDurationTicks() {
         return DECAY_DURATION_TICKS;
@@ -171,9 +211,6 @@ public final class QuencherEngine {
     /**
      * Maps Decay level 1 / 2 / 3 to Minecraft Wither effect amplifier {@code 0 / 1 / 3} (Wither I /
      * II / IV, intentionally skipping III).
-     *
-     * @param level Decay enchantment level
-     * @return Wither amplifier ({@code -1} if {@code level <= 0})
      */
     public static int decayAmplifier(int level) {
         return switch (level) {
@@ -183,20 +220,84 @@ public final class QuencherEngine {
         };
     }
 
-    /**
-     * Advances the Mana Quencher by one server tick.
-     *
-     * @param isEligibleWeapon whether weapon slot contains an eligible weapon
-     * @param selectedKind GUI-selected target enchantment
-     * @param currentSelectedLevel current level of {@code selectedKind} on the weapon
-     * @param currentOtherLevel current level of the coexisting quench enchantment
-     * @param availableInorganicMb available inorganic mana in mB
-     * @param availableOrganicMb available organic mana in mB
-     * @param availableEu stored EU in the machine buffer
-     * @param euPerTickOverride optional upgraded EU/t ({@code <= 0} uses tier default)
-     * @param durationTicksOverride optional upgraded duration ({@code <= 0} uses tier default)
-     * @return tick outcome
-     */
+    /** Advances the Mana Quencher by one server tick for any registered {@link QuenchRecipe}. */
+    public RecipeTickResult tickRecipe(
+            boolean isEligibleWeapon,
+            QuenchRecipe recipe,
+            int currentLevel,
+            Collection<String> existingEnchantmentIds,
+            int availableInorganicMb,
+            int availableOrganicMb,
+            int availableEu,
+            int euPerTickOverride,
+            int durationTicksOverride) {
+        if (recipe == null
+                || !canQuench(isEligibleWeapon, recipe, currentLevel, existingEnchantmentIds)) {
+            resetProgress();
+            return RecipeTickResult.idle();
+        }
+
+        Optional<QuenchCost> maybeCost = recipe.costForCurrentLevel(currentLevel);
+        if (maybeCost.isEmpty()) {
+            resetProgress();
+            return RecipeTickResult.idle();
+        }
+        QuenchCost cost = maybeCost.get();
+
+        if (!Objects.equals(activeEnchantmentId, recipe.enchantmentId())
+                || activeTargetLevel != cost.targetLevel()) {
+            progressTicks = 0;
+            activeEnchantmentId = recipe.enchantmentId();
+            activeKind = recipe.toLegacyKind().orElse(null);
+            activeTargetLevel = cost.targetLevel();
+        }
+
+        if (availableInorganicMb < cost.inorganicMb() || availableOrganicMb < cost.organicMb()) {
+            return RecipeTickResult.insufficientFluid(recipe.enchantmentId());
+        }
+
+        int effectiveEuPerTick = euPerTickOverride > 0 ? euPerTickOverride : cost.euPerTick();
+        int effectiveDuration =
+                durationTicksOverride > 0 ? durationTicksOverride : cost.durationTicks();
+        if (availableEu < effectiveEuPerTick) {
+            return RecipeTickResult.noPower(recipe.enchantmentId());
+        }
+
+        progressTicks++;
+        if (progressTicks >= effectiveDuration) {
+            progressTicks = 0;
+            return RecipeTickResult.completed(
+                    recipe.enchantmentId(),
+                    cost.targetLevel(),
+                    effectiveEuPerTick,
+                    cost.inorganicMb(),
+                    cost.organicMb());
+        }
+        return RecipeTickResult.running(recipe.enchantmentId(), effectiveEuPerTick);
+    }
+
+    /** Convenience overload using recipe default EU/t and duration. */
+    public RecipeTickResult tickRecipe(
+            boolean isEligibleWeapon,
+            QuenchRecipe recipe,
+            int currentLevel,
+            Collection<String> existingEnchantmentIds,
+            int availableInorganicMb,
+            int availableOrganicMb,
+            int availableEu) {
+        return tickRecipe(
+                isEligibleWeapon,
+                recipe,
+                currentLevel,
+                existingEnchantmentIds,
+                availableInorganicMb,
+                availableOrganicMb,
+                availableEu,
+                0,
+                0);
+    }
+
+    /** Legacy tick method for {@link QuenchEnchantmentKind}. */
     public TickResult tick(
             boolean isEligibleWeapon,
             QuenchEnchantmentKind selectedKind,
@@ -220,9 +321,12 @@ public final class QuencherEngine {
         }
         QuenchCost cost = maybeCost.get();
 
-        if (activeKind != selectedKind || activeTargetLevel != cost.targetLevel()) {
+        if (activeKind != selectedKind
+                || !Objects.equals(activeEnchantmentId, selectedKind.enchantmentId())
+                || activeTargetLevel != cost.targetLevel()) {
             progressTicks = 0;
             activeKind = selectedKind;
+            activeEnchantmentId = selectedKind.enchantmentId();
             activeTargetLevel = cost.targetLevel();
         }
 
@@ -274,6 +378,7 @@ public final class QuencherEngine {
     public void resetProgress() {
         progressTicks = 0;
         activeKind = null;
+        activeEnchantmentId = null;
         activeTargetLevel = 0;
     }
 
@@ -291,6 +396,26 @@ public final class QuencherEngine {
 
     public void setActiveKind(QuenchEnchantmentKind activeKind) {
         this.activeKind = activeKind;
+        if (activeKind != null) {
+            this.activeEnchantmentId = activeKind.enchantmentId();
+        }
+    }
+
+    public String getActiveEnchantmentId() {
+        return activeEnchantmentId;
+    }
+
+    public void setActiveEnchantmentId(String activeEnchantmentId) {
+        this.activeEnchantmentId = activeEnchantmentId;
+        this.activeKind = null;
+        if (activeEnchantmentId != null) {
+            for (QuenchEnchantmentKind kind : QuenchEnchantmentKind.values()) {
+                if (kind.enchantmentId().equals(activeEnchantmentId)) {
+                    this.activeKind = kind;
+                    break;
+                }
+            }
+        }
     }
 
     public int getActiveTargetLevel() {
@@ -298,6 +423,6 @@ public final class QuencherEngine {
     }
 
     public void setActiveTargetLevel(int activeTargetLevel) {
-        this.activeTargetLevel = Math.max(0, Math.min(MAX_LEVEL, activeTargetLevel));
+        this.activeTargetLevel = Math.max(0, activeTargetLevel);
     }
 }

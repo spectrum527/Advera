@@ -1,7 +1,12 @@
 package com.advera.avera.data;
 
+import com.advera.avera.api.AveraApi;
 import com.advera.avera.bridge.AveraBridgePlatform;
 import com.advera.avera.common.AveraConstants;
+import com.advera.avera.common.alchemy.BombMakerRecipe;
+import com.advera.avera.common.alchemy.BombMakerRecipeRegistry;
+import com.advera.avera.common.alchemy.UpgraderOverride;
+import com.advera.avera.common.alchemy.UpgraderOverrideRegistry;
 import com.advera.avera.common.catalog.AveraCatalog;
 import com.advera.avera.common.catalog.MheraInjectionRecipe;
 import com.advera.avera.common.catalog.PresenceFilter;
@@ -9,12 +14,19 @@ import com.advera.avera.common.catalog.RecipeCatalogPruner;
 import com.advera.avera.common.execution.CreatureCategory;
 import com.advera.avera.common.execution.CreatureCategoryRule;
 import com.advera.avera.common.mana.ConversionInput;
+import com.advera.avera.common.mana.FluidAmount;
 import com.advera.avera.common.mana.ManaAmount;
+import com.advera.avera.common.mana.ManaFuelRegistry;
+import com.advera.avera.common.mana.ManaGeneratorFuel;
 import com.advera.avera.common.mold.FabricatorIngredient;
 import com.advera.avera.common.mold.FabricatorRecipe;
 import com.advera.avera.common.mold.MoldCategory;
 import com.advera.avera.common.mold.MoldDurabilityKind;
 import com.advera.avera.common.mold.MoldRule;
+import com.advera.avera.common.mold.MoldType;
+import com.advera.avera.common.mold.MoldTypeRegistry;
+import com.advera.avera.common.quench.QuenchRecipe;
+import com.advera.avera.common.quench.QuenchRecipeRegistry;
 import com.advera.avera.config.AveraConfig;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
@@ -22,16 +34,23 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.machinera.mhera.content.ProcessingMachine;
+import com.machinera.mhera.industrial.WorkshopIngredient;
+import com.machinera.mhera.industrial.WorkshopOutput;
+import com.machinera.mhera.industrial.WorkshopRecipe;
+import com.machinera.mhera.industrial.WorkshopRecipeRegistry;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.Set;
 import java.util.concurrent.atomic.AtomicLong;
 import java.util.stream.Stream;
 import net.minecraft.resources.ResourceLocation;
@@ -45,15 +64,19 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Loads, parses, and prunes all five {@code data/avera/avera_data/*} tables via Forge's datapack
- * reload pipeline and also bootstraps bundled defaults at startup so JEI/EMI/Wikiera/Mixins have a
- * pruned catalog before entering a world.
+ * Loads, parses, and prunes all {@code data/*\/avera_data/*} tables across all loaded mods and
+ * datapacks via Forge's reload pipeline, merges programmatic {@link AveraApi} registrations, pushes
+ * dynamic Machinera processing/workshop recipes via Machinera &gt;= 3.0.0's public APIs, and
+ * bootstraps bundled defaults at startup so JEI/EMI/Wikiera have a pruned catalog before entering a
+ * world.
  */
 public final class AveraCatalogManager {
 
     private static final Logger LOG = LoggerFactory.getLogger(AveraCatalogManager.class);
     private static final Gson GSON = new GsonBuilder().create();
     private static final String DATA_ROOT = "avera_data";
+    private static final Set<String> PROCESSING_MACHINES =
+            Set.of("macerator", "compressor", "extractor", "electric_furnace");
 
     private static final AtomicLong REVISION = new AtomicLong(1L);
     private static volatile AveraCatalog activeCatalog = AveraCatalog.EMPTY;
@@ -75,59 +98,74 @@ public final class AveraCatalogManager {
     }
 
     /**
-     * Loads bundled {@code data/avera/avera_data/**} JSONs directly from the mod container at
-     * startup and prunes them against the active Forge registries.
+     * Scans {@code data/<any_namespace>/avera_data/**} JSONs across ALL loaded mods at startup and
+     * prunes them against the active Forge registries.
      */
     public static void loadBundledDefaults() {
-        try {
-            var modFileInfo = ModList.get().getModFileById(AveraConstants.MOD_ID);
-            if (modFileInfo == null) {
-                return;
+        Map<ResourceLocation, JsonElement> entries = new LinkedHashMap<>();
+        for (var modFileInfo : ModList.get().getModFiles()) {
+            try {
+                Path dataRoot = modFileInfo.getFile().findResource("data");
+                if (dataRoot == null || !Files.isDirectory(dataRoot)) {
+                    continue;
+                }
+                try (Stream<Path> namespaces = Files.list(dataRoot)) {
+                    for (Path nsDir : namespaces.toList()) {
+                        if (!Files.isDirectory(nsDir)) {
+                            continue;
+                        }
+                        String ns = nsDir.getFileName().toString();
+                        Path averaRoot = nsDir.resolve(DATA_ROOT);
+                        if (!Files.isDirectory(averaRoot)) {
+                            continue;
+                        }
+                        try (Stream<Path> walk = Files.walk(averaRoot)) {
+                            walk.filter(Files::isRegularFile)
+                                    .filter(p -> p.getFileName().toString().endsWith(".json"))
+                                    .sorted()
+                                    .forEach(
+                                            file -> {
+                                                String rel =
+                                                        averaRoot
+                                                                .relativize(file)
+                                                                .toString()
+                                                                .replace('\\', '/');
+                                                String pathNoExt =
+                                                        rel.substring(0, rel.length() - 5);
+                                                try {
+                                                    String content =
+                                                            Files.readString(
+                                                                    file, StandardCharsets.UTF_8);
+                                                    JsonElement parsed =
+                                                            JsonParser.parseString(content);
+                                                    entries.put(
+                                                            new ResourceLocation(ns, pathNoExt),
+                                                            parsed);
+                                                } catch (Exception ex) {
+                                                    LOG.debug(
+                                                            "Skipped malformed bundled avera_data"
+                                                                    + " file {}:{}: {}",
+                                                            ns,
+                                                            rel,
+                                                            ex.getMessage());
+                                                }
+                                            });
+                        }
+                    }
+                }
+            } catch (IOException | RuntimeException ex) {
+                LOG.debug(
+                        "Skipping mod file {} during avera_data preload: {}",
+                        modFileInfo.moduleName(),
+                        ex.getMessage());
             }
-            Path root =
-                    modFileInfo.getFile().findResource("data", AveraConstants.MOD_ID, DATA_ROOT);
-            if (!Files.isDirectory(root)) {
-                LOG.debug("Bundled avera_data directory not found at {}", root);
-                return;
-            }
-            Map<ResourceLocation, JsonElement> entries = new LinkedHashMap<>();
-            try (Stream<Path> walk = Files.walk(root)) {
-                walk.filter(Files::isRegularFile)
-                        .filter(p -> p.getFileName().toString().endsWith(".json"))
-                        .sorted()
-                        .forEach(
-                                file -> {
-                                    String rel =
-                                            root.relativize(file).toString().replace('\\', '/');
-                                    String pathNoExt = rel.substring(0, rel.length() - 5);
-                                    try {
-                                        String content =
-                                                Files.readString(file, StandardCharsets.UTF_8);
-                                        JsonElement parsed = JsonParser.parseString(content);
-                                        entries.put(
-                                                new ResourceLocation(
-                                                        AveraConstants.MOD_ID, pathNoExt),
-                                                parsed);
-                                    } catch (Exception ex) {
-                                        LOG.debug(
-                                                "Skipped malformed bundled avera_data file {}: {}",
-                                                rel,
-                                                ex.getMessage());
-                                    }
-                                });
-            }
-            applyJsonMap(entries, false);
-        } catch (IOException ex) {
-            LOG.warn("Failed to scan bundled avera_data defaults: {}", ex.getMessage());
         }
+        applyJsonMap(entries, false);
     }
 
     /** Re-prunes the most recently loaded raw tables (e.g. after config reload). */
     public static void repruneCurrent(boolean checkTags) {
         RawTables raw = lastRawTables;
-        if (raw == RawTables.EMPTY) {
-            return;
-        }
         applyRaw(raw, checkTags);
     }
 
@@ -159,6 +197,10 @@ public final class AveraCatalogManager {
         List<MoldRule> molds = new ArrayList<>();
         List<FabricatorRecipe> fabricators = new ArrayList<>();
         List<MheraInjectionRecipe> injections = new ArrayList<>();
+        List<ManaGeneratorFuel> fuels = new ArrayList<>();
+        List<QuenchRecipe> quenchRecipes = new ArrayList<>();
+        List<BombMakerRecipe> bombRecipes = new ArrayList<>();
+        List<UpgraderOverride> upgraderOverrides = new ArrayList<>();
 
         for (Map.Entry<ResourceLocation, JsonElement> entry : entries.entrySet()) {
             ResourceLocation key = entry.getKey();
@@ -179,37 +221,155 @@ public final class AveraCatalogManager {
                     parseFabricator(key.toString(), obj).ifPresent(fabricators::add);
                 } else if (path.startsWith("mhera_injections/")) {
                     parseInjection(key.toString(), obj).ifPresent(injections::add);
+                } else if (path.startsWith("generator_fuels/")) {
+                    parseGeneratorFuel(shortId(key, "generator_fuels/"), obj).ifPresent(fuels::add);
+                } else if (path.startsWith("quench_recipes/")) {
+                    parseQuenchRecipe(shortId(key, "quench_recipes/"), obj)
+                            .ifPresent(quenchRecipes::add);
+                } else if (path.startsWith("bomb_maker_recipes/")) {
+                    parseBombMakerRecipe(shortId(key, "bomb_maker_recipes/"), obj)
+                            .ifPresent(bombRecipes::add);
+                } else if (path.startsWith("upgrader_overrides/")) {
+                    parseUpgraderOverride(shortId(key, "upgrader_overrides/"), obj)
+                            .ifPresent(upgraderOverrides::add);
                 }
             } catch (Exception ex) {
                 LOG.debug("Skipped avera_data entry {}: {}", key, ex.getMessage());
             }
         }
 
-        RawTables raw = new RawTables(creatures, conversions, molds, fabricators, injections);
+        RawTables raw =
+                new RawTables(
+                        creatures,
+                        conversions,
+                        molds,
+                        fabricators,
+                        injections,
+                        fuels,
+                        quenchRecipes,
+                        bombRecipes,
+                        upgraderOverrides);
         lastRawTables = raw;
         applyRaw(raw, checkTags);
     }
 
+    private static String shortId(ResourceLocation key, String prefix) {
+        String p = key.getPath();
+        if (p.startsWith(prefix)) {
+            p = p.substring(prefix.length());
+        }
+        return key.getNamespace() + ":" + p;
+    }
+
     private static void applyRaw(RawTables raw, boolean checkTags) {
         PresenceFilter filter = createPresenceFilter(checkTags);
+
+        List<CreatureCategoryRule> allCreatures =
+                new ArrayList<>(AveraApi.programmaticCreatureCategories());
+        allCreatures.addAll(raw.creatures);
+
+        List<ConversionInput> allConversions =
+                new ArrayList<>(AveraApi.programmaticManaConversions());
+        allConversions.addAll(raw.conversions);
+
+        List<MoldRule> allMolds = new ArrayList<>(AveraApi.programmaticMoldRules());
+        allMolds.addAll(raw.molds);
+
+        List<FabricatorRecipe> allFabricators =
+                new ArrayList<>(AveraApi.programmaticFabricatorRecipes());
+        allFabricators.addAll(raw.fabricators);
+
+        List<MheraInjectionRecipe> allInjections =
+                new ArrayList<>(AveraApi.programmaticMheraInjections());
+        allInjections.addAll(raw.injections);
+
         RecipeCatalogPruner.PruneResult result =
                 RecipeCatalogPruner.pruneAll(
-                        raw.creatures,
-                        raw.conversions,
-                        raw.molds,
-                        raw.fabricators,
-                        raw.injections,
+                        allCreatures,
+                        allConversions,
+                        allMolds,
+                        allFabricators,
+                        allInjections,
                         filter,
                         AveraConfig.enableDragonEggReplication(),
                         AveraConfig.enableAetherKeyRecasting());
+
+        ManaFuelRegistry.replaceDatapack(
+                RecipeCatalogPruner.pruneGeneratorFuels(raw.fuels, filter), filter);
+        QuenchRecipeRegistry.replaceDatapack(
+                RecipeCatalogPruner.pruneQuenchRecipes(raw.quenchRecipes, filter), filter);
+        BombMakerRecipeRegistry.replaceDatapack(
+                RecipeCatalogPruner.pruneBombMakerRecipes(raw.bombRecipes, filter), filter);
+        UpgraderOverrideRegistry.replaceDatapack(
+                RecipeCatalogPruner.pruneUpgraderOverrides(raw.upgraderOverrides, filter), filter);
+
         activeCatalog = result.catalog();
+        AveraApi.setActiveCatalog(activeCatalog);
+        syncMheraDynamicRecipes(activeCatalog);
         REVISION.incrementAndGet();
         LOG.debug(
-                "Pruned avera_data catalog (rev {}): kept {}/{} entries (skipped {})",
+                "Pruned avera_data catalog (rev {}): kept {}/{} entries (skipped {}), "
+                        + "fuels={}, quench={}, bombs={}, upgraderOverrides={}",
                 REVISION.get(),
                 result.totalKept(),
                 result.totalEvaluated(),
-                result.totalSkipped());
+                result.totalSkipped(),
+                ManaFuelRegistry.all().size(),
+                QuenchRecipeRegistry.all().size(),
+                BombMakerRecipeRegistry.all().size(),
+                UpgraderOverrideRegistry.all().size());
+    }
+
+    private static void syncMheraDynamicRecipes(AveraCatalog catalog) {
+        ProcessingMachine.clearDynamicRecipes(AveraConstants.MOD_ID);
+        WorkshopRecipeRegistry.clearDynamicRecipes(AveraConstants.MOD_ID);
+        if (catalog == null || catalog.mheraInjections().isEmpty()) {
+            return;
+        }
+        Map<String, List<ProcessingMachine.Recipe>> processingByMachine = new LinkedHashMap<>();
+        Map<String, List<WorkshopRecipe>> workshopByMachine = new LinkedHashMap<>();
+        for (MheraInjectionRecipe entry : catalog.mheraInjections()) {
+            if (entry.outputs().isEmpty()) {
+                continue;
+            }
+            String machine = entry.machine();
+            if (PROCESSING_MACHINES.contains(machine)) {
+                var out = entry.outputs().get(0);
+                processingByMachine
+                        .computeIfAbsent(machine, k -> new ArrayList<>())
+                        .add(
+                                new ProcessingMachine.Recipe(
+                                        entry.inputItemId(),
+                                        entry.inputCount(),
+                                        out.itemId(),
+                                        out.count()));
+            } else {
+                var outputs =
+                        entry.outputs().stream()
+                                .map(o -> new WorkshopOutput(o.itemId(), o.count()))
+                                .toList();
+                Map<String, Integer> reqs =
+                        entry.requiredHeat() > 0 ? Map.of("heat", entry.requiredHeat()) : Map.of();
+                workshopByMachine
+                        .computeIfAbsent(machine, k -> new ArrayList<>())
+                        .add(
+                                new WorkshopRecipe(
+                                        entry.id(),
+                                        List.of(
+                                                new WorkshopIngredient(
+                                                        entry.inputItemId(), entry.inputCount())),
+                                        outputs,
+                                        reqs));
+            }
+        }
+        for (var e : processingByMachine.entrySet()) {
+            ProcessingMachine.replaceDynamicRecipes(
+                    AveraConstants.MOD_ID, e.getKey(), e.getValue());
+        }
+        for (var e : workshopByMachine.entrySet()) {
+            WorkshopRecipeRegistry.replaceDynamicRecipes(
+                    AveraConstants.MOD_ID, e.getKey(), e.getValue());
+        }
     }
 
     private static PresenceFilter createPresenceFilter(boolean checkTags) {
@@ -229,6 +389,16 @@ public final class AveraCatalogManager {
             public boolean entityExists(String entityId) {
                 ResourceLocation key = ResourceLocation.tryParse(entityId);
                 return key != null && ForgeRegistries.ENTITY_TYPES.containsKey(key);
+            }
+
+            @Override
+            public boolean fluidExists(String fluidId) {
+                return AveraBridgePlatform.fluidExists(fluidId);
+            }
+
+            @Override
+            public boolean enchantmentExists(String enchantmentId) {
+                return AveraBridgePlatform.findEnchantment(enchantmentId) != null;
             }
 
             @Override
@@ -253,11 +423,15 @@ public final class AveraCatalogManager {
         double inorgW = getDouble(obj, "inorganic_weight", 0.5);
         double orgW = getDouble(obj, "organic_weight", 0.5);
         String requiredMod = getNullableString(obj, "required_mod");
-        return Optional.of(new CreatureCategoryRule(entity, category, inorgW, orgW, requiredMod));
+        List<FluidAmount> fluidOutputs = parseFluidList(obj, "fluid_outputs");
+        double yieldMult = getDouble(obj, "yield_multiplier", 1.0);
+        return Optional.of(
+                new CreatureCategoryRule(
+                        entity, category, inorgW, orgW, requiredMod, fluidOutputs, yieldMult));
     }
 
     private static Optional<ConversionInput> parseConversion(JsonObject obj) {
-        String input = getString(obj, "input", "");
+        String input = parseItemOrTagField(obj, "input", "tag");
         if (input.isBlank()) {
             return Optional.empty();
         }
@@ -269,6 +443,8 @@ public final class AveraCatalogManager {
         double mult = getDouble(obj, "thermal_bonus_multiplier", 0.0);
         String remainder = getNullableString(obj, "remainder");
         String requiredMod = getNullableString(obj, "required_mod");
+        List<FluidAmount> fluidOutputs = parseFluidList(obj, "fluid_outputs");
+        int heatCost = getInt(obj, "heat_cost", 0);
         return Optional.of(
                 new ConversionInput(
                         input,
@@ -278,22 +454,45 @@ public final class AveraCatalogManager {
                         baseTicks,
                         mult,
                         remainder,
-                        requiredMod));
+                        requiredMod,
+                        fluidOutputs,
+                        heatCost));
     }
 
     private static Optional<MoldRule> parseMoldRule(JsonObject obj) {
         String target = getString(obj, "target", "");
-        String catRaw = getString(obj, "category", "");
-        if (target.isBlank() || catRaw.isBlank()) {
+        String typeRaw = getString(obj, "mold_type", getString(obj, "category", ""));
+        if (target.isBlank() || typeRaw.isBlank()) {
             return Optional.empty();
         }
-        MoldCategory category = MoldCategory.fromName(catRaw);
+        MoldCategory category =
+                MoldTypeRegistry.findById(typeRaw)
+                        .map(MoldType::toLegacyCategory)
+                        .orElseGet(
+                                () ->
+                                        "assembling".equalsIgnoreCase(typeRaw)
+                                                ? MoldCategory.ASSEMBLING
+                                                : MoldCategory.CASTING);
         MoldDurabilityKind kind =
                 MoldDurabilityKind.fromName(getString(obj, "durability_kind", "infinite"));
         int maxUses = getInt(obj, "max_uses", 0);
-        int clay = getInt(obj, "clay_balls", 0);
+        int consumableCount = getInt(obj, "consumable_count", getInt(obj, "clay_balls", 0));
+        String consumableItem = getNullableString(obj, "consumable_item");
+        int euTick = getInt(obj, "energy_per_tick", getInt(obj, "eu_per_tick", 0));
+        int durationTicks = getInt(obj, "duration_ticks", 0);
         String requiredMod = getNullableString(obj, "required_mod");
-        return Optional.of(new MoldRule(target, category, kind, maxUses, clay, requiredMod));
+        return Optional.of(
+                new MoldRule(
+                        target,
+                        category,
+                        kind,
+                        maxUses,
+                        consumableCount,
+                        requiredMod,
+                        typeRaw,
+                        consumableItem,
+                        euTick,
+                        durationTicks));
     }
 
     private static Optional<FabricatorRecipe> parseFabricator(String id, JsonObject obj) {
@@ -311,13 +510,7 @@ public final class AveraCatalogManager {
                     continue;
                 }
                 JsonObject inObj = el.getAsJsonObject();
-                String item = getString(inObj, "item", "");
-                if (item.isBlank()) {
-                    String tag = getString(inObj, "tag", "");
-                    if (!tag.isBlank()) {
-                        item = tag.startsWith("#") ? tag : "#" + tag;
-                    }
-                }
+                String item = parseItemOrTagField(inObj, "item", "tag");
                 if (item.isBlank()) {
                     continue;
                 }
@@ -326,6 +519,7 @@ public final class AveraCatalogManager {
                 inputs.add(new FabricatorIngredient(item, count, remainder));
             }
         }
+        List<FluidAmount> fluidInputs = parseFluidList(obj, "fluid_inputs");
         int inorg = getInt(obj, "inorganic_mb", 0);
         int org = getInt(obj, "organic_mb", 0);
         int euPerTick = getInt(obj, "energy_per_tick", 64);
@@ -350,7 +544,8 @@ public final class AveraCatalogManager {
                         duration,
                         outItem,
                         outCount,
-                        requiredMod));
+                        requiredMod,
+                        fluidInputs));
     }
 
     private static Optional<MheraInjectionRecipe> parseInjection(String id, JsonObject obj) {
@@ -363,13 +558,7 @@ public final class AveraCatalogManager {
             return Optional.empty();
         }
         JsonObject inObj = obj.getAsJsonObject("input");
-        String inItem = getString(inObj, "item", "");
-        if (inItem.isBlank()) {
-            String tag = getString(inObj, "tag", "");
-            if (!tag.isBlank()) {
-                inItem = tag.startsWith("#") ? tag : "#" + tag;
-            }
-        }
+        String inItem = parseItemOrTagField(inObj, "item", "tag");
         int inCount = getInt(inObj, "count", 1);
         List<MheraInjectionRecipe.OutputStack> outputs = new ArrayList<>();
         for (JsonElement el : obj.getAsJsonArray("outputs")) {
@@ -393,6 +582,182 @@ public final class AveraCatalogManager {
         String requiredMod = getNullableString(obj, "required_mod");
         return Optional.of(
                 new MheraInjectionRecipe(id, machine, inItem, inCount, outputs, heat, requiredMod));
+    }
+
+    private static Optional<ManaGeneratorFuel> parseGeneratorFuel(
+            String fallbackId, JsonObject obj) {
+        String fuelId = getString(obj, "id", fallbackId);
+        String fluidA = getString(obj, "fluid_a", "");
+        int rateA = getInt(obj, "rate_a", 0);
+        String fluidB = getNullableString(obj, "fluid_b");
+        int rateB = getInt(obj, "rate_b", 0);
+        int euPerTick = getInt(obj, "eu_per_tick", 0);
+        String displayKey = getNullableString(obj, "display_key");
+        String reqMod = getNullableString(obj, "required_mod");
+        if (fuelId.isBlank() || fluidA.isBlank() || rateA < 1 || euPerTick < 1) {
+            return Optional.empty();
+        }
+        return Optional.of(
+                new ManaGeneratorFuel(
+                        fuelId, fluidA, rateA, fluidB, rateB, euPerTick, displayKey, reqMod));
+    }
+
+    private static Optional<QuenchRecipe> parseQuenchRecipe(String fallbackId, JsonObject obj) {
+        String enchantId = getString(obj, "enchantment_id", fallbackId);
+        int maxLevel = getInt(obj, "max_level", 0);
+        if (enchantId.isBlank() || maxLevel < 1) {
+            return Optional.empty();
+        }
+        List<ManaAmount> manaCosts = new ArrayList<>();
+        if (obj.has("per_level_mana_costs") && obj.get("per_level_mana_costs").isJsonArray()) {
+            for (JsonElement el : obj.getAsJsonArray("per_level_mana_costs")) {
+                if (el.isJsonPrimitive()) {
+                    int amt = el.getAsInt();
+                    manaCosts.add(new ManaAmount(amt, amt));
+                } else if (el.isJsonObject()) {
+                    JsonObject mo = el.getAsJsonObject();
+                    manaCosts.add(
+                            new ManaAmount(
+                                    getInt(mo, "inorganic_mb", 0), getInt(mo, "organic_mb", 0)));
+                }
+            }
+        }
+        List<Integer> euCosts = parseIntList(obj, "per_level_eu_costs");
+        List<Integer> ticks = parseIntList(obj, "per_level_ticks");
+        if (manaCosts.size() < maxLevel || euCosts.size() < maxLevel || ticks.size() < maxLevel) {
+            return Optional.empty();
+        }
+        Set<String> incompat = new LinkedHashSet<>();
+        if (obj.has("incompatible_enchantments")
+                && obj.get("incompatible_enchantments").isJsonArray()) {
+            for (JsonElement el : obj.getAsJsonArray("incompatible_enchantments")) {
+                if (el.isJsonPrimitive()) {
+                    String s = el.getAsString();
+                    if (!s.isBlank()) {
+                        incompat.add(s);
+                    }
+                }
+            }
+        }
+        String displayNameKey = getNullableString(obj, "display_name_key");
+        String reqMod = getNullableString(obj, "required_mod");
+        return Optional.of(
+                new QuenchRecipe(
+                        enchantId,
+                        maxLevel,
+                        manaCosts,
+                        euCosts,
+                        ticks,
+                        incompat,
+                        displayNameKey,
+                        reqMod));
+    }
+
+    private static Optional<BombMakerRecipe> parseBombMakerRecipe(
+            String fallbackId, JsonObject obj) {
+        String recipeId = getString(obj, "id", fallbackId);
+        String fluidId = getString(obj, "fluid_id", getString(obj, "fluid", ""));
+        int fluidMb = getInt(obj, "fluid_mb", getInt(obj, "amount", 0));
+        int euPerTick = getInt(obj, "eu_per_tick", getInt(obj, "energy_per_tick", 2));
+        int durationTicks = getInt(obj, "duration_ticks", 100);
+        String outItem = getString(obj, "output_item", "");
+        int outCount = getInt(obj, "output_count", 1);
+        if (obj.has("output") && obj.get("output").isJsonObject()) {
+            JsonObject outObj = obj.getAsJsonObject("output");
+            outItem = getString(outObj, "item", outItem);
+            outCount = getInt(outObj, "count", outCount);
+        }
+        String reqMod = getNullableString(obj, "required_mod");
+        if (recipeId.isBlank() || fluidId.isBlank() || fluidMb < 1 || outItem.isBlank()) {
+            return Optional.empty();
+        }
+        return Optional.of(
+                new BombMakerRecipe(
+                        recipeId,
+                        fluidId,
+                        fluidMb,
+                        euPerTick,
+                        durationTicks,
+                        outItem,
+                        outCount,
+                        reqMod));
+    }
+
+    private static Optional<UpgraderOverride> parseUpgraderOverride(
+            String fallbackId, JsonObject obj) {
+        String enchantId =
+                getString(obj, "enchantment_id", getString(obj, "enchantment", fallbackId));
+        if (enchantId.isBlank()) {
+            return Optional.empty();
+        }
+        boolean forbidden = getBoolean(obj, "forbidden", false);
+        Integer maxOvercap =
+                obj.has("max_overcap") && !obj.get("max_overcap").isJsonNull()
+                        ? obj.get("max_overcap").getAsInt()
+                        : null;
+        double costMult = getDouble(obj, "cost_multiplier", 1.0);
+        String catalystTag = getNullableString(obj, "catalyst_tag");
+        String reqMod = getNullableString(obj, "required_mod");
+        return Optional.of(
+                new UpgraderOverride(
+                        enchantId, forbidden, maxOvercap, costMult, catalystTag, reqMod));
+    }
+
+    private static String parseItemOrTagField(JsonObject obj, String itemKey, String tagKey) {
+        if (obj.has(itemKey) && !obj.get(itemKey).isJsonNull()) {
+            JsonElement el = obj.get(itemKey);
+            if (el.isJsonPrimitive()) {
+                String val = el.getAsString();
+                if (!val.isBlank()) {
+                    return val;
+                }
+            } else if (el.isJsonObject()) {
+                JsonObject nested = el.getAsJsonObject();
+                String nestedItem = getString(nested, "item", "");
+                if (!nestedItem.isBlank()) {
+                    return nestedItem;
+                }
+                String nestedTag = getString(nested, "tag", "");
+                if (!nestedTag.isBlank()) {
+                    return nestedTag.startsWith("#") ? nestedTag : "#" + nestedTag;
+                }
+            }
+        }
+        String tag = getString(obj, tagKey, "");
+        if (!tag.isBlank()) {
+            return tag.startsWith("#") ? tag : "#" + tag;
+        }
+        return "";
+    }
+
+    private static List<FluidAmount> parseFluidList(JsonObject obj, String key) {
+        if (!obj.has(key) || !obj.get(key).isJsonArray()) {
+            return List.of();
+        }
+        List<FluidAmount> list = new ArrayList<>();
+        for (JsonElement el : obj.getAsJsonArray(key)) {
+            if (!el.isJsonObject()) continue;
+            JsonObject fo = el.getAsJsonObject();
+            String fluidId = getString(fo, "fluid", getString(fo, "fluid_id", ""));
+            int amount = getInt(fo, "amount", getInt(fo, "amount_mb", 0));
+            if (!fluidId.isBlank() && amount > 0) {
+                list.add(new FluidAmount(fluidId, amount));
+            }
+        }
+        return list;
+    }
+
+    private static List<Integer> parseIntList(JsonObject obj, String key) {
+        if (!obj.has(key) || !obj.get(key).isJsonArray()) {
+            return List.of();
+        }
+        List<Integer> list = new ArrayList<>();
+        for (JsonElement el : obj.getAsJsonArray(key)) {
+            if (el.isJsonPrimitive()) {
+                list.add(el.getAsInt());
+            }
+        }
+        return list;
     }
 
     private static String getString(JsonObject obj, String key, String fallback) {
@@ -436,9 +801,15 @@ public final class AveraCatalogManager {
             List<ConversionInput> conversions,
             List<MoldRule> molds,
             List<FabricatorRecipe> fabricators,
-            List<MheraInjectionRecipe> injections) {
+            List<MheraInjectionRecipe> injections,
+            List<ManaGeneratorFuel> fuels,
+            List<QuenchRecipe> quenchRecipes,
+            List<BombMakerRecipe> bombRecipes,
+            List<UpgraderOverride> upgraderOverrides) {
         static final RawTables EMPTY =
-                new RawTables(List.of(), List.of(), List.of(), List.of(), List.of());
+                new RawTables(
+                        List.of(), List.of(), List.of(), List.of(), List.of(), List.of(), List.of(),
+                        List.of(), List.of());
     }
 
     private static final class ReloadListener extends SimpleJsonResourceReloadListener {
@@ -454,6 +825,8 @@ public final class AveraCatalogManager {
                 ProfilerFiller profiler) {
             if (!entries.isEmpty()) {
                 applyJsonMap(entries, false);
+            } else {
+                repruneCurrent(false);
             }
         }
     }

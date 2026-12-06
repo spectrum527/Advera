@@ -1,7 +1,12 @@
 package com.advera.avera.bridge;
 
 import com.advera.avera.AveraConfig;
+import com.advera.avera.api.AveraApi;
 import com.advera.avera.common.AveraConstants;
+import com.advera.avera.common.alchemy.BombMakerRecipe;
+import com.advera.avera.common.alchemy.BombMakerRecipeRegistry;
+import com.advera.avera.common.alchemy.UpgraderOverride;
+import com.advera.avera.common.alchemy.UpgraderOverrideRegistry;
 import com.advera.avera.common.catalog.AveraCatalog;
 import com.advera.avera.common.catalog.MheraInjectionRecipe;
 import com.advera.avera.common.catalog.PresenceFilter;
@@ -9,39 +14,47 @@ import com.advera.avera.common.catalog.RecipeCatalogPruner;
 import com.advera.avera.common.execution.CreatureCategory;
 import com.advera.avera.common.execution.CreatureCategoryRule;
 import com.advera.avera.common.mana.ConversionInput;
+import com.advera.avera.common.mana.ManaFuelRegistry;
+import com.advera.avera.common.mana.ManaGeneratorFuel;
 import com.advera.avera.common.mold.FabricatorRecipe;
 import com.advera.avera.common.mold.MoldRule;
+import com.advera.avera.common.quench.QuenchRecipe;
+import com.advera.avera.common.quench.QuenchRecipeRegistry;
 import com.advera.avera.platform.AveraPlatform;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
+import com.machinera.mhera.content.ProcessingMachine;
+import com.machinera.mhera.industrial.WorkshopIngredient;
+import com.machinera.mhera.industrial.WorkshopOutput;
+import com.machinera.mhera.industrial.WorkshopRecipe;
+import com.machinera.mhera.industrial.WorkshopRecipeRegistry;
+import com.machinera.mhera.logistics.CellFamily;
 import java.io.InputStream;
-import java.io.InputStreamReader;
-import java.net.JarURLConnection;
-import java.net.URI;
-import java.net.URL;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Predicate;
-import java.util.jar.JarEntry;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
  * Runtime registry bridging Advera's named fluid cells and pruned data-driven catalogs into
- * Machinera's CellFamily, TransportPlatform, ProcessingRecipes, and WorkshopRecipes.
+ * Machinera &gt;= 3.0.0's public {@link CellFamily}, {@link ProcessingMachine}, and {@link
+ * WorkshopRecipeRegistry} APIs (zero Mixins).
  */
 public final class AveraExternalRecipes {
 
     private static final Logger LOG = LoggerFactory.getLogger(AveraExternalRecipes.class);
+
+    private static final Set<String> PROCESSING_MACHINES =
+            Set.of("macerator", "compressor", "extractor", "electric_furnace");
 
     private static final Map<String, String> CELL_TO_FLUID = new LinkedHashMap<>();
     private static final Map<String, String> FLUID_TO_CELL = new LinkedHashMap<>();
@@ -91,6 +104,8 @@ public final class AveraExternalRecipes {
 
     public static void applyCatalog(AveraCatalog catalog) {
         activeCatalog = catalog != null ? catalog : AveraCatalog.EMPTY;
+        AveraApi.setActiveCatalog(activeCatalog);
+        syncMheraDynamicRecipes(activeCatalog);
         defaultsLoaded = true;
         REVISION.incrementAndGet();
     }
@@ -116,10 +131,18 @@ public final class AveraExternalRecipes {
             public boolean tagHasEntries(String tagId) {
                 return AveraPlatform.itemTagHasEntries(tagId);
             }
+
+            @Override
+            public boolean fluidExists(String fluidId) {
+                return AveraPlatform.fluidExists(fluidId);
+            }
         };
     }
 
-    /** Loads bundled {@code data/avera/avera_data/**} defaults once before world load. */
+    /**
+     * Loads bundled {@code data/*\/avera_data/**} defaults across all loaded mods before world
+     * load.
+     */
     public static synchronized void ensureDefaultsLoaded() {
         if (defaultsLoaded) {
             return;
@@ -133,41 +156,72 @@ public final class AveraExternalRecipes {
     }
 
     private static void loadBundledDefaults() {
-        var rawCreatures = new ArrayList<CreatureCategoryRule>();
-        var rawConversions = new ArrayList<ConversionInput>();
-        var rawMolds = new ArrayList<MoldRule>();
-        var rawFabricators = new ArrayList<FabricatorRecipe>();
-        var rawInjections = new ArrayList<MheraInjectionRecipe>();
+        var rawCreatures =
+                new ArrayList<CreatureCategoryRule>(AveraApi.programmaticCreatureCategories());
+        var rawConversions = new ArrayList<ConversionInput>(AveraApi.programmaticManaConversions());
+        var rawMolds = new ArrayList<MoldRule>(AveraApi.programmaticMoldRules());
+        var rawFabricators =
+                new ArrayList<FabricatorRecipe>(AveraApi.programmaticFabricatorRecipes());
+        var rawInjections =
+                new ArrayList<MheraInjectionRecipe>(AveraApi.programmaticMheraInjections());
+        var rawFuels = new ArrayList<ManaGeneratorFuel>();
+        var rawQuench = new ArrayList<QuenchRecipe>();
+        var rawBombs = new ArrayList<BombMakerRecipe>();
+        var rawOverrides = new ArrayList<UpgraderOverride>();
 
-        scanBundledDirectory(
-                "data/avera/avera_data/creature_categories",
+        scanAllLoadedMods(
+                "creature_categories",
                 (id, json) -> {
                     var rule = AveraDataLoader.parseCreatureCategory(id, json);
                     if (rule != null) rawCreatures.add(rule);
                 });
-        scanBundledDirectory(
-                "data/avera/avera_data/mana_conversions",
+        scanAllLoadedMods(
+                "mana_conversions",
                 (id, json) -> {
                     var conv = AveraDataLoader.parseManaConversion(id, json);
                     if (conv != null) rawConversions.add(conv);
                 });
-        scanBundledDirectory(
-                "data/avera/avera_data/mold_rules",
+        scanAllLoadedMods(
+                "mold_rules",
                 (id, json) -> {
                     var rule = AveraDataLoader.parseMoldRule(id, json);
                     if (rule != null) rawMolds.add(rule);
                 });
-        scanBundledDirectory(
-                "data/avera/avera_data/fabricator_recipes",
+        scanAllLoadedMods(
+                "fabricator_recipes",
                 (id, json) -> {
                     var recipe = AveraDataLoader.parseFabricatorRecipe(id, json);
                     if (recipe != null) rawFabricators.add(recipe);
                 });
-        scanBundledDirectory(
-                "data/avera/avera_data/mhera_injections",
+        scanAllLoadedMods(
+                "mhera_injections",
                 (id, json) -> {
                     var inj = AveraDataLoader.parseMheraInjection(id, json);
                     if (inj != null) rawInjections.add(inj);
+                });
+        scanAllLoadedMods(
+                "generator_fuels",
+                (id, json) -> {
+                    var fuel = AveraDataLoader.parseGeneratorFuel(id, json);
+                    if (fuel != null) rawFuels.add(fuel);
+                });
+        scanAllLoadedMods(
+                "quench_recipes",
+                (id, json) -> {
+                    var recipe = AveraDataLoader.parseQuenchRecipe(id, json);
+                    if (recipe != null) rawQuench.add(recipe);
+                });
+        scanAllLoadedMods(
+                "bomb_maker_recipes",
+                (id, json) -> {
+                    var recipe = AveraDataLoader.parseBombMakerRecipe(id, json);
+                    if (recipe != null) rawBombs.add(recipe);
+                });
+        scanAllLoadedMods(
+                "upgrader_overrides",
+                (id, json) -> {
+                    var override = AveraDataLoader.parseUpgraderOverride(id, json);
+                    if (override != null) rawOverrides.add(override);
                 });
 
         // Always guarantee aether:ambrosium_shard -> 2x divine_crystal_dust (pruned if aether is
@@ -212,6 +266,7 @@ public final class AveraExternalRecipes {
                             null));
         }
 
+        PresenceFilter filter = livePresenceFilter();
         var result =
                 RecipeCatalogPruner.pruneAll(
                         rawCreatures,
@@ -219,10 +274,22 @@ public final class AveraExternalRecipes {
                         rawMolds,
                         rawFabricators,
                         rawInjections,
-                        livePresenceFilter(),
+                        filter,
                         AveraConfig.enableDragonEggReplication(),
                         AveraConfig.enableAetherKeyRecasting());
+
+        ManaFuelRegistry.replaceDatapack(
+                RecipeCatalogPruner.pruneGeneratorFuels(rawFuels, filter), filter);
+        QuenchRecipeRegistry.replaceDatapack(
+                RecipeCatalogPruner.pruneQuenchRecipes(rawQuench, filter), filter);
+        BombMakerRecipeRegistry.replaceDatapack(
+                RecipeCatalogPruner.pruneBombMakerRecipes(rawBombs, filter), filter);
+        UpgraderOverrideRegistry.replaceDatapack(
+                RecipeCatalogPruner.pruneUpgraderOverrides(rawOverrides, filter), filter);
+
         activeCatalog = result.catalog();
+        AveraApi.setActiveCatalog(activeCatalog);
+        syncMheraDynamicRecipes(activeCatalog);
         REVISION.incrementAndGet();
         LOG.debug(
                 "Preloaded Advera default catalog: kept {}/{} entries ({} skipped)",
@@ -231,94 +298,83 @@ public final class AveraExternalRecipes {
                 result.totalSkipped());
     }
 
+    private static void syncMheraDynamicRecipes(AveraCatalog catalog) {
+        ProcessingMachine.clearDynamicRecipes(AveraConstants.MOD_ID);
+        WorkshopRecipeRegistry.clearDynamicRecipes(AveraConstants.MOD_ID);
+        if (catalog == null || catalog.mheraInjections().isEmpty()) {
+            return;
+        }
+        Map<String, List<ProcessingMachine.Recipe>> processingByMachine = new LinkedHashMap<>();
+        Map<String, List<WorkshopRecipe>> workshopByMachine = new LinkedHashMap<>();
+        for (MheraInjectionRecipe entry : catalog.mheraInjections()) {
+            if (entry.outputs().isEmpty()) {
+                continue;
+            }
+            String machine = entry.machine();
+            if (PROCESSING_MACHINES.contains(machine)) {
+                var out = entry.outputs().get(0);
+                processingByMachine
+                        .computeIfAbsent(machine, k -> new ArrayList<>())
+                        .add(
+                                new ProcessingMachine.Recipe(
+                                        entry.inputItemId(),
+                                        entry.inputCount(),
+                                        out.itemId(),
+                                        out.count()));
+            } else {
+                var outputs =
+                        entry.outputs().stream()
+                                .map(o -> new WorkshopOutput(o.itemId(), o.count()))
+                                .toList();
+                Map<String, Integer> reqs =
+                        entry.requiredHeat() > 0 ? Map.of("heat", entry.requiredHeat()) : Map.of();
+                workshopByMachine
+                        .computeIfAbsent(machine, k -> new ArrayList<>())
+                        .add(
+                                new WorkshopRecipe(
+                                        entry.id(),
+                                        List.of(
+                                                new WorkshopIngredient(
+                                                        entry.inputItemId(), entry.inputCount())),
+                                        outputs,
+                                        reqs));
+            }
+        }
+        for (var e : processingByMachine.entrySet()) {
+            ProcessingMachine.replaceDynamicRecipes(
+                    AveraConstants.MOD_ID, e.getKey(), e.getValue());
+        }
+        for (var e : workshopByMachine.entrySet()) {
+            WorkshopRecipeRegistry.replaceDynamicRecipes(
+                    AveraConstants.MOD_ID, e.getKey(), e.getValue());
+        }
+    }
+
     @FunctionalInterface
     private interface JsonEntryConsumer {
         void accept(String id, String json);
     }
 
-    private static void scanBundledDirectory(String resourceDir, JsonEntryConsumer consumer) {
+    private static void scanAllLoadedMods(String category, JsonEntryConsumer consumer) {
+        Set<String> seen = new LinkedHashSet<>();
         ClassLoader cl = AveraExternalRecipes.class.getClassLoader();
-        if (cl == null) {
-            return;
-        }
-        String dataPrefix = "data/avera/avera_data/";
-        if (resourceDir.startsWith(dataPrefix)) {
-            String category = resourceDir.substring(dataPrefix.length());
-            if (loadCategoryFromManifest(cl, category, consumer)) {
-                return;
-            }
-        }
-        try {
-            var urls = cl.getResources(resourceDir);
-            while (urls.hasMoreElements()) {
-                URL url = urls.nextElement();
-                String protocol = url.getProtocol();
-                if ("file".equals(protocol)) {
-                    Path dir = Path.of(url.toURI());
-                    if (Files.isDirectory(dir)) {
-                        try (var stream = Files.list(dir)) {
-                            for (Path p : stream.toList()) {
-                                String name = p.getFileName().toString();
-                                if (name.endsWith(".json")) {
-                                    String stem = name.substring(0, name.length() - 5);
-                                    consumer.accept(
-                                            "avera:" + stem,
-                                            Files.readString(p, StandardCharsets.UTF_8));
-                                }
-                            }
+        if (cl != null) {
+            loadCategoryFromManifest(
+                    cl,
+                    category,
+                    (id, json) -> {
+                        if (seen.add(id)) {
+                            consumer.accept(id, json);
                         }
-                    }
-                } else if ("jar".equals(protocol)) {
-                    JarURLConnection conn = (JarURLConnection) url.openConnection();
-                    String prefix = resourceDir.endsWith("/") ? resourceDir : resourceDir + "/";
-                    try (var jar = conn.getJarFile()) {
-                        var entries = jar.entries();
-                        while (entries.hasMoreElements()) {
-                            JarEntry entry = entries.nextElement();
-                            String name = entry.getName();
-                            if (!entry.isDirectory()
-                                    && name.startsWith(prefix)
-                                    && name.endsWith(".json")) {
-                                String rel = name.substring(prefix.length());
-                                String stem = rel.substring(0, rel.length() - 5);
-                                try (var in = jar.getInputStream(entry);
-                                        var reader =
-                                                new InputStreamReader(in, StandardCharsets.UTF_8)) {
-                                    StringBuilder sb = new StringBuilder();
-                                    char[] buf = new char[1024];
-                                    int read;
-                                    while ((read = reader.read(buf)) >= 0) {
-                                        sb.append(buf, 0, read);
-                                    }
-                                    consumer.accept("avera:" + stem, sb.toString());
-                                }
-                            }
-                        }
-                    }
-                } else if ("union".equals(protocol)) {
-                    // ModLauncher/NeoForge SecureJar union filesystem URL
-                    try {
-                        Path dir = Path.of(URI.create(url.toString()));
-                        if (Files.isDirectory(dir)) {
-                            try (var stream = Files.list(dir)) {
-                                for (Path p : stream.toList()) {
-                                    String name = p.getFileName().toString();
-                                    if (name.endsWith(".json")) {
-                                        String stem = name.substring(0, name.length() - 5);
-                                        consumer.accept(
-                                                "avera:" + stem,
-                                                Files.readString(p, StandardCharsets.UTF_8));
-                                    }
-                                }
-                            }
-                        }
-                    } catch (Exception ignored) {
-                    }
-                }
-            }
-        } catch (Exception ex) {
-            LOG.debug("Skipping bundled scan of {}: {}", resourceDir, ex.getMessage());
+                    });
         }
+        AveraPlatform.scanAllModAveraData(
+                category,
+                (id, json) -> {
+                    if (seen.add(id)) {
+                        consumer.accept(id, json);
+                    }
+                });
     }
 
     private static boolean loadCategoryFromManifest(
@@ -360,7 +416,7 @@ public final class AveraExternalRecipes {
         }
     }
 
-    // ---- Helpers for ProcessingRecipesMixin & WorkshopRecipesMixin ----
+    // ---- Dynamic Injection Query Helpers ----
 
     public static MheraInjectionRecipe findProcessing(
             String machine, String inputId, Predicate<String> matchesTag) {

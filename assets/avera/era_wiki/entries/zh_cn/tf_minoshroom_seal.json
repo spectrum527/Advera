@@ -2,11 +2,11 @@
   "id": "tf_minoshroom_seal",
   "category": "twilight_seals",
   "order": 30,
-  "title": "牛头人菇重战印记",
-  "summary": "暮色森林可选联动重战媒介，在组装机中无需模具合成，右键开阔地面召唤牛头人菇（`twilightforest:minoshroom`）。",
+  "title": "米诺菇重战印记",
+  "summary": "暮色森林可选联动重战媒介，在组装机中无需模具合成，右键开阔地面召唤米诺菇（`twilightforest:minoshroom`）。",
   "icon": "avera:tf_minoshroom_seal",
   "tags": [
-    "牛头人菇重战印记",
+    "米诺菇重战印记",
     "暮色森林",
     "首领重战",
     "组装机"
@@ -32,7 +32,7 @@
           "rows": [
             [
               "召唤实体",
-              "牛头人菇（`twilightforest:minoshroom`）"
+              "米诺菇（`twilightforest:minoshroom`）"
             ],
             [
               "合成设备",
@@ -40,7 +40,7 @@
             ],
             [
               "固体原料",
-              "生牛头人肉（`twilightforest:raw_meef`）×4、红色蘑菇 ×4、§<item;mhera:bronze_plate> ×2、§<item;mhera:circuit> ×1"
+              "生米诺陶牛肉（`twilightforest:raw_meef`）×4、红色蘑菇 ×4、§<item;mhera:bronze_plate> ×2、§<item;mhera:circuit> ×1"
             ],
             [
               "魔力流体消耗",
@@ -66,7 +66,7 @@
           "type": "bullets",
           "items": [
             "手持印记对方块右键时，系统会检查目标生成点竖直 3 格空间（`dy = 0..2`）是否无碰撞遮挡；空间通畅时消耗 1 枚印记（创造模式不消耗）并原地生成首领。",
-            "用于重复获取牛头人沙拉酱肉汤（触发九头蛇沼泽进度）与牛头人金战斧。"
+            "用于重复获取牛头人炖菜（触发九头蛇沼泽进度）与米诺陶金战斧。"
           ]
         }
       ]

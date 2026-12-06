@@ -166,10 +166,10 @@
 | `assets/avera/textures/item/aether_sun_spirit_seal.png` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera procedural pixel art via assets-gen/generate_art.py | 2026-12-03 |
 | `assets/avera/textures/item/aether_valkyrie_queen_seal.png` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera procedural pixel art via assets-gen/generate_art.py | 2026-12-03 |
 | `assets/avera/textures/item/assembly_mold.png` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera procedural pixel art via assets-gen/generate_art.py | 2026-12-03 |
-| `assets/avera/textures/item/bucket_contents/healing_hot_spring.png` | new | Advera 项目 | CC BY-SA 4.0 | Derived from Machinera (CC BY-SA 4.0) bucket_contents/distilled_water.png 36px mask via assets-gen/generate_art.py | 2026-12-03 |
-| `assets/avera/textures/item/bucket_contents/inorganic_mana.png` | new | Advera 项目 | CC BY-SA 4.0 | Derived from Machinera (CC BY-SA 4.0) bucket_contents/distilled_water.png 36px mask via assets-gen/generate_art.py | 2026-12-03 |
-| `assets/avera/textures/item/bucket_contents/organic_mana.png` | new | Advera 项目 | CC BY-SA 4.0 | Derived from Machinera (CC BY-SA 4.0) bucket_contents/distilled_water.png 36px mask via assets-gen/generate_art.py | 2026-12-03 |
-| `assets/avera/textures/item/bucket_contents/unstable_mana.png` | new | Advera 项目 | CC BY-SA 4.0 | Derived from Machinera (CC BY-SA 4.0) bucket_contents/distilled_water.png 36px mask via assets-gen/generate_art.py | 2026-12-03 |
+| `assets/avera/textures/item/bucket_contents/healing_hot_spring.png` | new | Advera 项目 | CC BY-SA 4.0 | Derived from Machinera (CC BY-SA 4.0) bucket_contents/distilled_water.png 24px mask via assets-gen/generate_art.py | 2026-12-03 |
+| `assets/avera/textures/item/bucket_contents/inorganic_mana.png` | new | Advera 项目 | CC BY-SA 4.0 | Derived from Machinera (CC BY-SA 4.0) bucket_contents/distilled_water.png 24px mask via assets-gen/generate_art.py | 2026-12-03 |
+| `assets/avera/textures/item/bucket_contents/organic_mana.png` | new | Advera 项目 | CC BY-SA 4.0 | Derived from Machinera (CC BY-SA 4.0) bucket_contents/distilled_water.png 24px mask via assets-gen/generate_art.py | 2026-12-03 |
+| `assets/avera/textures/item/bucket_contents/unstable_mana.png` | new | Advera 项目 | CC BY-SA 4.0 | Derived from Machinera (CC BY-SA 4.0) bucket_contents/distilled_water.png 24px mask via assets-gen/generate_art.py | 2026-12-03 |
 | `assets/avera/textures/item/casting_mold.png` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera procedural pixel art via assets-gen/generate_art.py | 2026-12-03 |
 | `assets/avera/textures/item/divine_crystal_dust.png` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera procedural pixel art via assets-gen/generate_art.py | 2026-12-03 |
 | `assets/avera/textures/item/fragile_assembly_mold.png` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera procedural pixel art via assets-gen/generate_art.py | 2026-12-03 |

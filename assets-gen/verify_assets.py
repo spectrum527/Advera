@@ -75,9 +75,9 @@ class Verifier:
         # 2. Also check local mhera JAR fallback if Machinera repo isn't present
         if not ids:
             jar_candidates = [
-                REPO_ROOT.parent / ".mhera-libs" / "mhera-neoforge-1.21.1-2.2.2.jar",
-                REPO_ROOT.parent / "Ecolera" / ".mhera-libs" / "mhera-neoforge-1.21.1-2.2.2.jar",
-                REPO_ROOT.parent / "Transitera" / ".mhera-deps" / "mhera-neoforge-1.21.1-2.2.2.jar",
+                REPO_ROOT.parent / ".mhera-libs" / "mhera-neoforge-1.21.1-3.0.0.jar",
+                REPO_ROOT.parent / "Ecolera" / ".mhera-libs" / "mhera-neoforge-1.21.1-3.0.0.jar",
+                REPO_ROOT.parent / "Transitera" / ".mhera-deps" / "mhera-neoforge-1.21.1-3.0.0.jar",
             ]
             for jc in jar_candidates:
                 if jc.is_file():
@@ -111,7 +111,7 @@ class Verifier:
 
         if len(casing_coords) != 140 or len(window_coords) != 40:
             self.fail(f"Unexpected Machinera cell template counts: casing={len(casing_coords)}, window={len(window_coords)}")
-        if len(bucket_mask) != 36:
+        if len(bucket_mask) != 24:
             self.fail(f"Unexpected Machinera bucket mask pixel count: {len(bucket_mask)}")
 
         cell_window_hashes: Set[bytes] = set()
@@ -150,7 +150,7 @@ class Verifier:
                 else:
                     actual_mask = {(x, y) for y in range(16) for x in range(16) if im.getpixel((x, y))[3] > 0}
                     if actual_mask != bucket_mask:
-                        self.fail(f"Bucket contents {fl}.png mask mismatch: got {len(actual_mask)} px vs expected 36 px")
+                        self.fail(f"Bucket contents {fl}.png mask mismatch: got {len(actual_mask)} px vs expected 24 px")
                     bucket_hashes.add(im.tobytes())
 
         if len(cell_window_hashes) != len(FLUIDS):

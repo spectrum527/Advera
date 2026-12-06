@@ -21,7 +21,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Advera (`avera`) is the combat and exploration industrial expansion in the Era mod ecosystem, requiring only Machinera (`mhera >= 2.2.0`). Even with no external adventure mods installed, vanilla mobs and drops drive all 10 machines, 4 fluids, and 2 exclusive weapon enchantments."
+          "text": "Advera (`avera`) is the combat and exploration industrial expansion in the Era mod ecosystem. Its only required dependency is Machinera (`mhera >= 3.0.0`). Even with no external adventure mods installed, vanilla mobs and drops drive all 10 machines, 4 fluids, and 2 exclusive weapon enchantments."
         },
         {
           "type": "bullets",
@@ -40,7 +40,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Fluid Mode on the High-Voltage Executioner and the material conversion catalog classify entities into three groups. Datapacks can override individual entity ratios under `data/avera/avera_data/creature_categories/*.json`."
+          "text": "Fluid Mode on the High-Voltage Executioner and the material conversion catalog classify entities into three groups. Datapacks can override individual entity ratios under `data/<namespace>/avera_data/creature_categories/*.json`."
         },
         {
           "type": "table",
@@ -129,9 +129,9 @@
         {
           "type": "bullets",
           "items": [
-            "With Twilight Forest or The Aether installed, Advera unlocks 8 Twilight Forest boss rematch seals and 3 Aether dungeon boss seals, plus moldless Victory Medal casting and configurable Bronze, Silver, and Gold Dungeon Key recasting (`enableAetherKeyRecasting=true`) in the §<link;avera:mana_caster#overview;Mana Caster>.",
-            "With Cataclysm (`cataclysm`) installed, the §<link;avera:mana_assembler#overview;Mana Assembler> crafts all 8 locator eyes (`flame_eye`, `mech_eye`, `monstrous_eye`, `void_eye`, `abyss_eye`, `desert_eye`, `cursed_eye`, `storm_eye`) without a mold at 96 EU/t for 400 ticks using 800 mB each of inorganic and organic mana, along with Burning Ashes, Abyssal Sacrifice, Necklace of the Desert, Strange Key, and Blessed Amethyst Crab Meat.",
-            "With Ice and Fire (`iceandfire`) installed, the §<link;avera:mana_caster#overview;Mana Caster> smelts Fire, Ice, and Lightning Dragonsteel Ingots without a mold or live dragon forge using 1 Steel Ingot, 1 matching Dragon Blood bottle (returning the empty bottle), 1 catalyst (`mhera:heat_conductor`, `mhera:lapis_plate`, or `mhera:coil`), 800 mB inorganic mana, and 600 mB organic mana at 128 EU/t for 400 ticks. The §<link;avera:mana_assembler#overview;Mana Assembler> synthesizes Dragon Blood bottles from 1 Glass Bottle, 2 `#avera:iaf_dragon_scales`, 1 catalyst, and 800 mB organic mana at 96 EU/t for 300 ticks; dragon egg replication defaults to disabled (`enableDragonEggReplication=false`)."
+            "Twilight Forest and The Aether add 8 Twilight Forest boss rematch seals and 3 Aether dungeon boss seals, along with moldless Victory Medal casting and configurable Bronze, Silver, and Gold Dungeon Key recasting (`enableAetherKeyRecasting=true`) in the §<link;avera:mana_caster#overview;Mana Caster>.",
+            "When Cataclysm (`cataclysm`) is installed, the §<link;avera:mana_assembler#overview;Mana Assembler> crafts all 8 locator eyes (`flame_eye`, `mech_eye`, `monstrous_eye`, `void_eye`, `abyss_eye`, `desert_eye`, `cursed_eye`, `storm_eye`) without a mold at 96 EU/t for 400 ticks using 800 mB each of inorganic and organic mana, plus Burning Ashes, Abyssal Sacrifice, Necklace of the Desert, Strange Key, and Blessed Amethyst Crab Meat.",
+            "For Ice and Fire (`iceandfire`), the §<link;avera:mana_caster#overview;Mana Caster> smelts Fire, Ice, and Lightning Dragonsteel Ingots without a mold or live dragon forge using 1 Steel Ingot, 1 matching Dragon Blood bottle (returning the empty bottle), 1 catalyst (`mhera:heat_conductor`, `mhera:lapis_plate`, or `mhera:coil`), 800 mB inorganic mana, and 600 mB organic mana at 128 EU/t for 400 ticks. The §<link;avera:mana_assembler#overview;Mana Assembler> also makes Dragon Blood bottles from 1 Glass Bottle, 2 `#avera:iaf_dragon_scales`, 1 catalyst, and 800 mB organic mana at 96 EU/t for 300 ticks; dragon egg replication defaults to disabled (`enableDragonEggReplication=false`)."
           ]
         }
       ]

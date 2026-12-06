@@ -1,8 +1,10 @@
 package com.advera.avera.gui;
 
 import com.advera.avera.AveraRegistries;
+import com.advera.avera.common.AveraConstants;
 import com.advera.avera.machine.ManaBombMakerBlockEntity;
 import com.advera.avera.platform.AveraMenuBase;
+import com.advera.avera.platform.AveraPlatform;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.Container;
@@ -16,7 +18,7 @@ import net.minecraft.world.item.ItemStack;
 /** Menu for {@code avera:mana_bomb_maker} aligned with gui_coordinates.json. */
 public final class ManaBombMakerMenu extends AveraMenuBase {
 
-    private static final int DATA_COUNT = 7;
+    private static final int DATA_COUNT = 8;
     private final Container container;
     private final ContainerData data;
 
@@ -38,6 +40,7 @@ public final class ManaBombMakerMenu extends AveraMenuBase {
                             case 4 -> AveraGuiHelper.getHi(cap);
                             case 5 -> be.progressTicks();
                             case 6 -> be.totalTicks();
+                            case 7 -> AveraPlatform.fluidRegistryId(be.tankFluidId());
                             default -> 0;
                         };
                     }
@@ -95,6 +98,11 @@ public final class ManaBombMakerMenu extends AveraMenuBase {
 
     public int unstableMb() {
         return data.get(0);
+    }
+
+    public String tankFluidId() {
+        String resolved = AveraPlatform.fluidIdByRegistryId(data.get(7));
+        return resolved.isEmpty() ? AveraConstants.UNSTABLE_MANA_ID : resolved;
     }
 
     public int storedEu() {

@@ -3,11 +3,14 @@ package com.advera.avera.machine;
 import com.advera.avera.bridge.AveraBridgePlatform;
 import com.advera.avera.bridge.AveraEnergyHelper;
 import com.advera.avera.common.AveraConstants;
+import com.advera.avera.common.mana.FluidAmount;
 import com.advera.avera.common.mold.FabricatorIngredient;
 import com.advera.avera.common.mold.FabricatorRecipe;
 import com.advera.avera.common.mold.ManaFabricatorEngine;
 import com.advera.avera.common.mold.MoldBlueprint;
 import com.advera.avera.common.mold.MoldCategory;
+import com.advera.avera.common.mold.MoldType;
+import com.advera.avera.common.mold.MoldTypeRegistry;
 import com.advera.avera.data.AveraCatalogManager;
 import com.advera.avera.item.MoldItem;
 import java.util.List;
@@ -27,7 +30,8 @@ import net.minecraftforge.fluids.capability.templates.FluidTank;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Shared BlockEntity implementation for {@code avera:mana_caster} and {@code avera:mana_assembler}.
+ * Shared BlockEntity implementation for {@code avera:mana_caster} and {@code avera:mana_assembler},
+ * supporting generic {@link FabricatorRecipe#fluidInputs()} and extensible {@link MoldType}s.
  */
 public abstract class AbstractManaFabricatorBlockEntity extends AveraBaseMachineBlockEntity {
 
@@ -42,9 +46,7 @@ public abstract class AbstractManaFabricatorBlockEntity extends AveraBaseMachine
     protected final FluidTank inorganicTank =
             new FluidTank(
                     AveraConstants.FABRICATOR_TANK_CAPACITY,
-                    fs ->
-                            AveraConstants.INORGANIC_MANA_ID.equals(
-                                    AveraBridgePlatform.fluidId(fs))) {
+                    fs -> acceptsFabricatorFluid(AveraBridgePlatform.fluidId(fs))) {
                 @Override
                 protected void onContentsChanged() {
                     setChanged();
@@ -53,7 +55,7 @@ public abstract class AbstractManaFabricatorBlockEntity extends AveraBaseMachine
     protected final FluidTank organicTank =
             new FluidTank(
                     AveraConstants.FABRICATOR_TANK_CAPACITY,
-                    fs -> AveraConstants.ORGANIC_MANA_ID.equals(AveraBridgePlatform.fluidId(fs))) {
+                    fs -> acceptsFabricatorFluid(AveraBridgePlatform.fluidId(fs))) {
                 @Override
                 protected void onContentsChanged() {
                     setChanged();
@@ -107,6 +109,25 @@ public abstract class AbstractManaFabricatorBlockEntity extends AveraBaseMachine
         this.engine = new ManaFabricatorEngine(machinePath);
     }
 
+    protected boolean acceptsFabricatorFluid(String fluidId) {
+        if (fluidId == null || fluidId.isBlank()) {
+            return false;
+        }
+        if (AveraConstants.INORGANIC_MANA_ID.equals(fluidId)
+                || AveraConstants.ORGANIC_MANA_ID.equals(fluidId)) {
+            return true;
+        }
+        for (FabricatorRecipe recipe :
+                AveraCatalogManager.catalog().fabricatorRecipesFor(engine.getMachinePath())) {
+            for (FluidAmount fa : recipe.effectiveFluidInputs()) {
+                if (fluidId.equals(fa.fluidId())) {
+                    return true;
+                }
+            }
+        }
+        return false;
+    }
+
     public ManaFabricatorEngine engine() {
         return engine;
     }
@@ -147,8 +168,21 @@ public abstract class AbstractManaFabricatorBlockEntity extends AveraBaseMachine
     @Override
     protected boolean isSlotValid(int slot, ItemStack stack) {
         if (slot == SLOT_MOLD) {
-            return stack.getItem() instanceof MoldItem mold
-                    && mold.category() == expectedMoldCategory;
+            if (stack.getItem() instanceof MoldItem mold) {
+                return mold.category() == expectedMoldCategory;
+            }
+            Optional<MoldBlueprint> bp = MoldItem.readBlueprint(stack);
+            if (bp.isPresent()) {
+                MoldBlueprint blueprint = bp.get();
+                if (blueprint.category() == expectedMoldCategory) {
+                    return true;
+                }
+                return MoldTypeRegistry.findById(blueprint.moldTypeId())
+                        .map(MoldType::machinePath)
+                        .map(engine.getMachinePath()::equals)
+                        .orElse(false);
+            }
+            return false;
         }
         if (slot == outputSlot) {
             return false;
@@ -239,14 +273,15 @@ public abstract class AbstractManaFabricatorBlockEntity extends AveraBaseMachine
                 AveraCatalogManager.catalog().fabricatorRecipesFor(engine.getMachinePath());
         ManaFabricatorEngine.IngredientInventory invView =
                 (id, count) -> countMatching(id) >= count;
+        ManaFabricatorEngine.FluidInventory fluidView =
+                (fluidId, amountMb) ->
+                        amountMb <= 0
+                                || AveraDualTankHandler.amountOf(
+                                                inorganicTank, organicTank, fluidId)
+                                        >= amountMb;
 
         Optional<FabricatorRecipe> matchedOpt =
-                engine.findMatchingRecipe(
-                        candidates,
-                        insertedMold,
-                        invView,
-                        inorganicTank.getFluidAmount(),
-                        organicTank.getFluidAmount());
+                engine.findMatchingRecipe(candidates, insertedMold, invView, fluidView);
         FabricatorRecipe matched = matchedOpt.orElse(null);
 
         ItemStack outStack = inventory.getStackInSlot(outputSlot);
@@ -286,12 +321,32 @@ public abstract class AbstractManaFabricatorBlockEntity extends AveraBaseMachine
             consumeEu(result.euConsumed());
         }
         if (result.completed()) {
-            if (result.inorganicConsumedMb() > 0) {
-                inorganicTank.drain(
-                        result.inorganicConsumedMb(), IFluidHandler.FluidAction.EXECUTE);
-            }
-            if (result.organicConsumedMb() > 0) {
-                organicTank.drain(result.organicConsumedMb(), IFluidHandler.FluidAction.EXECUTE);
+            if (!result.consumedFluids().isEmpty()) {
+                for (FluidAmount fa : result.consumedFluids()) {
+                    AveraDualTankHandler.drainAcross(
+                            inorganicTank,
+                            organicTank,
+                            fa.fluidId(),
+                            fa.amountMb(),
+                            IFluidHandler.FluidAction.EXECUTE);
+                }
+            } else {
+                if (result.inorganicConsumedMb() > 0) {
+                    AveraDualTankHandler.drainAcross(
+                            inorganicTank,
+                            organicTank,
+                            AveraConstants.INORGANIC_MANA_ID,
+                            result.inorganicConsumedMb(),
+                            IFluidHandler.FluidAction.EXECUTE);
+                }
+                if (result.organicConsumedMb() > 0) {
+                    AveraDualTankHandler.drainAcross(
+                            inorganicTank,
+                            organicTank,
+                            AveraConstants.ORGANIC_MANA_ID,
+                            result.organicConsumedMb(),
+                            IFluidHandler.FluidAction.EXECUTE);
+                }
             }
             for (FabricatorIngredient ingredient : result.consumedIngredients()) {
                 consumeIngredient(server, ingredient);

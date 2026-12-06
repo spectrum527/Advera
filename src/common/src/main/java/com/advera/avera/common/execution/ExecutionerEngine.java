@@ -1,6 +1,8 @@
 package com.advera.avera.common.execution;
 
+import com.advera.avera.common.AveraConstants;
 import com.advera.avera.common.config.AveraConfigDefaults;
+import com.advera.avera.common.mana.FluidAmount;
 import com.advera.avera.common.mana.ManaAmount;
 import java.util.ArrayList;
 import java.util.List;
@@ -12,8 +14,9 @@ import java.util.Set;
  *
  * <p>Enforces target safety exemptions (players, tamed/owned companions, armor stands, blacklisted
  * entities), pulse interval scaling, energy pricing for {@link ExecutionMode#LOOT_DROP} ({@code 64
- * * 2^L}) vs {@link ExecutionMode#FLUID_HARVEST} (fixed {@code 64 EU}), and the kill-time nonlinear
- * fluid harvest formula bounded in {@code [40, 2500] mB}.
+ * * 2^L}) vs {@link ExecutionMode#FLUID_HARVEST} (fixed {@code 64 EU}), kill-time nonlinear fluid
+ * harvest bounded in {@code [40, 2500] mB}, and extensible per-creature custom fluid outputs and
+ * yield multipliers.
  */
 public final class ExecutionerEngine {
 
@@ -30,15 +33,7 @@ public final class ExecutionerEngine {
     public static final double HEALTH_EXPONENT = 0.72;
     public static final double HEALTH_COEFFICIENT = 25.0;
 
-    /**
-     * Planned strike batch for one pulse of the Executioner.
-     *
-     * @param selectedTargets non-excluded targets chosen for this pulse (at most {@value
-     *     #MAX_TARGETS_PER_PULSE})
-     * @param totalEuRequired total EU to consume for all selected targets
-     * @param euPerTarget EU per target strike
-     * @param damagePerTarget damage applied to each target via standard hurt pipeline
-     */
+    /** Planned strike batch for one pulse of the Executioner. */
     public record PulsePlan(
             List<ExecutionTarget> selectedTargets,
             int totalEuRequired,
@@ -47,40 +42,19 @@ public final class ExecutionerEngine {
 
     private ExecutionerEngine() {}
 
-    /**
-     * Computes the pulse interval in ticks given the installed overclocker count.
-     *
-     * <p>Formula: {@code max(2, round(10 * 0.7^overclockerCount))}.
-     *
-     * @param overclockerCount non-negative count of overclocker upgrades
-     * @return pulse interval in ticks ({@code >= 2})
-     */
+    /** Computes the pulse interval in ticks: {@code max(2, round(10 * 0.7^overclockerCount))}. */
     public static int pulseIntervalTicks(int overclockerCount) {
         int n = Math.max(0, overclockerCount);
         int computed = (int) Math.round(BASE_PULSE_INTERVAL_TICKS * Math.pow(0.7, n));
         return Math.max(MIN_PULSE_INTERVAL_TICKS, computed);
     }
 
-    /**
-     * Clamps looting slider level into {@code [0, 3]}.
-     *
-     * @param lootingLevel requested looting level
-     * @return clamped looting level
-     */
+    /** Clamps looting slider level into {@code [0, 3]}. */
     public static int clampLootingLevel(int lootingLevel) {
         return Math.max(0, Math.min(MAX_LOOTING_LEVEL, lootingLevel));
     }
 
-    /**
-     * Computes EU cost per target per pulse strike.
-     *
-     * <p>In {@link ExecutionMode#LOOT_DROP}, cost is {@code 64 * 2^L} ({@code 64, 128, 256, 512}).
-     * In {@link ExecutionMode#FLUID_HARVEST}, cost is always {@code 64} ({@code L = 0}).
-     *
-     * @param mode operating mode
-     * @param lootingLevel configured looting level (ignored in fluid harvest mode)
-     * @return EU per target per strike
-     */
+    /** Computes EU cost per target per pulse strike. */
     public static int strikeEnergyPerTarget(ExecutionMode mode, int lootingLevel) {
         if (mode == ExecutionMode.FLUID_HARVEST) {
             return BASE_STRIKE_EU;
@@ -88,16 +62,7 @@ public final class ExecutionerEngine {
         return BASE_STRIKE_EU * (1 << clampLootingLevel(lootingLevel));
     }
 
-    /**
-     * Evaluates the effective {@link CreatureCategory} of a target after safety exemptions.
-     *
-     * <p>Players, tamed/owned animals, armor stands, and blacklisted entities always resolve to
-     * {@link CreatureCategory#EXCLUDED}.
-     *
-     * @param target candidate entity snapshot
-     * @param blacklist entity IDs in {@code #avera:executioner_blacklist} (nullable)
-     * @return effective creature category
-     */
+    /** Evaluates the effective {@link CreatureCategory} of a target after safety exemptions. */
     public static CreatureCategory classifyTarget(ExecutionTarget target, Set<String> blacklist) {
         if (target == null) {
             return CreatureCategory.EXCLUDED;
@@ -111,13 +76,7 @@ public final class ExecutionerEngine {
         return target.category();
     }
 
-    /**
-     * Returns whether a target is exempt from Executioner damage and fluid harvesting.
-     *
-     * @param target candidate entity
-     * @param blacklist blacklisted entity IDs
-     * @return {@code true} if excluded
-     */
+    /** Returns whether a target is exempt from Executioner damage and fluid harvesting. */
     public static boolean isExcluded(ExecutionTarget target, Set<String> blacklist) {
         return classifyTarget(target, blacklist) == CreatureCategory.EXCLUDED;
     }
@@ -125,9 +84,6 @@ public final class ExecutionerEngine {
     /**
      * Computes total mana fluid yield (mB) for a kill using the nonlinear max-health formula:
      * {@code min(2500, max(40, round(25.0 * pow(min(maxHealth, 600.0), 0.72))))}.
-     *
-     * @param maxHealth target entity maximum health
-     * @return total yield in millibuckets within {@code [40, 2500]}
      */
     public static int computeTotalFluidYieldMb(double maxHealth) {
         double clampedHealth = Math.min(Math.max(0.0, maxHealth), HEALTH_CAP);
@@ -136,17 +92,9 @@ public final class ExecutionerEngine {
     }
 
     /**
-     * Computes the exact Inorganic/Organic fluid yield produced when the Executioner kills {@code
-     * target} in {@link ExecutionMode#FLUID_HARVEST} mode.
-     *
-     * <p>Must be called strictly on kill (never per damage tick). Applies {@code
-     * playerCreatedIronGolemMultiplier} when {@code target.isPlayerCreatedIronGolem()} is true.
-     * Default equal-weight hybrids split {@code floor(V/2)} inorganic + {@code ceil(V/2)} organic.
-     *
-     * @param target killed target
-     * @param blacklist blacklisted entity IDs (nullable)
-     * @param playerCreatedIronGolemMultiplier multiplier for player-built iron golems (default 0.5)
-     * @return produced {@link ManaAmount} ({@link ManaAmount#ZERO} if excluded or 0 yield)
+     * Computes the Inorganic/Organic {@link ManaAmount} yield produced when killing {@code target}
+     * in {@link ExecutionMode#FLUID_HARVEST} mode. Applies both {@code yieldMultiplier} and {@code
+     * playerCreatedIronGolemMultiplier}.
      */
     public static ManaAmount computeKillFluidYield(
             ExecutionTarget target,
@@ -158,9 +106,12 @@ public final class ExecutionerEngine {
         }
 
         int total = computeTotalFluidYieldMb(target.maxHealth());
+        double multiplier = target.yieldMultiplier();
         if (target.isPlayerCreatedIronGolem()) {
-            double mult = Math.max(0.0, playerCreatedIronGolemMultiplier);
-            total = (int) Math.round(total * mult);
+            multiplier *= Math.max(0.0, playerCreatedIronGolemMultiplier);
+        }
+        if (Math.abs(multiplier - 1.0) > 1e-9) {
+            total = (int) Math.round(total * Math.max(0.0, multiplier));
             if (total <= 0) {
                 return ManaAmount.ZERO;
             }
@@ -180,6 +131,63 @@ public final class ExecutionerEngine {
                 target, blacklist, AveraConfigDefaults.PLAYER_CREATED_IRON_GOLEM_MULTIPLIER);
     }
 
+    /**
+     * Computes the generalized list of {@link FluidAmount} outputs produced when killing {@code
+     * target} in {@link ExecutionMode#FLUID_HARVEST} mode.
+     *
+     * <p>When {@link ExecutionTarget#customFluidOutputs()} is non-empty, scales each custom fluid
+     * entry by {@code yieldMultiplier} (and {@code playerCreatedIronGolemMultiplier} if applicable)
+     * instead of emitting default inorganic/organic mana. Otherwise converts {@link
+     * #computeKillFluidYield} to {@link FluidAmount} entries.
+     */
+    public static List<FluidAmount> computeKillFluids(
+            ExecutionTarget target,
+            Set<String> blacklist,
+            double playerCreatedIronGolemMultiplier) {
+        CreatureCategory effective = classifyTarget(target, blacklist);
+        if (effective == CreatureCategory.EXCLUDED) {
+            return List.of();
+        }
+        if (!target.customFluidOutputs().isEmpty()) {
+            double multiplier = target.yieldMultiplier();
+            if (target.isPlayerCreatedIronGolem()) {
+                multiplier *= Math.max(0.0, playerCreatedIronGolemMultiplier);
+            }
+            if (multiplier <= 0.0) {
+                return List.of();
+            }
+            List<FluidAmount> result = new ArrayList<>(target.customFluidOutputs().size());
+            for (FluidAmount fa : target.customFluidOutputs()) {
+                FluidAmount scaled = Math.abs(multiplier - 1.0) > 1e-9 ? fa.scale(multiplier) : fa;
+                if (scaled.amountMb() > 0) {
+                    result.add(scaled);
+                }
+            }
+            return List.copyOf(result);
+        }
+
+        ManaAmount mana =
+                computeKillFluidYield(target, blacklist, playerCreatedIronGolemMultiplier);
+        if (mana.isEmpty()) {
+            return List.of();
+        }
+        List<FluidAmount> result = new ArrayList<>(2);
+        if (mana.inorganicMb() > 0) {
+            result.add(new FluidAmount(AveraConstants.INORGANIC_MANA_ID, mana.inorganicMb()));
+        }
+        if (mana.organicMb() > 0) {
+            result.add(new FluidAmount(AveraConstants.ORGANIC_MANA_ID, mana.organicMb()));
+        }
+        return List.copyOf(result);
+    }
+
+    /** Convenience overload using default {@code playerCreatedIronGolemMultiplier = 0.5}. */
+    public static List<FluidAmount> computeKillFluids(
+            ExecutionTarget target, Set<String> blacklist) {
+        return computeKillFluids(
+                target, blacklist, AveraConfigDefaults.PLAYER_CREATED_IRON_GOLEM_MULTIPLIER);
+    }
+
     private static ManaAmount splitHybrid(int total, double inorganicWeight, double organicWeight) {
         double wIn = Math.max(0.0, inorganicWeight);
         double wOrg = Math.max(0.0, organicWeight);
@@ -193,18 +201,7 @@ public final class ExecutionerEngine {
         return new ManaAmount(inorg, org);
     }
 
-    /**
-     * Plans a single Executioner pulse across candidate entities in the 3x3x2 volume, enforcing
-     * exclusions, max 8 targets per pulse, and available EU budget.
-     *
-     * @param candidates entities inside the 3x3x2 volume
-     * @param blacklist blacklisted entity IDs (nullable)
-     * @param mode operating mode
-     * @param lootingLevel looting level (0..3, only affects LOOT_DROP)
-     * @param availableEu current EU stored in machine buffer
-     * @param baseDamage base damage per pulse per target (default 8.0)
-     * @return immutable pulse plan
-     */
+    /** Plans a single Executioner pulse across candidate entities in the 3x3x2 volume. */
     public static PulsePlan planPulse(
             List<ExecutionTarget> candidates,
             Set<String> blacklist,

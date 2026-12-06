@@ -5,6 +5,8 @@ import com.advera.avera.AveraRegistries;
 import com.advera.avera.common.AveraConstants;
 import com.advera.avera.common.alchemy.EnchantmentUpgraderEngine;
 import com.advera.avera.common.alchemy.EnchantmentUpgraderEngine.UpgradeQuote;
+import com.advera.avera.common.alchemy.UpgraderOverride;
+import com.advera.avera.common.alchemy.UpgraderOverrideRegistry;
 import com.advera.avera.gui.ManaEnchantmentUpgraderMenu;
 import com.advera.avera.platform.AveraDataReader;
 import com.advera.avera.platform.AveraDataWriter;
@@ -12,10 +14,12 @@ import com.advera.avera.platform.AveraFluidTankView;
 import com.advera.avera.platform.AveraPlatform;
 import com.advera.avera.platform.EnchantmentEntry;
 import com.machinera.mhera.access.MachineAccess;
+import com.machinera.mhera.content.UpgradeIds;
 import com.machinera.mhera.energy.graph.EnergyGraph;
 import com.machinera.mhera.logistics.FluidContents;
 import com.machinera.mhera.power.EuBuffer;
 import com.machinera.mhera.power.WorldPowerPort;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
@@ -26,16 +30,18 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Mana Enchantment Upgrader ({@code avera:mana_enchantment_upgrader}): HV Tier 3 (512 EU/pkt),
- * 500,000 EU buffer, 16,000 mB unstable mana tank, target gear/enchanted book slot, lapis dust
- * reagent slot, fluid container slot, 2 upgrade slots, interactive enchantment selection &amp;
- * overcap upgrading (forbidding {@code arcane_strike}, {@code decay}, forbidden tag, and
+ * 500,000 EU buffer, 16,000 mB unstable mana tank, target gear/enchanted book slot, catalyst
+ * reagent slot (default lapis dust or per-enchantment {@link UpgraderOverride#catalystTag()}),
+ * fluid container slot, 2 upgrade slots, interactive enchantment selection &amp; overcap upgrading
+ * (forbidding {@code arcane_strike}, {@code decay}, tag + config forbidden union, overrides, and
  * single-level enchantments).
  */
-public final class ManaEnchantmentUpgraderBlockEntity extends AveraMachineBlockEntityBase
+public class ManaEnchantmentUpgraderBlockEntity extends AveraMachineBlockEntityBase
         implements WorldPowerPort, EuBuffer {
 
     public static final int SLOT_TARGET = 0;
@@ -58,7 +64,12 @@ public final class ManaEnchantmentUpgraderBlockEntity extends AveraMachineBlockE
     private int lastTotalTicks = EnchantmentUpgraderEngine.IN_CAP_DURATION_TICKS;
 
     public ManaEnchantmentUpgraderBlockEntity(BlockPos pos, BlockState state) {
-        super(AveraRegistries.MANA_ENCHANTMENT_UPGRADER_BE.get(), pos, state, INVENTORY_SIZE);
+        this(AveraRegistries.MANA_ENCHANTMENT_UPGRADER_BE.get(), pos, state);
+    }
+
+    protected ManaEnchantmentUpgraderBlockEntity(
+            BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state, INVENTORY_SIZE);
     }
 
     @Override
@@ -100,14 +111,15 @@ public final class ManaEnchantmentUpgraderBlockEntity extends AveraMachineBlockE
                         AveraConstants.UPGRADER_TIER);
         lastTotalTicks = stats.duration();
 
-        ItemStack lapis = items.get(SLOT_LAPIS);
-        int lapisCount = isLapisDust(lapis) ? lapis.getCount() : 0;
+        ItemStack catalyst = items.get(SLOT_LAPIS);
+        int catalystCount =
+                matchesCatalyst(catalyst, quote.catalystTag()) ? catalyst.getCount() : 0;
 
         var result =
                 engine.tick(
                         quote,
                         unstableTank.amount(),
-                        lapisCount,
+                        catalystCount,
                         (int) Math.floor(storedEu),
                         stats.energyPerTick(),
                         stats.duration());
@@ -119,7 +131,7 @@ public final class ManaEnchantmentUpgraderBlockEntity extends AveraMachineBlockE
         if (result.completed()) {
             unstableTank.drain(
                     AveraConstants.UNSTABLE_MANA_ID, result.unstableManaConsumedMb(), false);
-            lapis.shrink(result.lapisDustConsumed());
+            catalyst.shrink(result.lapisDustConsumed());
             AveraPlatform.setEnchantmentLevel(level, target, result.enchantId(), result.newLevel());
             upgradeRequested = false;
             changed = true;
@@ -135,6 +147,34 @@ public final class ManaEnchantmentUpgraderBlockEntity extends AveraMachineBlockE
         if (stack == null || stack.isEmpty()) return false;
         String id = AveraPlatform.itemId(stack);
         return "mhera:lapis_dust".equals(id) || AveraPlatform.hasItemTag(stack, "c:dusts/lapis");
+    }
+
+    /**
+     * Checks whether {@code stack} satisfies either default lapis dust or a custom catalyst tag/ID.
+     */
+    public static boolean matchesCatalyst(ItemStack stack, String catalystTag) {
+        if (stack == null || stack.isEmpty()) {
+            return false;
+        }
+        if (catalystTag == null || catalystTag.isBlank()) {
+            return isLapisDust(stack);
+        }
+        if (catalystTag.startsWith("#")) {
+            return AveraPlatform.hasItemTag(stack, catalystTag);
+        }
+        return catalystTag.equals(AveraPlatform.itemId(stack));
+    }
+
+    public static boolean isAnyAcceptedCatalyst(ItemStack stack) {
+        if (isLapisDust(stack)) {
+            return true;
+        }
+        for (UpgraderOverride override : UpgraderOverrideRegistry.all().values()) {
+            if (override.hasCustomCatalyst() && matchesCatalyst(stack, override.catalystTag())) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public static UpgradeQuote computeQuoteFor(
@@ -155,7 +195,10 @@ public final class ManaEnchantmentUpgraderBlockEntity extends AveraMachineBlockE
     }
 
     public static UpgradeQuote quoteEntry(EnchantmentEntry entry) {
-        Set<String> extraForbidden = entry.forbiddenByTag() ? Set.of(entry.id()) : Set.of();
+        Set<String> extraForbidden = new LinkedHashSet<>(AveraConfig.extraForbiddenEnchantments());
+        if (entry.forbiddenByTag()) {
+            extraForbidden.add(entry.id());
+        }
         return EnchantmentUpgraderEngine.quote(
                 entry.id(),
                 entry.level(),
@@ -246,7 +289,7 @@ public final class ManaEnchantmentUpgraderBlockEntity extends AveraMachineBlockE
     public boolean canPlaceItem(int slot, ItemStack stack) {
         return switch (slot) {
             case SLOT_TARGET -> !stack.isEmpty();
-            case SLOT_LAPIS -> isLapisDust(stack);
+            case SLOT_LAPIS -> isAnyAcceptedCatalyst(stack);
             case SLOT_FLUID_CONTAINER ->
                     AveraPlatform.isDrainableContainer(stack, unstableTank::accepts);
             default -> slot >= SLOT_UPGRADE_START && isUpgraderUpgrade(stack);
@@ -256,10 +299,10 @@ public final class ManaEnchantmentUpgraderBlockEntity extends AveraMachineBlockE
     public static boolean isUpgraderUpgrade(ItemStack stack) {
         if (stack == null || stack.isEmpty()) return false;
         String id = AveraPlatform.itemId(stack);
-        return "mhera:overclocker_upgrade".equals(id)
-                || "mhera:transformer_upgrade".equals(id)
-                || "mhera:energy_storage_upgrade".equals(id)
-                || "mhera:fluid_pulling_upgrade".equals(id);
+        return UpgradeIds.OVERCLOCKER.equals(id)
+                || UpgradeIds.TRANSFORMER.equals(id)
+                || UpgradeIds.ENERGY_STORAGE.equals(id)
+                || UpgradeIds.FLUID_PULLING.equals(id);
     }
 
     @Override

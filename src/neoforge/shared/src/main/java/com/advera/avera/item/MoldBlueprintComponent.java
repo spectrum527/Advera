@@ -3,6 +3,8 @@ package com.advera.avera.item;
 import com.advera.avera.common.mold.MoldBlueprint;
 import com.advera.avera.common.mold.MoldCategory;
 import com.advera.avera.common.mold.MoldDurabilityKind;
+import com.advera.avera.common.mold.MoldType;
+import com.advera.avera.common.mold.MoldTypeRegistry;
 import com.mojang.serialization.Codec;
 import com.mojang.serialization.codecs.RecordCodecBuilder;
 import io.netty.buffer.ByteBuf;
@@ -58,7 +60,7 @@ public record MoldBlueprintComponent(
     public static MoldBlueprintComponent fromBlueprint(MoldBlueprint blueprint) {
         return new MoldBlueprintComponent(
                 blueprint.targetItemId(),
-                blueprint.category().serializedName(),
+                blueprint.moldTypeId(),
                 blueprint.durabilityKind().serializedName(),
                 blueprint.maxUses(),
                 blueprint.remainingUses());
@@ -66,9 +68,12 @@ public record MoldBlueprintComponent(
 
     public MoldBlueprint toBlueprint() {
         MoldCategory cat =
-                "assembling".equalsIgnoreCase(category)
-                        ? MoldCategory.ASSEMBLING
-                        : MoldCategory.CASTING;
+                MoldTypeRegistry.findById(category)
+                        .map(MoldType::toLegacyCategory)
+                        .orElse(
+                                "assembling".equalsIgnoreCase(category)
+                                        ? MoldCategory.ASSEMBLING
+                                        : MoldCategory.CASTING);
         MoldDurabilityKind kind =
                 "fragile_artifact".equalsIgnoreCase(durabilityKind)
                         ? MoldDurabilityKind.FRAGILE_ARTIFACT
@@ -78,6 +83,6 @@ public record MoldBlueprintComponent(
                 kind == MoldDurabilityKind.FRAGILE_ARTIFACT
                         ? Math.max(0, Math.min(max, remainingUses))
                         : 0;
-        return new MoldBlueprint(target, cat, kind, max, rem);
+        return new MoldBlueprint(target, cat, kind, max, rem, category);
     }
 }

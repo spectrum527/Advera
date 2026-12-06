@@ -20,11 +20,11 @@ public final class ManaFluidGeneratorScreen extends AveraScreenBase<ManaFluidGen
     protected void drawBackground(AveraCanvas canvas, int relMouseX, int relMouseY) {
         canvas.blit(TEX, 0, 0, 0, 0, 176, 166);
 
-        // Dual 16B fuel tanks
+        // Dual 16B dynamic fuel tanks
         AveraGuiHelper.drawFluidTank(
                 canvas,
                 TEX,
-                AveraConstants.INORGANIC_MANA_ID,
+                menu.tank0FluidId(),
                 menu.inorganicMb(),
                 AveraConstants.GENERATOR_TANK_CAPACITY,
                 14,
@@ -36,7 +36,7 @@ public final class ManaFluidGeneratorScreen extends AveraScreenBase<ManaFluidGen
         AveraGuiHelper.drawFluidTank(
                 canvas,
                 TEX,
-                AveraConstants.ORGANIC_MANA_ID,
+                menu.tank1FluidId(),
                 menu.organicMb(),
                 AveraConstants.GENERATOR_TANK_CAPACITY,
                 38,
@@ -77,7 +77,7 @@ public final class ManaFluidGeneratorScreen extends AveraScreenBase<ManaFluidGen
         if (AveraGuiHelper.hitBox(relMouseX, relMouseY, 12, 20, 20, 54)) {
             canvas.renderTooltip(
                     AveraGuiHelper.fluidTooltip(
-                            AveraConstants.INORGANIC_MANA_ID,
+                            menu.tank0FluidId(),
                             menu.inorganicMb(),
                             AveraConstants.GENERATOR_TANK_CAPACITY),
                     screenX,
@@ -85,7 +85,7 @@ public final class ManaFluidGeneratorScreen extends AveraScreenBase<ManaFluidGen
         } else if (AveraGuiHelper.hitBox(relMouseX, relMouseY, 36, 20, 20, 54)) {
             canvas.renderTooltip(
                     AveraGuiHelper.fluidTooltip(
-                            AveraConstants.ORGANIC_MANA_ID,
+                            menu.tank1FluidId(),
                             menu.organicMb(),
                             AveraConstants.GENERATOR_TANK_CAPACITY),
                     screenX,
@@ -96,14 +96,24 @@ public final class ManaFluidGeneratorScreen extends AveraScreenBase<ManaFluidGen
                     screenX,
                     screenY);
         } else if (AveraGuiHelper.hitBox(relMouseX, relMouseY, 62, 20, 48, 30)) {
-            String key =
-                    switch (menu.mode()) {
-                        case IDLE -> "gui.avera.generator.idle";
-                        case INORGANIC_BURST -> "gui.avera.generator.inorganic";
-                        case ORGANIC_ENDURANCE -> "gui.avera.generator.organic";
-                        case DUAL_RESONANCE -> "gui.avera.generator.resonance";
-                    };
-            canvas.renderTooltip(List.of(Component.translatable(key)), screenX, screenY);
+            Component line =
+                    menu.activeFuel()
+                            .map(fuel -> (Component) Component.translatable(fuel.displayKey()))
+                            .orElseGet(
+                                    () -> {
+                                        String key =
+                                                switch (menu.mode()) {
+                                                    case IDLE -> "gui.avera.generator.idle";
+                                                    case INORGANIC_BURST ->
+                                                            "gui.avera.generator.inorganic";
+                                                    case ORGANIC_ENDURANCE ->
+                                                            "gui.avera.generator.organic";
+                                                    case DUAL_RESONANCE ->
+                                                            "gui.avera.generator.resonance";
+                                                };
+                                        return Component.translatable(key);
+                                    });
+            canvas.renderTooltip(List.of(line), screenX, screenY);
         }
     }
 }

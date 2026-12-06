@@ -1,5 +1,6 @@
 package com.advera.avera.entity;
 
+import com.advera.avera.bridge.AveraBridgePlatform;
 import com.advera.avera.combat.AveraDamageSources;
 import com.advera.avera.common.alchemy.BombFalloffMath;
 import com.advera.avera.config.AveraConfig;
@@ -32,7 +33,7 @@ import net.minecraftforge.network.NetworkHooks;
  * armor-bypassing magic falloff damage ({@code 30 -> 6} across radius {@code 4.0}), sparing tamed
  * pets and armor stands while remaining able to hurt the thrower.
  */
-public final class UnstableManaBombEntity extends ThrowableItemProjectile {
+public class UnstableManaBombEntity extends ThrowableItemProjectile {
 
     public UnstableManaBombEntity(EntityType<? extends UnstableManaBombEntity> type, Level level) {
         super(type, level);
@@ -84,7 +85,8 @@ public final class UnstableManaBombEntity extends ThrowableItemProjectile {
                             || (target instanceof OwnableEntity ownable
                                     && ownable.getOwnerUUID() != null);
             boolean isArmorStand = target instanceof ArmorStand;
-            if (!BombFalloffMath.shouldDamageEntity(isTamedOrOwned, isArmorStand)) {
+            boolean isBombImmune = target.getType().is(AveraBridgePlatform.BOMB_IMMUNE_TAG);
+            if (!BombFalloffMath.shouldDamageEntity(isTamedOrOwned, isArmorStand, isBombImmune)) {
                 continue;
             }
             double dist =

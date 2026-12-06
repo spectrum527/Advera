@@ -8,15 +8,20 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Mana Caster ({@code avera:mana_caster}): MV monolithic casting fabricator (1 mold + 3 inputs).
  */
-public final class ManaCasterBlockEntity extends AbstractFabricatorBlockEntity {
+public class ManaCasterBlockEntity extends AbstractFabricatorBlockEntity {
 
     public ManaCasterBlockEntity(BlockPos pos, BlockState state) {
-        super(AveraRegistries.MANA_CASTER_BE.get(), pos, state, AveraConstants.MANA_CASTER_PATH, 3);
+        this(AveraRegistries.MANA_CASTER_BE.get(), pos, state);
+    }
+
+    protected ManaCasterBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state, AveraConstants.MANA_CASTER_PATH, 3);
     }
 
     @Override

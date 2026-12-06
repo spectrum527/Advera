@@ -1,0 +1,33 @@
+package com.advera.avera.bridge;
+
+import com.advera.avera.common.AveraConstants;
+import com.machinera.mhera.api.MachineraExtensionProvider;
+import com.machinera.mhera.logistics.CellFamily;
+
+/**
+ * {@link MachineraExtensionProvider} SPI implementation discovered by Machinera &gt;= 3.0.0 via
+ * {@code META-INF/services/com.machinera.mhera.api.MachineraExtensionProvider}. Registers all four
+ * Advera named fluid cells on {@link CellFamily#UNIVERSAL} so Machinera's {@code CellPlatform} and
+ * {@code CellItem} handle fluid retyping and capability behavior with zero Mixins.
+ */
+public final class AveraMachineraExtension implements MachineraExtensionProvider {
+
+    public AveraMachineraExtension() {}
+
+    @Override
+    public String id() {
+        return AveraConstants.MOD_ID;
+    }
+
+    @Override
+    public void register() {
+        registerNamedCells();
+    }
+
+    /** Idempotently registers all four Advera named fluid cells with {@link CellFamily}. */
+    public static void registerNamedCells() {
+        for (var fluid : AveraConstants.ALL_FLUIDS) {
+            CellFamily.registerNamedCell(CellFamily.UNIVERSAL, fluid.cellId(), fluid.id());
+        }
+    }
+}

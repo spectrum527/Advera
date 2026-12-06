@@ -18,7 +18,7 @@ import net.minecraft.world.item.ItemStack;
  * Fragile variants display a durability bar reflecting remaining uses and strictly forbid
  * enchanting, anvil repair, or Mending.
  */
-public final class MoldItem extends AveraItemBase {
+public class MoldItem extends AveraItemBase {
 
     private final MoldCategory category;
     private final boolean fragile;

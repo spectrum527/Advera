@@ -31,6 +31,7 @@ public record AveraMachineActionPayload(BlockPos pos, int action, int intArg, St
     public static final int ACTION_QUENCHER_TOGGLE_TARGET = 3;
     public static final int ACTION_UPGRADER_SELECT = 4;
     public static final int ACTION_UPGRADER_START = 5;
+    public static final int ACTION_QUENCHER_SELECT_TARGET = 6;
 
     public static final CustomPacketPayload.Type<AveraMachineActionPayload> TYPE =
             AveraPlatform.payloadType("machine_action");
@@ -80,6 +81,11 @@ public record AveraMachineActionPayload(BlockPos pos, int action, int intArg, St
             case ACTION_QUENCHER_TOGGLE_TARGET -> {
                 if (be instanceof ManaQuencherBlockEntity quencher) {
                     quencher.toggleTargetKind();
+                }
+            }
+            case ACTION_QUENCHER_SELECT_TARGET -> {
+                if (be instanceof ManaQuencherBlockEntity quencher) {
+                    quencher.selectTargetEnchantment(payload.stringArg());
                 }
             }
             case ACTION_UPGRADER_SELECT -> {

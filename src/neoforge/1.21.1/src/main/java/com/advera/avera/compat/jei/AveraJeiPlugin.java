@@ -7,6 +7,7 @@ import com.advera.avera.gui.AveraGuiHelper;
 import com.advera.avera.gui.ManaAssemblerScreen;
 import com.advera.avera.gui.ManaBombMakerScreen;
 import com.advera.avera.gui.ManaCasterScreen;
+import com.advera.avera.gui.ManaFluidGeneratorScreen;
 import com.advera.avera.gui.MoldPressScreen;
 import com.advera.avera.gui.SolarManaConverterScreen;
 import com.advera.avera.gui.ThermalManaConverterScreen;
@@ -71,6 +72,12 @@ public final class AveraJeiPlugin implements IModPlugin {
             RecipeType.create(
                     AveraConstants.MOD_ID, "mana_bomb_maker", AveraCompatRecipes.BombEntry.class);
 
+    public static final RecipeType<AveraCompatRecipes.GeneratorFuelEntry> GENERATOR_FUEL_TYPE =
+            RecipeType.create(
+                    AveraConstants.MOD_ID,
+                    "mana_fluid_generator",
+                    AveraCompatRecipes.GeneratorFuelEntry.class);
+
     @Override
     public ResourceLocation getPluginUid() {
         return PLUGIN_UID;
@@ -81,6 +88,7 @@ public final class AveraJeiPlugin implements IModPlugin {
         IGuiHelper gui = registration.getJeiHelpers().getGuiHelper();
         registration.addRecipeCategories(
                 new ConversionCategory(gui),
+                new GeneratorFuelCategory(gui),
                 new MoldCategory(gui),
                 new FabricatorCategory(
                         gui,
@@ -100,6 +108,7 @@ public final class AveraJeiPlugin implements IModPlugin {
     @Override
     public void registerRecipes(IRecipeRegistration registration) {
         registration.addRecipes(CONVERSION_TYPE, AveraCompatRecipes.conversionEntries());
+        registration.addRecipes(GENERATOR_FUEL_TYPE, AveraCompatRecipes.generatorFuelEntries());
         registration.addRecipes(MOLD_TYPE, AveraCompatRecipes.moldEntries());
         registration.addRecipes(
                 CASTER_TYPE, AveraCompatRecipes.fabricatorEntries(AveraConstants.MANA_CASTER_PATH));
@@ -115,6 +124,8 @@ public final class AveraJeiPlugin implements IModPlugin {
                 new ItemStack(AveraRegistries.SOLAR_MANA_CONVERTER.get()), CONVERSION_TYPE);
         registration.addRecipeCatalyst(
                 new ItemStack(AveraRegistries.THERMAL_MANA_CONVERTER.get()), CONVERSION_TYPE);
+        registration.addRecipeCatalyst(
+                new ItemStack(AveraRegistries.MANA_FLUID_GENERATOR.get()), GENERATOR_FUEL_TYPE);
         registration.addRecipeCatalyst(new ItemStack(AveraRegistries.MOLD_PRESS.get()), MOLD_TYPE);
         registration.addRecipeCatalyst(
                 new ItemStack(AveraRegistries.MANA_CASTER.get()), CASTER_TYPE);
@@ -131,6 +142,8 @@ public final class AveraJeiPlugin implements IModPlugin {
                 SolarManaConverterScreen.class, 50, 34, 24, 15, CONVERSION_TYPE);
         registration.addRecipeClickArea(
                 ThermalManaConverterScreen.class, 52, 34, 24, 15, CONVERSION_TYPE);
+        registration.addRecipeClickArea(
+                ManaFluidGeneratorScreen.class, 62, 20, 48, 30, GENERATOR_FUEL_TYPE);
         registration.addRecipeClickArea(MoldPressScreen.class, 62, 38, 24, 15, MOLD_TYPE);
         registration.addRecipeClickArea(ManaCasterScreen.class, 84, 22, 24, 15, CASTER_TYPE);
         registration.addRecipeClickArea(ManaAssemblerScreen.class, 82, 22, 24, 15, ASSEMBLER_TYPE);
@@ -384,24 +397,14 @@ public final class AveraJeiPlugin implements IModPlugin {
                 AveraCompatRecipes.FabricatorEntry recipe,
                 IFocusGroup focuses) {
             int fx = 6;
-            if (recipe.inorganicMb() > 0) {
+            for (AveraCompatRecipes.FluidRequirement freq : recipe.fluidInputs()) {
                 builder.addSlot(RecipeIngredientRole.INPUT, fx, 6)
                         .setBackground(slotBg, -1, -1)
                         .addIngredient(
                                 NeoForgeTypes.FLUID_STACK,
-                                new FluidStack(
-                                        AveraCompatRecipes.inorganicFluid(), recipe.inorganicMb()))
-                        .setFluidRenderer(Math.max(100, recipe.inorganicMb()), false, 16, 16);
+                                new FluidStack(freq.fluid(), freq.amountMb()))
+                        .setFluidRenderer(Math.max(100, freq.amountMb()), false, 16, 16);
                 fx += 20;
-            }
-            if (recipe.organicMb() > 0) {
-                builder.addSlot(RecipeIngredientRole.INPUT, fx, 6)
-                        .setBackground(slotBg, -1, -1)
-                        .addIngredient(
-                                NeoForgeTypes.FLUID_STACK,
-                                new FluidStack(
-                                        AveraCompatRecipes.organicFluid(), recipe.organicMb()))
-                        .setFluidRenderer(Math.max(100, recipe.organicMb()), false, 16, 16);
             }
             if (!recipe.mold().isEmpty()) {
                 builder.addSlot(RecipeIngredientRole.CATALYST, 56, 6)
@@ -522,6 +525,87 @@ public final class AveraJeiPlugin implements IModPlugin {
                             + recipe.durationTicks()
                             + "t)";
             graphics.drawString(font, info, 8, 34, 0xFF283240, false);
+        }
+    }
+
+    private static final class GeneratorFuelCategory
+            implements IRecipeCategory<AveraCompatRecipes.GeneratorFuelEntry> {
+        private static final int WIDTH = 160;
+        private static final int HEIGHT = 48;
+
+        private final IDrawable icon;
+        private final IDrawableStatic slotBg;
+        private final IDrawableStatic arrowEmpty;
+
+        GeneratorFuelCategory(IGuiHelper gui) {
+            this.icon =
+                    gui.createDrawableItemStack(
+                            new ItemStack(AveraRegistries.MANA_FLUID_GENERATOR.get()));
+            this.slotBg = gui.getSlotDrawable();
+            this.arrowEmpty = gui.getRecipeArrow();
+        }
+
+        @Override
+        public RecipeType<AveraCompatRecipes.GeneratorFuelEntry> getRecipeType() {
+            return GENERATOR_FUEL_TYPE;
+        }
+
+        @Override
+        public Component getTitle() {
+            return Component.translatable("jei.avera.mana_fluid_generator");
+        }
+
+        @Override
+        public int getWidth() {
+            return WIDTH;
+        }
+
+        @Override
+        public int getHeight() {
+            return HEIGHT;
+        }
+
+        @Override
+        public IDrawable getIcon() {
+            return icon;
+        }
+
+        @Override
+        public void setRecipe(
+                IRecipeLayoutBuilder builder,
+                AveraCompatRecipes.GeneratorFuelEntry recipe,
+                IFocusGroup focuses) {
+            builder.addSlot(RecipeIngredientRole.INPUT, 10, 8)
+                    .setBackground(slotBg, -1, -1)
+                    .addIngredient(
+                            NeoForgeTypes.FLUID_STACK,
+                            new FluidStack(recipe.fluidA(), recipe.rateA() * 100))
+                    .setFluidRenderer(Math.max(100, recipe.rateA() * 100), false, 16, 16);
+            if (recipe.isDual()) {
+                builder.addSlot(RecipeIngredientRole.INPUT, 34, 8)
+                        .setBackground(slotBg, -1, -1)
+                        .addIngredient(
+                                NeoForgeTypes.FLUID_STACK,
+                                new FluidStack(recipe.fluidB(), recipe.rateB() * 100))
+                        .setFluidRenderer(Math.max(100, recipe.rateB() * 100), false, 16, 16);
+            }
+        }
+
+        @Override
+        public void draw(
+                AveraCompatRecipes.GeneratorFuelEntry recipe,
+                IRecipeSlotsView slotsView,
+                GuiGraphics graphics,
+                double mouseX,
+                double mouseY) {
+            arrowEmpty.draw(graphics, 62, 9);
+            Font font = Minecraft.getInstance().font;
+            String rate =
+                    recipe.isDual()
+                            ? recipe.rateA() + "+" + recipe.rateB() + " mB/t"
+                            : recipe.rateA() + " mB/t";
+            graphics.drawString(font, recipe.euPerTick() + " EU/t", 92, 12, 0xFF1A5A2A, false);
+            graphics.drawString(font, rate, 8, 34, 0xFF283240, false);
         }
     }
 }

@@ -21,7 +21,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;avera:mana_bomb_maker> 是 LV 级（Tier 1，32 EU/pkt）战术投掷物制造机。机器无需任何固体弹壳耗材，直接将槽内的§<link;avera:unstable_mana#overview;不稳定魔力流体>低压凝结为§<link;avera:unstable_mana_bomb#overview;不稳定魔力炸弹>，每 1,000 mB 流体可制造 100 颗炸弹。"
+          "text": "§<item;avera:mana_bomb_maker> 是 LV 级（Tier 1，32 EU/pkt）炸弹制造机。机器无需任何固体弹壳耗材，直接将槽内的§<link;avera:unstable_mana#overview;不稳定魔力流体>低压凝结为§<link;avera:unstable_mana_bomb#overview;不稳定魔力炸弹>，每 1,000 mB 流体可制造 100 颗炸弹。"
         },
         {
           "type": "table",

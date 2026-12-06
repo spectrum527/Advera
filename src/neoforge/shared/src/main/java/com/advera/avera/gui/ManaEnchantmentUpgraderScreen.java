@@ -57,7 +57,7 @@ public final class ManaEnchantmentUpgraderScreen
         return quote != null
                 && quote.allowed()
                 && menu.unstableMb() >= quote.unstableManaMb()
-                && menu.lapisCount() >= quote.lapisDust()
+                && menu.catalystCount(quote.catalystTag()) >= quote.lapisDust()
                 && menu.storedEu() >= quote.energyPerTick();
     }
 

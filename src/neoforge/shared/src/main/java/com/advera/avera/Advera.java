@@ -1,6 +1,9 @@
 package com.advera.avera;
 
+import com.advera.avera.api.AveraApi;
 import com.advera.avera.bridge.AveraDataLoader;
+import com.advera.avera.bridge.AveraExternalRecipes;
+import com.advera.avera.bridge.AveraMachineraExtension;
 import com.advera.avera.combat.AveraCombatEvents;
 import com.advera.avera.common.AveraConstants;
 import com.advera.avera.common.alchemy.AveraChemicalRecipes;
@@ -28,7 +31,7 @@ import org.slf4j.LoggerFactory;
 /**
  * Main NeoForge entry point for Advera ({@code avera}).
  *
- * <p>Requires only Machinera ({@code mhera >= 2.2.0}); all adventure mods ({@code twilightforest},
+ * <p>Requires only Machinera ({@code mhera >= 3.0.0}); all adventure mods ({@code twilightforest},
  * {@code aether}, {@code cataclysm}, {@code iceandfire}) and optional utility mods (JEI, EMI, Jade,
  * WTHIT, TOP, Wikiera) are strictly optional soft integrations.
  */
@@ -40,6 +43,11 @@ public final class Advera {
 
     public Advera(IEventBus modBus, ModContainer container, Dist dist) {
         AveraConfig.register(container);
+        AveraMachineraExtension.registerNamedCells();
+        int spiCount = AveraApi.discoverProviders();
+        if (spiCount > 0) {
+            LOG.info("Discovered {} Advera SPI extension provider(s)", spiCount);
+        }
         registerChemicalPoolRecipes();
 
         AveraFluids.register(modBus, dist);
@@ -68,42 +76,41 @@ public final class Advera {
 
     private static void onCommonSetup(FMLCommonSetupEvent event) {
         event.enqueueWork(
-                () ->
-                        DispenserBlock.registerBehavior(
-                                AveraRegistries.UNSTABLE_MANA_BOMB.get(),
-                                new DefaultDispenseItemBehavior() {
-                                    @Override
-                                    protected ItemStack execute(
-                                            BlockSource source, ItemStack stack) {
-                                        Direction direction =
-                                                source.state().getValue(DispenserBlock.FACING);
-                                        Position position =
-                                                DispenserBlock.getDispensePosition(source);
-                                        UnstableManaBombEntity bomb =
-                                                new UnstableManaBombEntity(
-                                                        AveraRegistries.UNSTABLE_MANA_BOMB_ENTITY
-                                                                .get(),
-                                                        position.x(),
-                                                        position.y(),
-                                                        position.z(),
-                                                        source.level(),
-                                                        stack.copyWithCount(1));
-                                        bomb.shoot(
-                                                direction.getStepX(),
-                                                direction.getStepY() + 0.1F,
-                                                direction.getStepZ(),
-                                                1.35F,
-                                                4.0F);
-                                        source.level().addFreshEntity(bomb);
-                                        stack.shrink(1);
-                                        return stack;
-                                    }
+                () -> {
+                    AveraExternalRecipes.ensureDefaultsLoaded();
+                    DispenserBlock.registerBehavior(
+                            AveraRegistries.UNSTABLE_MANA_BOMB.get(),
+                            new DefaultDispenseItemBehavior() {
+                                @Override
+                                protected ItemStack execute(BlockSource source, ItemStack stack) {
+                                    Direction direction =
+                                            source.state().getValue(DispenserBlock.FACING);
+                                    Position position = DispenserBlock.getDispensePosition(source);
+                                    UnstableManaBombEntity bomb =
+                                            new UnstableManaBombEntity(
+                                                    AveraRegistries.UNSTABLE_MANA_BOMB_ENTITY.get(),
+                                                    position.x(),
+                                                    position.y(),
+                                                    position.z(),
+                                                    source.level(),
+                                                    stack.copyWithCount(1));
+                                    bomb.shoot(
+                                            direction.getStepX(),
+                                            direction.getStepY() + 0.1F,
+                                            direction.getStepZ(),
+                                            1.35F,
+                                            4.0F);
+                                    source.level().addFreshEntity(bomb);
+                                    stack.shrink(1);
+                                    return stack;
+                                }
 
-                                    @Override
-                                    protected void playSound(BlockSource source) {
-                                        source.level().levelEvent(1002, source.pos(), 0);
-                                    }
-                                }));
+                                @Override
+                                protected void playSound(BlockSource source) {
+                                    source.level().levelEvent(1002, source.pos(), 0);
+                                }
+                            });
+                });
     }
 
     /**

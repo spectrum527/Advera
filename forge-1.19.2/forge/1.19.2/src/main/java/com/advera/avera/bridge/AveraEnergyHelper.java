@@ -1,6 +1,7 @@
 package com.advera.avera.bridge;
 
 import com.machinera.mhera.content.ProcessingUpgrades;
+import com.machinera.mhera.content.UpgradeIds;
 import com.machinera.mhera.energy.graph.EnergyGraph;
 import com.machinera.mhera.forge.equipment.ForgeGear;
 import com.machinera.mhera.platform.CapabilityFacade;
@@ -49,14 +50,7 @@ public final class AveraEnergyHelper {
     }
 
     public static double tierPacketLimit(int tier) {
-        return switch (tier) {
-            case 1 -> 32.0;
-            case 2 -> 128.0;
-            case 3 -> 512.0;
-            case 4 -> 2_048.0;
-            case 5 -> 8_192.0;
-            default -> tier <= 0 ? 32.0 : 32.0 * Math.pow(4.0, Math.min(tier - 1, 8));
-        };
+        return MachineAutomation.tierVoltage(tier);
     }
 
     public static boolean acceptsCharge(ItemStack stack, int tier) {
@@ -81,9 +75,9 @@ public final class AveraEnergyHelper {
             return true;
         }
         String id = AveraBridgePlatform.itemId(stack);
-        return "mhera:fluid_ejector_upgrade".equals(id)
-                || "mhera:fluid_pulling_upgrade".equals(id)
-                || "mhera:redstone_inverter_upgrade".equals(id);
+        return UpgradeIds.FLUID_EJECTOR.equals(id)
+                || UpgradeIds.FLUID_PULLING.equals(id)
+                || UpgradeIds.REDSTONE_INVERTER.equals(id);
     }
 
     public static ProcessingUpgrades readUpgrades(List<ItemStack> upgradeStacks) {
@@ -91,12 +85,7 @@ public final class AveraEnergyHelper {
     }
 
     public static boolean hasRedstoneInverter(List<ItemStack> upgradeStacks) {
-        for (ItemStack stack : upgradeStacks) {
-            if ("mhera:redstone_inverter_upgrade".equals(AveraBridgePlatform.itemId(stack))) {
-                return true;
-            }
-        }
-        return false;
+        return MachineAutomation.hasUpgrade(upgradeStacks, UpgradeIds.REDSTONE_INVERTER);
     }
 
     public static int upgradedCapacity(int baseCapacity, ProcessingUpgrades upgrades) {
@@ -122,7 +111,8 @@ public final class AveraEnergyHelper {
     }
 
     /**
-     * Executes Machinera fluid ejector and fluid pulling upgrades against adjacent fluid handlers.
+     * Executes Machinera fluid ejector and fluid pulling upgrades against adjacent fluid handlers
+     * via Machinera &gt;= 3.0.0's unified {@link MachineAutomation#transferFluids}.
      */
     public static boolean runFluidUpgrades(
             ServerLevel level,
@@ -130,66 +120,92 @@ public final class AveraEnergyHelper {
             List<ItemStack> upgradeStacks,
             IFluidHandler selfEjectSource,
             IFluidHandler selfPullTarget) {
-        boolean changed = false;
-        for (ItemStack stack : upgradeStacks) {
-            if (stack.isEmpty()) {
-                continue;
-            }
-            String id = AveraBridgePlatform.itemId(stack);
-            boolean eject = "mhera:fluid_ejector_upgrade".equals(id);
-            boolean pull = "mhera:fluid_pulling_upgrade".equals(id);
-            if (!eject && !pull) {
-                continue;
-            }
-            int limitMb = 1_000 * Math.max(1, stack.getCount());
-            List<Direction> faces = MachineAutomation.faces(stack);
-            for (Direction face : faces) {
-                BlockPos neighborPos = pos.relative(face);
-                if (!level.hasChunkAt(neighborPos)) {
-                    continue;
-                }
-                BlockEntity neighborBe = level.getBlockEntity(neighborPos);
-                if (neighborBe == null) {
-                    continue;
-                }
-                IFluidHandler neighbor =
-                        neighborBe
-                                .getCapability(ForgeCapabilities.FLUID_HANDLER, face.getOpposite())
-                                .orElse(null);
-                if (neighbor == null) {
-                    continue;
-                }
-                if (eject && selfEjectSource != null) {
-                    FluidStack sim =
-                            selfEjectSource.drain(limitMb, IFluidHandler.FluidAction.SIMULATE);
-                    if (!sim.isEmpty()) {
+        if (upgradeStacks == null || upgradeStacks.isEmpty()) {
+            return false;
+        }
+        return MachineAutomation.transferFluids(
+                level,
+                pos,
+                upgradeStacks,
+                new MachineAutomation.FluidTransferTarget() {
+                    @Override
+                    public int pushFluid(
+                            ServerLevel srv,
+                            Direction machineFace,
+                            BlockPos neighborPos,
+                            Direction neighborFace,
+                            int maxAmount) {
+                        if (selfEjectSource == null) {
+                            return 0;
+                        }
+                        BlockEntity neighborBe = srv.getBlockEntity(neighborPos);
+                        if (neighborBe == null) {
+                            return 0;
+                        }
+                        IFluidHandler neighbor =
+                                neighborBe
+                                        .getCapability(
+                                                ForgeCapabilities.FLUID_HANDLER, neighborFace)
+                                        .orElse(null);
+                        if (neighbor == null) {
+                            return 0;
+                        }
+                        FluidStack sim =
+                                selfEjectSource.drain(
+                                        maxAmount, IFluidHandler.FluidAction.SIMULATE);
+                        if (sim.isEmpty()) {
+                            return 0;
+                        }
                         int filled = neighbor.fill(sim, IFluidHandler.FluidAction.EXECUTE);
                         if (filled > 0) {
                             selfEjectSource.drain(
                                     new FluidStack(sim.getFluid(), filled),
                                     IFluidHandler.FluidAction.EXECUTE);
-                            changed = true;
                         }
+                        return filled;
                     }
-                } else if (pull && selfPullTarget != null) {
-                    FluidStack sim = neighbor.drain(limitMb, IFluidHandler.FluidAction.SIMULATE);
-                    if (!sim.isEmpty()) {
+
+                    @Override
+                    public int pullFluid(
+                            ServerLevel srv,
+                            Direction machineFace,
+                            BlockPos neighborPos,
+                            Direction neighborFace,
+                            int maxAmount) {
+                        if (selfPullTarget == null) {
+                            return 0;
+                        }
+                        BlockEntity neighborBe = srv.getBlockEntity(neighborPos);
+                        if (neighborBe == null) {
+                            return 0;
+                        }
+                        IFluidHandler neighbor =
+                                neighborBe
+                                        .getCapability(
+                                                ForgeCapabilities.FLUID_HANDLER, neighborFace)
+                                        .orElse(null);
+                        if (neighbor == null) {
+                            return 0;
+                        }
+                        FluidStack sim =
+                                neighbor.drain(maxAmount, IFluidHandler.FluidAction.SIMULATE);
+                        if (sim.isEmpty()) {
+                            return 0;
+                        }
                         int accepted = selfPullTarget.fill(sim, IFluidHandler.FluidAction.SIMULATE);
-                        if (accepted > 0) {
-                            FluidStack drained =
-                                    neighbor.drain(
-                                            new FluidStack(sim.getFluid(), accepted),
-                                            IFluidHandler.FluidAction.EXECUTE);
-                            if (!drained.isEmpty()) {
-                                selfPullTarget.fill(drained, IFluidHandler.FluidAction.EXECUTE);
-                                changed = true;
-                            }
+                        if (accepted <= 0) {
+                            return 0;
                         }
+                        FluidStack drained =
+                                neighbor.drain(
+                                        new FluidStack(sim.getFluid(), accepted),
+                                        IFluidHandler.FluidAction.EXECUTE);
+                        if (drained.isEmpty()) {
+                            return 0;
+                        }
+                        return selfPullTarget.fill(drained, IFluidHandler.FluidAction.EXECUTE);
                     }
-                }
-            }
-        }
-        return changed;
+                });
     }
 
     /** Executes Machinera item ejector and pulling upgrades on arbitrary slot ranges. */
@@ -206,12 +222,8 @@ public final class AveraEnergyHelper {
                 continue;
             }
             String id = AveraBridgePlatform.itemId(upgrade);
-            boolean eject =
-                    "mhera:ejector_upgrade".equals(id)
-                            || "mhera:advanced_ejector_upgrade".equals(id);
-            boolean pull =
-                    "mhera:pulling_upgrade".equals(id)
-                            || "mhera:advanced_pulling_upgrade".equals(id);
+            boolean eject = UpgradeIds.EJECTOR.equals(id) || UpgradeIds.ADVANCED_EJECTOR.equals(id);
+            boolean pull = UpgradeIds.PULLING.equals(id) || UpgradeIds.ADVANCED_PULLING.equals(id);
             if (!eject && !pull) {
                 continue;
             }

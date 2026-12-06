@@ -3,10 +3,10 @@ package com.advera.avera.compat.jade;
 import com.advera.avera.common.AveraConstants;
 import com.advera.avera.compat.AveraCompatTelemetry;
 import com.advera.avera.compat.CompatTagView;
-import com.advera.avera.machine.AveraMachineBlock;
-import com.advera.avera.machine.AveraMachineBlockEntityBase;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.resources.Identifier;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
 import snownee.jade.api.BlockAccessor;
 import snownee.jade.api.IBlockComponentProvider;
 import snownee.jade.api.IServerDataProvider;
@@ -26,13 +26,12 @@ public final class AveraJadePlugin implements IWailaPlugin {
 
     @Override
     public void register(IWailaCommonRegistration registration) {
-        registration.registerBlockDataProvider(
-                ServerProvider.INSTANCE, AveraMachineBlockEntityBase.class);
+        registration.registerBlockDataProvider(ServerProvider.INSTANCE, BlockEntity.class);
     }
 
     @Override
     public void registerClient(IWailaClientRegistration registration) {
-        registration.registerBlockComponent(ClientProvider.INSTANCE, AveraMachineBlock.class);
+        registration.registerBlockComponent(ClientProvider.INSTANCE, Block.class);
     }
 
     private enum ServerProvider implements IServerDataProvider<BlockAccessor> {

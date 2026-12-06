@@ -3,7 +3,7 @@
   "category": "molds_materials",
   "order": 20,
   "title": "组装模具",
-  "summary": "由模具机消耗 4 个黏土球压印而成的无限复用模具，专用于组装机生产分体武器与弓弩，以及法杖和机械装备。",
+  "summary": "无限复用模具，由模具机消耗 4 个黏土球压印而成，专用于组装机生产分体武器与弓弩，以及法杖和机械装备。",
   "icon": "avera:assembly_mold",
   "tags": [
     "组装模具",
@@ -21,7 +21,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;avera:assembly_mold> 是在§<link;avera:mold_press#overview;模具机>中消耗 4 个黏土球压印的可重复使用模具，专供§<link;avera:mana_assembler#overview;组装机>制造多部件武器与精密工具。产出物品均为满耐久且不含原样本附魔或实体绑定数据的纯净物品。"
+          "text": "§<item;avera:assembly_mold> 是在§<link;avera:mold_press#overview;模具机>中压印而成的可重复使用模具，每次压印消耗 4 个黏土球，供§<link;avera:mana_assembler#overview;组装机>制造多部件武器与精密工具。产出物品均为满耐久的纯净物品，不含原样本附魔或实体绑定数据。"
         },
         {
           "type": "table",

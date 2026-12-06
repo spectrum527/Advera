@@ -1,5 +1,8 @@
 package com.advera.avera.fluid;
 
+import com.advera.avera.api.FluidContactEffect;
+import com.advera.avera.api.FluidContactEffectRegistry;
+import com.advera.avera.bridge.AveraBridgePlatform;
 import com.advera.avera.combat.AveraCombatEvents;
 import com.advera.avera.combat.AveraDamageSources;
 import com.advera.avera.common.AveraConstants;
@@ -13,17 +16,19 @@ import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.monster.Enemy;
+import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.level.Level;
 import net.minecraft.world.level.block.LiquidBlock;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FlowingFluid;
 
 /**
- * World fluid block for Advera's four fluids, implementing volatile burn on {@code
- * avera:unstable_mana} and non-hostile regeneration/cleanse/steam on {@code
- * avera:healing_hot_spring}.
+ * World fluid block for Advera's four fluids, implementing extensible {@link
+ * FluidContactEffectRegistry} hooks, volatile burn on {@code avera:unstable_mana}, and non-hostile
+ * regeneration/cleanse/steam on {@code avera:healing_hot_spring} (respecting {@code
+ * #avera:healing_spring_blacklist}).
  */
-public final class AveraFluidBlock extends LiquidBlock {
+public class AveraFluidBlock extends LiquidBlock {
 
     public enum ContactKind {
         NONE,
@@ -44,15 +49,57 @@ public final class AveraFluidBlock extends LiquidBlock {
     @Override
     public void entityInside(BlockState state, Level level, BlockPos pos, Entity entity) {
         super.entityInside(state, level, pos, entity);
-        if (contactKind == ContactKind.NONE || level.isClientSide) {
+        if (level.isClientSide) {
             return;
         }
         if (contactKind == ContactKind.HEALING_HOT_SPRING && entity.isOnFire()) {
             entity.clearFire();
         }
-        if (!(entity instanceof LivingEntity living)) {
+        if (!(entity instanceof LivingEntity living) || !living.isAlive()) {
             return;
         }
+        boolean isEnemy = living instanceof Enemy;
+        boolean isHealingBlacklisted =
+                living.getType().is(AveraBridgePlatform.HEALING_SPRING_BLACKLIST_TAG);
+        String fluidId = AveraBridgePlatform.fluidId(getFluid());
+
+        var outcomes =
+                FluidContactEffectRegistry.evaluate(
+                        new FluidContactEffect.FluidContactContext(
+                                fluidId,
+                                AveraBridgePlatform.entityId(living.getType()),
+                                living instanceof Player,
+                                isEnemy,
+                                AveraBridgePlatform.isTamedOrOwned(living),
+                                isHealingBlacklisted,
+                                living.tickCount,
+                                living,
+                                level));
+        boolean cancelDefault = false;
+        for (var outcome : outcomes) {
+            if (outcome.cancelDefault()) {
+                cancelDefault = true;
+            }
+            if (outcome.damageAmount() > 0.0f) {
+                living.hurt(AveraDamageSources.unstableManaBurn(), outcome.damageAmount());
+            }
+            if (outcome.healAmount() > 0.0f) {
+                living.heal(outcome.healAmount());
+            }
+            for (var eff : outcome.statusEffects()) {
+                AveraBridgePlatform.applyStatusEffect(
+                        living,
+                        eff.effectId(),
+                        eff.durationTicks(),
+                        eff.amplifier(),
+                        eff.ambient(),
+                        eff.visible());
+            }
+        }
+        if (cancelDefault || contactKind == ContactKind.NONE) {
+            return;
+        }
+
         if (contactKind == ContactKind.UNSTABLE_MANA) {
             if (living.tickCount % AveraConstants.UNSTABLE_MANA_BURN_INTERVAL_TICKS == 0) {
                 AveraCombatEvents.runWithoutKnockback(
@@ -63,9 +110,8 @@ public final class AveraFluidBlock extends LiquidBlock {
                                         AveraConstants.UNSTABLE_MANA_BURN_DAMAGE));
             }
         } else if (contactKind == ContactKind.HEALING_HOT_SPRING) {
-            // NEVER heal hostile mobs (Enemy covers Monster, Slime, Phantom, Ghast, Shulker,
-            // Bosses).
-            if (living instanceof Enemy) {
+            // NEVER heal hostile mobs or entities in #avera:healing_spring_blacklist.
+            if (isEnemy || isHealingBlacklisted) {
                 return;
             }
             if (living.tickCount % AveraConstants.HEALING_SPRING_INTERVAL_TICKS == 0) {

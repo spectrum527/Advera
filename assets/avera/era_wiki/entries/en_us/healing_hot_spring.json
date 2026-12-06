@@ -111,8 +111,8 @@
           "type": "bullets",
           "items": [
             "Players, passive animals, and tamed pets standing in the fluid recover 2.0 HP (1 heart) every 20 ticks and receive 40 ticks of Regeneration II (`amplifier = 1`).",
-            "Each healing pulse also clears active Poison and Wither effects.",
-            "Hostile mobs (`Enemy`) receive no healing, Regeneration, or status cleansing from the spring, so pools placed near boss arenas never heal bosses or minions."
+            "Any burning entity entering the water is extinguished immediately, and each healing pulse clears active Poison and Wither effects.",
+            "Hostile mobs (`Enemy`) and entities in `#avera:healing_spring_blacklist` receive no healing, Regeneration, or status cleansing from the spring, so pools placed near boss arenas never heal bosses or minions."
           ]
         }
       ]

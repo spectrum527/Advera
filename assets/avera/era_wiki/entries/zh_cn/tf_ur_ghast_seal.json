@@ -2,11 +2,11 @@
   "id": "tf_ur_ghast_seal",
   "category": "twilight_seals",
   "order": 60,
-  "title": "暮色恶魂重战印记",
-  "summary": "暮色森林可选联动重战媒介，在组装机中无需模具合成，右键开阔地面召唤暮色恶魂（`twilightforest:ur_ghast`）。",
+  "title": "暮初恶魂重战印记",
+  "summary": "暮色森林可选联动重战媒介，在组装机中无需模具合成，右键开阔地面召唤暮初恶魂（`twilightforest:ur_ghast`）。",
   "icon": "avera:tf_ur_ghast_seal",
   "tags": [
-    "暮色恶魂重战印记",
+    "暮初恶魂重战印记",
     "暮色森林",
     "首领重战",
     "组装机"
@@ -32,7 +32,7 @@
           "rows": [
             [
               "召唤实体",
-              "暮色恶魂（`twilightforest:ur_ghast`）"
+              "暮初恶魂（`twilightforest:ur_ghast`）"
             ],
             [
               "合成设备",

@@ -3,8 +3,12 @@ package com.advera.avera.compat;
 import com.advera.avera.AveraRegistries;
 import com.advera.avera.bridge.AveraExternalRecipes;
 import com.advera.avera.common.AveraConstants;
-import com.advera.avera.common.alchemy.ManaBombMakerEngine;
+import com.advera.avera.common.alchemy.BombMakerRecipe;
+import com.advera.avera.common.alchemy.BombMakerRecipeRegistry;
 import com.advera.avera.common.mana.ConversionInput;
+import com.advera.avera.common.mana.FluidAmount;
+import com.advera.avera.common.mana.ManaFuelRegistry;
+import com.advera.avera.common.mana.ManaGeneratorFuel;
 import com.advera.avera.common.mold.FabricatorIngredient;
 import com.advera.avera.common.mold.FabricatorRecipe;
 import com.advera.avera.common.mold.MoldPressEngine;
@@ -17,11 +21,14 @@ import java.util.List;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
 
 /** Shared recipe DTO builders for JEI and EMI reading live pruned {@link AveraExternalRecipes}. */
 public final class AveraCompatRecipes {
 
     private AveraCompatRecipes() {}
+
+    public record FluidRequirement(Fluid fluid, int amountMb) {}
 
     public record ConversionEntry(
             String id,
@@ -33,6 +40,19 @@ public final class AveraCompatRecipes {
             int tier,
             int baseTicks) {}
 
+    public record GeneratorFuelEntry(
+            String id,
+            Fluid fluidA,
+            int rateA,
+            Fluid fluidB,
+            int rateB,
+            int euPerTick,
+            String displayKey) {
+        public boolean isDual() {
+            return fluidB != null && fluidB != Fluids.EMPTY && rateB > 0;
+        }
+    }
+
     public record MoldEntry(
             String id, ItemStack clay, ItemStack template, ItemStack moldOutput, boolean fragile) {}
 
@@ -43,6 +63,7 @@ public final class AveraCompatRecipes {
             List<List<ItemStack>> inputSlots,
             int inorganicMb,
             int organicMb,
+            List<FluidRequirement> fluidInputs,
             int euPerTick,
             int durationTicks,
             ItemStack output) {}
@@ -77,19 +98,51 @@ public final class AveraCompatRecipes {
         return result;
     }
 
+    public static List<GeneratorFuelEntry> generatorFuelEntries() {
+        var result = new ArrayList<GeneratorFuelEntry>();
+        for (ManaGeneratorFuel fuel : ManaFuelRegistry.all()) {
+            Fluid fA = AveraPlatform.findFluid(fuel.fluidA());
+            if (fA == Fluids.EMPTY) {
+                continue;
+            }
+            Fluid fB = Fluids.EMPTY;
+            if (fuel.isDualFluid()) {
+                fB = AveraPlatform.findFluid(fuel.fluidB());
+                if (fB == Fluids.EMPTY) {
+                    continue;
+                }
+            }
+            result.add(
+                    new GeneratorFuelEntry(
+                            fuel.id(),
+                            fA,
+                            fuel.rateA(),
+                            fB,
+                            fuel.rateB(),
+                            fuel.euPerTick(),
+                            fuel.displayKey()));
+        }
+        return result;
+    }
+
     public static List<MoldEntry> moldEntries() {
         var result = new ArrayList<MoldEntry>();
         int idx = 0;
         for (MoldRule rule : AveraExternalRecipes.catalog().moldRules().values()) {
             ItemStack template = AveraPlatform.itemStack(rule.targetItemId(), 1);
             if (template.isEmpty()) continue;
-            int clayCount = MoldPressEngine.requiredClayFor(rule);
+            int consumableCount = MoldPressEngine.requiredClayFor(rule);
+            ItemStack consumable =
+                    AveraPlatform.itemStack(rule.effectiveConsumableItemId(), consumableCount);
+            if (consumable.isEmpty()) {
+                consumable = new ItemStack(Items.CLAY_BALL, consumableCount);
+            }
             ItemStack moldOut = MoldItem.createMoldStack(rule.toBlueprint());
             if (moldOut.isEmpty()) continue;
             result.add(
                     new MoldEntry(
                             "mold_" + (idx++),
-                            new ItemStack(Items.CLAY_BALL, clayCount),
+                            consumable,
                             template,
                             moldOut,
                             rule.toBlueprint().isFragile()));
@@ -121,6 +174,13 @@ public final class AveraCompatRecipes {
                 inputSlots.add(choices);
             }
             if (!valid) continue;
+            var fluidReqs = new ArrayList<FluidRequirement>();
+            for (FluidAmount fa : recipe.effectiveFluidInputs()) {
+                Fluid fl = AveraPlatform.findFluid(fa.fluidId());
+                if (fl != Fluids.EMPTY && fa.amountMb() > 0) {
+                    fluidReqs.add(new FluidRequirement(fl, fa.amountMb()));
+                }
+            }
             result.add(
                     new FabricatorEntry(
                             recipe.id(),
@@ -129,6 +189,7 @@ public final class AveraCompatRecipes {
                             inputSlots,
                             recipe.inorganicMb(),
                             recipe.organicMb(),
+                            List.copyOf(fluidReqs),
                             recipe.energyPerTick(),
                             recipe.durationTicks(),
                             out));
@@ -137,14 +198,23 @@ public final class AveraCompatRecipes {
     }
 
     public static List<BombEntry> bombEntries() {
-        return List.of(
-                new BombEntry(
-                        "avera:unstable_mana_bomb",
-                        AveraFluids.UNSTABLE_MANA_SOURCE.get(),
-                        ManaBombMakerEngine.FLUID_COST_MB,
-                        ManaBombMakerEngine.BASE_EU_PER_TICK,
-                        ManaBombMakerEngine.BASE_DURATION_TICKS,
-                        new ItemStack(AveraRegistries.UNSTABLE_MANA_BOMB.get(), 1)));
+        var result = new ArrayList<BombEntry>();
+        for (BombMakerRecipe recipe : BombMakerRecipeRegistry.all()) {
+            Fluid fluid = AveraPlatform.findFluid(recipe.fluidId());
+            ItemStack out = AveraPlatform.itemStack(recipe.outputItemId(), recipe.outputCount());
+            if (fluid == Fluids.EMPTY || out.isEmpty()) {
+                continue;
+            }
+            result.add(
+                    new BombEntry(
+                            recipe.id(),
+                            fluid,
+                            recipe.fluidMb(),
+                            recipe.euPerTick(),
+                            recipe.durationTicks(),
+                            out));
+        }
+        return result;
     }
 
     private static List<ItemStack> resolveIngredientStacks(String itemOrTag, int count) {
@@ -185,6 +255,8 @@ public final class AveraCompatRecipes {
 
     public static ItemStack machineIcon(String path) {
         return switch (path) {
+            case AveraConstants.MANA_FLUID_GENERATOR_PATH ->
+                    new ItemStack(AveraRegistries.MANA_FLUID_GENERATOR.get());
             case AveraConstants.MANA_CASTER_PATH ->
                     new ItemStack(AveraRegistries.MANA_CASTER.get());
             case AveraConstants.MANA_ASSEMBLER_PATH ->

@@ -19,7 +19,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "衰变（`avera:decay`）是由§<link;avera:mana_quencher#overview;淬火机>逐级赋予近战武器（`#avera:enchantable/quench_weapon`）的专属减益附魔，最高 3 级。与§<link;avera:arcane_strike#overview;附术>相同，衰变不进入常规附魔书池，且不可通过§<link;avera:mana_enchantment_upgrader#overview;魔力升级台>突破等级。"
+          "text": "衰变（`avera:decay`）是近战武器（`#avera:enchantable/quench_weapon`）的专属减益附魔，由§<link;avera:mana_quencher#overview;淬火机>逐级赋予，最高 3 级。与§<link;avera:arcane_strike#overview;附术>相同，衰变不进入常规附魔书池，且不可通过§<link;avera:mana_enchantment_upgrader#overview;魔力升级台>突破等级。"
         }
       ]
     },

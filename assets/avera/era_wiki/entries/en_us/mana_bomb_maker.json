@@ -21,7 +21,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;avera:mana_bomb_maker> is an LV-tier (Tier 1, 32 EU/pkt) ordinance machine. Requiring no solid casing items, it condenses §<link;avera:unstable_mana#overview;Unstable Mana Fluid> directly into §<link;avera:unstable_mana_bomb#overview;Unstable Mana Bombs> at a rate of 100 bombs per 1,000 mB cell or bucket."
+          "text": "The §<item;avera:mana_bomb_maker> is an LV-tier (Tier 1, 32 EU/pkt) bomb-making machine. It needs no solid casing items and condenses §<link;avera:unstable_mana#overview;Unstable Mana Fluid> directly into §<link;avera:unstable_mana_bomb#overview;Unstable Mana Bombs> at 100 bombs per 1,000 mB cell or bucket."
         },
         {
           "type": "table",

@@ -2,6 +2,9 @@ package com.advera.avera.machine;
 
 import com.advera.avera.AveraConfig;
 import com.advera.avera.AveraRegistries;
+import com.advera.avera.api.AveraApi;
+import com.advera.avera.api.AveraTelemetryProvider;
+import com.advera.avera.api.ExecutionerHook;
 import com.advera.avera.bridge.AveraExternalRecipes;
 import com.advera.avera.combat.AveraCombatEvents;
 import com.advera.avera.common.AveraConstants;
@@ -9,7 +12,7 @@ import com.advera.avera.common.execution.CreatureCategory;
 import com.advera.avera.common.execution.ExecutionMode;
 import com.advera.avera.common.execution.ExecutionTarget;
 import com.advera.avera.common.execution.ExecutionerEngine;
-import com.advera.avera.common.mana.ManaAmount;
+import com.advera.avera.common.mana.FluidAmount;
 import com.advera.avera.gui.HighVoltageExecutionerMenu;
 import com.advera.avera.platform.AveraDataReader;
 import com.advera.avera.platform.AveraDataWriter;
@@ -39,6 +42,7 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
@@ -46,9 +50,9 @@ import net.minecraft.world.phys.AABB;
  * High-Voltage Executioner ({@code avera:high_voltage_executioner}): HV Tier 3 (512 EU/pkt),
  * 200,000 EU buffer, 3x3x2 strike zone above block, Loot Drop (Looting 0..3 @ 64*2^L EU) and Fluid
  * Harvest (kill-only nonlinear yield, cancels drops &amp; XP) modes, 9 loot slots, dual 16,000 mB
- * output tanks, 4 upgrades.
+ * dynamic output tanks, extensible {@link ExecutionerHook} callbacks, and 4 upgrades.
  */
-public final class HighVoltageExecutionerBlockEntity extends AveraMachineBlockEntityBase
+public class HighVoltageExecutionerBlockEntity extends AveraMachineBlockEntityBase
         implements WorldPowerPort, EuBuffer {
 
     public static final int SLOT_LOOT_START = 0;
@@ -60,11 +64,15 @@ public final class HighVoltageExecutionerBlockEntity extends AveraMachineBlockEn
     private static final int[] LOOT_SLOTS = {0, 1, 2, 3, 4, 5, 6, 7, 8};
 
     private final SimpleManaTank inorganicTank =
-            new SimpleManaTank(
-                    AveraConstants.INORGANIC_MANA_ID, AveraConstants.EXECUTIONER_TANK_CAPACITY);
+            SimpleManaTank.filtered(
+                    id -> true,
+                    AveraConstants.EXECUTIONER_TANK_CAPACITY,
+                    AveraConstants.INORGANIC_MANA_ID);
     private final SimpleManaTank organicTank =
-            new SimpleManaTank(
-                    AveraConstants.ORGANIC_MANA_ID, AveraConstants.EXECUTIONER_TANK_CAPACITY);
+            SimpleManaTank.filtered(
+                    id -> true,
+                    AveraConstants.EXECUTIONER_TANK_CAPACITY,
+                    AveraConstants.ORGANIC_MANA_ID);
 
     private double storedEu;
     private ExecutionMode mode = ExecutionMode.LOOT_DROP;
@@ -75,7 +83,12 @@ public final class HighVoltageExecutionerBlockEntity extends AveraMachineBlockEn
     private int activeHoldTicks;
 
     public HighVoltageExecutionerBlockEntity(BlockPos pos, BlockState state) {
-        super(AveraRegistries.HIGH_VOLTAGE_EXECUTIONER_BE.get(), pos, state, INVENTORY_SIZE);
+        this(AveraRegistries.HIGH_VOLTAGE_EXECUTIONER_BE.get(), pos, state);
+    }
+
+    protected HighVoltageExecutionerBlockEntity(
+            BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state, INVENTORY_SIZE);
     }
 
     private AABB strikeZone() {
@@ -153,6 +166,14 @@ public final class HighVoltageExecutionerBlockEntity extends AveraMachineBlockEn
         }
     }
 
+    @Override
+    protected void appendMachineTelemetry(AveraTelemetryProvider.Collector collector) {
+        collector.statusLine(
+                mode == ExecutionMode.FLUID_HARVEST
+                        ? "gui.avera.executioner.mode.fluid"
+                        : "gui.avera.executioner.mode.loot");
+    }
+
     private void holdActiveTargets(ServerLevel level) {
         List<LivingEntity> inZone = level.getEntitiesOfClass(LivingEntity.class, strikeZone());
         for (LivingEntity entity : inZone) {
@@ -160,6 +181,22 @@ public final class HighVoltageExecutionerBlockEntity extends AveraMachineBlockEn
                 AveraPlatform.applyExecutionerImmobilize(entity);
             }
         }
+    }
+
+    private ExecutionerHook.ExecutionerContext hookContext(
+            ServerLevel level, LivingEntity entity, ExecutionTarget target) {
+        return new ExecutionerHook.ExecutionerContext(
+                target.entityId(),
+                target.maxHealth(),
+                target.category(),
+                mode,
+                lootingLevel,
+                AveraPlatform.dimensionId(level),
+                worldPosition.getX(),
+                worldPosition.getY(),
+                worldPosition.getZ(),
+                entity,
+                level);
     }
 
     private boolean executePulse(ServerLevel level, int interval) {
@@ -173,6 +210,7 @@ public final class HighVoltageExecutionerBlockEntity extends AveraMachineBlockEn
         var targets = new ArrayList<ExecutionTarget>(entities.size());
         var byTarget = new HashMap<ExecutionTarget, LivingEntity>(entities.size());
         var blacklist = new HashSet<String>();
+        boolean hasHooks = !AveraApi.executionerHooks().isEmpty();
 
         for (LivingEntity entity : entities) {
             if (!entity.isAlive() || entity.isSpectator()) {
@@ -183,6 +221,9 @@ public final class HighVoltageExecutionerBlockEntity extends AveraMachineBlockEn
                 blacklist.add(eid);
             }
             ExecutionTarget snapshot = buildTargetSnapshot(entity, eid);
+            if (hasHooks && !AveraApi.allowExecution(hookContext(level, entity, snapshot))) {
+                continue;
+            }
             targets.add(snapshot);
             byTarget.put(snapshot, entity);
         }
@@ -252,17 +293,30 @@ public final class HighVoltageExecutionerBlockEntity extends AveraMachineBlockEn
                     0.25,
                     0.04);
 
-            // Kill-only nonlinear fluid harvest in FLUID_HARVEST mode!
-            if (mode == ExecutionMode.FLUID_HARVEST && wasAlive && !living.isAlive()) {
-                ManaAmount yield =
-                        ExecutionerEngine.computeKillFluidYield(
-                                target, blacklist, AveraConfig.playerCreatedIronGolemMultiplier());
-                if (yield.inorganicMb() > 0) {
-                    inorganicTank.fill(
-                            AveraConstants.INORGANIC_MANA_ID, yield.inorganicMb(), false);
+            // Kill-only nonlinear fluid harvest in FLUID_HARVEST mode + post-kill hooks
+            if (wasAlive && !living.isAlive()) {
+                List<FluidAmount> producedFluids = List.of();
+                if (mode == ExecutionMode.FLUID_HARVEST) {
+                    producedFluids =
+                            ExecutionerEngine.computeKillFluids(
+                                    target,
+                                    blacklist,
+                                    AveraConfig.playerCreatedIronGolemMultiplier());
+                    if (hasHooks) {
+                        producedFluids =
+                                AveraApi.applyExecutionerFluidHooks(
+                                        hookContext(level, living, target), producedFluids);
+                    }
+                    for (FluidAmount fa : producedFluids) {
+                        if (fa != null && fa.amountMb() > 0) {
+                            SimpleManaTank.fillAcross(
+                                    fa.fluidId(), fa.amountMb(), false, inorganicTank, organicTank);
+                        }
+                    }
                 }
-                if (yield.organicMb() > 0) {
-                    organicTank.fill(AveraConstants.ORGANIC_MANA_ID, yield.organicMb(), false);
+                if (hasHooks) {
+                    AveraApi.fireExecutionerPostKill(
+                            hookContext(level, living, target), producedFluids);
                 }
             }
         }
@@ -278,6 +332,8 @@ public final class HighVoltageExecutionerBlockEntity extends AveraMachineBlockEn
         CreatureCategory category;
         double inorgWeight = 0.5;
         double orgWeight = 0.5;
+        List<FluidAmount> customOutputs = List.of();
+        double yieldMultiplier = 1.0;
 
         var ruleOpt = AveraExternalRecipes.catalog().findCreatureRule(entityId);
         if (ruleOpt.isPresent()) {
@@ -285,6 +341,8 @@ public final class HighVoltageExecutionerBlockEntity extends AveraMachineBlockEn
             category = rule.category();
             inorgWeight = rule.inorganicWeight();
             orgWeight = rule.organicWeight();
+            customOutputs = rule.fluidOutputs();
+            yieldMultiplier = rule.yieldMultiplier();
         } else if (AveraPlatform.hasEntityTag(entity, "avera:inorganic_mobs")) {
             category = CreatureCategory.INORGANIC;
             inorgWeight = 1.0;
@@ -295,6 +353,9 @@ public final class HighVoltageExecutionerBlockEntity extends AveraMachineBlockEn
             category = CreatureCategory.ORGANIC;
             inorgWeight = 0.0;
             orgWeight = 1.0;
+        } else if (AveraPlatform.isUndead(entity)) {
+            // Aligned with Forge 1.19.2: default undead mobs classify as HYBRID.
+            category = CreatureCategory.HYBRID;
         } else {
             category = CreatureCategory.ORGANIC;
             inorgWeight = 0.0;
@@ -310,7 +371,9 @@ public final class HighVoltageExecutionerBlockEntity extends AveraMachineBlockEn
                 isPlayerIronGolem,
                 category,
                 inorgWeight,
-                orgWeight);
+                orgWeight,
+                customOutputs,
+                yieldMultiplier);
     }
 
     /**
@@ -321,7 +384,6 @@ public final class HighVoltageExecutionerBlockEntity extends AveraMachineBlockEn
             return ItemStack.EMPTY;
         }
         ItemStack remaining = incoming.copy();
-        // First pass: merge with existing stacks
         for (int i = SLOT_LOOT_START;
                 i < SLOT_LOOT_START + LOOT_COUNT && !remaining.isEmpty();
                 i++) {
@@ -335,7 +397,6 @@ public final class HighVoltageExecutionerBlockEntity extends AveraMachineBlockEn
                 }
             }
         }
-        // Second pass: empty slots
         for (int i = SLOT_LOOT_START;
                 i < SLOT_LOOT_START + LOOT_COUNT && !remaining.isEmpty();
                 i++) {

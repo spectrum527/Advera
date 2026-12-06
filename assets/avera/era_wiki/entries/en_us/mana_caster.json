@@ -22,7 +22,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;avera:mana_caster> is an MV-tier (Tier 2, 128 EU/pkt) casting machine equipped with 1 mold slot, 3 solid ingredient slots, and two 16,000 mB mana tanks for monolithic armor, blades, baubles, and ingots."
+          "text": "The §<item;avera:mana_caster> is an MV-tier (Tier 2, 128 EU/pkt) casting machine with 1 mold slot, 3 solid ingredient slots, and two 16,000 mB mana tanks for armor, blades, baubles, and ingots."
         },
         {
           "type": "table",

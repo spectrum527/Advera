@@ -13,7 +13,7 @@
 | Maven Group / Java 根包名 | `com.advera.avera` |
 | 主入口类 (`@Mod("avera")`) | `com.advera.avera.Advera`（NeoForge 三端与 Forge 1.19.2 同名） |
 | 开源许可 | 代码 `LGPL-3.0-only`（`LICENSE`、`COPYING`、`NOTICE.md`）；原创与衍生游戏美术 `CC BY-SA 4.0`（`LICENSE-ASSETS`、`assets/SOURCES.md`） |
-| 唯一模组前置依赖 | 仅 `mhera >= 2.2.0`（`type = "required"` / `mandatory = true`，`ordering = "AFTER"`；外部只读目录 `../.mhera-libs/`，Forge 子工程 `../../.mhera-libs/`，支持 `-Pmhera_libs_dir` / `AVERA_MHERA_LIBS_DIR` 覆盖，绝不打入成品 JAR） |
+| 唯一模组前置依赖 | 仅 `mhera >= 3.0.0`（`type = "required"` / `mandatory = true`，`ordering = "AFTER"`；外部只读目录 `../.mhera-libs/`，Forge 子工程 `../../.mhera-libs/`，支持 `-Pmhera_libs_dir` / `AVERA_MHERA_LIBS_DIR` 覆盖，绝不打入成品 JAR） |
 | 可选软联动模组（**严禁设为前置**，零编译依赖） | `twilightforest`、`aether`（26.x 预留 `aether_ii`）、`cataclysm`、`iceandfire`（含 CE）——`mods.toml` / `neoforge.mods.toml` 严禁将其标为必需前置（可完全不声明或仅 `type = "optional"` / `mandatory = false`），未安装时零报错正常启动 |
 | 可选工具兼容（仅 `compat/` 包 `compileOnly`） | `jei`、`emi`、`jade`、`wthit`、`theoneprobe`、`curios`、`wikiera:common`（SPI） |
 | 四端构建目标 | Forge `1.19.2` (`43.5.0`, Java 17) · NeoForge `1.21.1` (`21.1.265`, Java 21) · NeoForge `26.1.2` (`26.1.2.128`, Java 25) · NeoForge `26.2` (`26.2.0.95`, Java 25) |
@@ -74,9 +74,9 @@
   - `avera:unstable_mana_explosion`（不稳定魔力炸弹爆炸法术伤害）
 - **创造模式标签页**：`avera:main`（图标 `avera:mana_quencher`）。
 - **统一标签命名（四端同名，仅 1.19.2 放复数目录 `tags/items`、`tags/entity_types`，1.21+/26.x 放单数目录 `tags/item`、`tags/entity_type`）**：
-  - 实体标签：`#avera:organic_mobs`、`#avera:inorganic_mobs`、`#avera:hybrid_mobs`、`#avera:executioner_blacklist`
+  - 实体标签：`#avera:organic_mobs`、`#avera:inorganic_mobs`、`#avera:hybrid_mobs`、`#avera:executioner_blacklist`、`#avera:bomb_immune`、`#avera:healing_spring_blacklist`
   - 物品标签：`#avera:enchantable/quench_weapon`、`#avera:mold_blacklist`、`#avera:iaf_dragon_scales`、`#avera:iaf_sea_serpent_scales`
-  - 附魔标签（1.21+/26.x 为 `tags/enchantment/`，1.19.2 为配置/内置集合）：`#avera:upgrade_forbidden_enchantments`（强制含 `avera:arcane_strike`、`avera:decay`）
+  - 附魔标签（1.21+/26.x 为 `tags/enchantment/`，1.19.2 为配置/内置集合，双端取配置与标签并集）：`#avera:upgrade_forbidden_enchantments`（强制含 `avera:arcane_strike`、`avera:decay`）
   - 流体标签：`#c:{inorganic_mana,organic_mana,unstable_mana,healing_hot_spring}`（NF） / `#forge:{...}`（1.19.2）
 
 ---
@@ -98,29 +98,22 @@
 
 ---
 
-## 4. `Machinera` Mixin 契约与 `Wikiera` SPI 契约
+## 4. `Machinera 3.0.0` 零 Mixin 公开 API、`Advera` 扩展 API 与 `Wikiera` SPI 契约
 
-### 4.1 零修改 `Machinera` 公开 API 与 Mixin 精确目标表
+### 4.1 零修改、零 Mixin、零私有反射对接 `Machinera >= 3.0.0`
 
-- **化学反应池官方公开 API（`Machinera >= 2.2.0`，零 Mixin）**：
-  - `com.machinera.mhera.content.ChemicalReactionRecipes.registerAddon(List<ChemicalReactionRecipe>)`
-  - 在四端初始化阶段由 `AveraChemicalRecipes.all(boolean forgeTags)` 映射注册：
-    1. `avera:chemical_reaction/unstable_mana`：`[avera:inorganic_mana@500, avera:organic_mana@500, minecraft:lava@500]` → `[avera:unstable_mana@1000]`（`160t`, `16 EU/t`，自动触发 `requiresFluidExpansion() == true`）
-    2. `avera:chemical_reaction/healing_hot_spring`：`[mhera:hot_water@1000]` + `[#c:dusts/sulfur@2 (#forge:dusts/sulfur@2), avera:divine_crystal_dust@1]` → `[avera:healing_hot_spring@1000]`（`160t`, `12 EU/t`）
-  - 同步支持服务端数据包 `data/avera/chemical_reaction/*.json` 覆写。
+自 `3.0.0` 起，Advera 四端（Forge `1.19.2`、NeoForge `1.21.1` / `26.1.2` / `26.2`）**已实现 0 Mixin、0 Refmap、0 私有反射（禁止 `MethodHandles.privateLookupIn` 与 `Class.forName` 侵入 `mhera` 包内类）**，全部跨模组交互均通过 `Machinera >= 3.0.0` 公开 API 与 SPI 完成：
 
-- **8 个隔离 Mixin（全部 `remap = false`）**：
-
-| Mixin 类 | 目标类 (`com.machinera.mhera.*`) | 目标方法 / 注入点 | 适用平台 |
-|---|---|---|---|
-| `WorkshopNodeHeatAccessor` | `industrial.WorkshopNode` | `@Invoker("pullHeat") int avera$pullHeat(ServerLevel, Direction, int)`（经 `AveraHeatPuller` 仅检查本机水平非正面三侧导热口，并先校验邻块 `FACING`/`HORIZONTAL_FACING == side.getOpposite()`） | 四端共用 |
-| `CableBlockMixin` | NF: `gameplay.CableBlock`<br>Forge: `forge.content.CableBlock` | `@Inject(method="updateConnection", at=@At("RETURN"), cancellable=true)` 补齐客户端放线首帧视觉连线 | 四端（分包） |
-| `CellFamilyMixin` | `logistics.CellFamily` | `@Inject` `itemPath(String)`、`of(String)`、`resultingPath(String, int)`（将全部 4 种命名单元接入 `UNIVERSAL` 家族） | 四端共用 |
-| `TransportPlatformMixin` | `logistics.TransportPlatform` | NF：`readCellFluid`、`withCellContents`、`retype`、`cells()`、`cellContents`、`emptyCellRemainder`<br>Forge：`cellContents`、`emptyCellRemainder` | 四端（NF 完整 / Forge 轻量） |
-| `CellItemMixin` | `logistics.CellItem` | `path(ItemStack)`、`contents(ItemStack)`、`withContents(ItemStack, FluidStack)`、`retype(ItemStack, String)`（配合 `AveraNamedCellItem` 支持全部 4 种命名单元） | **仅 Forge 1.19.2** |
-| `ProcessingRecipesMixin` | `targets = "com.machinera.mhera.content.ProcessingRecipes"` | `find(String, String, Predicate)` + `all(String)`（同步执行与 JEI/EMI，含 `aether:ambrosium_shard → 2× avera:divine_crystal_dust`） | 四端共用 |
-| `WorkshopRecipesMixin` | `targets = "com.machinera.mhera.industrial.WorkshopRecipes"` | `forType(String)`（revision cache 动态合并离心机等配方，同步执行与 JEI/EMI） | 四端共用 |
-| `WorkshopPlansMixin` | `targets = "com.machinera.mhera.industrial.WorkshopPlans"` | `matches(ItemStack, @Coerce Object)` 防装罐误吞满液 `mhera:fluid_cell` | 四端共用 |
+| 联动能力 | `Machinera >= 3.0.0` 公开 API / SPI | Advera 四端实现方式 |
+|---|---|---|
+| **化学反应池配方** | `com.machinera.mhera.content.ChemicalReactionRecipes.registerAddon(List<ChemicalReactionRecipe>)` | 由 `AveraChemicalRecipes.all(boolean forgeTags)` 注册 `unstable_mana`（`500+500+500 → 1000 mB`, `160t`, `16 EU/t`, `requiresFluidExpansion=true`）与 `healing_hot_spring`（`hot_water@1000 + sulfur@2 + divine_crystal_dust@1 → 1000 mB`, `160t`, `12 EU/t`）；同步支持数据包 `data/avera/chemical_reaction/*.json` 覆写 |
+| **4 种命名流体单元与通用单元换型** | SPI `META-INF/services/com.machinera.mhera.api.MachineraExtensionProvider` + `CellFamily.registerNamedCell(CellFamily.UNIVERSAL, cellId, fluidId)` + `CellPlatform`（`contents` / `containsFluid` / `hasEncodedFluid` / `withContents` / `admits` / `emptyRemainder` / `createFluidCapability`） | `AveraMachineraExtension` 在 Machinera 启动阶段自动注册全部 4 种命名单元；NeoForge 由 `TransportPlatform.cells()` 自动挂载 `Capabilities.FluidHandler.ITEM` / `Capabilities.Fluid.ITEM`；Forge 1.19.2 `AveraNamedCellItem` 直接委托 `CellPlatform.createFluidCapability(stack)` 与 `CellPlatform.hasEncodedFluid(stack)`；`WorkshopPlans` 原生保护非空单元不被空单元槽误吞 |
+| **基础加工机器动态配方** | `ProcessingMachine.clearDynamicRecipes("avera")` / `ProcessingMachine.replaceDynamicRecipes("avera", machine, recipes)` | `AveraExternalRecipes`（NF）与 `AveraCatalogManager`（Forge）每次预加载或 `/reload` 后按裁剪结果动态同步 `macerator` / `compressor` / `extractor` / `electric_furnace`（含 `aether:ambrosium_shard → 2× avera:divine_crystal_dust`），自动同步执行与 JEI/EMI |
+| **高级工坊机器动态配方** | `WorkshopRecipeRegistry.clearDynamicRecipes("avera")` / `WorkshopRecipeRegistry.replaceDynamicRecipes("avera", machine, recipes)`（使用 `WorkshopRecipe` / `WorkshopIngredient` / `WorkshopOutput`） | 同步裁剪后的 `centrifuge` 等配方（含 `Map.of("heat", requiredHeat)` 与 `#avera:iaf_dragon_scales` 标签输入），自动同步执行与 JEI/EMI |
+| **热能单位（HU）抽热** | `com.machinera.mhera.power.WorldHeat.pull(ServerLevel, BlockPos, Direction, int)` | `AveraHeatPuller.pullFromNeighbors` 仅对热能魔力转化机水平非正面三侧（左/右/背）调用 `WorldHeat.pull`，兼容 Machinera 与任意第三方 `WorldHeatSource`，且热源自身校验朝向避免空烧燃料 |
+| **线缆视觉连线** | `com.machinera.mhera.power.CableConnectable#connectsCable(BlockState, Direction)` | 双端 `AveraPowerConnectable extends CableConnectable`，由 `AveraMachineBlock` 实现（8 台用电/发电机返回 `true`，太阳能与热能转化机返回 `false`） |
+| **标准升级、红石抑制、电压档与流体自动化** | `com.machinera.mhera.content.UpgradeIds` + `MachineAutomation`（`tierVoltage` / `hasUpgrade` / `isRedstoneSuppressed` / `transferFluids` / `fluidTransferRate`） | 四端统一替换全部硬编码升级 ID（修正 NF 原 `redstone_signal_inverter_upgrade` 拼写与红石极性漂移），统一接入 `MachineAutomation.transferFluids` 与 `MachineAccess.allowsUpgrade` |
+| **Jade / WTHIT / TOP HUD 去重** | `EuBuffer` + `FluidContentsProvider`（由 Machinera 3.0.0 `MheraProbeData` / `TopProbe` 自动渲染） | `AveraCompatTelemetry` 对实现 `EuBuffer`（`capacity > 0`）的机器跳过重复 EU 行、对实现 `FluidContentsProvider` 的机器跳过重复流体行，仅补充热量、模式/目标状态与 Advera 储槽行 |
 
 ### 4.2 四端流体渲染注册差异契约
 - **Forge 1.19.2**：`FluidType#initializeClient(Consumer<IClientFluidTypeExtensions>)`。
@@ -139,23 +132,28 @@
   ```
 - 核实记录签名：`WikiMachineRecipe(String machine, String machineName, List<WikiItemStack> inputs, List<WikiItemStack> outputs, int energyPerTick, int durationTicks, String fluidInput, String fluidOutput, WikiBlock.ProgressStyle progressStyle)`（`ProgressStyle` 枚举：`ARROW`、`MACERATE`、`COMPRESS`、`EXTRACT`、`SMELT`、`ENERGY`）。
 
+### 4.4 `Advera` 对外公开扩展 API 与 SPI（`com.advera.avera.api`，纯 Java 17 位于 `:common`）
+- **SPI 自动发现**：`META-INF/services/com.advera.avera.api.AveraExtensionProvider`（实现 `id()` 与 `register(AveraCatalogRegistry)`），外部附属注册项在 `/reload` 后持久化保留。
+- **公开门面 `AveraApi` 与注册表 `AveraCatalogRegistry`**：支持编程式注册/扩展共振燃料（`ManaFuelRegistry`）、淬火附魔配方（`QuenchRecipeRegistry`）、炸药机配方（`BombMakerRecipeRegistry`）、模具类别（`MoldTypeRegistry`）、升级台覆写（`UpgraderOverrideRegistry`）、生物分类/转化输入/模具规则/熔铸组装配方/Machinera 注入配方、WIP 黑名单扩展钩子（`WipBlacklist`）、处决台回调（`ExecutionerHook`）、流体接触效果（`FluidContactEffectRegistry`）、BOSS 召唤印记与生成回调（`BossSealRegistry` / `BossSpawnHook`）及多态遥测接口（`AveraTelemetryProvider`）。
+
 ---
 
 ## 5. 统一数据驱动 JSON Schema 契约
 
-所有自定义数据文件位于 `data/avera/avera_data/`（四端路径完全一致，避免 1.19.2 复数 / 1.21+ 单数分歧），由 `RecipeCatalogPruner` 按注册表存在性静默裁剪：
+所有自定义数据文件位于 `data/<namespace>/avera_data/`（支持扫描所有已加载模组与数据包，四端路径完全一致，避免 1.19.2 复数 / 1.21+ 单数分歧；输入字段统一支持 `{"item":...}` 与 `{"tag":...}`），由 `RecipeCatalogPruner` 按注册表存在性静默裁剪：
 
-1. **生物三分类覆写**（`data/avera/avera_data/creature_categories/*.json`）：
+1. **生物三分类覆写**（`data/*/avera_data/creature_categories/*.json`，支持可选 `fluid_outputs` 与 `yield_multiplier`）：
    ```json
    {
      "entity": "cataclysm:ignis",
      "category": "hybrid",
      "inorganic_weight": 0.65,
      "organic_weight": 0.35,
+     "yield_multiplier": 1.0,
      "required_mod": "cataclysm"
    }
    ```
-2. **怪物材料转化**（`data/avera/avera_data/mana_conversions/*.json`）：
+2. **怪物材料转化**（`data/*/avera_data/mana_conversions/*.json`，支持可选通用 `fluid_outputs` 与 `heat_cost`）：
    ```json
    {
      "input": "twilightforest:fiery_blood",
@@ -169,7 +167,7 @@
      "required_mod": "twilightforest"
    }
    ```
-3. **模具规则**（`data/avera/avera_data/mold_rules/*.json`）：
+3. **模具规则**（`data/*/avera_data/mold_rules/*.json`，支持 `mold_type` 及可选覆写 `consumable_item`、`consumable_count`、`energy_per_tick`、`duration_ticks`）：
    ```json
    {
      "target": "twilightforest:glass_sword",
@@ -180,7 +178,7 @@
      "required_mod": "twilightforest"
    }
    ```
-4. **熔铸机 / 组装机配方**（`data/avera/avera_data/fabricator_recipes/*.json`）：
+4. **熔铸机 / 组装机配方**（`data/*/avera_data/fabricator_recipes/*.json`，支持可选通用 `fluid_inputs` 列表）：
    ```json
    {
      "machine": "mana_assembler",
@@ -199,7 +197,7 @@
      "required_mod": "twilightforest"
    }
    ```
-5. **`Machinera` 原有机器注入配方**（`data/avera/avera_data/mhera_injections/*.json`）：
+5. **`Machinera` 原有机器注入配方**（`data/*/avera_data/mhera_injections/*.json`）：
    ```json
    {
      "machine": "centrifuge",
@@ -212,9 +210,14 @@
      "requirements": {"heat": 4000}
    }
    ```
+6. **双流体共振发电机燃料**（`data/*/avera_data/generator_fuels/*.json`）：字段 `id`, `fluid_a`, `rate_a`, `fluid_b?`, `rate_b`, `eu_per_tick`, `display_key?`, `required_mod?`。
+7. **魔力淬火机配方**（`data/*/avera_data/quench_recipes/*.json`）：字段 `enchantment_id`, `max_level`, `per_level_mana_costs`, `per_level_eu_costs`, `per_level_ticks`, `incompatible_enchantments`, `display_name_key?`, `required_mod?`。
+8. **魔力炸药机配方**（`data/*/avera_data/bomb_maker_recipes/*.json`）：字段 `id`, `fluid_id`, `fluid_mb`, `eu_per_tick`, `duration_ticks`, `output_item`, `output_count`, `required_mod?`。
+9. **魔力升级台附魔覆写**（`data/*/avera_data/upgrader_overrides/*.json`）：字段 `enchantment_id`, `forbidden`, `max_overcap?`, `cost_multiplier`, `catalyst_tag?`, `required_mod?`。
 
-### 四端 Datagen 强隔离边界（`assets-gen/generate_data.py` + `audit_jars.py` 强制门禁）
-- **Forge 1.19.2 JAR**：必须包含 `recipes/`、`loot_tables/`、`tags/{items,blocks,fluids,entity_types}/`、`#forge:*`、`avera.refmap.json`、`MANIFEST.MF` `MixinConfigs`；**严禁出现** `data/c/`、`data/neoforge/`、`recipe/`、`loot_table/`、`enchantment/` 或单数 `tags/*/`。
+### 四端 Datagen 与零 Mixin 强隔离边界（`assets-gen/generate_data.py` + `audit_jars.py` 强制门禁）
+- **四端共通零 Mixin 门禁**：必须包含 `META-INF/services/com.machinera.mhera.api.MachineraExtensionProvider` 且 `mhera` 依赖范围为 `[3.0.0,)`；**严禁出现**任何 `*.mixins.json`、`*refmap.json`、`com/advera/avera/mixin/*` 类、`META-INF/MANIFEST.MF` 中的 `MixinConfigs`、`mods.toml`/`neoforge.mods.toml` 中的 `[[mixins]]` 或生产源码中的 `MethodHandles.privateLookupIn`。
+- **Forge 1.19.2 JAR**：必须包含 `recipes/`、`loot_tables/`、`tags/{items,blocks,fluids,entity_types}/`、`#forge:*`；**严禁出现** `data/c/`、`data/neoforge/`、`recipe/`、`loot_table/`、`enchantment/` 或单数 `tags/*/`。
 - **NeoForge 1.21.1 / 26.x JAR**：必须包含 `recipe/`、`loot_table/`、`tags/{item,block,fluid,entity_type}/`、`#c:*`、`data/avera/enchantment/{arcane_strike,decay}.json`（26.x 另含 `assets/avera/items/*.json`）；**严禁出现** `data/forge/`、`recipes/`、`loot_tables/` 或复数 `tags/*/`。
 
 ---
@@ -224,7 +227,7 @@
 - **流体单元模板复用**（`assets/avera/textures/item/{inorganic_mana,organic_mana,unstable_mana,healing_hot_spring}_cell.png`，`16×16` RGBA）：
   - 保留 `Machinera/assets/mhera/textures/items/cell/fluid_cell.png` 金属外壳 `140 px`，仅重绘 `fluid_cell_window.png` 液窗区域 **`x ∈ [6..9], y ∈ [3..12]`（40 px）**；单层 `item/generated` 模型，零动态 `ItemColor`。
 - **流体桶模板复用**（`assets/avera/textures/item/bucket_contents/{inorganic_mana,organic_mana,unstable_mana,healing_hot_spring}.png`，`16×16` RGBA）：
-  - 复用 `bucket_contents/distilled_water.png` 液面轮廓 **`x ∈ [3..12], y ∈ [3..7]`（36 px）**，配合 `layer0: minecraft:item/bucket` + `layer1: avera:item/bucket_contents/<fluid>` 双层模型。
+  - 复用 `bucket_contents/distilled_water.png` 液面轮廓 **`x ∈ [3..12], y ∈ [3..5]`（24 px）**，配合 `layer0: minecraft:item/bucket` + `layer1: avera:item/bucket_contents/<fluid>` 双层模型。
 - **世界流体长条**（`assets/avera/textures/block/fluid/`）：
   - 为全部 4 种流体原创绘制 `<fluid>_still.png`（`16×512`，32 帧）与 `<fluid>_flow.png`（`32×1024`，32 帧）及对应 `.mcmeta`。
 - **GUI 布局规范**：

@@ -4,7 +4,7 @@
 
 ## 1. 项目与生态定位
 
-- **冒险纪元 / Advera（`avera`）** 是 **纪元（Era）科技模组生态** 面向探索与战斗模组的工业联动扩展模组（硬前置 **机电纪元 `Machinera` / `mhera >= 2.2.0`**）。
+- **冒险纪元 / Advera（`avera`）** 是 **纪元（Era）科技模组生态** 面向探索与战斗模组的工业联动扩展模组（硬前置 **机电纪元 `Machinera` / `mhera >= 3.0.0`**）。
 - **核心玩法定位**：以 **无机魔力流体（`avera:inorganic_mana`）**、**有机魔力流体（`avera:organic_mana`）** 及经 `Machinera` 化学反应池合成的 **不稳定魔力流体（`avera:unstable_mana`）** 与 **治愈温泉水（`avera:healing_hot_spring`）** 为核心，将原版及四大冒险模组（暮色森林、天境、灾变、冰与火）的怪物生态、掉落物、神器装备与 BOSS 重战流程无缝纳入机电纪元工业体系——涵盖太阳能/热能怪物材料转化、双流体混合共振发电、模具压印/熔铸/组装量产、高压处决台、淬火机专属武器附魔（附术/衰变）、魔力炸药机（不破方块法伤魔力炸弹）及魔力升级台（常规附魔突破上限）。
 - **严禁事项**：
   1. **零修改宿主**：严禁修改 `Machinera` 本体源码或将外部 JAR 复制进本仓；外部 `mhera` 四端 JAR 仅存放在仓外只读目录 `../.mhera-libs/`，通过 `mhera` 公开 API 与隔离 `@Mixin(..., remap = false)` 对接。
@@ -29,9 +29,9 @@
 
 - **四端同步构建架构**：
   - **根目录 NeoForge 主工程**（Gradle `9.2.1` + ModDevGradle `2.0.148`）：管理 `:common`（纯 **Java 17** 领域模型/状态机/公式，**严禁导入 Minecraft、加载器、Machinera 或 Wikiera 类**，由 `checkCommonImports` 强门禁）、`:test`（JUnit 5 领域单测）及 `:neoforge:1.21.1`（Java 21）、`:neoforge:26.1.2` / `:neoforge:26.2`（Java 25），共享平台代码分层置于 `src/neoforge/{shared,pre-26.2,26.x}/`。
-  - **独立 Forge 1.19.2 子工程（`forge-1.19.2/`）**（ForgeGradle `6.0.54` / Forge `43.5.0` / Java 17）：复用 `../src/common` 与 `../assets`，通过 `fg.deobf(...)` 反混淆 `../../.mhera-libs/mhera-forge-1.19.2-2.2.0.jar`，配 Mixin AP 生成 `avera.refmap.json` 并由 `reobfJar` 输出 SRG 发行包。
+  - **独立 Forge 1.19.2 子工程（`forge-1.19.2/`）**（ForgeGradle `6.0.54` / Forge `43.5.0` / Java 17）：复用 `../src/common` 与 `../assets`，通过 `fg.deobf(...)` 反混淆 `../../.mhera-libs/mhera-forge-1.19.2-3.0.0.jar`，配 Mixin AP 生成 `avera.refmap.json` 并由 `reobfJar` 输出 SRG 发行包。
 - **跨版本与机制铁律**：
-  - 化学反应池配方（不稳定魔力流体、治愈温泉水）必须直接调用 `Machinera >= 2.2.0` 公开 API `ChemicalReactionRecipes.registerAddon(...)` 注册，**严禁用 Mixin 侵入化学反应池**；4 种流体均须禁用 2×2 无限水生成，治愈温泉水严禁治疗敌对生物。
+  - 化学反应池配方（不稳定魔力流体、治愈温泉水）必须直接调用 `Machinera >= 3.0.0` 公开 API `ChemicalReactionRecipes.registerAddon(...)` 注册，**严禁用 Mixin 侵入化学反应池**；4 种流体均须禁用 2×2 无限水生成，治愈温泉水严禁治疗敌对生物。
   - 淬火专属附魔（`avera:arcane_strike`、`avera:decay`）在 Forge 1.19.2 由 Java `Enchantment` 子类注册，在 NeoForge 1.21.1 / 26.x 由 `data/avera/enchantment/*.json` 数据驱动定义；**严禁将 1.21+ `enchantment/` 或单数目录泄漏进 Forge 1.19.2 JAR**，亦严禁反向泄漏复数目录与 `data/forge/` 进 NeoForge JAR。
   - 模具压印严禁消耗原物品且必须剥离一切附魔与 NBT/Data Components；高压处决台严禁绕过 BOSS 原生护盾/伤限，流体模式仅按击杀瞬间 `maxHealth` 非线性结算；附术法伤必须使用重入守卫防自触发且避开无敌帧吞伤；衰变 1/2/3 级对应 4 秒凋零 `I / II / IV`（amplifier `0 / 1 / 3`）；不稳定魔力炸弹严禁破坏任何方块且豁免驯服宠物；魔力升级台严禁提升 `avera:arcane_strike`、`avera:decay` 及单级无收益附魔。
   - 修改 `assets-gen/generate_data.py` 或双语/百科后必须运行 `verify_assets.py`；`assets/avera/era_wiki/` 须保持 `zh_cn` 与 `en_us` 词条及锚点 `avera:<entry>#<section>` 100% 对称。

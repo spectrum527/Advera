@@ -24,6 +24,11 @@ public enum MoldCategory {
         return machinePath;
     }
 
+    /** Resolves this legacy enum value to its corresponding built-in {@link MoldType}. */
+    public MoldType toMoldType() {
+        return MoldTypeRegistry.fromCategory(this);
+    }
+
     /**
      * Parses a serialized mold category name ({@code "casting"} or {@code "assembling"}).
      *
