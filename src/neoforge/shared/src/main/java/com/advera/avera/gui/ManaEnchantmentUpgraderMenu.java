@@ -113,8 +113,14 @@ public final class ManaEnchantmentUpgraderMenu extends AveraMenuBase {
     }
 
     public int lapisCount() {
+        return catalystCount(null);
+    }
+
+    public int catalystCount(String catalystTag) {
         ItemStack s = slots.get(1).getItem();
-        return ManaEnchantmentUpgraderBlockEntity.isLapisDust(s) ? s.getCount() : 0;
+        return ManaEnchantmentUpgraderBlockEntity.matchesCatalyst(s, catalystTag)
+                ? s.getCount()
+                : 0;
     }
 
     public int unstableMb() {

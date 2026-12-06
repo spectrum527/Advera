@@ -6,7 +6,13 @@ import java.util.List;
 import net.minecraft.core.Registry;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.tags.TagKey;
+import net.minecraft.world.effect.MobEffect;
+import net.minecraft.world.effect.MobEffectInstance;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.EntityType;
+import net.minecraft.world.entity.LivingEntity;
+import net.minecraft.world.entity.OwnableEntity;
+import net.minecraft.world.entity.TamableAnimal;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
@@ -35,6 +41,12 @@ public final class AveraBridgePlatform {
             TagKey.create(Registry.ENTITY_TYPE_REGISTRY, rl("hybrid_mobs"));
     public static final TagKey<EntityType<?>> EXECUTIONER_BLACKLIST_TAG =
             TagKey.create(Registry.ENTITY_TYPE_REGISTRY, rl("executioner_blacklist"));
+    public static final TagKey<EntityType<?>> BOMB_IMMUNE_TAG =
+            TagKey.create(Registry.ENTITY_TYPE_REGISTRY, rl("bomb_immune"));
+    public static final TagKey<EntityType<?>> HEALING_SPRING_BLACKLIST_TAG =
+            TagKey.create(Registry.ENTITY_TYPE_REGISTRY, rl("healing_spring_blacklist"));
+    public static final TagKey<Enchantment> UPGRADE_FORBIDDEN_ENCHANTMENTS_TAG =
+            TagKey.create(Registry.ENCHANTMENT_REGISTRY, rl("upgrade_forbidden_enchantments"));
 
     private AveraBridgePlatform() {}
 
@@ -64,6 +76,61 @@ public final class AveraBridgePlatform {
         }
         Fluid fluid = ForgeRegistries.FLUIDS.getValue(key);
         return fluid == null ? Fluids.EMPTY : fluid;
+    }
+
+    public static boolean fluidExists(String id) {
+        return findFluid(id) != Fluids.EMPTY;
+    }
+
+    public static int fluidRegistryId(String fluidId) {
+        Fluid fluid = findFluid(fluidId);
+        return fluid == Fluids.EMPTY ? 0 : Registry.FLUID.getId(fluid);
+    }
+
+    public static String fluidIdByRegistryId(int numericId) {
+        if (numericId <= 0) {
+            return "";
+        }
+        Fluid fluid = Registry.FLUID.byId(numericId);
+        return fluid == null || fluid == Fluids.EMPTY ? "" : fluidId(fluid);
+    }
+
+    public static boolean isEnchantmentForbiddenByTag(Enchantment enchantment) {
+        if (enchantment == null) {
+            return false;
+        }
+        var tags = ForgeRegistries.ENCHANTMENTS.tags();
+        return tags != null
+                && tags.getTag(UPGRADE_FORBIDDEN_ENCHANTMENTS_TAG).contains(enchantment);
+    }
+
+    public static boolean isTamedOrOwned(Entity entity) {
+        if (entity instanceof TamableAnimal tamable && tamable.isTame()) {
+            return true;
+        }
+        return entity instanceof OwnableEntity ownable && ownable.getOwnerUUID() != null;
+    }
+
+    public static void applyStatusEffect(
+            LivingEntity entity,
+            String effectId,
+            int durationTicks,
+            int amplifier,
+            boolean ambient,
+            boolean visible) {
+        if (entity == null || effectId == null || effectId.isBlank() || durationTicks < 1) {
+            return;
+        }
+        ResourceLocation key = ResourceLocation.tryParse(effectId);
+        if (key == null || !ForgeRegistries.MOB_EFFECTS.containsKey(key)) {
+            return;
+        }
+        MobEffect effect = ForgeRegistries.MOB_EFFECTS.getValue(key);
+        if (effect != null) {
+            entity.addEffect(
+                    new MobEffectInstance(
+                            effect, durationTicks, Math.max(0, amplifier), ambient, visible));
+        }
     }
 
     public static EntityType<?> findEntityType(String id) {
@@ -206,6 +273,16 @@ public final class AveraBridgePlatform {
             return false;
         }
         return "mhera:lapis_dust".equals(itemId(stack)) || stack.is(FORGE_LAPIS_DUST_TAG);
+    }
+
+    public static boolean matchesCatalyst(ItemStack stack, String catalystTag) {
+        if (stack == null || stack.isEmpty()) {
+            return false;
+        }
+        if (catalystTag == null || catalystTag.isBlank()) {
+            return isLapisDust(stack);
+        }
+        return matchesItemOrTag(stack, catalystTag);
     }
 
     public static ItemStack copyWithCount(ItemStack stack, int count) {

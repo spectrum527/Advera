@@ -2,19 +2,15 @@ package com.advera.avera.bridge;
 
 import com.advera.avera.common.mana.ThermalConverterEngine;
 import com.advera.avera.common.mana.ThermalConverterEngine.HeatFace;
-import com.advera.avera.mixin.WorkshopNodeHeatAccessor;
-import com.machinera.mhera.industrial.WorkshopNode;
+import com.machinera.mhera.power.WorldHeat;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
-import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 
 /**
- * Safely pulls heat units (HU) from adjacent Machinera heat generators connected to a converter's
- * horizontal side heat-input ports (left, right, and back — never front, top, or bottom) via {@link
- * WorkshopNodeHeatAccessor}, pre-checking {@link BlockStateProperties#FACING} so heat generators
- * never waste fuel when not facing the consumer.
+ * Safely pulls heat units (HU) from adjacent Machinera or third-party {@code WorldHeatSource}
+ * blocks connected to a converter's horizontal side heat-input ports (left, right, and back — never
+ * front, top, or bottom) via Machinera &gt;= 3.0.0's public {@link WorldHeat#pull} API.
  */
 public final class AveraHeatPuller {
 
@@ -33,8 +29,8 @@ public final class AveraHeatPuller {
     }
 
     /**
-     * Pulls up to {@code maxHu} from adjacent Machinera heat generators facing {@code pos} through
-     * the converter's accepted side heat-input ports.
+     * Pulls up to {@code maxHu} from adjacent heat sources facing {@code pos} through the
+     * converter's accepted side heat-input ports.
      *
      * @param level server level
      * @param pos consumer machine position
@@ -57,36 +53,13 @@ public final class AveraHeatPuller {
             if (remaining <= 0) {
                 break;
             }
-            Direction side = toDirection(port);
-            BlockPos neighborPos = pos.relative(side);
-            if (!level.hasChunkAt(neighborPos)) {
-                continue;
-            }
-            BlockState neighborState = level.getBlockState(neighborPos);
-            Direction expectedFacing = side.getOpposite();
-            if (!isFacingTowards(neighborState, expectedFacing)) {
-                continue;
-            }
-            var be = level.getBlockEntity(neighborPos);
-            if (be instanceof WorkshopNode && be instanceof WorkshopNodeHeatAccessor accessor) {
-                int pulled = accessor.avera$pullHeat(level, expectedFacing, remaining);
-                if (pulled > 0) {
-                    pulledTotal += pulled;
-                    remaining -= pulled;
-                }
+            int pulled = WorldHeat.pull(level, pos, toDirection(port), remaining);
+            if (pulled > 0) {
+                pulledTotal += pulled;
+                remaining -= pulled;
             }
         }
         return pulledTotal;
-    }
-
-    private static boolean isFacingTowards(BlockState state, Direction expectedFacing) {
-        if (state.hasProperty(BlockStateProperties.FACING)) {
-            return state.getValue(BlockStateProperties.FACING) == expectedFacing;
-        }
-        if (state.hasProperty(BlockStateProperties.HORIZONTAL_FACING)) {
-            return state.getValue(BlockStateProperties.HORIZONTAL_FACING) == expectedFacing;
-        }
-        return false;
     }
 
     private static HeatFace toHeatFace(Direction dir) {

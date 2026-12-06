@@ -35,7 +35,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
  * WrenchTarget}, optional EU cable connectivity ({@link AveraPowerConnectable}), and optional 12px
  * pedestal shape for {@code avera:mana_enchantment_upgrader}.
  */
-public final class AveraMachineBlock extends AveraBlockBase
+public class AveraMachineBlock extends AveraBlockBase
         implements EntityBlock, WrenchTarget, AveraPowerConnectable {
 
     public static final EnumProperty<Direction> FACING = BlockStateProperties.HORIZONTAL_FACING;

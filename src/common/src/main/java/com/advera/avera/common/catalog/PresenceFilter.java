@@ -41,4 +41,27 @@ public interface PresenceFilter {
     default boolean tagHasEntries(String tagId) {
         return true;
     }
+
+    /**
+     * Returns whether a fluid with the given full registry ID exists in the fluid registry.
+     * Defaults to {@code true} for backwards compatibility with existing callers/tests.
+     *
+     * @param fluidId full fluid ID (e.g. {@code "avera:inorganic_mana"})
+     * @return {@code true} if registered
+     */
+    default boolean fluidExists(String fluidId) {
+        return true;
+    }
+
+    /**
+     * Returns whether an enchantment with the given full registry ID exists. Defaults to {@code
+     * true} for backwards compatibility with early-load callers where data-driven enchantment
+     * registries are not yet bound.
+     *
+     * @param enchantmentId full enchantment ID (e.g. {@code "avera:arcane_strike"})
+     * @return {@code true} if registered
+     */
+    default boolean enchantmentExists(String enchantmentId) {
+        return true;
+    }
 }

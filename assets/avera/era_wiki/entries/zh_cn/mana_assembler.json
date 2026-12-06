@@ -22,7 +22,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;avera:mana_assembler> 是 MV 级（Tier 2，128 EU/pkt）四槽精密组装设备。所有配方直接采用机电纪元既有的钢轴、电动马达与线圈，搭配电路板、驱动把手及遥控器等标准工业零件，不引入额外的冗余中间零件。"
+          "text": "§<item;avera:mana_assembler> 是 MV 级（Tier 2，128 EU/pkt）四槽精密组装设备。所有配方直接采用机电纪元既有的钢轴、电动马达与线圈，搭配电路板、驱动把手及遥控器等标准工业零件，不额外新增中间零件。"
         },
         {
           "type": "table",

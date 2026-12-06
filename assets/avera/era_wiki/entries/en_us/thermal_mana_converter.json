@@ -66,7 +66,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Recessed copper heat-input ports sit on the three horizontal non-front sides (left, right, and back) and glow hot orange while receiving heat or processing; the front gauge panel, top cooling vent, and bottom do not accept heat. Place a §<item;mhera:solid_heat_generator>, §<item;mhera:fluid_heat_generator>, §<item;mhera:electric_heat_generator>, §<item;mhera:rt_heat_generator>, or §<item;mhera:liquid_heat_exchanger> directly against any side heat port with its copper heat-output face pointing into the converter (rotate with a wrench if needed). When the input slot is empty or either output tank cannot fit the next batch, the converter requests 0 HU so adjacent heat sources do not waste fuel."
+          "text": "Recessed copper heat-input ports sit on the three horizontal non-front sides (left, right, and back) and glow orange while receiving heat or processing; the front gauge panel, top cooling vent, and bottom do not accept heat. Place a §<item;mhera:solid_heat_generator>, §<item;mhera:fluid_heat_generator>, §<item;mhera:electric_heat_generator>, §<item;mhera:rt_heat_generator>, or §<item;mhera:liquid_heat_exchanger> directly against any side heat port with its copper heat-output face pointing into the converter (rotate with a wrench if needed). When the input slot is empty or either output tank cannot fit the next batch, the converter requests 0 HU so adjacent heat sources do not waste fuel."
         },
         {
           "type": "table",

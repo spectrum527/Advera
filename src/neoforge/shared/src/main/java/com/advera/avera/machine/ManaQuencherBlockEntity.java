@@ -1,14 +1,18 @@
 package com.advera.avera.machine;
 
 import com.advera.avera.AveraRegistries;
+import com.advera.avera.api.AveraTelemetryProvider;
 import com.advera.avera.common.AveraConstants;
 import com.advera.avera.common.quench.QuenchEnchantmentKind;
+import com.advera.avera.common.quench.QuenchRecipe;
+import com.advera.avera.common.quench.QuenchRecipeRegistry;
 import com.advera.avera.common.quench.QuencherEngine;
 import com.advera.avera.gui.ManaQuencherMenu;
 import com.advera.avera.platform.AveraDataReader;
 import com.advera.avera.platform.AveraDataWriter;
 import com.advera.avera.platform.AveraFluidTankView;
 import com.advera.avera.platform.AveraPlatform;
+import com.advera.avera.platform.EnchantmentEntry;
 import com.machinera.mhera.access.MachineAccess;
 import com.machinera.mhera.energy.graph.EnergyGraph;
 import com.machinera.mhera.logistics.FluidContents;
@@ -23,15 +27,16 @@ import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Mana Quencher ({@code avera:mana_quencher}): EV Tier 4 (2,048 EU/pkt), 1,000,000 EU buffer, dual
  * 16,000 mB inorganic/organic tanks, 1 weapon slot ({@code #avera:enchantable/quench_weapon}),
- * Arcane Strike / Decay toggle, strict 0->1->2->3 sequential upgrade with full coexistence, 4
- * upgrades.
+ * extensible target enchantment selector backed by {@link QuenchRecipeRegistry} (built-in Arcane
+ * Strike &amp; Decay plus any datapack/API recipes), strict sequential progression, and 4 upgrades.
  */
-public final class ManaQuencherBlockEntity extends AveraMachineBlockEntityBase
+public class ManaQuencherBlockEntity extends AveraMachineBlockEntityBase
         implements WorldPowerPort, EuBuffer {
 
     public static final int SLOT_WEAPON = 0;
@@ -50,11 +55,15 @@ public final class ManaQuencherBlockEntity extends AveraMachineBlockEntityBase
                     AveraConstants.ORGANIC_MANA_ID, AveraConstants.QUENCHER_TANK_CAPACITY);
 
     private double storedEu;
-    private QuenchEnchantmentKind targetKind = QuenchEnchantmentKind.ARCANE_STRIKE;
+    private String targetEnchantmentId = AveraConstants.ARCANE_STRIKE_ID;
     private int lastTotalTicks = QuencherEngine.COST_LV1.durationTicks();
 
     public ManaQuencherBlockEntity(BlockPos pos, BlockState state) {
-        super(AveraRegistries.MANA_QUENCHER_BE.get(), pos, state, INVENTORY_SIZE);
+        this(AveraRegistries.MANA_QUENCHER_BE.get(), pos, state);
+    }
+
+    protected ManaQuencherBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state, INVENTORY_SIZE);
     }
 
     @Override
@@ -86,21 +95,21 @@ public final class ManaQuencherBlockEntity extends AveraMachineBlockEntityBase
             return;
         }
 
+        QuenchRecipe recipe = targetRecipe();
         ItemStack weapon = items.get(SLOT_WEAPON);
         boolean eligible = isEligibleWeapon(weapon);
-        int arcaneLv =
+        int selectedLv =
                 eligible
-                        ? AveraPlatform.enchantmentLevel(
-                                level, weapon, AveraConstants.ARCANE_STRIKE_ID)
+                        ? AveraPlatform.enchantmentLevel(level, weapon, recipe.enchantmentId())
                         : 0;
-        int decayLv =
+        List<String> existingEnchants =
                 eligible
-                        ? AveraPlatform.enchantmentLevel(level, weapon, AveraConstants.DECAY_ID)
-                        : 0;
-        int selectedLv = targetKind == QuenchEnchantmentKind.ARCANE_STRIKE ? arcaneLv : decayLv;
-        int otherLv = targetKind == QuenchEnchantmentKind.ARCANE_STRIKE ? decayLv : arcaneLv;
+                        ? AveraPlatform.listItemEnchantments(level, weapon).stream()
+                                .map(EnchantmentEntry::id)
+                                .toList()
+                        : List.of();
 
-        var costOpt = QuencherEngine.costForCurrentLevel(selectedLv);
+        var costOpt = recipe.costForCurrentLevel(selectedLv);
         int effEu = 0;
         int effDuration = 200;
         if (costOpt.isPresent()) {
@@ -117,11 +126,11 @@ public final class ManaQuencherBlockEntity extends AveraMachineBlockEntityBase
         }
 
         var result =
-                engine.tick(
+                engine.tickRecipe(
                         eligible,
-                        targetKind,
+                        recipe,
                         selectedLv,
-                        otherLv,
+                        existingEnchants,
                         inorganicTank.amount(),
                         organicTank.amount(),
                         (int) Math.floor(storedEu),
@@ -132,12 +141,12 @@ public final class ManaQuencherBlockEntity extends AveraMachineBlockEntityBase
             storedEu = Math.max(0.0, storedEu - result.euConsumed());
             changed = true;
         }
-        if (result.completed() && result.enchantment() != null) {
+        if (result.completed() && result.enchantmentId() != null) {
             inorganicTank.drain(
                     AveraConstants.INORGANIC_MANA_ID, result.inorganicConsumedMb(), false);
             organicTank.drain(AveraConstants.ORGANIC_MANA_ID, result.organicConsumedMb(), false);
             AveraPlatform.setEnchantmentLevel(
-                    level, weapon, result.enchantment().enchantmentId(), result.newLevel());
+                    level, weapon, result.enchantmentId(), result.newLevel());
             changed = true;
         }
 
@@ -147,19 +156,60 @@ public final class ManaQuencherBlockEntity extends AveraMachineBlockEntityBase
         }
     }
 
+    @Override
+    protected void appendMachineTelemetry(AveraTelemetryProvider.Collector collector) {
+        QuenchRecipe recipe = targetRecipe();
+        if (AveraConstants.ARCANE_STRIKE_ID.equals(recipe.enchantmentId())) {
+            collector.statusLine("gui.avera.quencher.target.arcane_strike");
+        } else if (AveraConstants.DECAY_ID.equals(recipe.enchantmentId())) {
+            collector.statusLine("gui.avera.quencher.target.decay");
+        } else {
+            collector.statusLineWithTranslatedArgs(
+                    "gui.avera.quencher.target", recipe.displayNameKey());
+        }
+    }
+
     public static boolean isEligibleWeapon(ItemStack stack) {
         return stack != null
                 && !stack.isEmpty()
                 && AveraPlatform.hasItemTag(stack, "avera:enchantable/quench_weapon");
     }
 
+    /** Cycles to the next registered {@link QuenchRecipe} in {@link QuenchRecipeRegistry}. */
     public void toggleTargetKind() {
-        targetKind =
-                targetKind == QuenchEnchantmentKind.ARCANE_STRIKE
-                        ? QuenchEnchantmentKind.DECAY
-                        : QuenchEnchantmentKind.ARCANE_STRIKE;
-        engine.resetProgress();
-        setChanged();
+        var next = QuenchRecipeRegistry.nextAfter(targetEnchantmentId);
+        if (next.isPresent()) {
+            targetEnchantmentId = next.get().enchantmentId();
+            engine.resetProgress();
+            setChanged();
+        }
+    }
+
+    /** Selects a specific registered quench recipe by enchantment registry ID. */
+    public void selectTargetEnchantment(String enchantmentId) {
+        if (enchantmentId == null || enchantmentId.isBlank()) {
+            return;
+        }
+        if (QuenchRecipeRegistry.findByEnchantmentId(enchantmentId).isPresent()
+                && !enchantmentId.equals(targetEnchantmentId)) {
+            targetEnchantmentId = enchantmentId;
+            engine.resetProgress();
+            setChanged();
+        }
+    }
+
+    public QuenchRecipe targetRecipe() {
+        return QuenchRecipeRegistry.findByEnchantmentId(targetEnchantmentId)
+                .orElseGet(QuenchRecipeRegistry::defaultRecipe);
+    }
+
+    public String targetEnchantmentId() {
+        return targetRecipe().enchantmentId();
+    }
+
+    public int targetRecipeIndex() {
+        int idx = QuenchRecipeRegistry.indexOf(targetEnchantmentId());
+        return Math.max(0, idx);
     }
 
     public int euCapacity() {
@@ -238,8 +288,9 @@ public final class ManaQuencherBlockEntity extends AveraMachineBlockEntityBase
         if (slot != SLOT_WEAPON || !MachineAccess.allowsOutput(this, side) || getLevel() == null) {
             return false;
         }
-        return AveraPlatform.enchantmentLevel(getLevel(), stack, targetKind.enchantmentId())
-                >= QuencherEngine.MAX_LEVEL;
+        QuenchRecipe recipe = targetRecipe();
+        return AveraPlatform.enchantmentLevel(getLevel(), stack, recipe.enchantmentId())
+                >= recipe.maxLevel();
     }
 
     @Override
@@ -258,7 +309,8 @@ public final class ManaQuencherBlockEntity extends AveraMachineBlockEntityBase
         inorganicTank.save(out, "avera_inorg");
         organicTank.save(out, "avera_org");
         out.putDouble("avera_eu", storedEu);
-        out.putString("avera_target_kind", targetKind.name());
+        out.putString("avera_target_enchant", targetEnchantmentId());
+        out.putString("avera_target_kind", targetKind().name());
         out.putInt("avera_progress", engine.getProgressTicks());
     }
 
@@ -268,14 +320,20 @@ public final class ManaQuencherBlockEntity extends AveraMachineBlockEntityBase
         inorganicTank.load(in, "avera_inorg");
         organicTank.load(in, "avera_org");
         storedEu = Math.max(0.0, in.getDouble("avera_eu", 0.0));
-        try {
-            targetKind =
-                    QuenchEnchantmentKind.valueOf(
-                            in.getString(
-                                    "avera_target_kind",
-                                    QuenchEnchantmentKind.ARCANE_STRIKE.name()));
-        } catch (IllegalArgumentException ex) {
-            targetKind = QuenchEnchantmentKind.ARCANE_STRIKE;
+        String enchant = in.getString("avera_target_enchant", "");
+        if (!enchant.isBlank()) {
+            targetEnchantmentId = enchant;
+        } else {
+            try {
+                QuenchEnchantmentKind legacy =
+                        QuenchEnchantmentKind.valueOf(
+                                in.getString(
+                                        "avera_target_kind",
+                                        QuenchEnchantmentKind.ARCANE_STRIKE.name()));
+                targetEnchantmentId = legacy.enchantmentId();
+            } catch (IllegalArgumentException ex) {
+                targetEnchantmentId = AveraConstants.ARCANE_STRIKE_ID;
+            }
         }
         engine.setProgressTicks(in.getInt("avera_progress", 0));
     }
@@ -292,8 +350,9 @@ public final class ManaQuencherBlockEntity extends AveraMachineBlockEntityBase
         return storedEu;
     }
 
+    /** Legacy view mapping the active target to {@link QuenchEnchantmentKind}. */
     public QuenchEnchantmentKind targetKind() {
-        return targetKind;
+        return targetRecipe().toLegacyKind().orElse(QuenchEnchantmentKind.ARCANE_STRIKE);
     }
 
     public int progressTicks() {

@@ -2,21 +2,31 @@ package com.advera.avera.platform;
 
 import com.advera.avera.common.AveraConstants;
 import com.advera.avera.common.AveraConstants.FluidProperties;
-import com.advera.avera.fluid.AveraFluids;
-import com.advera.avera.mixin.TransportPlatformAccessor;
 import com.machinera.mhera.access.MachineAccess;
 import com.machinera.mhera.access.MachinePorts;
 import com.machinera.mhera.access.ProcessingItemPort;
 import com.machinera.mhera.logistics.CellFamily;
 import com.machinera.mhera.logistics.CellItem;
 import com.mojang.authlib.GameProfile;
+import java.io.IOException;
+import java.io.InputStream;
+import java.net.JarURLConnection;
+import java.net.URI;
+import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.LinkedHashSet;
 import java.util.List;
+import java.util.Set;
 import java.util.UUID;
+import java.util.function.BiConsumer;
 import java.util.function.Function;
 import java.util.function.Predicate;
 import java.util.function.Supplier;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipFile;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Holder;
@@ -33,6 +43,7 @@ import net.minecraft.resources.ResourceKey;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
+import net.minecraft.tags.EntityTypeTags;
 import net.minecraft.tags.TagKey;
 import net.minecraft.util.TriState;
 import net.minecraft.world.InteractionHand;
@@ -80,7 +91,6 @@ import net.neoforged.neoforge.network.registration.HandlerThread;
 import net.neoforged.neoforge.registries.DeferredBlock;
 import net.neoforged.neoforge.registries.DeferredHolder;
 import net.neoforged.neoforge.registries.DeferredRegister;
-import net.neoforged.neoforge.transfer.ItemAccessResourceHandler;
 import net.neoforged.neoforge.transfer.ResourceHandler;
 import net.neoforged.neoforge.transfer.ResourceHandlerUtil;
 import net.neoforged.neoforge.transfer.access.ItemAccess;
@@ -291,13 +301,8 @@ public final class AveraPlatform {
                                     return new TankHandler(view);
                                 });
                     }
-                    event.registerItem(
-                            Capabilities.Fluid.ITEM,
-                            (stack, access) -> new AveraCellAccess(access),
-                            AveraFluids.INORGANIC_MANA_CELL.get(),
-                            AveraFluids.ORGANIC_MANA_CELL.get(),
-                            AveraFluids.UNSTABLE_MANA_CELL.get(),
-                            AveraFluids.HEALING_HOT_SPRING_CELL.get());
+                    // Named cell item fluid capabilities are registered automatically by Machinera
+                    // >= 3.0.0's TransportPlatform for all cells registered via CellFamily.
                 });
     }
 
@@ -340,6 +345,17 @@ public final class AveraPlatform {
         }
         var key = Identifier.tryParse(id);
         return key != null && BuiltInRegistries.ENTITY_TYPE.containsKey(key);
+    }
+
+    public static boolean fluidExists(String id) {
+        if (id == null || id.isEmpty()) {
+            return false;
+        }
+        var key = Identifier.tryParse(id);
+        if (key == null || !BuiltInRegistries.FLUID.containsKey(key)) {
+            return false;
+        }
+        return BuiltInRegistries.FLUID.getOptional(key).map(f -> f != Fluids.EMPTY).orElse(false);
     }
 
     public static boolean itemTagHasEntries(String tagId) {
@@ -430,6 +446,14 @@ public final class AveraPlatform {
         return fluid == Fluids.EMPTY ? 0 : BuiltInRegistries.FLUID.getId(fluid);
     }
 
+    public static String fluidIdByRegistryId(int numericId) {
+        if (numericId <= 0) {
+            return "";
+        }
+        Fluid fluid = BuiltInRegistries.FLUID.byId(numericId);
+        return fluid == null || fluid == Fluids.EMPTY ? "" : fluidId(fluid);
+    }
+
     public static Component fluidDisplayName(String fluidId) {
         Fluid fluid = findFluid(fluidId);
         if (fluid == Fluids.EMPTY) {
@@ -482,6 +506,209 @@ public final class AveraPlatform {
     public static boolean isPlayerCreatedIronGolem(Entity entity) {
         return entity instanceof net.minecraft.world.entity.animal.golem.IronGolem golem
                 && golem.isPlayerCreated();
+    }
+
+    public static boolean isUndead(LivingEntity entity) {
+        return entity != null && entity.getType().builtInRegistryHolder().is(EntityTypeTags.UNDEAD);
+    }
+
+    public static String dimensionId(Level level) {
+        return level == null ? "" : level.dimension().identifier().toString();
+    }
+
+    public static void applyStatusEffect(
+            LivingEntity entity,
+            String effectId,
+            int durationTicks,
+            int amplifier,
+            boolean ambient,
+            boolean visible) {
+        if (entity == null || effectId == null || effectId.isBlank() || durationTicks < 1) {
+            return;
+        }
+        var key = Identifier.tryParse(effectId);
+        if (key == null) {
+            return;
+        }
+        BuiltInRegistries.MOB_EFFECT
+                .get(key)
+                .ifPresent(
+                        holder ->
+                                entity.addEffect(
+                                        new MobEffectInstance(
+                                                holder,
+                                                durationTicks,
+                                                Math.max(0, amplifier),
+                                                ambient,
+                                                visible)));
+    }
+
+    /**
+     * Scans {@code data/<any_namespace>/avera_data/<subFolder>/*.json} across all loaded mod files.
+     */
+    public static void scanAllModAveraData(String subFolder, BiConsumer<String, String> consumer) {
+        if (subFolder == null || subFolder.isBlank() || consumer == null) {
+            return;
+        }
+        Set<String> seen = new LinkedHashSet<>();
+        for (var modFileInfo : ModList.get().getModFiles()) {
+            var modFile = modFileInfo.getFile();
+            try {
+                Path filePath = modFile.getFilePath();
+                if (filePath != null && Files.isRegularFile(filePath)) {
+                    scanZipForAveraData(filePath, subFolder, seen, consumer);
+                } else if (filePath != null && Files.isDirectory(filePath)) {
+                    Path dataDir = filePath.resolve("data");
+                    if (Files.isDirectory(dataDir)) {
+                        scanDataRootPath(dataDir, subFolder, seen, consumer);
+                    }
+                }
+            } catch (Exception ignored) {
+            }
+        }
+        ClassLoader cl = AveraPlatform.class.getClassLoader();
+        if (cl != null) {
+            Set<String> namespaces = new LinkedHashSet<>();
+            namespaces.add(AveraConstants.MOD_ID);
+            for (var modInfo : ModList.get().getMods()) {
+                namespaces.add(modInfo.getModId());
+            }
+            for (String ns : namespaces) {
+                scanClasspathFolder(cl, ns, subFolder, seen, consumer);
+            }
+        }
+    }
+
+    private static void scanDataRootPath(
+            Path dataRoot, String subFolder, Set<String> seen, BiConsumer<String, String> consumer)
+            throws IOException {
+        try (var nsStream = Files.list(dataRoot)) {
+            for (Path nsDir : nsStream.toList()) {
+                if (!Files.isDirectory(nsDir)) {
+                    continue;
+                }
+                String ns = nsDir.getFileName().toString();
+                Path targetDir = nsDir.resolve("avera_data").resolve(subFolder);
+                if (!Files.isDirectory(targetDir)) {
+                    continue;
+                }
+                try (var walk = Files.walk(targetDir)) {
+                    for (Path file : walk.toList()) {
+                        if (!Files.isRegularFile(file)) {
+                            continue;
+                        }
+                        String rel = targetDir.relativize(file).toString().replace('\\', '/');
+                        if (!rel.endsWith(".json")) {
+                            continue;
+                        }
+                        String stem = rel.substring(0, rel.length() - 5);
+                        String id = ns + ":" + stem;
+                        if (seen.add(id)) {
+                            consumer.accept(id, Files.readString(file, StandardCharsets.UTF_8));
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    private static void scanZipForAveraData(
+            Path jarPath, String subFolder, Set<String> seen, BiConsumer<String, String> consumer) {
+        String needle = "/avera_data/" + subFolder + "/";
+        try (ZipFile zip = new ZipFile(jarPath.toFile())) {
+            var entries = zip.entries();
+            while (entries.hasMoreElements()) {
+                ZipEntry entry = entries.nextElement();
+                if (entry.isDirectory()) {
+                    continue;
+                }
+                String name = entry.getName();
+                if (!name.startsWith("data/") || !name.endsWith(".json")) {
+                    continue;
+                }
+                int idx = name.indexOf(needle);
+                if (idx <= 5) {
+                    continue;
+                }
+                String ns = name.substring(5, idx);
+                if (ns.contains("/")) {
+                    continue;
+                }
+                String rel = name.substring(idx + needle.length());
+                String stem = rel.substring(0, rel.length() - 5);
+                String id = ns + ":" + stem;
+                if (seen.add(id)) {
+                    try (InputStream in = zip.getInputStream(entry)) {
+                        consumer.accept(id, new String(in.readAllBytes(), StandardCharsets.UTF_8));
+                    }
+                }
+            }
+        } catch (IOException ignored) {
+        }
+    }
+
+    private static void scanClasspathFolder(
+            ClassLoader cl,
+            String ns,
+            String subFolder,
+            Set<String> seen,
+            BiConsumer<String, String> consumer) {
+        String resourceDir = "data/" + ns + "/avera_data/" + subFolder;
+        try {
+            var urls = cl.getResources(resourceDir);
+            while (urls.hasMoreElements()) {
+                URL url = urls.nextElement();
+                String protocol = url.getProtocol();
+                if ("file".equals(protocol) || "union".equals(protocol)) {
+                    try {
+                        Path dir =
+                                "file".equals(protocol)
+                                        ? Path.of(url.toURI())
+                                        : Path.of(URI.create(url.toString()));
+                        if (Files.isDirectory(dir)) {
+                            try (var walk = Files.walk(dir)) {
+                                for (Path p : walk.toList()) {
+                                    if (!Files.isRegularFile(p)) continue;
+                                    String rel = dir.relativize(p).toString().replace('\\', '/');
+                                    if (!rel.endsWith(".json")) continue;
+                                    String id = ns + ":" + rel.substring(0, rel.length() - 5);
+                                    if (seen.add(id)) {
+                                        consumer.accept(
+                                                id, Files.readString(p, StandardCharsets.UTF_8));
+                                    }
+                                }
+                            }
+                        }
+                    } catch (Exception ignored) {
+                    }
+                } else if ("jar".equals(protocol)) {
+                    JarURLConnection conn = (JarURLConnection) url.openConnection();
+                    String prefix = resourceDir + "/";
+                    try (var jar = conn.getJarFile()) {
+                        var entries = jar.entries();
+                        while (entries.hasMoreElements()) {
+                            var entry = entries.nextElement();
+                            String name = entry.getName();
+                            if (!entry.isDirectory()
+                                    && name.startsWith(prefix)
+                                    && name.endsWith(".json")) {
+                                String rel = name.substring(prefix.length());
+                                String id = ns + ":" + rel.substring(0, rel.length() - 5);
+                                if (seen.add(id)) {
+                                    try (InputStream in = jar.getInputStream(entry)) {
+                                        consumer.accept(
+                                                id,
+                                                new String(
+                                                        in.readAllBytes(), StandardCharsets.UTF_8));
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        } catch (Exception ignored) {
+        }
     }
 
     public static boolean isDaytime(ServerLevel level) {
@@ -551,23 +778,32 @@ public final class AveraPlatform {
     }
 
     public static boolean spawnEntity(ServerLevel level, String entityId, BlockPos pos) {
+        return spawnEntityReturning(level, entityId, pos) != null;
+    }
+
+    public static Entity spawnEntityReturning(ServerLevel level, String entityId, BlockPos pos) {
         var key = Identifier.tryParse(entityId);
         if (key == null) {
-            return false;
+            return null;
         }
         var opt = BuiltInRegistries.ENTITY_TYPE.getOptional(key);
         if (opt.isEmpty()) {
-            return false;
+            return null;
         }
         Entity entity = opt.get().create(level, EntitySpawnReason.SPAWN_ITEM_USE);
         if (entity == null) {
-            return false;
+            return null;
         }
         entity.setPos(pos.getX() + 0.5, pos.getY() + 0.1, pos.getZ() + 0.5);
         if (entity instanceof Mob mob) {
+            mob.finalizeSpawn(
+                    level,
+                    level.getCurrentDifficultyAt(pos),
+                    EntitySpawnReason.SPAWN_ITEM_USE,
+                    null);
             mob.setPersistenceRequired();
         }
-        return level.addFreshEntity(entity);
+        return level.addFreshEntity(entity) ? entity : null;
     }
 
     public static int enchantmentLevel(Level level, ItemStack stack, String enchantId) {
@@ -946,42 +1182,6 @@ public final class AveraPlatform {
             tx.commit();
             return new AveraFluidContainerResult(
                     ItemStack.EMPTY, fluidId(batch.resource().toStack(1)), batch.amount());
-        }
-    }
-
-    private static final class AveraCellAccess extends ItemAccessResourceHandler<FluidResource> {
-        AveraCellAccess(ItemAccess access) {
-            super(access, 1);
-        }
-
-        @Override
-        protected FluidResource getResourceFrom(ItemResource item, int slot) {
-            return FluidResource.of(TransportPlatformAccessor.avera$readCellFluid(item.toStack()));
-        }
-
-        @Override
-        protected int getAmountFrom(ItemResource item, int slot) {
-            return TransportPlatformAccessor.avera$readCellFluid(item.toStack()).getAmount();
-        }
-
-        @Override
-        public boolean isValid(int slot, FluidResource fluid) {
-            return slot == 0
-                    && TransportPlatformAccessor.avera$cellAdmits(
-                            itemAccess.getResource().toStack(), fluid.toStack(1));
-        }
-
-        @Override
-        protected int getCapacity(int slot, FluidResource fluid) {
-            return CellFamily.CAPACITY;
-        }
-
-        @Override
-        protected ItemResource update(
-                ItemResource item, int slot, FluidResource fluid, int amount) {
-            return ItemResource.of(
-                    TransportPlatformAccessor.avera$withCellContents(
-                            item.toStack(), fluid.toStack(amount)));
         }
     }
 

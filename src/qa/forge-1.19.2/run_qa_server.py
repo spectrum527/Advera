@@ -20,7 +20,6 @@ MIXIN_OR_AVERA_ERROR_PATTERNS = [
     re.compile(r"\[avera[^\]]*\]/\w*ERROR", re.IGNORECASE),
     re.compile(r"ERROR.*com\.advera\.avera", re.IGNORECASE),
     re.compile(r"ERROR.*avera\.mixins\.json", re.IGNORECASE),
-    re.compile(r"ERROR.*(CableBlockMixin|CellFamilyMixin|CellItemMixin|ProcessingRecipesMixin|TransportPlatformMixin|WorkshopNodeHeatAccessor|WorkshopPlansMixin|WorkshopRecipesMixin)", re.IGNORECASE),
     re.compile(r"Parsing error loading recipe avera:", re.IGNORECASE),
     re.compile(r"Couldn't load.*avera:", re.IGNORECASE),
     re.compile(r"\[avera-qa\] FAIL", re.IGNORECASE),

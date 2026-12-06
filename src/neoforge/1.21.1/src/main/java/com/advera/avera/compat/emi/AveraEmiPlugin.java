@@ -48,12 +48,21 @@ public final class AveraEmiPlugin implements EmiPlugin {
                         "mana_bomb_maker",
                         "jei.avera.mana_bomb_maker",
                         new ItemStack(AveraRegistries.MANA_BOMB_MAKER.get()));
+        EmiRecipeCategory genFuelCategory =
+                category(
+                        "mana_fluid_generator",
+                        "jei.avera.mana_fluid_generator",
+                        new ItemStack(AveraRegistries.MANA_FLUID_GENERATOR.get()));
 
         registry.addCategory(convCategory);
         registry.addWorkstation(
                 convCategory, EmiStack.of(AveraRegistries.SOLAR_MANA_CONVERTER.get()));
         registry.addWorkstation(
                 convCategory, EmiStack.of(AveraRegistries.THERMAL_MANA_CONVERTER.get()));
+
+        registry.addCategory(genFuelCategory);
+        registry.addWorkstation(
+                genFuelCategory, EmiStack.of(AveraRegistries.MANA_FLUID_GENERATOR.get()));
 
         registry.addCategory(moldCategory);
         registry.addWorkstation(moldCategory, EmiStack.of(AveraRegistries.MOLD_PRESS.get()));
@@ -70,6 +79,10 @@ public final class AveraEmiPlugin implements EmiPlugin {
 
         for (AveraCompatRecipes.ConversionEntry entry : AveraCompatRecipes.conversionEntries()) {
             registry.addRecipe(new ConversionEmiRecipe(convCategory, entry));
+        }
+        for (AveraCompatRecipes.GeneratorFuelEntry entry :
+                AveraCompatRecipes.generatorFuelEntries()) {
+            registry.addRecipe(new GeneratorFuelEmiRecipe(genFuelCategory, entry));
         }
         for (AveraCompatRecipes.MoldEntry entry : AveraCompatRecipes.moldEntries()) {
             registry.addRecipe(new MoldEmiRecipe(moldCategory, entry));
@@ -194,27 +207,19 @@ public final class AveraEmiPlugin implements EmiPlugin {
 
     private static final class FabricatorEmiRecipe extends BasicEmiRecipe {
         private final AveraCompatRecipes.FabricatorEntry entry;
-        private final EmiStack inorgStack;
-        private final EmiStack orgStack;
+        private final List<EmiStack> fluidStacks;
         private final int itemInputStart;
 
         FabricatorEmiRecipe(EmiRecipeCategory category, AveraCompatRecipes.FabricatorEntry entry) {
             super(category, syntheticId(entry.machine() + "_" + entry.id()), 172, 66);
             this.entry = entry;
-            this.inorgStack =
-                    entry.inorganicMb() > 0
-                            ? EmiStack.of(AveraCompatRecipes.inorganicFluid(), entry.inorganicMb())
-                            : null;
-            this.orgStack =
-                    entry.organicMb() > 0
-                            ? EmiStack.of(AveraCompatRecipes.organicFluid(), entry.organicMb())
-                            : null;
-            if (inorgStack != null) {
-                this.inputs.add(inorgStack);
+            var fl = new java.util.ArrayList<EmiStack>(entry.fluidInputs().size());
+            for (AveraCompatRecipes.FluidRequirement freq : entry.fluidInputs()) {
+                EmiStack es = EmiStack.of(freq.fluid(), freq.amountMb());
+                fl.add(es);
+                this.inputs.add(es);
             }
-            if (orgStack != null) {
-                this.inputs.add(orgStack);
-            }
+            this.fluidStacks = List.copyOf(fl);
             this.itemInputStart = this.inputs.size();
             for (List<ItemStack> slot : entry.inputSlots()) {
                 this.inputs.add(itemChoices(slot));
@@ -228,12 +233,9 @@ public final class AveraEmiPlugin implements EmiPlugin {
         @Override
         public void addWidgets(WidgetHolder widgets) {
             int fx = 6;
-            if (inorgStack != null) {
-                widgets.addTank(inorgStack, fx, 4, 18, 18, Math.max(100, entry.inorganicMb()));
+            for (EmiStack fluid : fluidStacks) {
+                widgets.addTank(fluid, fx, 4, 18, 18, Math.max(100, (int) fluid.getAmount()));
                 fx += 20;
-            }
-            if (orgStack != null) {
-                widgets.addTank(orgStack, fx, 4, 18, 18, Math.max(100, entry.organicMb()));
             }
             if (!catalysts.isEmpty()) {
                 widgets.addSlot(catalysts.get(0), 54, 4).catalyst(true);
@@ -287,6 +289,36 @@ public final class AveraEmiPlugin implements EmiPlugin {
                     32,
                     0xFF283240,
                     false);
+        }
+    }
+
+    private static final class GeneratorFuelEmiRecipe extends BasicEmiRecipe {
+        private final AveraCompatRecipes.GeneratorFuelEntry entry;
+
+        GeneratorFuelEmiRecipe(
+                EmiRecipeCategory category, AveraCompatRecipes.GeneratorFuelEntry entry) {
+            super(category, syntheticId("gen_" + entry.id()), 156, 46);
+            this.entry = entry;
+            this.inputs.add(EmiStack.of(entry.fluidA(), entry.rateA() * 100L));
+            if (entry.isDual()) {
+                this.inputs.add(EmiStack.of(entry.fluidB(), entry.rateB() * 100L));
+            }
+        }
+
+        @Override
+        public void addWidgets(WidgetHolder widgets) {
+            widgets.addTank(inputs.get(0), 8, 6, 18, 18, Math.max(100, entry.rateA() * 100));
+            if (inputs.size() > 1) {
+                widgets.addTank(inputs.get(1), 32, 6, 18, 18, Math.max(100, entry.rateB() * 100));
+            }
+            widgets.addFillingArrow(58, 6, 2000);
+            widgets.addText(
+                    Component.literal(entry.euPerTick() + " EU/t"), 88, 10, 0xFF1A5A2A, false);
+            String rate =
+                    entry.isDual()
+                            ? entry.rateA() + "+" + entry.rateB() + " mB/t"
+                            : entry.rateA() + " mB/t";
+            widgets.addText(Component.literal(rate), 8, 32, 0xFF283240, false);
         }
     }
 }

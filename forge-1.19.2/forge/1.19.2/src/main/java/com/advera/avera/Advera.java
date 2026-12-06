@@ -1,6 +1,8 @@
 package com.advera.avera;
 
+import com.advera.avera.api.AveraApi;
 import com.advera.avera.bridge.AveraChemicalBridge;
+import com.advera.avera.bridge.AveraMachineraExtension;
 import com.advera.avera.client.AveraClientSetup;
 import com.advera.avera.combat.AveraCombatEvents;
 import com.advera.avera.common.AveraConstants;
@@ -37,6 +39,8 @@ public final class Advera {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
 
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, AveraConfig.SPEC);
+        AveraMachineraExtension.registerNamedCells();
+        AveraApi.discoverProviders();
         AveraRegistries.register(modBus);
 
         modBus.addListener(this::onCommonSetup);

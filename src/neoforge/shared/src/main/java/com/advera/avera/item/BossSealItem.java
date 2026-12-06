@@ -1,5 +1,8 @@
 package com.advera.avera.item;
 
+import com.advera.avera.api.BossSealDefinition;
+import com.advera.avera.api.BossSealRegistry;
+import com.advera.avera.api.BossSpawnHook;
 import com.advera.avera.platform.AveraItemBase;
 import com.advera.avera.platform.AveraPlatform;
 import java.util.function.Consumer;
@@ -11,18 +14,21 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionResult;
+import net.minecraft.world.entity.Entity;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.context.UseOnContext;
 import net.minecraft.world.level.Level;
 
 /**
- * BOSS rematch seal (8 Twilight Forest + 3 Aether seals).
+ * BOSS rematch seal (8 Twilight Forest + 3 Aether seals, plus any custom registrations in {@link
+ * BossSealRegistry}).
  *
- * <p>Active only when the corresponding optional adventure mod is loaded and the target boss entity
- * exists in the registry; spawns the boss in open space and consumes one seal on success.
+ * <p>Active only when the corresponding optional adventure mod is loaded (if required) and the
+ * target boss entity exists in the registry; respects {@link BossSpawnHook} callbacks, finalizes
+ * spawn cleanly, and consumes one seal on success.
  */
-public final class BossSealItem extends AveraItemBase {
+public class BossSealItem extends AveraItemBase {
 
     private final String requiredMod;
     private final String bossEntityId;
@@ -41,6 +47,22 @@ public final class BossSealItem extends AveraItemBase {
         return bossEntityId;
     }
 
+    protected BossSealDefinition resolveDefinition(ItemStack stack) {
+        String sealId = AveraPlatform.itemId(stack);
+        if (!sealId.isEmpty()) {
+            var registered = BossSealRegistry.findBySealItemId(sealId);
+            if (registered.isPresent()) {
+                return registered.get();
+            }
+        }
+        return new BossSealDefinition(
+                sealId.isEmpty() ? "avera:boss_seal" : sealId, requiredMod, bossEntityId);
+    }
+
+    private static boolean isModRequirementMet(String reqMod) {
+        return reqMod == null || reqMod.isBlank() || AveraPlatform.isModLoaded(reqMod);
+    }
+
     @Override
     public InteractionResult useOn(UseOnContext context) {
         Level level = context.getLevel();
@@ -50,7 +72,9 @@ public final class BossSealItem extends AveraItemBase {
         if (!(level instanceof ServerLevel server)) {
             return InteractionResult.SUCCESS;
         }
-        if (!AveraPlatform.isModLoaded(requiredMod) || !AveraPlatform.entityExists(bossEntityId)) {
+        BossSealDefinition def = resolveDefinition(stack);
+        if (!isModRequirementMet(def.requiredMod())
+                || !AveraPlatform.entityExists(def.entityId())) {
             if (player != null) {
                 AveraPlatform.sendActionBar(
                         player,
@@ -68,9 +92,25 @@ public final class BossSealItem extends AveraItemBase {
             }
             return InteractionResult.FAIL;
         }
-        if (!AveraPlatform.spawnEntity(server, bossEntityId, spawnPos)) {
+        var spawnCtx =
+                new BossSpawnHook.BossSpawnContext(
+                        def.sealItemId(),
+                        def.entityId(),
+                        def.requiredMod(),
+                        AveraPlatform.dimensionId(server),
+                        spawnPos.getX(),
+                        spawnPos.getY(),
+                        spawnPos.getZ(),
+                        server,
+                        player);
+        if (!BossSealRegistry.allowSpawn(spawnCtx)) {
             return InteractionResult.FAIL;
         }
+        Entity spawned = AveraPlatform.spawnEntityReturning(server, def.entityId(), spawnPos);
+        if (spawned == null) {
+            return InteractionResult.FAIL;
+        }
+        BossSealRegistry.firePostSpawn(spawnCtx, spawned);
         server.playSound(null, spawnPos, SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 0.7F, 1.1F);
         server.sendParticles(
                 ParticleTypes.PORTAL,
@@ -100,7 +140,8 @@ public final class BossSealItem extends AveraItemBase {
 
     @Override
     protected void appendTooltip(ItemStack stack, Consumer<Component> tooltip) {
-        if (AveraPlatform.isModLoaded(requiredMod) && AveraPlatform.entityExists(bossEntityId)) {
+        BossSealDefinition def = resolveDefinition(stack);
+        if (isModRequirementMet(def.requiredMod()) && AveraPlatform.entityExists(def.entityId())) {
             tooltip.accept(
                     Component.translatable("tooltip.avera.seal.use")
                             .withStyle(ChatFormatting.GOLD));

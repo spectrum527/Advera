@@ -5,6 +5,7 @@ import com.advera.avera.bridge.AveraExternalRecipes;
 import com.advera.avera.common.AveraConstants;
 import com.advera.avera.common.mana.ConversionInput;
 import com.advera.avera.common.mana.ConverterStatus;
+import com.advera.avera.common.mana.FluidAmount;
 import com.advera.avera.common.mana.SolarConverterEngine;
 import com.advera.avera.gui.SolarManaConverterMenu;
 import com.advera.avera.platform.AveraDataReader;
@@ -23,13 +24,14 @@ import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Solar Mana Converter ({@code avera:solar_mana_converter}): EU-free sunlight-driven mob material
- * converter with fixed 1.0x yield and dual 8,000 mB inorganic/organic output tanks.
+ * converter with fixed 1.0x yield and dual 8,000 mB dynamic output tanks.
  */
-public final class SolarManaConverterBlockEntity extends AveraMachineBlockEntityBase {
+public class SolarManaConverterBlockEntity extends AveraMachineBlockEntityBase {
 
     public static final int SLOT_INPUT = 0;
     public static final int SLOT_INORGANIC_CONTAINER = 1;
@@ -40,18 +42,27 @@ public final class SolarManaConverterBlockEntity extends AveraMachineBlockEntity
 
     private final SolarConverterEngine engine = new SolarConverterEngine();
     private final SimpleManaTank inorganicTank =
-            new SimpleManaTank(
-                    AveraConstants.INORGANIC_MANA_ID, AveraConstants.SOLAR_CONVERTER_TANK_CAPACITY);
+            SimpleManaTank.filtered(
+                    id -> true,
+                    AveraConstants.SOLAR_CONVERTER_TANK_CAPACITY,
+                    AveraConstants.INORGANIC_MANA_ID);
     private final SimpleManaTank organicTank =
-            new SimpleManaTank(
-                    AveraConstants.ORGANIC_MANA_ID, AveraConstants.SOLAR_CONVERTER_TANK_CAPACITY);
+            SimpleManaTank.filtered(
+                    id -> true,
+                    AveraConstants.SOLAR_CONVERTER_TANK_CAPACITY,
+                    AveraConstants.ORGANIC_MANA_ID);
 
     private boolean lastHasSunlight;
     private boolean lastSkyVisible;
     private int lastTotalTicks = 200;
 
     public SolarManaConverterBlockEntity(BlockPos pos, BlockState state) {
-        super(AveraRegistries.SOLAR_MANA_CONVERTER_BE.get(), pos, state, INVENTORY_SIZE);
+        this(AveraRegistries.SOLAR_MANA_CONVERTER_BE.get(), pos, state);
+    }
+
+    protected SolarManaConverterBlockEntity(
+            BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state, INVENTORY_SIZE);
     }
 
     @Override
@@ -77,13 +88,13 @@ public final class SolarManaConverterBlockEntity extends AveraMachineBlockEntity
                         recipe,
                         inputStack.getCount(),
                         hasSunlight,
-                        inorganicTank.freeSpace(),
-                        organicTank.freeSpace());
+                        outputs -> SimpleManaTank.canFitAll(outputs, inorganicTank, organicTank));
 
         if (result.completed()) {
-            inorganicTank.fill(
-                    AveraConstants.INORGANIC_MANA_ID, result.produced().inorganicMb(), false);
-            organicTank.fill(AveraConstants.ORGANIC_MANA_ID, result.produced().organicMb(), false);
+            for (FluidAmount fa : result.producedFluids()) {
+                SimpleManaTank.fillAcross(
+                        fa.fluidId(), fa.amountMb(), false, inorganicTank, organicTank);
+            }
             inputStack.shrink(result.inputConsumed());
             if (result.remainderItemId() != null && !result.remainderItemId().isBlank()) {
                 ItemStack rem = AveraPlatform.itemStack(result.remainderItemId(), 1);
@@ -143,10 +154,20 @@ public final class SolarManaConverterBlockEntity extends AveraMachineBlockEntity
     public boolean canPlaceItem(int slot, ItemStack stack) {
         return switch (slot) {
             case SLOT_INPUT -> lookupConversion(stack) != null;
-            case SLOT_INORGANIC_CONTAINER ->
-                    AveraPlatform.isFillableContainer(stack, AveraConstants.INORGANIC_MANA_ID);
-            case SLOT_ORGANIC_CONTAINER ->
-                    AveraPlatform.isFillableContainer(stack, AveraConstants.ORGANIC_MANA_ID);
+            case SLOT_INORGANIC_CONTAINER -> {
+                String fid =
+                        inorganicTank.amount() > 0
+                                ? inorganicTank.fluidId()
+                                : AveraConstants.INORGANIC_MANA_ID;
+                yield AveraPlatform.isFillableContainer(stack, fid);
+            }
+            case SLOT_ORGANIC_CONTAINER -> {
+                String fid =
+                        organicTank.amount() > 0
+                                ? organicTank.fluidId()
+                                : AveraConstants.ORGANIC_MANA_ID;
+                yield AveraPlatform.isFillableContainer(stack, fid);
+            }
             default -> false;
         };
     }

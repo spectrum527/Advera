@@ -1,5 +1,6 @@
 package com.advera.avera.machine;
 
+import com.advera.avera.bridge.AveraBridgePlatform;
 import com.advera.avera.registry.AveraRegistries;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
@@ -8,7 +9,7 @@ import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraftforge.items.SlotItemHandler;
 
 /** Menu for {@link ManaBombMakerBlockEntity}, matching {@code gui_coordinates.json}. */
-public final class ManaBombMakerMenu extends AveraBaseMachineMenu<ManaBombMakerBlockEntity> {
+public class ManaBombMakerMenu extends AveraBaseMachineMenu<ManaBombMakerBlockEntity> {
 
     public ManaBombMakerMenu(int id, Inventory playerInv, FriendlyByteBuf extra) {
         this(
@@ -16,7 +17,7 @@ public final class ManaBombMakerMenu extends AveraBaseMachineMenu<ManaBombMakerB
                 playerInv,
                 (ManaBombMakerBlockEntity)
                         playerInv.player.level.getBlockEntity(extra.readBlockPos()),
-                new SimpleContainerData(7));
+                new SimpleContainerData(8));
     }
 
     public ManaBombMakerMenu(
@@ -52,5 +53,9 @@ public final class ManaBombMakerMenu extends AveraBaseMachineMenu<ManaBombMakerB
 
     public int unstableMb() {
         return data.get(4);
+    }
+
+    public String tankFluidId() {
+        return AveraBridgePlatform.fluidIdByRegistryId(data.get(7));
     }
 }

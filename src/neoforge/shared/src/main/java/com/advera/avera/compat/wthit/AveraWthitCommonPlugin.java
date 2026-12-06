@@ -1,7 +1,6 @@
 package com.advera.avera.compat.wthit;
 
 import com.advera.avera.compat.AveraCompatTelemetry;
-import com.advera.avera.machine.AveraMachineBlockEntityBase;
 import mcp.mobius.waila.api.ICommonRegistrar;
 import mcp.mobius.waila.api.IDataProvider;
 import mcp.mobius.waila.api.IDataWriter;
@@ -15,7 +14,7 @@ public final class AveraWthitCommonPlugin implements IWailaCommonPlugin {
 
     @Override
     public void register(ICommonRegistrar registrar) {
-        registrar.blockData(BlockData.INSTANCE, AveraMachineBlockEntityBase.class);
+        registrar.blockData(BlockData.INSTANCE, BlockEntity.class);
     }
 
     private enum BlockData implements IDataProvider<BlockEntity> {

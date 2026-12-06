@@ -1,5 +1,7 @@
 package com.advera.avera.machine;
 
+import com.advera.avera.api.AveraTelemetryProvider;
+import com.advera.avera.bridge.AveraBridgePlatform;
 import com.advera.avera.bridge.AveraEnergyHelper;
 import com.advera.avera.bridge.AveraFluidHelper;
 import com.machinera.mhera.access.MachineAccessTarget;
@@ -8,6 +10,7 @@ import com.machinera.mhera.energy.graph.EnergyGraph;
 import com.machinera.mhera.power.EuBuffer;
 import com.machinera.mhera.power.WorldEnergy;
 import com.machinera.mhera.power.WorldPowerPort;
+import com.machinera.mhera.world.MachineAutomation;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.core.BlockPos;
@@ -31,6 +34,7 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraftforge.common.capabilities.Capability;
 import net.minecraftforge.common.capabilities.ForgeCapabilities;
 import net.minecraftforge.common.util.LazyOptional;
+import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.items.IItemHandler;
 import net.minecraftforge.items.ItemStackHandler;
@@ -44,7 +48,11 @@ import org.jetbrains.annotations.Nullable;
  * and NBT/client synchronization.
  */
 public abstract class AveraBaseMachineBlockEntity extends BlockEntity
-        implements WorldPowerPort, EuBuffer, MachineAccessTarget, MenuProvider {
+        implements WorldPowerPort,
+                EuBuffer,
+                MachineAccessTarget,
+                MenuProvider,
+                AveraTelemetryProvider {
 
     protected double storedEu;
     protected long lastTickGameTime = Long.MIN_VALUE;
@@ -118,6 +126,9 @@ public abstract class AveraBaseMachineBlockEntity extends BlockEntity
     }
 
     public boolean isRedstoneSuppressed() {
+        if (level instanceof ServerLevel server) {
+            return MachineAutomation.isRedstoneSuppressed(server, worldPosition, upgradeStacks());
+        }
         if (level == null) {
             return false;
         }
@@ -414,6 +425,39 @@ public abstract class AveraBaseMachineBlockEntity extends BlockEntity
             load(tag);
         }
     }
+
+    @Override
+    public void collectAveraTelemetry(AveraTelemetryProvider.Collector collector) {
+        if (usesPowerGrid() && euCapacity() > 0.0) {
+            collector.energy((long) Math.floor(storedEu), (long) Math.floor(euCapacity()));
+        }
+        IFluidHandler fh = telemetryFluidHandler();
+        if (fh != null) {
+            int count = fh.getTanks();
+            for (int i = 0; i < count; i++) {
+                FluidStack fs = fh.getFluidInTank(i);
+                int cap = fh.getTankCapacity(i);
+                if (fs.isEmpty()) {
+                    collector.tank("", "", 0, cap);
+                } else {
+                    collector.tank(
+                            AveraBridgePlatform.fluidId(fs),
+                            fs.getDisplayName().getString(),
+                            fs.getAmount(),
+                            cap);
+                }
+            }
+        }
+        appendMachineTelemetry(collector);
+    }
+
+    /** Fluid handler exposed to telemetry (defaults to {@link #exposedFluidHandler(Direction)}). */
+    protected @Nullable IFluidHandler telemetryFluidHandler() {
+        return exposedFluidHandler(null);
+    }
+
+    /** Subclass hook for appending machine-specific heat or status lines to telemetry. */
+    protected void appendMachineTelemetry(AveraTelemetryProvider.Collector collector) {}
 
     public boolean stillValid(Player player) {
         return level != null

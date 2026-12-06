@@ -21,7 +21,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;avera:unstable_mana_bomb> 是在§<link;avera:mana_bomb_maker#overview;魔力炸药机>中由 10 mB §<link;avera:unstable_mana#overview;不稳定魔力流体>凝结而成的投掷爆炸物（2 EU/t × 100 tick），单格堆叠上限为 16，每次右键投掷后附带 15 tick（0.75 秒）冷却，也支持放入原版发射器直接发射。"
+          "text": "§<item;avera:unstable_mana_bomb> 是投掷爆炸物，在§<link;avera:mana_bomb_maker#overview;魔力炸药机>中消耗 10 mB §<link;avera:unstable_mana#overview;不稳定魔力流体>凝结而成（2 EU/t × 100 tick）。单格堆叠上限为 16，每次右键投掷后附带 15 tick（0.75 秒）冷却，也支持放入原版发射器直接发射。"
         },
         {
           "type": "table",
@@ -66,7 +66,7 @@
           "type": "callout",
           "style": "warning",
           "title": "宠物豁免与近身自伤",
-          "text": "爆炸自动豁免盔甲架与全部已驯服宠物和坐骑（`TamableAnimal` / `OwnableEntity`），同时遵守首领原生护盾与单次伤害上限；但投掷者本人若处在 4.0 格爆炸半径内，同样会受到法术爆炸伤害。"
+          "text": "爆炸自动豁免盔甲架、已驯服宠物与坐骑（`TamableAnimal` / `OwnableEntity`）以及 `#avera:bomb_immune` 标签内的实体，同时遵守首领原生护盾与单次伤害上限；但投掷者本人若处在 4.0 格爆炸半径内，同样会受到法术爆炸伤害。"
         }
       ]
     }

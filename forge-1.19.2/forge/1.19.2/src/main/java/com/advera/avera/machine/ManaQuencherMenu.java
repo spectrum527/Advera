@@ -1,7 +1,10 @@
 package com.advera.avera.machine;
 
 import com.advera.avera.common.quench.QuenchEnchantmentKind;
+import com.advera.avera.common.quench.QuenchRecipe;
+import com.advera.avera.common.quench.QuenchRecipeRegistry;
 import com.advera.avera.registry.AveraRegistries;
+import java.util.List;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.inventory.ContainerData;
@@ -9,7 +12,7 @@ import net.minecraft.world.inventory.SimpleContainerData;
 import net.minecraftforge.items.SlotItemHandler;
 
 /** Menu for {@link ManaQuencherBlockEntity}, matching {@code gui_coordinates.json}. */
-public final class ManaQuencherMenu extends AveraBaseMachineMenu<ManaQuencherBlockEntity> {
+public class ManaQuencherMenu extends AveraBaseMachineMenu<ManaQuencherBlockEntity> {
 
     public ManaQuencherMenu(int id, Inventory playerInv, FriendlyByteBuf extra) {
         this(
@@ -17,7 +20,7 @@ public final class ManaQuencherMenu extends AveraBaseMachineMenu<ManaQuencherBlo
                 playerInv,
                 (ManaQuencherBlockEntity)
                         playerInv.player.level.getBlockEntity(extra.readBlockPos()),
-                new SimpleContainerData(9));
+                new SimpleContainerData(10));
     }
 
     public ManaQuencherMenu(
@@ -63,5 +66,14 @@ public final class ManaQuencherMenu extends AveraBaseMachineMenu<ManaQuencherBlo
         int ord = data.get(6);
         QuenchEnchantmentKind[] values = QuenchEnchantmentKind.values();
         return ord >= 0 && ord < values.length ? values[ord] : QuenchEnchantmentKind.ARCANE_STRIKE;
+    }
+
+    public QuenchRecipe targetRecipe() {
+        List<QuenchRecipe> all = QuenchRecipeRegistry.all();
+        int idx = data.get(9);
+        if (idx >= 0 && idx < all.size()) {
+            return all.get(idx);
+        }
+        return all.isEmpty() ? QuenchRecipeRegistry.BUILTIN_ARCANE_STRIKE : all.get(0);
     }
 }

@@ -3,7 +3,7 @@
   "category": "fluids",
   "order": 30,
   "title": "不稳定魔力流体",
-  "summary": "由无机魔力、有机魔力与熔岩在化学反应池合成的高温电浆流体，专供魔力炸药机与魔力升级台使用。",
+  "summary": "高温电浆流体，由无机魔力、有机魔力与熔岩在化学反应池合成，专供魔力炸药机与魔力升级台使用。",
   "icon": "avera:unstable_mana_cell",
   "tags": [
     "不稳定魔力流体",
@@ -115,7 +115,7 @@
           "items": [
             "世界接触灼伤：任何生物踏入世界中的不稳定魔力流体方块，每 20 tick 会受到 2.0 点无视护甲且无击退的法术灼伤（`avera:unstable_mana_burn`）。",
             "不可用于发电：§<link;avera:mana_fluid_generator#overview;魔力流体发电机>拒收不稳定魔力流体。",
-            "下游专享设备：供给§<link;avera:mana_bomb_maker#overview;魔力炸药机>（每 10 mB 凝结 1 颗炸弹）与§<link;avera:mana_enchantment_upgrader#overview;魔力升级台>（提升装备与附魔书的常规附魔等级）。"
+            "专用设备：供给§<link;avera:mana_bomb_maker#overview;魔力炸药机>（每 10 mB 凝结 1 颗炸弹）与§<link;avera:mana_enchantment_upgrader#overview;魔力升级台>（提升装备与附魔书的常规附魔等级）。"
           ]
         }
       ]

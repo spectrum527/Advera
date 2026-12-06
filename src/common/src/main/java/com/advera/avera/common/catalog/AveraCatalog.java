@@ -1,9 +1,17 @@
 package com.advera.avera.common.catalog;
 
+import com.advera.avera.common.alchemy.BombMakerRecipe;
+import com.advera.avera.common.alchemy.BombMakerRecipeRegistry;
+import com.advera.avera.common.alchemy.UpgraderOverride;
+import com.advera.avera.common.alchemy.UpgraderOverrideRegistry;
 import com.advera.avera.common.execution.CreatureCategoryRule;
 import com.advera.avera.common.mana.ConversionInput;
+import com.advera.avera.common.mana.ManaFuelRegistry;
+import com.advera.avera.common.mana.ManaGeneratorFuel;
 import com.advera.avera.common.mold.FabricatorRecipe;
 import com.advera.avera.common.mold.MoldRule;
+import com.advera.avera.common.quench.QuenchRecipe;
+import com.advera.avera.common.quench.QuenchRecipeRegistry;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
@@ -77,6 +85,26 @@ public final class AveraCatalog {
         return mheraInjections;
     }
 
+    /** Convenience accessor returning the active {@link ManaFuelRegistry} entries. */
+    public List<ManaGeneratorFuel> generatorFuels() {
+        return ManaFuelRegistry.all();
+    }
+
+    /** Convenience accessor returning the active {@link QuenchRecipeRegistry} entries. */
+    public List<QuenchRecipe> quenchRecipes() {
+        return QuenchRecipeRegistry.all();
+    }
+
+    /** Convenience accessor returning the active {@link BombMakerRecipeRegistry} entries. */
+    public List<BombMakerRecipe> bombMakerRecipes() {
+        return BombMakerRecipeRegistry.all();
+    }
+
+    /** Convenience accessor returning the active {@link UpgraderOverrideRegistry} map. */
+    public Map<String, UpgraderOverride> upgraderOverrides() {
+        return UpgraderOverrideRegistry.all();
+    }
+
     public Optional<CreatureCategoryRule> findCreatureRule(String entityId) {
         return Optional.ofNullable(creatureCategories.get(entityId));
     }
@@ -91,7 +119,7 @@ public final class AveraCatalog {
 
     /**
      * Filters fabricator recipes for a specific machine ({@code mana_caster} / {@code
-     * mana_assembler}).
+     * mana_assembler} / custom).
      */
     public List<FabricatorRecipe> fabricatorRecipesFor(String machinePath) {
         return fabricatorRecipes.stream()

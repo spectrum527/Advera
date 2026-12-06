@@ -1,5 +1,7 @@
 package com.advera.avera.fluid;
 
+import com.advera.avera.api.FluidContactEffect;
+import com.advera.avera.api.FluidContactEffectRegistry;
 import com.advera.avera.combat.AveraCombatEvents;
 import com.advera.avera.common.AveraConstants;
 import com.advera.avera.common.AveraConstants.FluidProperties;
@@ -127,8 +129,7 @@ public final class AveraFluids {
             registerBucket(
                     AveraConstants.HEALING_HOT_SPRING_BUCKET_PATH, HEALING_HOT_SPRING_SOURCE);
 
-    // ---- 4 Named Fluid Cells (stack 64, integrated via CellFamilyMixin + TransportPlatformMixin)
-    // ----
+    // ---- 4 Named Fluid Cells (stack 64, registered via CellFamily.registerNamedCell SPI) ----
     public static final DeferredHolder<Item, CellItem> INORGANIC_MANA_CELL =
             FLUID_ITEMS.registerItem(AveraConstants.INORGANIC_MANA_CELL_PATH, CellItem::new);
     public static final DeferredHolder<Item, CellItem> ORGANIC_MANA_CELL =
@@ -211,6 +212,7 @@ public final class AveraFluids {
                                         .replaceable()
                                         .strength(100.0F)
                                         .lightLevel(s -> props.lightLevel()),
+                                props.id(),
                                 effectKind));
     }
 
@@ -264,26 +266,77 @@ public final class AveraFluids {
     }
 
     private static final class AveraEffectLiquidBlock extends AveraLiquidBlockBase {
+        private final String fluidId;
         private final FluidEffectKind effectKind;
 
         AveraEffectLiquidBlock(
-                FlowingFluid fluid, BlockBehaviour.Properties properties, FluidEffectKind kind) {
+                FlowingFluid fluid,
+                BlockBehaviour.Properties properties,
+                String fluidId,
+                FluidEffectKind kind) {
             super(fluid, properties);
+            this.fluidId = fluidId;
             this.effectKind = kind;
         }
 
         @Override
         protected void onEntityInsideFluid(
                 BlockState state, Level level, BlockPos pos, Entity entity) {
-            if (effectKind == FluidEffectKind.NONE) {
-                return;
-            }
             if (effectKind == FluidEffectKind.HEALING_SPRING
                     && !level.isClientSide()
                     && entity.isOnFire()) {
                 entity.extinguishFire();
             }
             if (!(entity instanceof LivingEntity living) || !living.isAlive()) {
+                return;
+            }
+            boolean isEnemy = living instanceof Enemy;
+            boolean isHealingBlacklisted =
+                    AveraPlatform.hasEntityTag(living, "avera:healing_spring_blacklist");
+            if (!level.isClientSide()) {
+                var outcomes =
+                        FluidContactEffectRegistry.evaluate(
+                                new FluidContactEffect.FluidContactContext(
+                                        fluidId,
+                                        AveraPlatform.entityId(living),
+                                        living instanceof Player,
+                                        isEnemy,
+                                        AveraPlatform.isTamedOrOwned(living),
+                                        isHealingBlacklisted,
+                                        living.tickCount,
+                                        living,
+                                        level));
+                boolean cancelDefault = false;
+                for (var outcome : outcomes) {
+                    if (outcome.cancelDefault()) {
+                        cancelDefault = true;
+                    }
+                    if (outcome.damageAmount() > 0.0f && level instanceof ServerLevel server) {
+                        String dmgType =
+                                outcome.damageTypeId() == null || outcome.damageTypeId().isBlank()
+                                        ? AveraConstants.DAMAGE_UNSTABLE_MANA_BURN_ID
+                                        : outcome.damageTypeId();
+                        var src = AveraPlatform.damageSource(server, dmgType, null, null);
+                        AveraPlatform.hurtEntity(living, server, src, outcome.damageAmount());
+                    }
+                    if (outcome.healAmount() > 0.0f) {
+                        living.heal(outcome.healAmount());
+                    }
+                    for (var eff : outcome.statusEffects()) {
+                        AveraPlatform.applyStatusEffect(
+                                living,
+                                eff.effectId(),
+                                eff.durationTicks(),
+                                eff.amplifier(),
+                                eff.ambient(),
+                                eff.visible());
+                    }
+                }
+                if (cancelDefault) {
+                    return;
+                }
+            }
+            if (effectKind == FluidEffectKind.NONE) {
                 return;
             }
             if (effectKind == FluidEffectKind.UNSTABLE_BURN) {
@@ -306,15 +359,8 @@ public final class AveraFluids {
                                             AveraConstants.UNSTABLE_MANA_BURN_DAMAGE));
                 }
             } else if (effectKind == FluidEffectKind.HEALING_SPRING) {
-                // STRICT: NEVER heal hostile mobs! Only players and friendly/tamed entities.
-                if (living instanceof Enemy) {
-                    return;
-                }
-                boolean eligible =
-                        living instanceof Player
-                                || AveraPlatform.isTamedOrOwned(living)
-                                || !(living instanceof Enemy);
-                if (!eligible) {
+                // STRICT: NEVER heal hostile mobs or entities in #avera:healing_spring_blacklist.
+                if (isEnemy || isHealingBlacklisted) {
                     return;
                 }
                 if (level.isClientSide()) {

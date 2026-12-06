@@ -20,7 +20,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "附术（`avera:arcane_strike`）是仅能通过§<link;avera:mana_quencher#overview;淬火机>逐级赋予近战武器（`#avera:enchantable/quench_weapon`）的专属附魔，最高 3 级，不出现在附魔台和村民交易中，也不进入战利品箱或附魔书池，且不可在§<link;avera:mana_enchantment_upgrader#overview;魔力升级台>内超限提升。"
+          "text": "附术（`avera:arcane_strike`）是近战武器（`#avera:enchantable/quench_weapon`）的专属附魔，只能通过§<link;avera:mana_quencher#overview;淬火机>逐级赋予，最高 3 级，不出现在附魔台和村民交易中，也不进入战利品箱或附魔书池，且不可在§<link;avera:mana_enchantment_upgrader#overview;魔力升级台>内超限提升。"
         },
         {
           "type": "table",

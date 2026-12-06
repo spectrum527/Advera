@@ -1,10 +1,14 @@
 package com.advera.avera.compat.wikiera;
 
 import com.advera.avera.common.AveraConstants;
-import com.advera.avera.common.alchemy.ManaBombMakerEngine;
+import com.advera.avera.common.alchemy.BombMakerRecipe;
+import com.advera.avera.common.alchemy.BombMakerRecipeRegistry;
 import com.advera.avera.common.catalog.AveraCatalog;
 import com.advera.avera.common.catalog.MheraInjectionRecipe;
 import com.advera.avera.common.mana.ConversionInput;
+import com.advera.avera.common.mana.FluidAmount;
+import com.advera.avera.common.mana.ManaFuelRegistry;
+import com.advera.avera.common.mana.ManaGeneratorFuel;
 import com.advera.avera.common.mold.FabricatorIngredient;
 import com.advera.avera.common.mold.FabricatorRecipe;
 import com.advera.avera.common.mold.MoldPressEngine;
@@ -16,10 +20,12 @@ import com.wikiera.core.model.WikiItemStack;
 import com.wikiera.core.model.WikiMachineRecipe;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Optional Wikiera Java SPI provider supplying Advera's dynamic machine recipes (conversions,
- * molding, casting, assembling, bomb making, and Machinera injections) to Wikiera's recipe viewer.
+ * generator fuels, molding, casting, assembling, bomb making, and Machinera injections) to
+ * Wikiera's recipe viewer.
  */
 public final class AveraRecipeProvider implements EraRecipeProvider {
 
@@ -64,8 +70,7 @@ public final class AveraRecipeProvider implements EraRecipeProvider {
             if (conv.isTag()) {
                 continue;
             }
-            var solar = conv.solarOutput();
-            String fluidOut = formatDualMana(solar.inorganicMb(), solar.organicMb());
+            String fluidOut = formatFluids(conv.solarFluidOutputs());
             list.add(
                     new WikiMachineRecipe(
                             AveraConstants.SOLAR_MANA_CONVERTER_ID,
@@ -79,20 +84,49 @@ public final class AveraRecipeProvider implements EraRecipeProvider {
                             WikiBlock.ProgressStyle.EXTRACT));
         }
 
+        for (ManaGeneratorFuel fuel : ManaFuelRegistry.all()) {
+            String fluidIn =
+                    fuel.isDualFluid()
+                            ? fuel.rateA()
+                                    + " mB/t "
+                                    + friendlyFluidName(fuel.fluidA())
+                                    + " + "
+                                    + fuel.rateB()
+                                    + " mB/t "
+                                    + friendlyFluidName(fuel.fluidB())
+                            : fuel.rateA() + " mB/t " + friendlyFluidName(fuel.fluidA());
+            list.add(
+                    new WikiMachineRecipe(
+                            AveraConstants.MANA_FLUID_GENERATOR_ID,
+                            "Mana Fluid Generator",
+                            List.of(),
+                            List.of(),
+                            fuel.euPerTick(),
+                            1,
+                            fluidIn,
+                            fuel.euPerTick() + " EU/t",
+                            WikiBlock.ProgressStyle.SMELT));
+        }
+
         for (MoldRule rule : catalog.moldRules().values()) {
             String moldItem = rule.toBlueprint().moldItemId();
+            int eu = rule.euPerTick() > 0 ? rule.euPerTick() : MoldPressEngine.DEFAULT_EU_PER_TICK;
+            int ticks =
+                    rule.durationTicks() > 0
+                            ? rule.durationTicks()
+                            : MoldPressEngine.DEFAULT_DURATION_TICKS;
             list.add(
                     new WikiMachineRecipe(
                             AveraConstants.MOLD_PRESS_ID,
                             "Mold Press",
                             List.of(
                                     WikiItemStack.of(
-                                            "minecraft:clay_ball",
+                                            rule.effectiveConsumableItemId(),
                                             MoldPressEngine.requiredClayFor(rule)),
                                     WikiItemStack.of(rule.targetItemId(), 1)),
                             List.of(WikiItemStack.of(moldItem, 1)),
-                            MoldPressEngine.DEFAULT_EU_PER_TICK,
-                            MoldPressEngine.DEFAULT_DURATION_TICKS,
+                            eu,
+                            ticks,
                             "",
                             "",
                             WikiBlock.ProgressStyle.COMPRESS));
@@ -117,24 +151,26 @@ public final class AveraRecipeProvider implements EraRecipeProvider {
                             List.of(WikiItemStack.of(recipe.outputItemId(), recipe.outputCount())),
                             recipe.energyPerTick(),
                             recipe.durationTicks(),
-                            formatDualMana(recipe.inorganicMb(), recipe.organicMb()),
+                            formatFluids(recipe.effectiveFluidInputs()),
                             "",
                             caster
                                     ? WikiBlock.ProgressStyle.SMELT
                                     : WikiBlock.ProgressStyle.ARROW));
         }
 
-        list.add(
-                new WikiMachineRecipe(
-                        AveraConstants.MANA_BOMB_MAKER_ID,
-                        "Mana Bomb Maker",
-                        List.of(),
-                        List.of(WikiItemStack.of(AveraConstants.UNSTABLE_MANA_BOMB_ID, 1)),
-                        ManaBombMakerEngine.BASE_EU_PER_TICK,
-                        ManaBombMakerEngine.BASE_DURATION_TICKS,
-                        ManaBombMakerEngine.FLUID_COST_MB + " mB Unstable Mana",
-                        "",
-                        WikiBlock.ProgressStyle.COMPRESS));
+        for (BombMakerRecipe recipe : BombMakerRecipeRegistry.all()) {
+            list.add(
+                    new WikiMachineRecipe(
+                            AveraConstants.MANA_BOMB_MAKER_ID,
+                            "Mana Bomb Maker",
+                            List.of(),
+                            List.of(WikiItemStack.of(recipe.outputItemId(), recipe.outputCount())),
+                            recipe.euPerTick(),
+                            recipe.durationTicks(),
+                            recipe.fluidMb() + " mB " + friendlyFluidName(recipe.fluidId()),
+                            "",
+                            WikiBlock.ProgressStyle.COMPRESS));
+        }
 
         for (MheraInjectionRecipe inj : catalog.mheraInjections()) {
             if (inj.isTagInput()) {
@@ -171,16 +207,28 @@ public final class AveraRecipeProvider implements EraRecipeProvider {
         return list;
     }
 
-    private static String formatDualMana(int inorgMb, int orgMb) {
-        if (inorgMb > 0 && orgMb > 0) {
-            return inorgMb + " mB Inorganic + " + orgMb + " mB Organic";
+    private static String formatFluids(List<FluidAmount> fluids) {
+        if (fluids == null || fluids.isEmpty()) {
+            return "";
         }
-        if (inorgMb > 0) {
-            return inorgMb + " mB Inorganic Mana";
+        return fluids.stream()
+                .map(fa -> fa.amountMb() + " mB " + friendlyFluidName(fa.fluidId()))
+                .collect(Collectors.joining(" + "));
+    }
+
+    private static String friendlyFluidName(String fluidId) {
+        if (AveraConstants.INORGANIC_MANA_ID.equals(fluidId)) {
+            return "Inorganic Mana";
         }
-        if (orgMb > 0) {
-            return orgMb + " mB Organic Mana";
+        if (AveraConstants.ORGANIC_MANA_ID.equals(fluidId)) {
+            return "Organic Mana";
         }
-        return "";
+        if (AveraConstants.UNSTABLE_MANA_ID.equals(fluidId)) {
+            return "Unstable Mana";
+        }
+        if (AveraConstants.HEALING_HOT_SPRING_ID.equals(fluidId)) {
+            return "Healing Hot Spring";
+        }
+        return fluidId == null ? "" : fluidId;
     }
 }

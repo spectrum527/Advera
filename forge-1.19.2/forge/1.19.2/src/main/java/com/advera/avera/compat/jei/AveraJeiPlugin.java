@@ -2,8 +2,12 @@ package com.advera.avera.compat.jei;
 
 import com.advera.avera.bridge.AveraBridgePlatform;
 import com.advera.avera.common.AveraConstants;
-import com.advera.avera.common.alchemy.ManaBombMakerEngine;
+import com.advera.avera.common.alchemy.BombMakerRecipe;
+import com.advera.avera.common.alchemy.BombMakerRecipeRegistry;
 import com.advera.avera.common.mana.ConversionInput;
+import com.advera.avera.common.mana.FluidAmount;
+import com.advera.avera.common.mana.ManaFuelRegistry;
+import com.advera.avera.common.mana.ManaGeneratorFuel;
 import com.advera.avera.common.mold.FabricatorIngredient;
 import com.advera.avera.common.mold.FabricatorRecipe;
 import com.advera.avera.common.mold.MoldPressEngine;
@@ -12,6 +16,7 @@ import com.advera.avera.data.AveraCatalogManager;
 import com.advera.avera.item.MoldItem;
 import com.advera.avera.registry.AveraRegistries;
 import com.mojang.blaze3d.vertex.PoseStack;
+import java.util.ArrayList;
 import java.util.List;
 import mezz.jei.api.IModPlugin;
 import mezz.jei.api.JeiPlugin;
@@ -43,6 +48,9 @@ public final class AveraJeiPlugin implements IModPlugin {
 
     public static final RecipeType<ConversionInput> CONVERSION_TYPE =
             RecipeType.create(AveraConstants.MOD_ID, "mana_conversion", ConversionInput.class);
+    public static final RecipeType<ManaGeneratorFuel> GENERATOR_FUEL_TYPE =
+            RecipeType.create(
+                    AveraConstants.MOD_ID, "mana_fluid_generator", ManaGeneratorFuel.class);
     public static final RecipeType<MoldRule> MOLD_PRESS_TYPE =
             RecipeType.create(AveraConstants.MOD_ID, "mold_press", MoldRule.class);
     public static final RecipeType<FabricatorRecipe> CASTER_TYPE =
@@ -64,6 +72,7 @@ public final class AveraJeiPlugin implements IModPlugin {
         IGuiHelper gui = registration.getJeiHelpers().getGuiHelper();
         registration.addRecipeCategories(
                 new ConversionCategory(gui),
+                new GeneratorFuelCategory(gui),
                 new MoldPressCategory(gui),
                 new FabricatorCategory(
                         gui,
@@ -82,20 +91,26 @@ public final class AveraJeiPlugin implements IModPlugin {
     public void registerRecipes(IRecipeRegistration registration) {
         var catalog = AveraCatalogManager.catalog();
         registration.addRecipes(CONVERSION_TYPE, catalog.allManaConversions());
+        registration.addRecipes(GENERATOR_FUEL_TYPE, ManaFuelRegistry.all());
         registration.addRecipes(MOLD_PRESS_TYPE, List.copyOf(catalog.moldRules().values()));
         registration.addRecipes(
                 CASTER_TYPE, catalog.fabricatorRecipesFor(AveraConstants.MANA_CASTER_PATH));
         registration.addRecipes(
                 ASSEMBLER_TYPE, catalog.fabricatorRecipesFor(AveraConstants.MANA_ASSEMBLER_PATH));
-        registration.addRecipes(
-                BOMB_MAKER_TYPE,
-                List.of(
+
+        List<BombRecipeEntry> bombEntries = new ArrayList<>();
+        for (BombMakerRecipe recipe : BombMakerRecipeRegistry.all()) {
+            FluidStack fluid = AveraBridgePlatform.fluidStack(recipe.fluidId(), recipe.fluidMb());
+            Item outItem = AveraBridgePlatform.findItem(recipe.outputItemId());
+            if (!fluid.isEmpty() && outItem != null) {
+                bombEntries.add(
                         new BombRecipeEntry(
-                                new FluidStack(
-                                        AveraRegistries.UNSTABLE_MANA.get(),
-                                        ManaBombMakerEngine.FLUID_COST_MB),
-                                new ItemStack(AveraRegistries.UNSTABLE_MANA_BOMB.get()),
-                                ManaBombMakerEngine.BASE_TOTAL_EU)));
+                                fluid,
+                                new ItemStack(outItem, recipe.outputCount()),
+                                recipe.totalEu()));
+            }
+        }
+        registration.addRecipes(BOMB_MAKER_TYPE, bombEntries);
     }
 
     @Override
@@ -104,6 +119,9 @@ public final class AveraJeiPlugin implements IModPlugin {
                 new ItemStack(AveraRegistries.SOLAR_MANA_CONVERTER_ITEM.get()), CONVERSION_TYPE);
         registration.addRecipeCatalyst(
                 new ItemStack(AveraRegistries.THERMAL_MANA_CONVERTER_ITEM.get()), CONVERSION_TYPE);
+        registration.addRecipeCatalyst(
+                new ItemStack(AveraRegistries.MANA_FLUID_GENERATOR_ITEM.get()),
+                GENERATOR_FUEL_TYPE);
         registration.addRecipeCatalyst(
                 new ItemStack(AveraRegistries.MOLD_PRESS_ITEM.get()), MOLD_PRESS_TYPE);
         registration.addRecipeCatalyst(
@@ -152,22 +170,15 @@ public final class AveraJeiPlugin implements IModPlugin {
                     AveraBridgePlatform.resolveItemOrTagStacks(
                             recipe.itemId(), recipe.inputCount());
             builder.addSlot(RecipeIngredientRole.INPUT, 10, 14).addItemStacks(inputs);
-            var solar = recipe.solarOutput();
-            if (solar.inorganicMb() > 0) {
-                builder.addSlot(RecipeIngredientRole.OUTPUT, 108, 14)
-                        .addIngredient(
-                                ForgeTypes.FLUID_STACK,
-                                new FluidStack(
-                                        AveraRegistries.INORGANIC_MANA.get(), solar.inorganicMb()))
-                        .setFluidRenderer(Math.max(100, solar.inorganicMb()), false, 16, 16);
-            }
-            if (solar.organicMb() > 0) {
-                builder.addSlot(RecipeIngredientRole.OUTPUT, 130, 14)
-                        .addIngredient(
-                                ForgeTypes.FLUID_STACK,
-                                new FluidStack(
-                                        AveraRegistries.ORGANIC_MANA.get(), solar.organicMb()))
-                        .setFluidRenderer(Math.max(100, solar.organicMb()), false, 16, 16);
+            int x = 108;
+            for (FluidAmount fa : recipe.solarFluidOutputs()) {
+                FluidStack fs = AveraBridgePlatform.fluidStack(fa.fluidId(), fa.amountMb());
+                if (!fs.isEmpty()) {
+                    builder.addSlot(RecipeIngredientRole.OUTPUT, x, 14)
+                            .addIngredient(ForgeTypes.FLUID_STACK, fs)
+                            .setFluidRenderer(Math.max(100, fa.amountMb()), false, 16, 16);
+                    x += 22;
+                }
             }
         }
 
@@ -182,6 +193,68 @@ public final class AveraJeiPlugin implements IModPlugin {
             String info =
                     "T" + recipe.tier() + " (" + recipe.effectiveThermalMultiplier() + "x HU)";
             font.draw(poseStack, info, 36, 18, 0xFF334455);
+        }
+    }
+
+    private static final class GeneratorFuelCategory implements IRecipeCategory<ManaGeneratorFuel> {
+        private final IDrawable bg;
+        private final IDrawable icon;
+
+        GeneratorFuelCategory(IGuiHelper gui) {
+            this.bg = gui.createBlankDrawable(150, 44);
+            this.icon =
+                    gui.createDrawableItemStack(
+                            new ItemStack(AveraRegistries.MANA_FLUID_GENERATOR_ITEM.get()));
+        }
+
+        @Override
+        public RecipeType<ManaGeneratorFuel> getRecipeType() {
+            return GENERATOR_FUEL_TYPE;
+        }
+
+        @Override
+        public Component getTitle() {
+            return Component.translatable("jei.avera.mana_fluid_generator");
+        }
+
+        @Override
+        public IDrawable getBackground() {
+            return bg;
+        }
+
+        @Override
+        public IDrawable getIcon() {
+            return icon;
+        }
+
+        @Override
+        public void setRecipe(
+                IRecipeLayoutBuilder builder, ManaGeneratorFuel fuel, IFocusGroup focuses) {
+            FluidStack fsA = AveraBridgePlatform.fluidStack(fuel.fluidA(), fuel.rateA());
+            if (!fsA.isEmpty()) {
+                builder.addSlot(RecipeIngredientRole.INPUT, 10, 14)
+                        .addIngredient(ForgeTypes.FLUID_STACK, fsA)
+                        .setFluidRenderer(Math.max(10, fuel.rateA()), false, 16, 16);
+            }
+            if (fuel.isDualFluid()) {
+                FluidStack fsB = AveraBridgePlatform.fluidStack(fuel.fluidB(), fuel.rateB());
+                if (!fsB.isEmpty()) {
+                    builder.addSlot(RecipeIngredientRole.INPUT, 32, 14)
+                            .addIngredient(ForgeTypes.FLUID_STACK, fsB)
+                            .setFluidRenderer(Math.max(10, fuel.rateB()), false, 16, 16);
+                }
+            }
+        }
+
+        @Override
+        public void draw(
+                ManaGeneratorFuel fuel,
+                IRecipeSlotsView slotsView,
+                PoseStack poseStack,
+                double mouseX,
+                double mouseY) {
+            var font = Minecraft.getInstance().font;
+            font.draw(poseStack, fuel.euPerTick() + " EU/t", 60, 18, 0xFF334455);
         }
     }
 
@@ -218,9 +291,12 @@ public final class AveraJeiPlugin implements IModPlugin {
 
         @Override
         public void setRecipe(IRecipeLayoutBuilder builder, MoldRule rule, IFocusGroup focuses) {
+            Item consumable = AveraBridgePlatform.findItem(rule.effectiveConsumableItemId());
+            if (consumable == null) {
+                consumable = Items.CLAY_BALL;
+            }
             builder.addSlot(RecipeIngredientRole.INPUT, 10, 14)
-                    .addItemStack(
-                            new ItemStack(Items.CLAY_BALL, MoldPressEngine.requiredClayFor(rule)));
+                    .addItemStack(new ItemStack(consumable, MoldPressEngine.requiredClayFor(rule)));
             Item target = AveraBridgePlatform.findItem(rule.targetItemId());
             if (target != null) {
                 builder.addSlot(RecipeIngredientRole.CATALYST, 34, 14)
@@ -271,21 +347,15 @@ public final class AveraJeiPlugin implements IModPlugin {
         @Override
         public void setRecipe(
                 IRecipeLayoutBuilder builder, FabricatorRecipe recipe, IFocusGroup focuses) {
-            if (recipe.inorganicMb() > 0) {
-                builder.addSlot(RecipeIngredientRole.INPUT, 6, 8)
-                        .addIngredient(
-                                ForgeTypes.FLUID_STACK,
-                                new FluidStack(
-                                        AveraRegistries.INORGANIC_MANA.get(), recipe.inorganicMb()))
-                        .setFluidRenderer(Math.max(100, recipe.inorganicMb()), false, 16, 16);
-            }
-            if (recipe.organicMb() > 0) {
-                builder.addSlot(RecipeIngredientRole.INPUT, 6, 28)
-                        .addIngredient(
-                                ForgeTypes.FLUID_STACK,
-                                new FluidStack(
-                                        AveraRegistries.ORGANIC_MANA.get(), recipe.organicMb()))
-                        .setFluidRenderer(Math.max(100, recipe.organicMb()), false, 16, 16);
+            int fy = 8;
+            for (FluidAmount fa : recipe.effectiveFluidInputs()) {
+                FluidStack fs = AveraBridgePlatform.fluidStack(fa.fluidId(), fa.amountMb());
+                if (!fs.isEmpty()) {
+                    builder.addSlot(RecipeIngredientRole.INPUT, 6, fy)
+                            .addIngredient(ForgeTypes.FLUID_STACK, fs)
+                            .setFluidRenderer(Math.max(100, fa.amountMb()), false, 16, 16);
+                    fy += 20;
+                }
             }
             int x = 32;
             for (FabricatorIngredient ing : recipe.inputs()) {
@@ -350,7 +420,8 @@ public final class AveraJeiPlugin implements IModPlugin {
                 IRecipeLayoutBuilder builder, BombRecipeEntry recipe, IFocusGroup focuses) {
             builder.addSlot(RecipeIngredientRole.INPUT, 12, 12)
                     .addIngredient(ForgeTypes.FLUID_STACK, recipe.inputFluid())
-                    .setFluidRenderer(100, false, 16, 16);
+                    .setFluidRenderer(
+                            Math.max(100, recipe.inputFluid().getAmount()), false, 16, 16);
             builder.addSlot(RecipeIngredientRole.OUTPUT, 110, 12).addItemStack(recipe.output());
         }
 

@@ -4,6 +4,7 @@ import com.advera.avera.bridge.AveraBridgePlatform;
 import com.advera.avera.bridge.AveraEnergyHelper;
 import com.advera.avera.common.AveraConstants;
 import com.advera.avera.common.mold.MoldPressEngine;
+import com.advera.avera.common.mold.MoldRule;
 import com.advera.avera.config.AveraConfig;
 import com.advera.avera.data.AveraCatalogManager;
 import com.advera.avera.item.MoldItem;
@@ -19,14 +20,15 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Mold Press ({@code avera:mold_press}) BlockEntity: LV 32 EU/pkt, 16k EU, clay + template ->
+ * Mold Press ({@code avera:mold_press}) BlockEntity: LV 32 EU/pkt, 16k EU, consumable + template ->
  * sanitized {@code MoldBlueprint} stripping ALL enchantments/NBT while NEVER consuming the original
- * template item.
+ * template item. Supports custom consumables, EU/t, and durations per {@link MoldRule}.
  */
-public final class MoldPressBlockEntity extends AveraBaseMachineBlockEntity {
+public class MoldPressBlockEntity extends AveraBaseMachineBlockEntity {
 
     public static final int SLOT_CLAY = 0;
     public static final int SLOT_TEMPLATE = 1;
@@ -64,7 +66,11 @@ public final class MoldPressBlockEntity extends AveraBaseMachineBlockEntity {
             };
 
     public MoldPressBlockEntity(BlockPos pos, BlockState state) {
-        super(AveraRegistries.MOLD_PRESS_BE.get(), pos, state, 7);
+        this(AveraRegistries.MOLD_PRESS_BE.get(), pos, state);
+    }
+
+    protected MoldPressBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state, 7);
     }
 
     public MoldPressEngine engine() {
@@ -96,10 +102,29 @@ public final class MoldPressBlockEntity extends AveraBaseMachineBlockEntity {
         return UPGRADE_SLOTS;
     }
 
+    private static boolean isAcceptedConsumable(ItemStack stack) {
+        if (stack.isEmpty()) {
+            return false;
+        }
+        if (stack.is(Items.CLAY_BALL)) {
+            return true;
+        }
+        String id = AveraBridgePlatform.itemId(stack);
+        if (id.isEmpty()) {
+            return false;
+        }
+        for (MoldRule rule : AveraCatalogManager.catalog().moldRules().values()) {
+            if (id.equals(rule.effectiveConsumableItemId())) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     @Override
     protected boolean isSlotValid(int slot, ItemStack stack) {
         if (slot == SLOT_CLAY) {
-            return stack.is(Items.CLAY_BALL);
+            return isAcceptedConsumable(stack);
         }
         if (slot == SLOT_OUTPUT) {
             return false;
@@ -129,7 +154,8 @@ public final class MoldPressBlockEntity extends AveraBaseMachineBlockEntity {
         ItemStack templateStack = inventory.getStackInSlot(SLOT_TEMPLATE);
         ItemStack outputStack = inventory.getStackInSlot(SLOT_OUTPUT);
 
-        int clayCount = clayStack.is(Items.CLAY_BALL) ? clayStack.getCount() : 0;
+        String consumableId = clayStack.isEmpty() ? "" : AveraBridgePlatform.itemId(clayStack);
+        int consumableCount = clayStack.isEmpty() ? 0 : clayStack.getCount();
         String targetId = AveraBridgePlatform.itemId(templateStack);
         Set<String> extraBlacklist =
                 !templateStack.isEmpty() && templateStack.is(AveraBridgePlatform.MOLD_BLACKLIST_TAG)
@@ -139,18 +165,26 @@ public final class MoldPressBlockEntity extends AveraBaseMachineBlockEntity {
         MoldPressEngine.ValidationResult validation =
                 MoldPressEngine.validate(
                         targetId,
-                        clayCount,
+                        consumableId,
+                        consumableCount,
                         AveraCatalogManager.catalog().moldRules(),
                         extraBlacklist,
                         AveraConfig.enableDragonEggReplication());
 
+        MoldRule rule = validation.rule();
+        int baseEu =
+                rule != null && rule.euPerTick() > 0
+                        ? rule.euPerTick()
+                        : MoldPressEngine.DEFAULT_EU_PER_TICK;
+        int baseDuration =
+                rule != null && rule.durationTicks() > 0
+                        ? rule.durationTicks()
+                        : MoldPressEngine.DEFAULT_DURATION_TICKS;
+
         var installed = installedUpgrades();
-        int effectiveEu =
-                AveraEnergyHelper.upgradedEuPerTick(
-                        MoldPressEngine.DEFAULT_EU_PER_TICK, installed.overclockers());
+        int effectiveEu = AveraEnergyHelper.upgradedEuPerTick(baseEu, installed.overclockers());
         int effectiveDuration =
-                AveraEnergyHelper.upgradedDuration(
-                        MoldPressEngine.DEFAULT_DURATION_TICKS, installed.overclockers());
+                AveraEnergyHelper.upgradedDuration(baseDuration, installed.overclockers());
         currentDuration = effectiveDuration;
 
         MoldPressEngine.TickResult result =
@@ -165,7 +199,7 @@ public final class MoldPressBlockEntity extends AveraBaseMachineBlockEntity {
             consumeEu(result.euConsumed());
         }
         if (result.completed() && result.producedBlueprint() != null) {
-            // Strictly consume ONLY clay balls; NEVER consume templateStack!
+            // Strictly consume ONLY consumable items; NEVER consume templateStack!
             clayStack.shrink(result.clayConsumed());
             if (clayStack.isEmpty()) {
                 inventory.setStackInSlot(SLOT_CLAY, ItemStack.EMPTY);

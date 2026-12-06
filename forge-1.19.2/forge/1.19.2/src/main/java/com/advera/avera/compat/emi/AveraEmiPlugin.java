@@ -2,8 +2,12 @@ package com.advera.avera.compat.emi;
 
 import com.advera.avera.bridge.AveraBridgePlatform;
 import com.advera.avera.common.AveraConstants;
-import com.advera.avera.common.alchemy.ManaBombMakerEngine;
+import com.advera.avera.common.alchemy.BombMakerRecipe;
+import com.advera.avera.common.alchemy.BombMakerRecipeRegistry;
 import com.advera.avera.common.mana.ConversionInput;
+import com.advera.avera.common.mana.FluidAmount;
+import com.advera.avera.common.mana.ManaFuelRegistry;
+import com.advera.avera.common.mana.ManaGeneratorFuel;
 import com.advera.avera.common.mold.FabricatorIngredient;
 import com.advera.avera.common.mold.FabricatorRecipe;
 import com.advera.avera.common.mold.MoldPressEngine;
@@ -26,6 +30,8 @@ import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.item.crafting.Ingredient;
+import net.minecraft.world.level.material.Fluid;
+import net.minecraft.world.level.material.Fluids;
 
 /** Optional EMI plugin for Advera on Forge 1.19.2. */
 @EmiEntrypoint
@@ -37,6 +43,10 @@ public final class AveraEmiPlugin implements EmiPlugin {
                 new EmiRecipeCategory(
                         AveraBridgePlatform.rl("mana_conversion"),
                         EmiStack.of(AveraRegistries.THERMAL_MANA_CONVERTER_ITEM.get()));
+        EmiRecipeCategory genCat =
+                new EmiRecipeCategory(
+                        AveraBridgePlatform.rl("mana_fluid_generator"),
+                        EmiStack.of(AveraRegistries.MANA_FLUID_GENERATOR_ITEM.get()));
         EmiRecipeCategory moldCat =
                 new EmiRecipeCategory(
                         AveraBridgePlatform.rl("mold_press"),
@@ -59,6 +69,10 @@ public final class AveraEmiPlugin implements EmiPlugin {
                 convCat, EmiStack.of(AveraRegistries.SOLAR_MANA_CONVERTER_ITEM.get()));
         registry.addWorkstation(
                 convCat, EmiStack.of(AveraRegistries.THERMAL_MANA_CONVERTER_ITEM.get()));
+
+        registry.addCategory(genCat);
+        registry.addWorkstation(
+                genCat, EmiStack.of(AveraRegistries.MANA_FLUID_GENERATOR_ITEM.get()));
 
         registry.addCategory(moldCat);
         registry.addWorkstation(moldCat, EmiStack.of(AveraRegistries.MOLD_PRESS_ITEM.get()));
@@ -85,6 +99,18 @@ public final class AveraEmiPlugin implements EmiPlugin {
                                 AveraBridgePlatform.rl("emi/mana_conversion/" + (idx++)),
                                 toIngredient(stacks),
                                 conv));
+            }
+        }
+
+        idx = 0;
+        for (ManaGeneratorFuel fuel : ManaFuelRegistry.all()) {
+            Fluid fA = AveraBridgePlatform.findFluid(fuel.fluidA());
+            if (fA != Fluids.EMPTY) {
+                registry.addRecipe(
+                        new GeneratorFuelEmiRecipe(
+                                genCat,
+                                AveraBridgePlatform.rl("emi/mana_fluid_generator/" + (idx++)),
+                                fuel));
             }
         }
 
@@ -118,9 +144,20 @@ public final class AveraEmiPlugin implements EmiPlugin {
             }
         }
 
-        registry.addRecipe(
-                new BombEmiRecipe(
-                        bombCat, AveraBridgePlatform.rl("emi/mana_bomb_maker/unstable_mana_bomb")));
+        idx = 0;
+        for (BombMakerRecipe recipe : BombMakerRecipeRegistry.all()) {
+            Fluid fluid = AveraBridgePlatform.findFluid(recipe.fluidId());
+            Item outItem = AveraBridgePlatform.findItem(recipe.outputItemId());
+            if (fluid != Fluids.EMPTY && outItem != null) {
+                registry.addRecipe(
+                        new BombEmiRecipe(
+                                bombCat,
+                                AveraBridgePlatform.rl("emi/mana_bomb_maker/" + (idx++)),
+                                recipe,
+                                fluid,
+                                outItem));
+            }
+        }
     }
 
     private static EmiIngredient toIngredient(List<ItemStack> stacks) {
@@ -141,13 +178,11 @@ public final class AveraEmiPlugin implements EmiPlugin {
             super(cat, id, 150, 38);
             this.conv = conv;
             this.inputs.add(input);
-            var out = conv.solarOutput();
-            if (out.inorganicMb() > 0) {
-                this.outputs.add(
-                        EmiStack.of(AveraRegistries.INORGANIC_MANA.get(), out.inorganicMb()));
-            }
-            if (out.organicMb() > 0) {
-                this.outputs.add(EmiStack.of(AveraRegistries.ORGANIC_MANA.get(), out.organicMb()));
+            for (FluidAmount fa : conv.solarFluidOutputs()) {
+                Fluid fluid = AveraBridgePlatform.findFluid(fa.fluidId());
+                if (fluid != Fluids.EMPTY) {
+                    this.outputs.add(EmiStack.of(fluid, fa.amountMb()));
+                }
             }
         }
 
@@ -163,12 +198,44 @@ public final class AveraEmiPlugin implements EmiPlugin {
         }
     }
 
+    private static final class GeneratorFuelEmiRecipe extends BasicEmiRecipe {
+        private final int euPerTick;
+
+        GeneratorFuelEmiRecipe(EmiRecipeCategory cat, ResourceLocation id, ManaGeneratorFuel fuel) {
+            super(cat, id, 146, 38);
+            this.euPerTick = fuel.euPerTick();
+            Fluid fA = AveraBridgePlatform.findFluid(fuel.fluidA());
+            if (fA != Fluids.EMPTY) {
+                this.inputs.add(EmiStack.of(fA, fuel.rateA()));
+            }
+            if (fuel.isDualFluid()) {
+                Fluid fB = AveraBridgePlatform.findFluid(fuel.fluidB());
+                if (fB != Fluids.EMPTY) {
+                    this.inputs.add(EmiStack.of(fB, fuel.rateB()));
+                }
+            }
+        }
+
+        @Override
+        public void addWidgets(WidgetHolder widgets) {
+            int x = 8;
+            for (EmiIngredient in : inputs) {
+                widgets.addSlot(in, x, 10);
+                x += 22;
+            }
+            widgets.addText(Component.literal(euPerTick + " EU/t"), 58, 15, 0xFF334455, false);
+        }
+    }
+
     private static final class MoldPressEmiRecipe extends BasicEmiRecipe {
         MoldPressEmiRecipe(EmiRecipeCategory cat, ResourceLocation id, MoldRule rule, Item target) {
             super(cat, id, 146, 38);
+            Item consumable = AveraBridgePlatform.findItem(rule.effectiveConsumableItemId());
+            if (consumable == null) {
+                consumable = Items.CLAY_BALL;
+            }
             this.inputs.add(
-                    EmiStack.of(
-                            new ItemStack(Items.CLAY_BALL, MoldPressEngine.requiredClayFor(rule))));
+                    EmiStack.of(new ItemStack(consumable, MoldPressEngine.requiredClayFor(rule))));
             this.catalysts.add(EmiStack.of(target));
             this.outputs.add(EmiStack.of(MoldItem.createStack(rule.toBlueprint())));
         }
@@ -195,13 +262,11 @@ public final class AveraEmiPlugin implements EmiPlugin {
                     this.inputs.add(toIngredient(stacks));
                 }
             }
-            if (recipe.inorganicMb() > 0) {
-                this.inputs.add(
-                        EmiStack.of(AveraRegistries.INORGANIC_MANA.get(), recipe.inorganicMb()));
-            }
-            if (recipe.organicMb() > 0) {
-                this.inputs.add(
-                        EmiStack.of(AveraRegistries.ORGANIC_MANA.get(), recipe.organicMb()));
+            for (FluidAmount fa : recipe.effectiveFluidInputs()) {
+                Fluid fluid = AveraBridgePlatform.findFluid(fa.fluidId());
+                if (fluid != Fluids.EMPTY) {
+                    this.inputs.add(EmiStack.of(fluid, fa.amountMb()));
+                }
             }
             this.outputs.add(EmiStack.of(new ItemStack(outItem, recipe.outputCount())));
         }
@@ -219,24 +284,24 @@ public final class AveraEmiPlugin implements EmiPlugin {
     }
 
     private static final class BombEmiRecipe extends BasicEmiRecipe {
-        BombEmiRecipe(EmiRecipeCategory cat, ResourceLocation id) {
+        private final int totalEu;
+
+        BombEmiRecipe(
+                EmiRecipeCategory cat,
+                ResourceLocation id,
+                BombMakerRecipe recipe,
+                Fluid fluid,
+                Item outItem) {
             super(cat, id, 136, 36);
-            this.inputs.add(
-                    EmiStack.of(
-                            AveraRegistries.UNSTABLE_MANA.get(),
-                            ManaBombMakerEngine.FLUID_COST_MB));
-            this.outputs.add(EmiStack.of(AveraRegistries.UNSTABLE_MANA_BOMB.get()));
+            this.totalEu = recipe.totalEu();
+            this.inputs.add(EmiStack.of(fluid, recipe.fluidMb()));
+            this.outputs.add(EmiStack.of(new ItemStack(outItem, recipe.outputCount())));
         }
 
         @Override
         public void addWidgets(WidgetHolder widgets) {
             widgets.addSlot(inputs.get(0), 10, 9);
-            widgets.addText(
-                    Component.literal(ManaBombMakerEngine.BASE_TOTAL_EU + " EU"),
-                    40,
-                    14,
-                    0xFF334455,
-                    false);
+            widgets.addText(Component.literal(totalEu + " EU"), 40, 14, 0xFF334455, false);
             widgets.addSlot(outputs.get(0), 108, 9).recipeContext(this);
         }
     }

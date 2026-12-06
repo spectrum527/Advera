@@ -6,9 +6,11 @@ import com.advera.avera.common.AveraConstants;
 import com.advera.avera.common.mana.ConversionInput;
 import com.advera.avera.common.mana.ConverterStatus;
 import com.advera.avera.common.mana.ConverterTickResult;
+import com.advera.avera.common.mana.FluidAmount;
 import com.advera.avera.common.mana.SolarConverterEngine;
 import com.advera.avera.data.AveraCatalogManager;
 import com.advera.avera.registry.AveraRegistries;
+import java.util.List;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -22,14 +24,14 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.fluids.capability.templates.FluidTank;
 import org.jetbrains.annotations.Nullable;
 
 /** Solar Mana Converter ({@code avera:solar_mana_converter}) BlockEntity. */
-public final class SolarManaConverterBlockEntity extends AveraBaseMachineBlockEntity {
+public class SolarManaConverterBlockEntity extends AveraBaseMachineBlockEntity {
 
     public static final int SLOT_INPUT = 0;
     public static final int SLOT_INORGANIC_CONTAINER = 1;
@@ -37,20 +39,14 @@ public final class SolarManaConverterBlockEntity extends AveraBaseMachineBlockEn
 
     private final SolarConverterEngine engine = new SolarConverterEngine();
     private final FluidTank inorganicTank =
-            new FluidTank(
-                    AveraConstants.SOLAR_CONVERTER_TANK_CAPACITY,
-                    fs ->
-                            AveraConstants.INORGANIC_MANA_ID.equals(
-                                    AveraBridgePlatform.fluidId(fs))) {
+            new FluidTank(AveraConstants.SOLAR_CONVERTER_TANK_CAPACITY, fs -> !fs.isEmpty()) {
                 @Override
                 protected void onContentsChanged() {
                     setChanged();
                 }
             };
     private final FluidTank organicTank =
-            new FluidTank(
-                    AveraConstants.SOLAR_CONVERTER_TANK_CAPACITY,
-                    fs -> AveraConstants.ORGANIC_MANA_ID.equals(AveraBridgePlatform.fluidId(fs))) {
+            new FluidTank(AveraConstants.SOLAR_CONVERTER_TANK_CAPACITY, fs -> !fs.isEmpty()) {
                 @Override
                 protected void onContentsChanged() {
                     setChanged();
@@ -86,7 +82,12 @@ public final class SolarManaConverterBlockEntity extends AveraBaseMachineBlockEn
             };
 
     public SolarManaConverterBlockEntity(BlockPos pos, BlockState state) {
-        super(AveraRegistries.SOLAR_MANA_CONVERTER_BE.get(), pos, state, 3);
+        this(AveraRegistries.SOLAR_MANA_CONVERTER_BE.get(), pos, state);
+    }
+
+    protected SolarManaConverterBlockEntity(
+            BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state, 3);
     }
 
     public SolarConverterEngine engine() {
@@ -128,22 +129,38 @@ public final class SolarManaConverterBlockEntity extends AveraBaseMachineBlockEn
                         recipe,
                         inputStack.getCount(),
                         hasSunlight,
-                        inorganicTank.getSpace(),
-                        organicTank.getSpace());
+                        outputs ->
+                                AveraDualTankHandler.canFitAll(
+                                        inorganicTank, organicTank, outputs));
 
         if (result.completed()) {
-            if (result.produced().inorganicMb() > 0) {
-                inorganicTank.fill(
-                        new FluidStack(
-                                AveraRegistries.INORGANIC_MANA.get(),
-                                result.produced().inorganicMb()),
-                        IFluidHandler.FluidAction.EXECUTE);
-            }
-            if (result.produced().organicMb() > 0) {
-                organicTank.fill(
-                        new FluidStack(
-                                AveraRegistries.ORGANIC_MANA.get(), result.produced().organicMb()),
-                        IFluidHandler.FluidAction.EXECUTE);
+            List<FluidAmount> producedFluids = result.producedFluids();
+            if (!producedFluids.isEmpty()) {
+                for (FluidAmount fa : producedFluids) {
+                    AveraDualTankHandler.fillAcross(
+                            inorganicTank,
+                            organicTank,
+                            fa.fluidId(),
+                            fa.amountMb(),
+                            IFluidHandler.FluidAction.EXECUTE);
+                }
+            } else {
+                if (result.produced().inorganicMb() > 0) {
+                    AveraDualTankHandler.fillAcross(
+                            inorganicTank,
+                            organicTank,
+                            AveraConstants.INORGANIC_MANA_ID,
+                            result.produced().inorganicMb(),
+                            IFluidHandler.FluidAction.EXECUTE);
+                }
+                if (result.produced().organicMb() > 0) {
+                    AveraDualTankHandler.fillAcross(
+                            inorganicTank,
+                            organicTank,
+                            AveraConstants.ORGANIC_MANA_ID,
+                            result.produced().organicMb(),
+                            IFluidHandler.FluidAction.EXECUTE);
+                }
             }
             inputStack.shrink(result.inputConsumed());
             if (inputStack.isEmpty()) {

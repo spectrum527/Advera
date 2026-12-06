@@ -27,7 +27,7 @@ import net.minecraft.world.phys.Vec3;
  * smooth 30->6 armor-bypassing magic damage ({@code avera:unstable_mana_explosion}) across a
  * 4-block radius. Exempts tamed/owned companions and armor stands; DOES NOT exempt the thrower.
  */
-public final class UnstableManaBombEntity extends AveraProjectileBase {
+public class UnstableManaBombEntity extends AveraProjectileBase {
 
     public UnstableManaBombEntity(EntityType<? extends UnstableManaBombEntity> type, Level level) {
         super(type, level);
@@ -112,7 +112,8 @@ public final class UnstableManaBombEntity extends AveraProjectileBase {
             }
             boolean isTamedOrOwned = AveraPlatform.isTamedOrOwned(target);
             boolean isArmorStand = target instanceof ArmorStand;
-            if (!BombFalloffMath.shouldDamageEntity(isTamedOrOwned, isArmorStand)) {
+            boolean isBombImmune = AveraPlatform.hasEntityTag(target, "avera:bomb_immune");
+            if (!BombFalloffMath.shouldDamageEntity(isTamedOrOwned, isArmorStand, isBombImmune)) {
                 continue;
             }
             double distance =

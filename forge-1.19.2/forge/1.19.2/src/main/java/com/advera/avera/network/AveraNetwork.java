@@ -51,6 +51,11 @@ public final class AveraNetwork {
                 .decoder(UpgraderActionPacket::decode)
                 .consumerMainThread(UpgraderActionPacket::handle)
                 .add();
+        CHANNEL.messageBuilder(QuencherSelectPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(QuencherSelectPacket::encode)
+                .decoder(QuencherSelectPacket::decode)
+                .consumerMainThread(QuencherSelectPacket::handle)
+                .add();
     }
 
     public static void sendToServer(Object packet) {
@@ -111,7 +116,30 @@ public final class AveraNetwork {
             }
             BlockEntity be = player.level.getBlockEntity(msg.pos);
             if (be instanceof ManaQuencherBlockEntity quencher) {
-                quencher.toggleTargetKind();
+                quencher.cycleTargetRecipe();
+            }
+        }
+    }
+
+    public record QuencherSelectPacket(BlockPos pos, String enchantId) {
+
+        static void encode(QuencherSelectPacket msg, FriendlyByteBuf buf) {
+            buf.writeBlockPos(msg.pos);
+            buf.writeUtf(msg.enchantId == null ? "" : msg.enchantId, 128);
+        }
+
+        static QuencherSelectPacket decode(FriendlyByteBuf buf) {
+            return new QuencherSelectPacket(buf.readBlockPos(), buf.readUtf(128));
+        }
+
+        static void handle(QuencherSelectPacket msg, Supplier<NetworkEvent.Context> ctx) {
+            ServerPlayer player = ctx.get().getSender();
+            if (!canAccess(player, msg.pos)) {
+                return;
+            }
+            BlockEntity be = player.level.getBlockEntity(msg.pos);
+            if (be instanceof ManaQuencherBlockEntity quencher) {
+                quencher.selectTargetEnchantment(msg.enchantId);
             }
         }
     }

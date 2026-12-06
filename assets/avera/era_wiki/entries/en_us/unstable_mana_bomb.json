@@ -60,13 +60,13 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Detonating on impact with any block or entity, damage scales linearly with distance `d` from the impact point according to `D(d) = max(6.0, 30.0 * (1 - 0.8 * min(d, 4.0) / 4.0))`: 30.0 at 0 blocks, 18.0 at 2.0 blocks, and 6.0 at 4.0 blocks."
+          "text": "The bomb detonates on impact with any block or entity. Damage scales linearly with distance `d` from the impact point using `D(d) = max(6.0, 30.0 * (1 - 0.8 * min(d, 4.0) / 4.0))`: 30.0 at 0 blocks, 18.0 at 2.0 blocks, and 6.0 at 4.0 blocks."
         },
         {
           "type": "callout",
           "style": "warning",
           "title": "Pet immunity and thrower self-damage",
-          "text": "The blast spares armor stands and all tamed pets and mounts (`TamableAnimal` and `OwnableEntity`) and respects boss shields and per-hit damage caps, but it will damage the thrower if thrown within 4.0 blocks."
+          "text": "The blast spares armor stands, tamed pets and mounts (`TamableAnimal` and `OwnableEntity`), and entities in `#avera:bomb_immune`. It respects boss shields and per-hit damage caps, and it still damages the thrower within 4.0 blocks."
         }
       ]
     }

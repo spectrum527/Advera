@@ -348,11 +348,11 @@ def build_lang_tables() -> Tuple[Dict[str, str], Dict[str, str]]:
         # 11 BOSS Rematch Seals
         ("item.avera.tf_naga_seal", "娜迦重战印记", "Naga Rematch Seal"),
         ("item.avera.tf_lich_seal", "巫妖重战印记", "Lich Rematch Seal"),
-        ("item.avera.tf_minoshroom_seal", "牛头人菇重战印记", "Minoshroom Rematch Seal"),
+        ("item.avera.tf_minoshroom_seal", "米诺菇重战印记", "Minoshroom Rematch Seal"),
         ("item.avera.tf_hydra_seal", "九头蛇重战印记", "Hydra Rematch Seal"),
-        ("item.avera.tf_knight_phantom_seal", "幽灵骑士重战印记", "Knight Phantom Rematch Seal"),
-        ("item.avera.tf_ur_ghast_seal", "暮色恶魂重战印记", "Ur-Ghast Rematch Seal"),
-        ("item.avera.tf_alpha_yeti_seal", "雪人首领重战印记", "Alpha Yeti Rematch Seal"),
+        ("item.avera.tf_knight_phantom_seal", "幻影骑士重战印记", "Knight Phantom Rematch Seal"),
+        ("item.avera.tf_ur_ghast_seal", "暮初恶魂重战印记", "Ur-Ghast Rematch Seal"),
+        ("item.avera.tf_alpha_yeti_seal", "雪怪首领重战印记", "Alpha Yeti Rematch Seal"),
         ("item.avera.tf_snow_queen_seal", "冰雪女王重战印记", "Snow Queen Rematch Seal"),
         ("item.avera.aether_slider_seal", "滑行者重战印记", "Slider Rematch Seal"),
         ("item.avera.aether_valkyrie_queen_seal", "女武神女王重战印记", "Valkyrie Queen Rematch Seal"),
@@ -387,9 +387,14 @@ def build_lang_tables() -> Tuple[Dict[str, str], Dict[str, str]]:
         ("gui.avera.generator.inorganic", "无机模式（160 EU/t）", "Inorganic Mode (160 EU/t)"),
         ("gui.avera.generator.organic", "有机模式（100 EU/t）", "Organic Mode (100 EU/t)"),
         ("gui.avera.generator.resonance", "双流共振（360 EU/t）", "Dual Resonance (360 EU/t)"),
+        ("gui.avera.generator.mode.inorganic_burst", "无机模式（160 EU/t）", "Inorganic Mode (160 EU/t)"),
+        ("gui.avera.generator.mode.organic_endurance", "有机模式（100 EU/t）", "Organic Mode (100 EU/t)"),
+        ("gui.avera.generator.mode.dual_resonance", "双流共振（360 EU/t）", "Dual Resonance (360 EU/t)"),
+        ("gui.avera.generator.custom_fuel", "%1$s（%2$s EU/t）", "%1$s (%2$s EU/t)"),
         ("gui.avera.executioner.mode.loot", "掉落物模式", "Loot Mode"),
         ("gui.avera.executioner.mode.fluid", "流体模式", "Fluid Mode"),
         ("gui.avera.executioner.looting", "抢夺 %1$s（%2$s EU/目标）", "Looting %1$s (%2$s EU/target)"),
+        ("gui.avera.quencher.target", "目标：%1$s", "Target: %1$s"),
         ("gui.avera.quencher.target.arcane_strike", "目标：附术", "Target: Arcane Strike"),
         ("gui.avera.quencher.target.decay", "目标：衰变", "Target: Decay"),
         ("gui.avera.upgrader.confirm", "开始升级", "Upgrade"),
@@ -414,6 +419,7 @@ def build_lang_tables() -> Tuple[Dict[str, str], Dict[str, str]]:
 
         # JEI / EMI / Wikiera Recipe Categories
         ("jei.avera.mana_conversion", "怪物材料魔力转化", "Mob Material Mana Conversion"),
+        ("jei.avera.mana_fluid_generator", "魔力流体共振发电", "Mana Fluid Resonance Generation"),
         ("jei.avera.mold_press", "模具压印", "Mold Imprinting"),
         ("jei.avera.mana_caster", "魔力熔铸", "Mana Casting"),
         ("jei.avera.mana_assembler", "魔力组装", "Mana Assembling"),
@@ -793,6 +799,21 @@ def generate_tags_and_modern_registries(out_root: Path, cfg: TargetConfig) -> in
     emit(f"{MOD_ID}/tags/{cfg.tag_entity_dir}/inorganic_mobs.json", {"replace": False, "values": inorganic_mobs})
     emit(f"{MOD_ID}/tags/{cfg.tag_entity_dir}/hybrid_mobs.json", {"replace": False, "values": hybrid_mobs})
     emit(f"{MOD_ID}/tags/{cfg.tag_entity_dir}/executioner_blacklist.json", {"replace": False, "values": exec_blacklist})
+    emit(f"{MOD_ID}/tags/{cfg.tag_entity_dir}/bomb_immune.json", {"replace": False, "values": []})
+    emit(f"{MOD_ID}/tags/{cfg.tag_entity_dir}/healing_spring_blacklist.json", {"replace": False, "values": []})
+
+    # Forge 1.19.2 plural enchantment tag for Enchantment Upgrader forbidden union
+    if cfg.is_1192:
+        emit(
+            f"{MOD_ID}/tags/enchantments/upgrade_forbidden_enchantments.json",
+            {
+                "replace": False,
+                "values": [
+                    f"{MOD_ID}:arcane_strike",
+                    f"{MOD_ID}:decay",
+                ],
+            },
+        )
 
     # Modern 1.21.1 / 26.x data-driven registries (STRICTLY omitted on Forge 1.19.2!)
     if not cfg.is_1192:

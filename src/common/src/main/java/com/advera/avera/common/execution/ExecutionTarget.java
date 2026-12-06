@@ -1,5 +1,7 @@
 package com.advera.avera.common.execution;
 
+import com.advera.avera.common.mana.FluidAmount;
+import java.util.List;
 import java.util.Objects;
 
 /**
@@ -14,6 +16,10 @@ import java.util.Objects;
  * @param category resolved biological/elemental category
  * @param inorganicWeight custom hybrid inorganic weight (equal weights use floor/ceil 50/50 split)
  * @param organicWeight custom hybrid organic weight
+ * @param customFluidOutputs optional explicit custom fluid outputs from {@link
+ *     CreatureCategoryRule#fluidOutputs()}
+ * @param yieldMultiplier optional fluid yield multiplier from {@link
+ *     CreatureCategoryRule#yieldMultiplier()} (defaults to {@code 1.0})
  */
 public record ExecutionTarget(
         String entityId,
@@ -24,11 +30,51 @@ public record ExecutionTarget(
         boolean isPlayerCreatedIronGolem,
         CreatureCategory category,
         double inorganicWeight,
-        double organicWeight) {
+        double organicWeight,
+        List<FluidAmount> customFluidOutputs,
+        double yieldMultiplier) {
 
     public ExecutionTarget {
         Objects.requireNonNull(entityId, "entityId");
         Objects.requireNonNull(category, "category");
+        if (customFluidOutputs == null || customFluidOutputs.isEmpty()) {
+            customFluidOutputs = List.of();
+        } else {
+            customFluidOutputs =
+                    customFluidOutputs.stream()
+                            .filter(fa -> fa != null && fa.amountMb() > 0)
+                            .toList();
+        }
+        if (Double.isNaN(yieldMultiplier)
+                || Double.isInfinite(yieldMultiplier)
+                || yieldMultiplier <= 0.0) {
+            yieldMultiplier = 1.0;
+        }
+    }
+
+    /** Backwards-compatible 9-argument constructor with default yield multiplier 1.0. */
+    public ExecutionTarget(
+            String entityId,
+            double maxHealth,
+            boolean isPlayer,
+            boolean isTamedOrOwned,
+            boolean isArmorStand,
+            boolean isPlayerCreatedIronGolem,
+            CreatureCategory category,
+            double inorganicWeight,
+            double organicWeight) {
+        this(
+                entityId,
+                maxHealth,
+                isPlayer,
+                isTamedOrOwned,
+                isArmorStand,
+                isPlayerCreatedIronGolem,
+                category,
+                inorganicWeight,
+                organicWeight,
+                List.of(),
+                1.0);
     }
 
     /** Creates a standard hostile/neutral mob target with default 50/50 hybrid weights. */
@@ -36,6 +82,23 @@ public record ExecutionTarget(
             String entityId, double maxHealth, CreatureCategory category) {
         return new ExecutionTarget(
                 entityId, maxHealth, false, false, false, false, category, 0.5, 0.5);
+    }
+
+    /** Creates a mob target configured from a {@link CreatureCategoryRule}. */
+    public static ExecutionTarget fromRule(
+            String entityId, double maxHealth, CreatureCategoryRule rule) {
+        return new ExecutionTarget(
+                entityId,
+                maxHealth,
+                false,
+                false,
+                false,
+                false,
+                rule.category(),
+                rule.inorganicWeight(),
+                rule.organicWeight(),
+                rule.fluidOutputs(),
+                rule.yieldMultiplier());
     }
 
     /** Creates a hybrid mob target with custom inorganic/organic fluid weights. */

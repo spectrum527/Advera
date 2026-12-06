@@ -8,21 +8,21 @@ import net.minecraft.network.chat.Component;
 import net.minecraft.world.entity.player.Inventory;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.inventory.AbstractContainerMenu;
+import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Mana Assembler ({@code avera:mana_assembler}): MV multi-part precision fabricator (1 mold + 4
  * inputs).
  */
-public final class ManaAssemblerBlockEntity extends AbstractFabricatorBlockEntity {
+public class ManaAssemblerBlockEntity extends AbstractFabricatorBlockEntity {
 
     public ManaAssemblerBlockEntity(BlockPos pos, BlockState state) {
-        super(
-                AveraRegistries.MANA_ASSEMBLER_BE.get(),
-                pos,
-                state,
-                AveraConstants.MANA_ASSEMBLER_PATH,
-                4);
+        this(AveraRegistries.MANA_ASSEMBLER_BE.get(), pos, state);
+    }
+
+    protected ManaAssemblerBlockEntity(BlockEntityType<?> type, BlockPos pos, BlockState state) {
+        super(type, pos, state, AveraConstants.MANA_ASSEMBLER_PATH, 4);
     }
 
     @Override

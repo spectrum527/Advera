@@ -232,7 +232,7 @@ flowchart LR
 | `iceandfire:dragonegg_*` *(默认配置关闭)* | 熔铸机 | **2 次** | `mhera:iridium ×2 + lapotron_crystal ×2 + heat_conductor ×4`；无机 `4,000` + 有机 `8,000 mB` | 配置项 `enableDragonEggReplication=false` 默认关闭，防多人服泛滥 |
 
 #### D. 无模具直接工业合成（直击 BOSS 重战、卡点与龙钢自动化痛点）
-- **暮色森林 8 大 BOSS 重战印记（`avera:tf_*_seal`，组装机无模具）**：娜迦 (`tf_naga_seal`)、巫妖 (`tf_lich_seal`)、牛头人菇 (`tf_minoshroom_seal`)、九头蛇 (`tf_hydra_seal`)、幽灵骑士 (`tf_knight_phantom_seal`)、暮色恶魂 (`tf_ur_ghast_seal`)、雪人首领 (`tf_alpha_yeti_seal`)、冰雪女王 (`tf_snow_queen_seal`)——均强制要求对应前置区域战利品（如娜迦鳞片/炽热血液/雪人毛皮）防跳阶段，右键开阔地/原遗迹召唤新 BOSS 重战。
+- **暮色森林 8 大 BOSS 重战印记（`avera:tf_*_seal`，组装机无模具）**：娜迦 (`tf_naga_seal`)、巫妖 (`tf_lich_seal`)、米诺菇 (`tf_minoshroom_seal`)、九头蛇 (`tf_hydra_seal`)、幻影骑士 (`tf_knight_phantom_seal`)、暮初恶魂 (`tf_ur_ghast_seal`)、雪怪首领 (`tf_alpha_yeti_seal`)、冰雪女王 (`tf_snow_queen_seal`)——均强制要求对应前置区域战利品（如娜迦鳞片/炽热血液/雪怪毛皮）防跳阶段，右键开阔地/原遗迹召唤新 BOSS 重战。
 - **天境卡点与 3 大地牢 BOSS 重战（熔铸机/组装机无模具）**：
   - `aether:victory_medal`（胜利奖章工业铸币，彻底解决白银地牢女武神数量不足卡点）；
   - `avera:aether_slider_seal`、`avera:aether_valkyrie_queen_seal`、`avera:aether_sun_spirit_seal`（三大地牢 BOSS 原地重战印记）及可配置开关的三色地牢钥匙重铸。
@@ -269,9 +269,9 @@ flowchart LR
 
 | 分类 | 实体标签 | 流体产出比例 | 覆盖代表生物（原版 + 四大模组） |
 |---|---|---|---|
-| **纯有机** | `#avera:organic_mobs` | `100%` 有机魔力流体 | 原版动植物/苦力怕/蜘蛛/猪灵/灾厄村民/史莱姆/守卫者/监守者/末影龙；暮色森林野兽/地精/牛头人/娜迦/牛头人菇/雪人首领/九头蛇；天境空岛兽/毒花/毒鸡蛇/史莱姆；灾变深渊行者/利维坦/巨螯守卫；冰与火三系巨龙/海蟒/九头蛇/独眼巨人/美杜莎/巨魔/蠕虫/蚁人/鸡蛇/塞壬 |
+| **纯有机** | `#avera:organic_mobs` | `100%` 有机魔力流体 | 原版动植物/苦力怕/蜘蛛/猪灵/灾厄村民/史莱姆/守卫者/监守者/末影龙；暮色森林野兽/地精/米诺陶/娜迦/米诺菇/雪怪首领/九头蛇；天境空岛兽/毒花/毒鸡蛇/史莱姆；灾变深渊行者/利维坦/巨螯守卫；冰与火三系巨龙/海蟒/九头蛇/独眼巨人/美杜莎/巨魔/蠕虫/蚁人/鸡蛇/塞壬 |
 | **纯无机** | `#avera:inorganic_mobs` | `100%` 无机魔力流体 | 原版铁傀儡/雪傀儡/烈焰人/岩浆怪/潜影贝/旋风人(`>=1.21`)/嘎枝(`>=1.21.4`)；暮色砷铅铁傀儡/冰晶核心/雪守卫；天境哨兵/风灵/火灵/滑行者/太阳神；灾变下界合金巨兽/先驱者/末影守卫/末影傀儡/潜行者/看守者/珊瑚傀儡 |
-| **混合** | `#avera:hybrid_mobs` | `50%` 无机 + `50%` 有机（可在 JSON 自定义权重） | **亡灵系**（僵尸/骷髅/沼骸/凋灵骷髅/幻翼/凋灵/骷髅德鲁伊/巫妖/幽灵骑士/远古遗魂/咒魂/尸鬼/鬼魂/恐惧军团）+ **魔法/异界/共生混合体**（末影人/恶魂/恼鬼/魔书/暮色恶魂/冰雪女王/宝箱怪/女武神与女王/焰魔与燃魂/斯库拉/珊瑚巨像/紫水晶蟹/铜羽怪鸟/精灵） |
+| **混合** | `#avera:hybrid_mobs` | `50%` 无机 + `50%` 有机（可在 JSON 自定义权重） | **亡灵系**（僵尸/骷髅/沼骸/凋灵骷髅/幻翼/凋灵/骷髅德鲁伊/巫妖/幻影骑士/远古遗魂/咒魂/尸鬼/鬼魂/恐惧军团）+ **魔法/异界/共生混合体**（末影人/恶魂/恼鬼/魔书/暮初恶魂/冰雪女王/宝箱怪/女武神与女王/焰魔与燃魂/斯库拉/珊瑚巨像/紫水晶蟹/铜羽怪鸟/精灵） |
 
 ---
 
@@ -348,7 +348,7 @@ flowchart LR
 - **整体视觉风格**：对齐 `Machinera` 工业蓝灰金属机壳质感，按流体区分 4 套高辨识度灵光色板（无机秘银青蓝 / 有机翡翠青绿 / 不稳定暗紫红电浆 / 治愈温泉暖玉天青）。
 - **新绘世界流体贴图**：为全部 **4 种流体** 各新绘原创 `16×512` 静止长条 + `32×1024` 流动长条及 `.mcmeta`（灰度/淡彩波形基底 + 运行时 ARGB 着色，四端统一）。
 - **单元贴图复用**：直接基于 `Machinera/assets/mhera/textures/items/cell/fluid_cell.png`（保留外框 140 px 不动），仅在 `fluid_cell_window.png` 精确液窗区域（`40 px`，`x∈[6..9], y∈[3..12]`）填入 4 套流体的 4 阶色板与灵光星点，生成静态 `16×16` PNG。
-- **桶贴图复用**：采用 `minecraft:item/bucket`（`layer0`）+ `avera:item/bucket_contents/{inorganic_mana,organic_mana,unstable_mana,healing_hot_spring}`（`layer1`）双层模型，复用 `bucket_contents/distilled_water.png` 精确 `36 px` 桶口液面掩码（`x∈[3..12], y∈[3..7]`）重绘。所有衍生与原创资产全部登记入 `assets/SOURCES.md`（`CC BY-SA 4.0`）。
+- **桶贴图复用**：采用 `minecraft:item/bucket`（`layer0`）+ `avera:item/bucket_contents/{inorganic_mana,organic_mana,unstable_mana,healing_hot_spring}`（`layer1`）双层模型，复用 `bucket_contents/distilled_water.png` 精确 `24 px` 桶口液面掩码（`x∈[3..12], y∈[3..5]`）重绘。所有衍生与原创资产全部登记入 `assets/SOURCES.md`（`CC BY-SA 4.0`）。
 
 ### 9.3 百科纪元（`Wikiera`）零耦合双轨接入
 - **静态双语百科包**：`assets/avera/era_wiki/`（`book.json` 设 `order: 60`、`accent_color: "#58C4E8"`，4 分类 9 篇 `zh_cn`/`en_us` 100% 对称词条，涵盖化学反应池联动、治愈温泉水、魔力炸药机与魔力升级台，全部 10 台机器/4 流体/模具/神能晶片加入 `item_bindings` 支持潜行右键直达）。

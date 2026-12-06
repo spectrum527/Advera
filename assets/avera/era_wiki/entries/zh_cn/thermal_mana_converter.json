@@ -66,7 +66,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "本机除正面的双液柱仪表盘、顶部散热格栅与底面底座外，左、右、背三个水平侧面均设有与机电纪元需热机器一致的嵌入式铜质导热口（受热运行时泛起炽热橙光）。将§<item;mhera:solid_heat_generator>、§<item;mhera:fluid_heat_generator>、§<item;mhera:electric_heat_generator>、§<item;mhera:rt_heat_generator>或§<item;mhera:liquid_heat_exchanger>紧贴本机任意一侧导热口，并令热源设备的铜质导热输出口正对本机侧面即可供热（必要时可用扳手调整朝向）；正、顶、底面不接受热量输入。输入槽为空或输出流体槽空间不足时，机器停止向热源拉取热量，避免空载消耗燃料。"
+          "text": "本机正面是双液柱仪表盘，顶部为散热格栅，底面为底座；左右和背面设有嵌入式铜质导热口，规格与机电纪元需热机器一致，受热运行时亮起橙光。将§<item;mhera:solid_heat_generator>、§<item;mhera:fluid_heat_generator>、§<item;mhera:electric_heat_generator>、§<item;mhera:rt_heat_generator>或§<item;mhera:liquid_heat_exchanger>紧贴本机任意一侧导热口，并令热源设备的铜质导热输出口正对本机侧面即可供热（必要时可用扳手调整朝向）；正面与顶底面不接受热量输入。输入槽为空或输出流体槽空间不足时，机器停止向热源拉取热量，避免空载消耗燃料。"
         },
         {
           "type": "table",

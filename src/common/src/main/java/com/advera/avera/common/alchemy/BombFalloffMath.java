@@ -60,6 +60,20 @@ public final class BombFalloffMath {
      * @return {@code true} if the entity takes explosion damage
      */
     public static boolean shouldDamageEntity(boolean isTamedOrOwned, boolean isArmorStand) {
-        return !isTamedOrOwned && !isArmorStand;
+        return shouldDamageEntity(isTamedOrOwned, isArmorStand, false);
+    }
+
+    /**
+     * Checks whether a living entity inside blast radius should take damage from an Unstable Mana
+     * Bomb, respecting {@code #avera:bomb_immune} in addition to tamed/owned pets and armor stands.
+     *
+     * @param isTamedOrOwned whether the entity is a tamed animal or owned companion
+     * @param isArmorStand whether the entity is an armor stand
+     * @param isBombImmune whether the entity matches the {@code #avera:bomb_immune} entity tag
+     * @return {@code true} if the entity takes explosion damage
+     */
+    public static boolean shouldDamageEntity(
+            boolean isTamedOrOwned, boolean isArmorStand, boolean isBombImmune) {
+        return !isTamedOrOwned && !isArmorStand && !isBombImmune;
     }
 }

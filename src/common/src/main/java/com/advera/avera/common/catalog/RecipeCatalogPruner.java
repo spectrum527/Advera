@@ -1,10 +1,15 @@
 package com.advera.avera.common.catalog;
 
+import com.advera.avera.common.alchemy.BombMakerRecipe;
+import com.advera.avera.common.alchemy.UpgraderOverride;
 import com.advera.avera.common.execution.CreatureCategoryRule;
 import com.advera.avera.common.mana.ConversionInput;
+import com.advera.avera.common.mana.FluidAmount;
+import com.advera.avera.common.mana.ManaGeneratorFuel;
 import com.advera.avera.common.mold.FabricatorIngredient;
 import com.advera.avera.common.mold.FabricatorRecipe;
 import com.advera.avera.common.mold.MoldRule;
+import com.advera.avera.common.quench.QuenchRecipe;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.LinkedHashMap;
@@ -13,11 +18,12 @@ import java.util.Map;
 import java.util.Objects;
 
 /**
- * Silent runtime pruner for Advera's data-driven tables ({@code data/avera/avera_data/**}).
+ * Silent runtime pruner for Advera's data-driven tables ({@code data/*\/avera_data/**}).
  *
- * <p>Drops any entry whose {@code requiredMod} is not loaded, whose referenced item/entity/tag is
- * absent from the active registry, or whose ID is blocked by {@link WipBlacklist} or disabled by
- * server config toggles ({@code enableDragonEggReplication}, {@code enableAetherKeyRecasting}).
+ * <p>Drops any entry whose {@code requiredMod} is not loaded, whose referenced item/entity/fluid/
+ * enchantment/tag is absent from the active registry, or whose ID is blocked by {@link
+ * WipBlacklist} or disabled by server config toggles ({@code enableDragonEggReplication}, {@code
+ * enableAetherKeyRecasting}).
  */
 public final class RecipeCatalogPruner {
 
@@ -25,7 +31,7 @@ public final class RecipeCatalogPruner {
      * Aggregated pruning outcome including kept/skipped statistics for DEBUG diagnostics.
      *
      * @param catalog pruned immutable catalog
-     * @param totalEvaluated total raw entries evaluated across all 5 tables
+     * @param totalEvaluated total raw entries evaluated across all catalog tables
      * @param totalKept entries retained in {@code catalog}
      * @param totalSkipped entries silently dropped
      */
@@ -34,7 +40,7 @@ public final class RecipeCatalogPruner {
 
     private RecipeCatalogPruner() {}
 
-    /** Prunes creature category overrides by mod presence, entity existence, and WIP blacklist. */
+    /** Prunes creature category overrides by mod presence, entity/fluid existence, and WIP list. */
     public static Map<String, CreatureCategoryRule> pruneCreatureCategories(
             Collection<CreatureCategoryRule> raw, PresenceFilter filter) {
         Objects.requireNonNull(filter, "filter");
@@ -53,14 +59,17 @@ public final class RecipeCatalogPruner {
                     || !filter.entityExists(rule.entityId())) {
                 continue;
             }
+            if (!allFluidsAvailable(rule.fluidOutputs(), filter)) {
+                continue;
+            }
             kept.put(rule.entityId(), rule);
         }
         return kept;
     }
 
     /**
-     * Prunes monster material mana conversions by mod presence, input/remainder existence, and WIP
-     * blacklist.
+     * Prunes monster material mana conversions by mod presence, input/remainder/fluid existence,
+     * and WIP blacklist.
      */
     public static List<ConversionInput> pruneManaConversions(
             Collection<ConversionInput> raw, PresenceFilter filter) {
@@ -84,14 +93,17 @@ public final class RecipeCatalogPruner {
                     && !isConcreteItemAvailable(entry.remainderItemId(), filter)) {
                 continue;
             }
+            if (!allFluidsAvailable(entry.fluidOutputs(), filter)) {
+                continue;
+            }
             kept.add(entry);
         }
         return kept;
     }
 
     /**
-     * Prunes Mold Press rules by mod presence, item existence, WIP blacklist, and dragon egg config
-     * toggle.
+     * Prunes Mold Press rules by mod presence, target &amp; consumable item existence, WIP
+     * blacklist, and dragon egg config toggle.
      */
     public static Map<String, MoldRule> pruneMoldRules(
             Collection<MoldRule> raw, PresenceFilter filter, boolean enableDragonEggReplication) {
@@ -113,14 +125,19 @@ public final class RecipeCatalogPruner {
             if (!filter.itemExists(rule.targetItemId())) {
                 continue;
             }
+            if (rule.consumableItemId() != null
+                    && !rule.consumableItemId().isBlank()
+                    && !isConcreteItemAvailable(rule.consumableItemId(), filter)) {
+                continue;
+            }
             kept.put(rule.targetItemId(), rule);
         }
         return kept;
     }
 
     /**
-     * Prunes Mana Caster and Mana Assembler recipes by mod presence, input/output/mold existence,
-     * WIP blacklist, dragon egg toggle, and Aether dungeon key recasting toggle.
+     * Prunes Mana Caster, Mana Assembler, and custom fabricator recipes by mod presence,
+     * input/output/mold/fluid existence, WIP blacklist, dragon egg toggle, and Aether key toggle.
      */
     public static List<FabricatorRecipe> pruneFabricatorRecipes(
             Collection<FabricatorRecipe> raw,
@@ -156,6 +173,9 @@ public final class RecipeCatalogPruner {
                 }
             }
             if (!allIngredientsAvailable(recipe.inputs(), filter)) {
+                continue;
+            }
+            if (!allFluidsAvailable(recipe.fluidInputs(), filter)) {
                 continue;
             }
             kept.add(recipe);
@@ -195,6 +215,108 @@ public final class RecipeCatalogPruner {
                 continue;
             }
             kept.add(recipe);
+        }
+        return kept;
+    }
+
+    /** Prunes Mana Fluid Generator fuel recipes by mod presence and fluid existence. */
+    public static List<ManaGeneratorFuel> pruneGeneratorFuels(
+            Collection<ManaGeneratorFuel> raw, PresenceFilter filter) {
+        Objects.requireNonNull(filter, "filter");
+        List<ManaGeneratorFuel> kept = new ArrayList<>();
+        if (raw == null) {
+            return kept;
+        }
+        for (ManaGeneratorFuel fuel : raw) {
+            if (fuel == null) {
+                continue;
+            }
+            if (!isModRequirementMet(fuel.requiredMod(), filter)) {
+                continue;
+            }
+            if (!filter.fluidExists(fuel.fluidA())) {
+                continue;
+            }
+            if (fuel.isDualFluid() && !filter.fluidExists(fuel.fluidB())) {
+                continue;
+            }
+            kept.add(fuel);
+        }
+        return kept;
+    }
+
+    /** Prunes Mana Quencher recipes by mod presence and enchantment existence. */
+    public static List<QuenchRecipe> pruneQuenchRecipes(
+            Collection<QuenchRecipe> raw, PresenceFilter filter) {
+        Objects.requireNonNull(filter, "filter");
+        List<QuenchRecipe> kept = new ArrayList<>();
+        if (raw == null) {
+            return kept;
+        }
+        for (QuenchRecipe recipe : raw) {
+            if (recipe == null) {
+                continue;
+            }
+            if (!isModRequirementMet(recipe.requiredMod(), filter)) {
+                continue;
+            }
+            if (!filter.enchantmentExists(recipe.enchantmentId())) {
+                continue;
+            }
+            kept.add(recipe);
+        }
+        return kept;
+    }
+
+    /** Prunes Mana Bomb Maker recipes by mod presence, fluid/output existence, and WIP list. */
+    public static List<BombMakerRecipe> pruneBombMakerRecipes(
+            Collection<BombMakerRecipe> raw, PresenceFilter filter) {
+        Objects.requireNonNull(filter, "filter");
+        List<BombMakerRecipe> kept = new ArrayList<>();
+        if (raw == null) {
+            return kept;
+        }
+        for (BombMakerRecipe recipe : raw) {
+            if (recipe == null) {
+                continue;
+            }
+            if (!isModRequirementMet(recipe.requiredMod(), filter)) {
+                continue;
+            }
+            if (!filter.fluidExists(recipe.fluidId())) {
+                continue;
+            }
+            if (!isConcreteItemAvailable(recipe.outputItemId(), filter)) {
+                continue;
+            }
+            kept.add(recipe);
+        }
+        return kept;
+    }
+
+    /** Prunes Enchantment Upgrader overrides by mod presence, enchantment, and catalyst. */
+    public static List<UpgraderOverride> pruneUpgraderOverrides(
+            Collection<UpgraderOverride> raw, PresenceFilter filter) {
+        Objects.requireNonNull(filter, "filter");
+        List<UpgraderOverride> kept = new ArrayList<>();
+        if (raw == null) {
+            return kept;
+        }
+        for (UpgraderOverride override : raw) {
+            if (override == null) {
+                continue;
+            }
+            if (!isModRequirementMet(override.requiredMod(), filter)) {
+                continue;
+            }
+            if (!filter.enchantmentExists(override.enchantmentId())) {
+                continue;
+            }
+            if (override.hasCustomCatalyst()
+                    && !isItemOrTagAvailable(override.catalystTag(), filter)) {
+                continue;
+            }
+            kept.add(override);
         }
         return kept;
     }
@@ -280,6 +402,18 @@ public final class RecipeCatalogPruner {
             return !tagId.isBlank() && filter.tagHasEntries(tagId);
         }
         return isConcreteItemAvailable(itemOrTagId, filter);
+    }
+
+    private static boolean allFluidsAvailable(List<FluidAmount> fluids, PresenceFilter filter) {
+        if (fluids == null || fluids.isEmpty()) {
+            return true;
+        }
+        for (FluidAmount fa : fluids) {
+            if (fa != null && !filter.fluidExists(fa.fluidId())) {
+                return false;
+            }
+        }
+        return true;
     }
 
     private static boolean allIngredientsAvailable(

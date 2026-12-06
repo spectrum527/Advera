@@ -2,6 +2,9 @@ package com.advera.avera;
 
 import com.advera.avera.common.config.AveraConfigDefaults;
 import com.advera.avera.common.config.AveraConfigDefaults.AveraConfigSnapshot;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Set;
 import net.neoforged.fml.ModContainer;
 import net.neoforged.fml.config.ModConfig;
 import net.neoforged.neoforge.common.ModConfigSpec;
@@ -17,6 +20,8 @@ public final class AveraConfig {
     private static final ModConfigSpec.DoubleValue EXECUTIONER_BASE_DAMAGE;
     private static final ModConfigSpec.IntValue ENCHANT_UPGRADER_MAX_OVERCAP;
     private static final ModConfigSpec.IntValue ENCHANT_UPGRADER_GLOBAL_HARD_CAP;
+    private static final ModConfigSpec.ConfigValue<List<? extends String>>
+            EXTRA_FORBIDDEN_ENCHANTMENTS;
     private static final ModConfigSpec.IntValue BOMB_COOLDOWN_TICKS;
     private static final ModConfigSpec.DoubleValue BOMB_CENTER_DAMAGE;
     private static final ModConfigSpec.DoubleValue BOMB_RADIUS;
@@ -65,6 +70,16 @@ public final class AveraConfig {
                                 AveraConfigDefaults.ENCHANT_UPGRADER_GLOBAL_HARD_CAP,
                                 1,
                                 20);
+        EXTRA_FORBIDDEN_ENCHANTMENTS =
+                b.comment(
+                                "Additional enchantment IDs forbidden in the Mana Enchantment"
+                                        + " Upgrader (unioned with"
+                                        + " #avera:upgrade_forbidden_enchantments).")
+                        .defineListAllowEmpty(
+                                "extraForbiddenEnchantments",
+                                List::of,
+                                () -> "",
+                                o -> o instanceof String s && !s.isBlank());
         b.pop();
 
         b.push("unstable_mana_bomb");
@@ -130,6 +145,19 @@ public final class AveraConfig {
         return SPEC.isLoaded()
                 ? ENCHANT_UPGRADER_GLOBAL_HARD_CAP.get()
                 : AveraConfigDefaults.ENCHANT_UPGRADER_GLOBAL_HARD_CAP;
+    }
+
+    public static Set<String> extraForbiddenEnchantments() {
+        if (!SPEC.isLoaded()) {
+            return Set.of();
+        }
+        Set<String> ids = new LinkedHashSet<>();
+        for (String s : EXTRA_FORBIDDEN_ENCHANTMENTS.get()) {
+            if (s != null && !s.isBlank()) {
+                ids.add(s.trim());
+            }
+        }
+        return Set.copyOf(ids);
     }
 
     public static int bombCooldownTicks() {

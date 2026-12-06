@@ -42,7 +42,7 @@ import org.jetbrains.annotations.Nullable;
  * WrenchTarget} and {@link AveraPowerConnectable}. Supports custom {@link VoxelShape} (e.g. the
  * 12px pedestal {@code mana_enchantment_upgrader}).
  */
-public final class AveraMachineBlock<T extends AveraBaseMachineBlockEntity> extends Block
+public class AveraMachineBlock<T extends AveraBaseMachineBlockEntity> extends Block
         implements EntityBlock, WrenchTarget, AveraPowerConnectable {
 
     public static final DirectionProperty FACING = HorizontalDirectionalBlock.FACING;

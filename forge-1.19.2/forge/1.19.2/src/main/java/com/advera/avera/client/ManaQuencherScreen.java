@@ -1,7 +1,7 @@
 package com.advera.avera.client;
 
 import com.advera.avera.common.AveraConstants;
-import com.advera.avera.common.quench.QuenchEnchantmentKind;
+import com.advera.avera.common.quench.QuenchRecipe;
 import com.advera.avera.machine.ManaQuencherMenu;
 import com.advera.avera.network.AveraNetwork;
 import com.mojang.blaze3d.vertex.PoseStack;
@@ -51,15 +51,15 @@ public final class ManaQuencherScreen extends AveraMachineScreen<ManaQuencherMen
         drawHorizontalBar(ps, 98, 46, 24, 15, 178, 0, menu.progress(), menu.maxProgress());
 
         bindPanelTexture();
-        boolean isDecay = menu.targetKind() == QuenchEnchantmentKind.DECAY;
+        QuenchRecipe recipe = menu.targetRecipe();
+        boolean isDecay = AveraConstants.DECAY_ID.equals(recipe.enchantmentId());
         blit(ps, leftPos + TOGGLE_X, topPos + TOGGLE_Y, 178, isDecay ? 90 : 72, TOGGLE_W, TOGGLE_H);
-        Component label =
-                Component.translatable(
-                        isDecay ? "enchantment.avera.decay" : "enchantment.avera.arcane_strike");
-        int tw = font.width(label);
+        Component label = Component.translatable(recipe.displayNameKey());
+        String trimmed = font.plainSubstrByWidth(label.getString(), TOGGLE_W - 6);
+        int tw = font.width(trimmed);
         font.draw(
                 ps,
-                label,
+                trimmed,
                 leftPos + TOGGLE_X + (TOGGLE_W - tw) / 2.0F,
                 topPos + TOGGLE_Y + 4.0F,
                 0xFFFFFF);
@@ -103,15 +103,19 @@ public final class ManaQuencherScreen extends AveraMachineScreen<ManaQuencherMen
                 menu.organicMb(),
                 AveraConstants.QUENCHER_TANK_CAPACITY);
         if (isHoveringBox(TOGGLE_X, TOGGLE_Y, TOGGLE_W, TOGGLE_H, mouseX, mouseY)) {
-            boolean isDecay = menu.targetKind() == QuenchEnchantmentKind.DECAY;
-            renderTooltip(
-                    ps,
-                    Component.translatable(
-                            isDecay
-                                    ? "gui.avera.quencher.target.decay"
-                                    : "gui.avera.quencher.target.arcane_strike"),
-                    mouseX,
-                    mouseY);
+            QuenchRecipe recipe = menu.targetRecipe();
+            Component tip;
+            if (AveraConstants.ARCANE_STRIKE_ID.equals(recipe.enchantmentId())) {
+                tip = Component.translatable("gui.avera.quencher.target.arcane_strike");
+            } else if (AveraConstants.DECAY_ID.equals(recipe.enchantmentId())) {
+                tip = Component.translatable("gui.avera.quencher.target.decay");
+            } else {
+                tip =
+                        Component.translatable(
+                                "gui.avera.quencher.target",
+                                Component.translatable(recipe.displayNameKey()));
+            }
+            renderTooltip(ps, tip, mouseX, mouseY);
         }
     }
 }

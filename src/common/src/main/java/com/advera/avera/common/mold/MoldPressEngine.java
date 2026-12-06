@@ -9,8 +9,9 @@ import java.util.Set;
 /**
  * Pure Java state machine for the Mold Press ({@code avera:mold_press}).
  *
- * <p>Validates template targets against blacklist and mold rules, checks clay ball counts ({@value
- * #NORMAL_CLAY_COST} normal, {@value #FRAGILE_CLAY_COST} fragile), NEVER consumes the original
+ * <p>Validates template targets against blacklist and mold rules, checks press consumable item
+ * &amp; counts ({@value #NORMAL_CLAY_COST} normal clay, {@value #FRAGILE_CLAY_COST} fragile clay by
+ * default, or custom {@link MoldRule#effectiveConsumableItemId()}), NEVER consumes the original
  * template item, and strips all enchantments/damage/NBT/Data Components by emitting a pure {@link
  * MoldBlueprint} containing only {@code targetItemId}.
  */
@@ -24,6 +25,7 @@ public final class MoldPressEngine {
     public static final String DENY_EMPTY = "empty_target";
     public static final String DENY_BLACKLISTED = "blacklisted";
     public static final String DENY_NO_RULE = "no_rule";
+    public static final String DENY_WRONG_CONSUMABLE = "wrong_consumable";
     public static final String DENY_INSUFFICIENT_CLAY = "insufficient_clay";
 
     /** Operational status of the Mold Press on a tick. */
@@ -44,6 +46,13 @@ public final class MoldPressEngine {
 
         public static ValidationResult deny(String reason, MoldRule rule, int requiredClay) {
             return new ValidationResult(false, reason, rule, requiredClay);
+        }
+
+        /** Returns the required consumable item ID for this validation result. */
+        public String requiredConsumableItemId() {
+            return rule != null
+                    ? rule.effectiveConsumableItemId()
+                    : MoldType.DEFAULT_CONSUMABLE_ITEM_ID;
         }
     }
 
@@ -81,12 +90,7 @@ public final class MoldPressEngine {
     private int progressTicks;
     private String activeTargetItemId;
 
-    /**
-     * Computes clay balls required for a mold rule.
-     *
-     * @param rule mold rule
-     * @return clay ball count ({@code 4} for normal, {@code 16} for fragile unless overridden)
-     */
+    /** Computes consumable count required for a mold rule. */
     public static int requiredClayFor(MoldRule rule) {
         if (rule == null) {
             return 0;
@@ -100,19 +104,13 @@ public final class MoldPressEngine {
     }
 
     /**
-     * Validates whether {@code targetItemId} can be imprinted with the given clay count, rule set,
-     * and blacklist.
-     *
-     * @param targetItemId item ID in the template slot
-     * @param availableClayBalls clay ball count in the clay slot
-     * @param rules catalog of active mold rules keyed by target item ID
-     * @param extraBlacklist additional blacklisted item IDs (e.g. {@code #avera:mold_blacklist})
-     * @param enableDragonEggReplication whether dragon egg rules are enabled in config
-     * @return validation result
+     * Validates whether {@code targetItemId} can be imprinted with the given consumable item ID and
+     * stack count, rule set, blacklist, and dragon-egg config toggle.
      */
     public static ValidationResult validate(
             String targetItemId,
-            int availableClayBalls,
+            String consumableItemId,
+            int availableConsumableCount,
             Map<String, MoldRule> rules,
             Set<String> extraBlacklist,
             boolean enableDragonEggReplication) {
@@ -127,11 +125,36 @@ public final class MoldPressEngine {
         if (rule == null) {
             return ValidationResult.deny(DENY_NO_RULE, null, 0);
         }
-        int requiredClay = requiredClayFor(rule);
-        if (availableClayBalls < requiredClay) {
-            return ValidationResult.deny(DENY_INSUFFICIENT_CLAY, rule, requiredClay);
+        int requiredCount = requiredClayFor(rule);
+        String expectedConsumable = rule.effectiveConsumableItemId();
+        if (consumableItemId != null
+                && !consumableItemId.isBlank()
+                && !expectedConsumable.equals(consumableItemId)) {
+            return ValidationResult.deny(DENY_WRONG_CONSUMABLE, rule, requiredCount);
+        }
+        if (availableConsumableCount < requiredCount) {
+            return ValidationResult.deny(DENY_INSUFFICIENT_CLAY, rule, requiredCount);
         }
         return ValidationResult.allow(rule);
+    }
+
+    /**
+     * Backwards-compatible validation overload assuming the consumable slot holds clay balls (or
+     * whatever consumable the rule requires).
+     */
+    public static ValidationResult validate(
+            String targetItemId,
+            int availableClayBalls,
+            Map<String, MoldRule> rules,
+            Set<String> extraBlacklist,
+            boolean enableDragonEggReplication) {
+        return validate(
+                targetItemId,
+                null,
+                availableClayBalls,
+                rules,
+                extraBlacklist,
+                enableDragonEggReplication);
     }
 
     /** Convenience validation overload using default {@code enableDragonEggReplication = false}. */
@@ -143,30 +166,13 @@ public final class MoldPressEngine {
         return validate(targetItemId, availableClayBalls, rules, extraBlacklist, false);
     }
 
-    /**
-     * Emits a completely sanitized {@link MoldBlueprint} carrying only the target item registry ID.
-     *
-     * <p>All enchantments, durability damage, custom display names, and custom NBT/Data Components
-     * of the original template item are strictly excluded by design.
-     *
-     * @param rule validated mold rule
-     * @return clean mold blueprint
-     */
+    /** Emits a completely sanitized {@link MoldBlueprint} carrying only the target registry ID. */
     public static MoldBlueprint imprint(MoldRule rule) {
         Objects.requireNonNull(rule, "rule");
         return rule.toBlueprint();
     }
 
-    /**
-     * Advances the Mold Press by one tick.
-     *
-     * @param validation pre-computed validation for current template & clay slots
-     * @param outputSlotEmpty whether the output mold slot is empty
-     * @param availableEu current EU stored in the machine buffer
-     * @param euPerTick effective EU/t (after upgrades)
-     * @param durationTicks effective duration in ticks (after upgrades)
-     * @return tick outcome (guaranteed {@code originalItemConsumed == false})
-     */
+    /** Advances the Mold Press by one tick. */
     public TickResult tick(
             ValidationResult validation,
             boolean outputSlotEmpty,
@@ -187,8 +193,8 @@ public final class MoldPressEngine {
             activeTargetItemId = rule.targetItemId();
         }
 
-        int effectiveEu = Math.max(0, euPerTick);
-        int effectiveDuration = Math.max(1, durationTicks);
+        int effectiveEu = euPerTick > 0 ? euPerTick : rule.effectiveEuPerTick();
+        int effectiveDuration = durationTicks > 0 ? durationTicks : rule.effectiveDurationTicks();
         if (availableEu < effectiveEu) {
             return TickResult.noPower();
         }
@@ -201,14 +207,17 @@ public final class MoldPressEngine {
         return TickResult.running(effectiveEu);
     }
 
-    /** Convenience tick overload using base LV parameters (16 EU/t, 200 ticks). */
+    /** Convenience tick overload using the rule's effective EU/t and duration. */
     public TickResult tick(ValidationResult validation, boolean outputSlotEmpty, int availableEu) {
-        return tick(
-                validation,
-                outputSlotEmpty,
-                availableEu,
-                DEFAULT_EU_PER_TICK,
-                DEFAULT_DURATION_TICKS);
+        int eu =
+                validation != null && validation.rule() != null
+                        ? validation.rule().effectiveEuPerTick()
+                        : DEFAULT_EU_PER_TICK;
+        int dur =
+                validation != null && validation.rule() != null
+                        ? validation.rule().effectiveDurationTicks()
+                        : DEFAULT_DURATION_TICKS;
+        return tick(validation, outputSlotEmpty, availableEu, eu, dur);
     }
 
     public void resetProgress() {

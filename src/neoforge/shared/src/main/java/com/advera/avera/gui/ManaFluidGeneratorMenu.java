@@ -1,9 +1,14 @@
 package com.advera.avera.gui;
 
 import com.advera.avera.AveraRegistries;
+import com.advera.avera.common.AveraConstants;
+import com.advera.avera.common.mana.ManaFuelRegistry;
+import com.advera.avera.common.mana.ManaGeneratorFuel;
 import com.advera.avera.common.mana.ManaGeneratorMode;
 import com.advera.avera.machine.ManaFluidGeneratorBlockEntity;
 import com.advera.avera.platform.AveraMenuBase;
+import com.advera.avera.platform.AveraPlatform;
+import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.Container;
@@ -17,7 +22,7 @@ import net.minecraft.world.item.ItemStack;
 /** Menu for {@code avera:mana_fluid_generator} aligned with gui_coordinates.json. */
 public final class ManaFluidGeneratorMenu extends AveraMenuBase {
 
-    private static final int DATA_COUNT = 8;
+    private static final int DATA_COUNT = 11;
     private final Container container;
     private final ContainerData data;
 
@@ -41,6 +46,9 @@ public final class ManaFluidGeneratorMenu extends AveraMenuBase {
                             case 5 -> AveraGuiHelper.getHi(cap);
                             case 6 -> be.activeMode().ordinal();
                             case 7 -> be.lastOutputEuPerTick();
+                            case 8 -> AveraPlatform.fluidRegistryId(be.tank0FluidId());
+                            case 9 -> AveraPlatform.fluidRegistryId(be.tank1FluidId());
+                            case 10 -> be.activeFuelIndex() + 1;
                             default -> 0;
                         };
                     }
@@ -103,6 +111,16 @@ public final class ManaFluidGeneratorMenu extends AveraMenuBase {
         return data.get(1);
     }
 
+    public String tank0FluidId() {
+        String resolved = AveraPlatform.fluidIdByRegistryId(data.get(8));
+        return resolved.isEmpty() ? AveraConstants.INORGANIC_MANA_ID : resolved;
+    }
+
+    public String tank1FluidId() {
+        String resolved = AveraPlatform.fluidIdByRegistryId(data.get(9));
+        return resolved.isEmpty() ? AveraConstants.ORGANIC_MANA_ID : resolved;
+    }
+
     public int storedEu() {
         return AveraGuiHelper.unpackInt(data, 2, 3);
     }
@@ -115,6 +133,11 @@ public final class ManaFluidGeneratorMenu extends AveraMenuBase {
         int idx = data.get(6);
         var values = ManaGeneratorMode.values();
         return idx >= 0 && idx < values.length ? values[idx] : ManaGeneratorMode.IDLE;
+    }
+
+    public Optional<ManaGeneratorFuel> activeFuel() {
+        int raw = data.get(10);
+        return raw <= 0 ? Optional.empty() : ManaFuelRegistry.byIndex(raw - 1);
     }
 
     public int outputEuPerTick() {

@@ -3,8 +3,8 @@ package com.advera.avera.fluid;
 import com.advera.avera.bridge.AveraCellHelper;
 import com.advera.avera.common.AveraConstants;
 import com.advera.avera.common.AveraConstants.FluidProperties;
-import com.machinera.mhera.logistics.CellFamily;
 import com.machinera.mhera.logistics.CellItem;
+import com.machinera.mhera.logistics.CellPlatform;
 import java.util.List;
 import net.minecraft.ChatFormatting;
 import net.minecraft.nbt.CompoundTag;
@@ -20,16 +20,14 @@ import net.minecraft.world.level.Level;
 import net.minecraftforge.common.capabilities.ICapabilityProvider;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.FluidUtil;
-import net.minecraftforge.fluids.capability.templates.FluidHandlerItemStack;
-import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
  * Full 1000 mB named universal fluid cell for Advera's four fluids (stacking up to 64). Delegates
- * fluid capability operations through {@link AveraCellHelper} so emptying converts cleanly back to
- * {@code mhera:fluid_cell}.
+ * fluid capability operations directly to Machinera &gt;= 3.0.0's public {@link CellPlatform} so
+ * emptying converts cleanly back to {@code mhera:fluid_cell}.
  */
-public final class AveraNamedCellItem extends Item {
+public class AveraNamedCellItem extends Item {
 
     private final FluidProperties fluidProps;
 
@@ -44,35 +42,12 @@ public final class AveraNamedCellItem extends Item {
 
     @Override
     public ICapabilityProvider initCapabilities(ItemStack stack, @Nullable CompoundTag nbt) {
-        return new FluidHandlerItemStack(stack, CellFamily.CAPACITY) {
-            @Override
-            public @NotNull FluidStack getFluid() {
-                return AveraCellHelper.readContents(container);
-            }
-
-            @Override
-            public boolean canFillFluidType(FluidStack fluid) {
-                return AveraCellHelper.cellAdmits(container, fluid);
-            }
-
-            @Override
-            protected void setFluid(FluidStack fluid) {
-                container = AveraCellHelper.withContents(container, fluid);
-            }
-
-            @Override
-            protected void setContainerToEmpty() {
-                setFluid(FluidStack.EMPTY);
-            }
-        };
+        return CellPlatform.createFluidCapability(stack);
     }
 
     @Override
     public int getMaxStackSize(ItemStack stack) {
-        return stack.getTagElement("Fluid") != null
-                        && !AveraCellHelper.readContents(stack).isEmpty()
-                ? 1
-                : super.getMaxStackSize(stack);
+        return CellPlatform.hasEncodedFluid(stack) ? 1 : super.getMaxStackSize(stack);
     }
 
     @Override

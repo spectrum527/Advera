@@ -74,7 +74,7 @@ def packagedAveraJar = tasks.named('jar', Jar).flatMap { it.archiveFile }
 // 1. Audit the exact SRG-reobfuscated production JAR before runtime execution.
 def auditPackagedAveraJar = tasks.register('auditPackagedAveraJar') {
     group = 'verification'
-    description = 'Verifies production avera-forge-1.19.2 JAR has no QA leaks, valid MixinConfigs, refmap, and SRG bytecode.'
+    description = 'Verifies production avera-forge-1.19.2 JAR has no QA leaks, zero Mixins/refmaps, Machinera SPI registration, and SRG bytecode.'
     dependsOn 'reobfJar'
     inputs.file(packagedAveraJar)
     doLast {
@@ -88,18 +88,23 @@ def auditPackagedAveraJar = tasks.register('auditPackagedAveraJar') {
                 throw new GradleException("Packaged JAR missing META-INF/MANIFEST.MF")
             }
             def mixinCfg = manifest.mainAttributes.getValue('MixinConfigs')
-            if (mixinCfg != 'avera.mixins.json') {
-                throw new GradleException("Expected MixinConfigs=avera.mixins.json in MANIFEST.MF, got: ${mixinCfg}")
+            if (mixinCfg != null) {
+                throw new GradleException("Production JAR must not declare MixinConfigs in MANIFEST.MF, got: ${mixinCfg}")
             }
             def entries = jf.entries().toList().collect { it.name }
             def qaLeaks = entries.findAll { it.contains('avera_qa') || it.startsWith('com/advera/avera/qa/') }
             if (!qaLeaks.isEmpty()) {
                 throw new GradleException("Production JAR leaked QA entries: ${qaLeaks}")
             }
+            def mixinLeaks = entries.findAll {
+                it.endsWith('.mixins.json') || it.endsWith('refmap.json') || it.startsWith('com/advera/avera/mixin/')
+            }
+            if (!mixinLeaks.isEmpty()) {
+                throw new GradleException("Production JAR leaked forbidden Mixin artifacts: ${mixinLeaks}")
+            }
             for (String required : [
-                    'avera.mixins.json',
-                    'avera.refmap.json',
                     'META-INF/mods.toml',
+                    'META-INF/services/com.machinera.mhera.api.MachineraExtensionProvider',
                     'assets/avera/era_wiki/book.json',
                     'assets/avera/lang/en_us.json',
                     'assets/avera/lang/zh_cn.json'
@@ -108,29 +113,29 @@ def auditPackagedAveraJar = tasks.register('auditPackagedAveraJar') {
                     throw new GradleException("Production JAR missing required entry: ${required}")
                 }
             }
-            def cableEntry = jf.getEntry('com/advera/avera/mixin/CableBlockMixin.class')
-            if (cableEntry == null) {
-                throw new GradleException("Production JAR missing CableBlockMixin.class")
+            def blockEntry = jf.getEntry('com/advera/avera/machine/AveraMachineBlock.class')
+            if (blockEntry == null) {
+                throw new GradleException("Production JAR missing AveraMachineBlock.class")
             }
-            String cableAscii = new String(jf.getInputStream(cableEntry).bytes, 'ISO-8859-1')
-            if (!cableAscii.contains('m_60734_')) {
-                throw new GradleException("CableBlockMixin.class does not appear SRG-reobfuscated (missing m_60734_)")
+            String blockAscii = new String(jf.getInputStream(blockEntry).bytes, 'ISO-8859-1')
+            if (!(blockAscii =~ /m_\d+_/)) {
+                throw new GradleException("AveraMachineBlock.class does not appear SRG-reobfuscated (missing SRG method tokens)")
             }
-            def cellEntry = jf.getEntry('com/advera/avera/mixin/CellItemMixin.class')
+            def cellEntry = jf.getEntry('com/advera/avera/fluid/AveraNamedCellItem.class')
             if (cellEntry == null) {
-                throw new GradleException("Production JAR missing CellItemMixin.class")
+                throw new GradleException("Production JAR missing AveraNamedCellItem.class")
             }
             String cellAscii = new String(jf.getInputStream(cellEntry).bytes, 'ISO-8859-1')
-            if (!cellAscii.contains('m_41720_')) {
-                throw new GradleException("CellItemMixin.class does not appear SRG-reobfuscated (missing m_41720_)")
+            if (!(cellAscii =~ /m_\d+_/)) {
+                throw new GradleException("AveraNamedCellItem.class does not appear SRG-reobfuscated (missing SRG method tokens)")
             }
-            logger.lifecycle("[avera-qa] Packaged production JAR audit PASSED: ${jarFile.name} (${jarFile.length()} bytes, ${entries.size()} entries, 0 QA leaks)")
+            logger.lifecycle("[avera-qa] Packaged production JAR audit PASSED: ${jarFile.name} (${jarFile.length()} bytes, ${entries.size()} entries, 0 Mixins, 0 QA leaks)")
         }
     }
 }
 
 // 2. Round-trip the exact SRG-reobfuscated production JAR to Mojang mappings for ForgeGradle's dev runtime
-//    so the live server boots from the exact packaged JAR (with its MANIFEST.MF, MixinConfigs, mods.toml,
+//    so the live server boots from the exact packaged JAR (with its MANIFEST.MF, SPI services, mods.toml,
 //    recipes, loot tables, and SRG-remapped bytecode) rather than exploded sourceSets.main directories.
 def deobfPackagedAveraJar = tasks.register('deobfPackagedAveraJar', JavaExec) {
     group = 'verification'
@@ -247,9 +252,7 @@ def prepareAveraQa = tasks.register('prepareAveraQa') {
             !excludedOutputs.contains(f.canonicalFile) && !f.name.startsWith('mhera-forge-')
         }
 
-        // Strip dev-only -mixin.config=avera.mixins.json arg so Mixin discovery comes strictly from the packaged JAR's MANIFEST.MF.
-        def rawArgs = config.args.collect(expand)
-        def filteredArgs = rawArgs.findAll { it != '-mixin.config=avera.mixins.json' }
+        def filteredArgs = config.args.collect(expand).findAll { it != '-mixin.config=avera.mixins.json' }
 
         File mheraDeobfJar = configurations.qaMheraMod.singleFile
         File averaDeobfJar = deobfPackagedAveraJar.get().outputs.files.singleFile

@@ -66,7 +66,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "转化配方由 `data/avera/avera_data/mana_conversions/*.json` 数据驱动。转化龙息或冰与火龙血瓶时，空玻璃瓶会留在原槽位或在机器上方弹出。"
+          "text": "转化配方由 `data/<namespace>/avera_data/mana_conversions/*.json` 数据驱动。转化龙息或冰与火龙血瓶时，空玻璃瓶会留在原槽位或在机器上方弹出。"
         },
         {
           "type": "table",

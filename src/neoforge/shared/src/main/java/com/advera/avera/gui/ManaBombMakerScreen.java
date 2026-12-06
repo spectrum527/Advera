@@ -23,7 +23,7 @@ public final class ManaBombMakerScreen extends AveraScreenBase<ManaBombMakerMenu
         AveraGuiHelper.drawFluidTank(
                 canvas,
                 TEX,
-                AveraConstants.UNSTABLE_MANA_ID,
+                menu.tankFluidId(),
                 menu.unstableMb(),
                 AveraConstants.BOMB_MAKER_TANK_CAPACITY,
                 34,
@@ -52,7 +52,7 @@ public final class ManaBombMakerScreen extends AveraScreenBase<ManaBombMakerMenu
         } else if (AveraGuiHelper.hitBox(relMouseX, relMouseY, 32, 20, 20, 54)) {
             canvas.renderTooltip(
                     AveraGuiHelper.fluidTooltip(
-                            AveraConstants.UNSTABLE_MANA_ID,
+                            menu.tankFluidId(),
                             menu.unstableMb(),
                             AveraConstants.BOMB_MAKER_TANK_CAPACITY),
                     screenX,

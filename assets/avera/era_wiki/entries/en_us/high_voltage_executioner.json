@@ -22,7 +22,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;avera:high_voltage_executioner> is an HV-tier (Tier 3, 512 EU/pkt) mob harvester. Every 10 ticks at base speed, it shocks up to 8 valid targets inside the `3x3x2` space directly above the block for 8.0 base damage (16 DPS), operating in either Loot Mode or Fluid Mode."
+          "text": "The §<item;avera:high_voltage_executioner> is an HV-tier (Tier 3, 512 EU/pkt) mob harvester. Every 10 ticks at base speed, it shocks up to 8 valid targets inside the `3x3x2` space directly above the block for 8.0 base damage (16 DPS) with no knockback. While powered, it holds targeted mobs in place and releases them as soon as power stops, redstone disables the machine, or they leave the zone. Switch between Loot Mode and Fluid Mode at the top of the GUI."
         },
         {
           "type": "table",

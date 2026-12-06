@@ -68,9 +68,17 @@ FORBIDDEN_TRACKED_SEGMENTS = (
 
 LOCAL_USER_PATH_PREFIX = "/" + "Users/"
 SYSTEM_OUT_RE = re.compile(r"\bSystem\.out\b")
+PRIVATE_LOOKUP_RE = re.compile(r"\bprivateLookupIn\s*\(")
 FORBIDDEN_COMMON_IMPORT_RE = re.compile(
     r"(?m)^\s*import\s+(?:static\s+)?(?:net\.minecraft|net\.neoforged|net\.minecraftforge|net\.fabricmc|com\.machinera|com\.wikiera)\."
 )
+PROD_JAVA_PREFIXES = (
+    "src/common/src/",
+    "src/neoforge/",
+    "src/minecraft/",
+    "forge-1.19.2/forge/1.19.2/src/",
+)
+REQUIRED_MHERA_SPI = "META-INF/services/com.machinera.mhera.api.MachineraExtensionProvider"
 
 SKIP_WALK_DIRS = {".git", ".gradle", "build", "out", "run", ".generated", "__pycache__", ".pytest_cache"}
 TEXT_AUDIT_SUFFIXES = {".java", ".md", ".py", ".gradle", ".properties", ".toml", ".json", ".yml", ".yaml"}
@@ -116,6 +124,9 @@ def audit_cleanroom() -> list[str]:
             errors.append(f"Unexpected JAR inside repository workspace: {rel}")
             continue
 
+        if rel.endswith(".mixins.json") or rel.endswith("refmap.json") or "/com/advera/avera/mixin/" in rel:
+            errors.append(f"Forbidden Mixin/refmap artifact in zero-Mixin workspace: {rel}")
+
         if path.suffix == ".java":
             java_count += 1
             text = path.read_text(encoding="utf-8", errors="ignore")
@@ -123,6 +134,8 @@ def audit_cleanroom() -> list[str]:
                 errors.append(f"Forbidden System.out usage in {rel}")
             if rel.startswith("src/common/src/") and FORBIDDEN_COMMON_IMPORT_RE.search(text):
                 errors.append(f"Forbidden platform/mod import in common source: {rel}")
+            if rel.startswith(PROD_JAVA_PREFIXES) and PRIVATE_LOOKUP_RE.search(text):
+                errors.append(f"Forbidden MethodHandles.privateLookupIn reflection in production source: {rel}")
 
         if path.suffix in TEXT_AUDIT_SUFFIXES and rel != "tools/ci/audit_jars.py":
             text = path.read_text(encoding="utf-8", errors="ignore")
@@ -142,6 +155,8 @@ def _audit_mods_toml(jar_name: str, meta_path: str, meta_text: str, is_forge: bo
         errors.append(f"Unexpanded template placeholder in {meta_path} of {jar_name}")
     if not re.search(r'modId\s*=\s*"avera"', meta_text):
         errors.append(f"Missing modId='avera' in {meta_path} of {jar_name}")
+    if "[[mixins]]" in meta_text or "avera.mixins.json" in meta_text:
+        errors.append(f"Forbidden Mixin declaration in {meta_path} of {jar_name}")
 
     dep_blocks = re.split(r"(?m)^\s*\[\[dependencies(?:\.avera)?\]\]", meta_text)[1:]
     mhera_required = False
@@ -157,6 +172,10 @@ def _audit_mods_toml(jar_name: str, meta_path: str, meta_text: str, is_forge: bo
         )
         if dep_mod == "mhera" and is_req:
             mhera_required = True
+            if not re.search(r'versionRange\s*=\s*"\[3\.0\.', block):
+                errors.append(
+                    f"Required dependency 'mhera' must target >= 3.0.0 in {meta_path} of {jar_name}"
+                )
         if dep_mod in OPTIONAL_ADVENTURE_MODS and is_req:
             errors.append(
                 f"Optional adventure mod '{dep_mod}' MUST NOT be marked required/mandatory in {meta_path} of {jar_name}"
@@ -236,16 +255,31 @@ def audit_jar(jar_path: Path, target: str) -> list[str]:
             if legal not in names:
                 errors.append(f"[{target}] Missing legal file {legal} in {jar_path.name}")
 
-        if "avera.mixins.json" not in names:
-            errors.append(f"[{target}] Missing avera.mixins.json in {jar_path.name}")
+        # Strict Zero-Mixin / Zero-Refmap hard gate (Machinera >= 3.0.0 public API & SPI migration).
+        for name in sorted(names):
+            if name.endswith(".mixins.json") or name.endswith("refmap.json"):
+                errors.append(f"[{target}] Forbidden Mixin/refmap artifact in {jar_path.name}: {name}")
+            if name.startswith("com/advera/avera/mixin/"):
+                errors.append(f"[{target}] Forbidden Mixin class in {jar_path.name}: {name}")
+
+        manifest = zf.read("META-INF/MANIFEST.MF").decode("utf-8") if "META-INF/MANIFEST.MF" in names else ""
+        if "MixinConfigs" in manifest:
+            errors.append(f"[{target}] Forbidden MixinConfigs header in META-INF/MANIFEST.MF of {jar_path.name}")
+
+        if REQUIRED_MHERA_SPI not in names:
+            errors.append(f"[{target}] Missing required Machinera SPI service {REQUIRED_MHERA_SPI} in {jar_path.name}")
         else:
-            mixin_cfg = json.loads(zf.read("avera.mixins.json").decode("utf-8"))
-            pkg = mixin_cfg.get("package", "").replace(".", "/")
-            for section in ("mixins", "client", "server"):
-                for mixin_cls in mixin_cfg.get(section, []):
-                    cls_path = f"{pkg}/{mixin_cls.replace('.', '/')}.class"
-                    if cls_path not in names:
-                        errors.append(f"[{target}] Declared Mixin class missing in {jar_path.name}: {cls_path}")
+            providers = [
+                line.strip()
+                for line in zf.read(REQUIRED_MHERA_SPI).decode("utf-8").splitlines()
+                if line.strip() and not line.strip().startswith("#")
+            ]
+            if not providers:
+                errors.append(f"[{target}] Empty {REQUIRED_MHERA_SPI} in {jar_path.name}")
+            for prov in providers:
+                cls_path = f"{prov.replace('.', '/')}.class"
+                if cls_path not in names:
+                    errors.append(f"[{target}] Declared Machinera SPI provider missing in {jar_path.name}: {cls_path}")
 
         meta_path = "META-INF/mods.toml" if is_forge else "META-INF/neoforge.mods.toml"
         if meta_path not in names:
@@ -270,12 +304,6 @@ def audit_jar(jar_path: Path, target: str) -> list[str]:
             errors.append(f"[{target}] Missing assets/avera/era_wiki/book.json")
 
         if is_forge:
-            if "avera.refmap.json" not in names:
-                errors.append(f"[{target}] Missing avera.refmap.json in {jar_path.name}")
-            manifest = zf.read("META-INF/MANIFEST.MF").decode("utf-8") if "META-INF/MANIFEST.MF" in names else ""
-            if "MixinConfigs: avera.mixins.json" not in manifest:
-                errors.append(f"[{target}] Missing 'MixinConfigs: avera.mixins.json' in META-INF/MANIFEST.MF")
-
             # Required Forge 1.19.2 plural directories.
             if not any(n.startswith("data/avera/recipes/") and n.endswith(".json") for n in names):
                 errors.append(f"[{target}] Missing data/avera/recipes/*.json in {jar_path.name}")
@@ -339,7 +367,7 @@ def read_mod_version(props_path: Path) -> str:
         for line in props_path.read_text(encoding="utf-8").splitlines():
             if line.startswith("mod_version="):
                 return line.split("=", 1)[1].strip()
-    return "2.2.2"
+    return "3.0.0"
 
 
 def default_release_jars() -> list[tuple[str, Path]]:

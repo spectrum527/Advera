@@ -1,5 +1,8 @@
 package com.advera.avera.item;
 
+import com.advera.avera.api.BossSealDefinition;
+import com.advera.avera.api.BossSealRegistry;
+import com.advera.avera.api.BossSpawnHook;
 import com.advera.avera.bridge.AveraBridgePlatform;
 import java.util.List;
 import net.minecraft.ChatFormatting;
@@ -24,11 +27,11 @@ import net.minecraftforge.fml.ModList;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * BOSS rematch summoning seal (8 Twilight Forest + 3 Aether seals), strictly guarded by {@link
- * ModList#isLoaded(String)} and runtime entity registry lookup with zero compile-time adventure mod
- * dependencies.
+ * BOSS rematch summoning seal (8 Twilight Forest + 3 Aether seals, plus any custom definitions in
+ * {@link BossSealRegistry}), guarded by {@link ModList#isLoaded(String)}, runtime entity registry
+ * lookup, and extensible {@link BossSpawnHook} callbacks.
  */
-public final class BossSealItem extends Item {
+public class BossSealItem extends Item {
 
     private final String requiredMod;
     private final String targetEntityId;
@@ -47,11 +50,28 @@ public final class BossSealItem extends Item {
         return targetEntityId;
     }
 
+    protected BossSealDefinition resolveDefinition(ItemStack stack) {
+        String sealId = AveraBridgePlatform.itemId(stack);
+        if (!sealId.isEmpty()) {
+            var registered = BossSealRegistry.findBySealItemId(sealId);
+            if (registered.isPresent()) {
+                return registered.get();
+            }
+        }
+        return new BossSealDefinition(
+                sealId.isEmpty() ? "avera:boss_seal" : sealId, requiredMod, targetEntityId);
+    }
+
+    private static boolean isModRequirementMet(String reqMod) {
+        return reqMod == null || reqMod.isBlank() || ModList.get().isLoaded(reqMod);
+    }
+
     @Override
     public InteractionResult useOn(UseOnContext ctx) {
         Level level = ctx.getLevel();
         Player player = ctx.getPlayer();
-        if (!ModList.get().isLoaded(requiredMod)) {
+        BossSealDefinition def = resolveDefinition(ctx.getItemInHand());
+        if (!isModRequirementMet(def.requiredMod())) {
             if (!level.isClientSide && player != null) {
                 player.displayClientMessage(
                         Component.translatable("tooltip.avera.seal.mod_missing")
@@ -60,7 +80,7 @@ public final class BossSealItem extends Item {
             }
             return InteractionResult.FAIL;
         }
-        EntityType<?> entityType = AveraBridgePlatform.findEntityType(targetEntityId);
+        EntityType<?> entityType = AveraBridgePlatform.findEntityType(def.entityId());
         if (entityType == null) {
             if (!level.isClientSide && player != null) {
                 player.displayClientMessage(
@@ -86,6 +106,21 @@ public final class BossSealItem extends Item {
             }
         }
 
+        var spawnCtx =
+                new BossSpawnHook.BossSpawnContext(
+                        def.sealItemId(),
+                        def.entityId(),
+                        def.requiredMod(),
+                        server.dimension().location().toString(),
+                        spawnPos.getX(),
+                        spawnPos.getY(),
+                        spawnPos.getZ(),
+                        server,
+                        player);
+        if (!BossSealRegistry.allowSpawn(spawnCtx)) {
+            return InteractionResult.FAIL;
+        }
+
         Entity boss = entityType.create(server);
         if (boss == null) {
             return InteractionResult.FAIL;
@@ -103,10 +138,12 @@ public final class BossSealItem extends Item {
                     MobSpawnType.SPAWN_EGG,
                     null,
                     null);
+            mob.setPersistenceRequired();
         }
         if (!server.addFreshEntity(boss)) {
             return InteractionResult.FAIL;
         }
+        BossSealRegistry.firePostSpawn(spawnCtx, boss);
 
         server.playSound(null, spawnPos, SoundEvents.WITHER_SPAWN, SoundSource.HOSTILE, 0.7F, 1.1F);
         server.sendParticles(
@@ -129,7 +166,9 @@ public final class BossSealItem extends Item {
     @Override
     public void appendHoverText(
             ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-        if (ModList.get().isLoaded(requiredMod)) {
+        BossSealDefinition def = resolveDefinition(stack);
+        if (isModRequirementMet(def.requiredMod())
+                && AveraBridgePlatform.findEntityType(def.entityId()) != null) {
             tooltip.add(
                     Component.translatable("tooltip.avera.seal.use")
                             .withStyle(ChatFormatting.GOLD));

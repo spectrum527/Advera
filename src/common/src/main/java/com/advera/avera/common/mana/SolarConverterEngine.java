@@ -1,35 +1,49 @@
 package com.advera.avera.common.mana;
 
+import java.util.List;
 import java.util.Objects;
+import java.util.function.Predicate;
 
 /**
  * Pure Java state machine for the Solar Mana Converter ({@code avera:solar_mana_converter}).
  *
  * <p>Always converts at a fixed {@code 1.0x} multiplier regardless of material tier and pauses in
- * {@link ConverterStatus#OUTPUT_FULL} without consuming input when either output tank cannot hold
- * the full output.
+ * {@link ConverterStatus#OUTPUT_FULL} without consuming input when output tanks cannot hold the
+ * full output.
  */
 public final class SolarConverterEngine {
 
     private int progressTicks;
     private String activeItemId;
 
-    /**
-     * Advances the converter by one server tick.
-     *
-     * @param input resolved conversion recipe for the input slot, or {@code null} if invalid
-     * @param availableInputCount stack count currently in the input slot
-     * @param hasSunlight whether direct sky sunlight is currently available
-     * @param inorganicFreeMb remaining free capacity in the inorganic tank (mB)
-     * @param organicFreeMb remaining free capacity in the organic tank (mB)
-     * @return tick outcome describing status and any completed production
-     */
+    /** Advances the converter by one server tick using inorganic/organic free tank capacities. */
     public ConverterTickResult tick(
             ConversionInput input,
             int availableInputCount,
             boolean hasSunlight,
             int inorganicFreeMb,
             int organicFreeMb) {
+        return tick(
+                input,
+                availableInputCount,
+                hasSunlight,
+                outputs -> {
+                    if (input == null) {
+                        return false;
+                    }
+                    return input.solarOutput().fitsInto(inorganicFreeMb, organicFreeMb);
+                });
+    }
+
+    /**
+     * Generalized tick supporting custom {@link ConversionInput#fluidOutputs()} via a tank-fit
+     * predicate.
+     */
+    public ConverterTickResult tick(
+            ConversionInput input,
+            int availableInputCount,
+            boolean hasSunlight,
+            Predicate<List<FluidAmount>> outputFitsCheck) {
         if (input == null || availableInputCount < input.inputCount()) {
             resetProgress();
             return ConverterTickResult.idle();
@@ -40,8 +54,8 @@ public final class SolarConverterEngine {
             activeItemId = input.itemId();
         }
 
-        ManaAmount expectedOutput = input.solarOutput();
-        if (!expectedOutput.fitsInto(inorganicFreeMb, organicFreeMb)) {
+        List<FluidAmount> expectedFluids = input.solarFluidOutputs();
+        if (outputFitsCheck == null || !outputFitsCheck.test(expectedFluids)) {
             return ConverterTickResult.outputFull();
         }
 
@@ -53,7 +67,11 @@ public final class SolarConverterEngine {
         if (progressTicks >= input.baseTicks()) {
             progressTicks = 0;
             return ConverterTickResult.completed(
-                    expectedOutput, input.inputCount(), input.remainderItemId(), 0);
+                    input.solarOutput(),
+                    expectedFluids,
+                    input.inputCount(),
+                    input.remainderItemId(),
+                    0);
         }
         return ConverterTickResult.running(0);
     }

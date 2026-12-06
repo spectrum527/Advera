@@ -1,22 +1,19 @@
 package com.advera.avera.compat;
 
+import com.advera.avera.api.AveraTelemetryProvider;
 import com.advera.avera.common.AveraConstants;
-import com.advera.avera.common.execution.ExecutionMode;
-import com.advera.avera.common.mana.ThermalConverterEngine;
 import com.advera.avera.gui.AveraGuiHelper;
-import com.advera.avera.machine.AveraMachineBlockEntityBase;
-import com.advera.avera.machine.HighVoltageExecutionerBlockEntity;
-import com.advera.avera.machine.ManaFluidGeneratorBlockEntity;
-import com.advera.avera.machine.ManaQuencherBlockEntity;
-import com.advera.avera.machine.ThermalManaConverterBlockEntity;
-import com.machinera.mhera.logistics.FluidContents;
+import com.machinera.mhera.logistics.FluidContentsProvider;
 import com.machinera.mhera.power.EuBuffer;
 import java.util.function.Consumer;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
-/** Shared telemetry serialization and formatting for Jade, WTHIT, and The One Probe. */
+/**
+ * Shared telemetry serialization and formatting for Jade, WTHIT, and The One Probe, driven
+ * polymorphically by {@link AveraTelemetryProvider} with zero machine {@code instanceof} chains.
+ */
 public final class AveraCompatTelemetry {
 
     private AveraCompatTelemetry() {}
@@ -29,38 +26,50 @@ public final class AveraCompatTelemetry {
         String getString(String key, String fallback);
     }
 
+    private static boolean handledByMachineraEnergy(BlockEntity be) {
+        return be instanceof EuBuffer buf && buf.bufferedEu().capacity() > 0.0;
+    }
+
+    private static boolean handledByMachineraFluids(BlockEntity be) {
+        return be instanceof FluidContentsProvider;
+    }
+
     public static void writeServerData(CompoundTag tag, BlockEntity be) {
-        if (!(be instanceof AveraMachineBlockEntityBase machine)) {
+        if (!(be instanceof AveraTelemetryProvider provider)) {
             return;
         }
+        AveraTelemetryProvider.TelemetryData data = provider.snapshotAveraTelemetry();
         tag.putBoolean("avera_machine", true);
-        if (be instanceof EuBuffer euBuffer) {
-            var reading = euBuffer.bufferedEu();
-            tag.putInt("avera_eu", (int) Math.floor(reading.stored()));
-            tag.putInt("avera_eu_cap", (int) Math.floor(reading.capacity()));
+        if (data.hasEnergy() && !handledByMachineraEnergy(be)) {
+            tag.putInt("avera_eu", (int) Math.min(Integer.MAX_VALUE, data.storedEu()));
+            tag.putInt("avera_eu_cap", (int) Math.min(Integer.MAX_VALUE, data.capacityEu()));
         }
-        if (be instanceof ThermalManaConverterBlockEntity thermal) {
-            tag.putInt("avera_hu", thermal.heatBuffer());
-            tag.putInt("avera_hu_rate", thermal.lastHeatRate());
-        }
-        if (be instanceof ManaFluidGeneratorBlockEntity gen) {
-            tag.putString("avera_gen_mode", gen.activeMode().name());
-        }
-        if (be instanceof HighVoltageExecutionerBlockEntity exec) {
-            tag.putString("avera_exec_mode", exec.mode().name());
-            tag.putInt("avera_exec_looting", exec.lootingLevel());
-        }
-        if (be instanceof ManaQuencherBlockEntity quencher) {
-            tag.putString("avera_quench_target", quencher.targetKind().name());
+        if (data.hasHeat()) {
+            tag.putInt("avera_hu", data.heatBuffer());
+            tag.putInt("avera_hu_max", data.maxHeatBuffer());
         }
 
-        var fluids = machine.fluidContents();
-        tag.putInt("avera_tanks", fluids.size());
-        for (int i = 0; i < fluids.size(); i++) {
-            FluidContents fc = fluids.get(i);
-            tag.putString("avera_t_name_" + i, fc.name() == null ? "" : fc.name().getString());
-            tag.putInt("avera_t_amt_" + i, fc.amount());
-            tag.putInt("avera_t_cap_" + i, fc.capacity());
+        var lines = data.statusLines();
+        tag.putInt("avera_status_cnt", lines.size());
+        for (int i = 0; i < lines.size(); i++) {
+            var line = lines.get(i);
+            tag.putString("avera_st_k_" + i, line.translationKey());
+            tag.putInt("avera_st_tr_" + i, line.argsAreTranslationKeys() ? 1 : 0);
+            tag.putInt("avera_st_ac_" + i, line.args().size());
+            for (int j = 0; j < line.args().size(); j++) {
+                tag.putString("avera_st_a_" + i + "_" + j, line.args().get(j));
+            }
+        }
+
+        if (!handledByMachineraFluids(be)) {
+            var tanks = data.tanks();
+            tag.putInt("avera_tanks", tanks.size());
+            for (int i = 0; i < tanks.size(); i++) {
+                var t = tanks.get(i);
+                tag.putString("avera_t_name_" + i, t.displayName());
+                tag.putInt("avera_t_amt_" + i, t.amountMb());
+                tag.putInt("avera_t_cap_" + i, t.capacityMb());
+            }
         }
     }
 
@@ -76,42 +85,34 @@ public final class AveraCompatTelemetry {
                             AveraGuiHelper.formatInt(view.getInt("avera_eu_cap", 0))));
         }
         if (view.contains("avera_hu")) {
+            int maxHu = view.getInt("avera_hu_max", AveraConstants.THERMAL_HEAT_BUFFER_MAX);
             sink.accept(
                     Component.translatable(
                             "gui.avera.heat",
                             AveraGuiHelper.formatInt(view.getInt("avera_hu", 0)),
-                            AveraGuiHelper.formatInt(ThermalConverterEngine.MAX_HEAT_BUFFER)));
+                            AveraGuiHelper.formatInt(maxHu)));
         }
-        if (view.contains("avera_gen_mode")) {
-            String mode = view.getString("avera_gen_mode", "IDLE");
-            String key =
-                    switch (mode) {
-                        case "INORGANIC_BURST" -> "gui.avera.generator.inorganic";
-                        case "ORGANIC_ENDURANCE" -> "gui.avera.generator.organic";
-                        case "DUAL_RESONANCE" -> "gui.avera.generator.resonance";
-                        default -> "gui.avera.generator.idle";
-                    };
-            sink.accept(Component.translatable(key));
+
+        int statusCount = view.getInt("avera_status_cnt", 0);
+        for (int i = 0; i < statusCount; i++) {
+            String key = view.getString("avera_st_k_" + i, "");
+            if (key.isEmpty()) {
+                continue;
+            }
+            boolean translateArgs = view.getInt("avera_st_tr_" + i, 0) != 0;
+            int argCount = view.getInt("avera_st_ac_" + i, 0);
+            if (argCount <= 0) {
+                sink.accept(Component.translatable(key));
+            } else {
+                Object[] args = new Object[argCount];
+                for (int j = 0; j < argCount; j++) {
+                    String raw = view.getString("avera_st_a_" + i + "_" + j, "");
+                    args[j] = translateArgs ? Component.translatable(raw) : raw;
+                }
+                sink.accept(Component.translatable(key, args));
+            }
         }
-        if (view.contains("avera_exec_mode")) {
-            boolean fluid =
-                    ExecutionMode.FLUID_HARVEST
-                            .name()
-                            .equals(view.getString("avera_exec_mode", ""));
-            sink.accept(
-                    Component.translatable(
-                            fluid
-                                    ? "gui.avera.executioner.mode.fluid"
-                                    : "gui.avera.executioner.mode.loot"));
-        }
-        if (view.contains("avera_quench_target")) {
-            boolean decay = "DECAY".equals(view.getString("avera_quench_target", ""));
-            sink.accept(
-                    Component.translatable(
-                            decay
-                                    ? "gui.avera.quencher.target.decay"
-                                    : "gui.avera.quencher.target.arcane_strike"));
-        }
+
         int tanks = view.getInt("avera_tanks", 0);
         for (int i = 0; i < tanks; i++) {
             int amt = view.getInt("avera_t_amt_" + i, 0);
@@ -133,36 +134,51 @@ public final class AveraCompatTelemetry {
     }
 
     public static void appendServerLines(BlockEntity be, Consumer<Component> sink) {
-        if (!(be instanceof AveraMachineBlockEntityBase machine)) {
+        if (!(be instanceof AveraTelemetryProvider provider)) {
             return;
         }
-        if (be instanceof EuBuffer euBuffer) {
-            var reading = euBuffer.bufferedEu();
+        AveraTelemetryProvider.TelemetryData data = provider.snapshotAveraTelemetry();
+        if (data.hasEnergy() && !handledByMachineraEnergy(be)) {
             sink.accept(
                     Component.translatable(
                             "gui.avera.energy",
-                            AveraGuiHelper.formatInt((int) Math.floor(reading.stored())),
-                            AveraGuiHelper.formatInt((int) Math.floor(reading.capacity()))));
+                            AveraGuiHelper.formatInt(data.storedEu()),
+                            AveraGuiHelper.formatInt(data.capacityEu())));
         }
-        if (be instanceof ThermalManaConverterBlockEntity thermal) {
+        if (data.hasHeat()) {
             sink.accept(
                     Component.translatable(
                             "gui.avera.heat",
-                            AveraGuiHelper.formatInt(thermal.heatBuffer()),
-                            AveraGuiHelper.formatInt(ThermalConverterEngine.MAX_HEAT_BUFFER)));
+                            AveraGuiHelper.formatInt(data.heatBuffer()),
+                            AveraGuiHelper.formatInt(data.maxHeatBuffer())));
         }
-        for (FluidContents fc : machine.fluidContents()) {
-            if (fc.amount() > 0 && fc.name() != null) {
-                sink.accept(
-                        Component.translatable(
-                                "gui.avera.fluid",
-                                fc.name(),
-                                AveraGuiHelper.formatInt(fc.amount()),
-                                AveraGuiHelper.formatInt(fc.capacity())));
-            } else if (fc.capacity() > 0) {
-                sink.accept(
-                        Component.translatable(
-                                "gui.avera.fluid.empty", AveraGuiHelper.formatInt(fc.capacity())));
+        for (var line : data.statusLines()) {
+            if (line.args().isEmpty()) {
+                sink.accept(Component.translatable(line.translationKey()));
+            } else {
+                Object[] args = new Object[line.args().size()];
+                for (int j = 0; j < line.args().size(); j++) {
+                    String raw = line.args().get(j);
+                    args[j] = line.argsAreTranslationKeys() ? Component.translatable(raw) : raw;
+                }
+                sink.accept(Component.translatable(line.translationKey(), args));
+            }
+        }
+        if (!handledByMachineraFluids(be)) {
+            for (var t : data.tanks()) {
+                if (t.amountMb() > 0 && !t.displayName().isEmpty()) {
+                    sink.accept(
+                            Component.translatable(
+                                    "gui.avera.fluid",
+                                    Component.literal(t.displayName()),
+                                    AveraGuiHelper.formatInt(t.amountMb()),
+                                    AveraGuiHelper.formatInt(t.capacityMb())));
+                } else if (t.capacityMb() > 0) {
+                    sink.accept(
+                            Component.translatable(
+                                    "gui.avera.fluid.empty",
+                                    AveraGuiHelper.formatInt(t.capacityMb())));
+                }
             }
         }
     }
