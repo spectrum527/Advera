@@ -41,6 +41,16 @@ public final class UnstableManaBombEntity extends AveraProjectileBase {
         super(type, shooter, level, item);
     }
 
+    public UnstableManaBombEntity(
+            EntityType<? extends UnstableManaBombEntity> type,
+            double x,
+            double y,
+            double z,
+            Level level,
+            ItemStack item) {
+        super(type, x, y, z, level, item);
+    }
+
     @Override
     protected Item getDefaultItem() {
         return AveraRegistries.UNSTABLE_MANA_BOMB.get();

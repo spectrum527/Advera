@@ -9,9 +9,9 @@ import java.util.Optional;
  * Pure Java state machine shared by the Mana Caster ({@code avera:mana_caster}) and Mana Assembler
  * ({@code avera:mana_assembler}).
  *
- * <p>Supports both mold-required replication recipes and moldless direct recipes (such as Divine
- * Crystal Wafer, BOSS rematch seals, Aether Victory Medal, and industrial Dragonsteel), validates
- * mold category and target ID, checks dual-fluid availability, consumes EU per tick, and decrements
+ * <p>Supports both mold-required replication recipes and moldless direct recipes (such as Ambrosium
+ * Shard Dust, BOSS rematch seals, Aether Victory Medal, and industrial Dragonsteel), validates mold
+ * category and target ID, checks dual-fluid availability, consumes EU per tick, and decrements
  * fragile artifact molds upon completion.
  */
 public final class ManaFabricatorEngine {

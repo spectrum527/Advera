@@ -2,15 +2,14 @@ package com.advera.avera.machine;
 
 import com.advera.avera.bridge.AveraBridgePlatform;
 import com.advera.avera.bridge.AveraEnergyHelper;
+import com.advera.avera.bridge.AveraHeatPuller;
 import com.advera.avera.common.AveraConstants;
 import com.advera.avera.common.mana.ConversionInput;
 import com.advera.avera.common.mana.ConverterStatus;
 import com.advera.avera.common.mana.ConverterTickResult;
 import com.advera.avera.common.mana.ThermalConverterEngine;
 import com.advera.avera.data.AveraCatalogManager;
-import com.advera.avera.mixin.WorkshopNodeHeatAccessor;
 import com.advera.avera.registry.AveraRegistries;
-import com.machinera.mhera.industrial.WorkshopNode;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -24,9 +23,7 @@ import net.minecraft.world.inventory.AbstractContainerMenu;
 import net.minecraft.world.inventory.ContainerData;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
-import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraftforge.fluids.FluidStack;
 import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.fluids.capability.templates.FluidTank;
@@ -34,8 +31,8 @@ import org.jetbrains.annotations.Nullable;
 
 /**
  * Thermal Mana Converter ({@code avera:thermal_mana_converter}) BlockEntity pulling HU from
- * adjacent Machinera heat generators via {@link WorkshopNodeHeatAccessor} with pre-check on {@link
- * BlockStateProperties#FACING}.
+ * adjacent Machinera heat generators on its horizontal side heat-input ports via {@link
+ * AveraHeatPuller}.
  */
 public final class ThermalManaConverterBlockEntity extends AveraBaseMachineBlockEntity {
 
@@ -154,34 +151,19 @@ public final class ThermalManaConverterBlockEntity extends AveraBaseMachineBlock
                         inorganicTank.getSpace(),
                         organicTank.getSpace());
 
-        int pulledTotal = 0;
-        if (desiredHeat > 0) {
-            int remaining = desiredHeat;
-            for (Direction side : Direction.values()) {
-                if (remaining <= 0) {
-                    break;
-                }
-                BlockPos neighborPos = worldPosition.relative(side);
-                if (!server.hasChunkAt(neighborPos)) {
-                    continue;
-                }
-                BlockState neighborState = server.getBlockState(neighborPos);
-                if (!neighborState.hasProperty(BlockStateProperties.FACING)
-                        || neighborState.getValue(BlockStateProperties.FACING)
-                                != side.getOpposite()) {
-                    continue;
-                }
-                BlockEntity neighborBe = server.getBlockEntity(neighborPos);
-                if (neighborBe instanceof WorkshopNode
-                        && neighborBe instanceof WorkshopNodeHeatAccessor heatAccessor) {
-                    int drawn = heatAccessor.avera$pullHeat(server, side.getOpposite(), remaining);
-                    if (drawn > 0) {
-                        int accepted = engine.receiveHeat(drawn);
-                        pulledTotal += accepted;
-                        remaining -= accepted;
-                    }
-                }
-            }
+        BlockState currentState = getBlockState();
+        Direction facing =
+                currentState.hasProperty(AveraMachineBlock.FACING)
+                        ? currentState.getValue(AveraMachineBlock.FACING)
+                        : Direction.NORTH;
+        int pulledTotal =
+                desiredHeat > 0
+                        ? AveraHeatPuller.pullFromNeighbors(
+                                server, worldPosition, facing, desiredHeat)
+                        : 0;
+        if (pulledTotal > 0) {
+            engine.receiveHeat(pulledTotal);
+            setChanged();
         }
         lastHeatRate = pulledTotal;
 
@@ -223,7 +205,7 @@ public final class ThermalManaConverterBlockEntity extends AveraBaseMachineBlock
             }
             setChanged();
         }
-        setLit(result.status() == ConverterStatus.RUNNING);
+        setLit(result.status() == ConverterStatus.RUNNING || pulledTotal > 0);
     }
 
     @Override

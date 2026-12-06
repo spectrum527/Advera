@@ -7,8 +7,15 @@ import com.advera.avera.common.AveraConstants;
 import com.advera.avera.compat.AveraCompatBootstrap;
 import com.advera.avera.config.AveraConfig;
 import com.advera.avera.data.AveraCatalogManager;
+import com.advera.avera.entity.UnstableManaBombEntity;
 import com.advera.avera.network.AveraNetwork;
 import com.advera.avera.registry.AveraRegistries;
+import net.minecraft.core.Position;
+import net.minecraft.core.dispenser.AbstractProjectileDispenseBehavior;
+import net.minecraft.world.entity.projectile.Projectile;
+import net.minecraft.world.item.ItemStack;
+import net.minecraft.world.level.Level;
+import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraftforge.api.distmarker.Dist;
 import net.minecraftforge.common.MinecraftForge;
 import net.minecraftforge.event.AddReloadListenerEvent;
@@ -48,6 +55,34 @@ public final class Advera {
                     AveraNetwork.register();
                     AveraChemicalBridge.registerAddonRecipes();
                     AveraCatalogManager.loadBundledDefaults();
+                    DispenserBlock.registerBehavior(
+                            AveraRegistries.UNSTABLE_MANA_BOMB.get(),
+                            new AbstractProjectileDispenseBehavior() {
+                                @Override
+                                protected Projectile getProjectile(
+                                        Level level, Position position, ItemStack stack) {
+                                    UnstableManaBombEntity bomb =
+                                            new UnstableManaBombEntity(
+                                                    level,
+                                                    position.x(),
+                                                    position.y(),
+                                                    position.z());
+                                    ItemStack single = stack.copy();
+                                    single.setCount(1);
+                                    bomb.setItem(single);
+                                    return bomb;
+                                }
+
+                                @Override
+                                protected float getPower() {
+                                    return 1.35F;
+                                }
+
+                                @Override
+                                protected float getUncertainty() {
+                                    return 4.0F;
+                                }
+                            });
                 });
     }
 

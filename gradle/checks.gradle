@@ -40,6 +40,9 @@ def assetIsolation = tasks.register('checkAssetIsolation') {
 
         def resourceSet = new LinkedHashSet<String>()
         tracked.each { String p ->
+            if (!file(p).exists()) {
+                return
+            }
             if (p.startsWith('assets/') && !isExcludedAsset(p)) {
                 resourceSet.add(p)
             } else if (!p.startsWith('assets-gen/') && !p.startsWith('spec/') && !p.startsWith('tools/')

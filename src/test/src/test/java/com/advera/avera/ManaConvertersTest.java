@@ -13,6 +13,9 @@ import com.advera.avera.common.mana.ManaAmount;
 import com.advera.avera.common.mana.ManaKind;
 import com.advera.avera.common.mana.SolarConverterEngine;
 import com.advera.avera.common.mana.ThermalConverterEngine;
+import com.advera.avera.common.mana.ThermalConverterEngine.HeatFace;
+import java.util.EnumSet;
+import java.util.List;
 import org.junit.jupiter.api.Test;
 
 class ManaConvertersTest {
@@ -141,5 +144,40 @@ class ManaConvertersTest {
         assertEquals(1, last.inputConsumed());
         assertNull(last.remainderItemId());
         assertEquals(ThermalConverterEngine.MAX_HEAT_BUFFER - 1_200, engine.getHeatBuffer());
+    }
+
+    @Test
+    void thermalConverterAcceptsHeatOnlyOnHorizontalNonFrontSides() {
+        List<HeatFace> horizontalFacings =
+                List.of(HeatFace.NORTH, HeatFace.EAST, HeatFace.SOUTH, HeatFace.WEST);
+
+        for (HeatFace facing : horizontalFacings) {
+            List<HeatFace> expectedPorts =
+                    List.of(facing.clockWise(), facing.counterClockWise(), facing.opposite());
+            assertEquals(expectedPorts, ThermalConverterEngine.heatInputFaces(facing));
+            assertEquals(3, EnumSet.copyOf(expectedPorts).size());
+
+            for (HeatFace candidate : HeatFace.values()) {
+                boolean expected = candidate.isHorizontal() && candidate != facing;
+                assertEquals(
+                        expected,
+                        ThermalConverterEngine.acceptsHeatFrom(facing, candidate),
+                        "facing=" + facing + ", candidate=" + candidate);
+            }
+
+            // Explicit rejection of front, top, bottom, and null
+            assertFalse(ThermalConverterEngine.acceptsHeatFrom(facing, facing));
+            assertFalse(ThermalConverterEngine.acceptsHeatFrom(facing, HeatFace.UP));
+            assertFalse(ThermalConverterEngine.acceptsHeatFrom(facing, HeatFace.DOWN));
+            assertFalse(ThermalConverterEngine.acceptsHeatFrom(facing, null));
+        }
+
+        // Invalid / non-horizontal machine facings yield no heat ports
+        for (HeatFace invalidFacing : new HeatFace[] {null, HeatFace.UP, HeatFace.DOWN}) {
+            assertTrue(ThermalConverterEngine.heatInputFaces(invalidFacing).isEmpty());
+            for (HeatFace candidate : HeatFace.values()) {
+                assertFalse(ThermalConverterEngine.acceptsHeatFrom(invalidFacing, candidate));
+            }
+        }
     }
 }

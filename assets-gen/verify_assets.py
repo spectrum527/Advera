@@ -191,9 +191,12 @@ class Verifier:
                     if "animation" not in meta:
                         self.fail(f"Invalid fluid mcmeta: {mp}")
 
-        # 10 Machine block textures (5 faces each)
+        # 10 Machine block textures (5 faces each + thermal_mana_converter lit heat-port side)
         for m in MACHINES:
-            for face in ("front", "front_lit", "side", "top", "bottom"):
+            faces = ["front", "front_lit", "side", "top", "bottom"]
+            if m == "thermal_mana_converter":
+                faces.append("side_lit")
+            for face in faces:
                 bp = TEX_ROOT / "block" / f"{m}_{face}.png"
                 if not bp.is_file():
                     self.fail(f"Missing machine block texture: {bp}")
@@ -202,7 +205,7 @@ class Verifier:
                         if im.size != (16, 16):
                             self.fail(f"Machine texture {bp.name} must be 16x16, got {im.size}")
 
-        # 18 Standalone item textures (excluding cells & buckets checked separately)
+        # 17 Standalone item textures (excluding cells & buckets checked separately)
         non_fluid_items = [x for x in STANDALONE_ITEMS if x not in NAMED_CELLS and x not in BUCKETS]
         for it in non_fluid_items:
             ip = TEX_ROOT / "item" / f"{it}.png"
@@ -357,8 +360,8 @@ class Verifier:
         self.stats["wiki_entries_zh"] = len(zh_files)
         self.stats["wiki_entries_en"] = len(en_files)
 
-        if len(zh_files) != 35 or set(zh_files.keys()) != set(en_files.keys()):
-            self.fail(f"Wikiera entries must be 35 symmetric zh_cn/en_us pairs; got zh={len(zh_files)}, en={len(en_files)}")
+        if len(zh_files) != 34 or set(zh_files.keys()) != set(en_files.keys()):
+            self.fail(f"Wikiera entries must be 34 symmetric zh_cn/en_us pairs; got zh={len(zh_files)}, en={len(en_files)}")
             return
 
         valid_anchors: Set[str] = set()
@@ -411,7 +414,7 @@ class Verifier:
             | {f"avera:{c}" for c in NAMED_CELLS}
             | {f"avera:{b}" for b in BUCKETS}
             | {f"avera:{m}" for m in MOLDS}
-            | {"avera:divine_crystal_wafer", "avera:divine_crystal_dust", "avera:unstable_mana_bomb"}
+            | {"avera:divine_crystal_dust", "avera:unstable_mana_bomb"}
             | {f"avera:{s}" for s in ALL_SEALS}
         )
         book_bindings = book.get("item_bindings", {})
@@ -594,8 +597,8 @@ class Verifier:
         expected_scute = "minecraft_scute.json" if cfg.is_1192 else "minecraft_turtle_scute.json"
         if not (avera_data / "mana_conversions" / expected_scute).is_file():
             self.fail(f"[{target}] Expected version-guarded scute conversion missing: {expected_scute}")
-        if not (avera_data / "mhera_injections" / "mac_divine_crystal_wafer.json").is_file():
-            self.fail(f"[{target}] Missing macerator injection for divine_crystal_wafer")
+        if not (avera_data / "mhera_injections" / "mac_aether_ambrosium_shard.json").is_file():
+            self.fail(f"[{target}] Missing macerator injection for aether:ambrosium_shard")
         if not (avera_data / "chemical_reaction" / "unstable_mana.json").is_file():
             self.fail(f"[{target}] Missing chemical_reaction/unstable_mana.json")
         if not (avera_data / "chemical_reaction" / "healing_hot_spring.json").is_file():

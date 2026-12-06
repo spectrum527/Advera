@@ -6,8 +6,6 @@
 
 | resource_path | status | author | license | source | date |
 |---|---|---|---|---|---|
-| `assets/brand/icon.png` | new | Advera 项目 | CC BY-SA 4.0 | OpenAI ImageGen; original Advera icon with Ecolera and Transitera branding as style references | 2026-12-03 |
-| `assets/brand/cover.png` | new | Advera 项目 | CC BY-SA 4.0 | OpenAI ImageGen; Advera icon and Transitera cover used as visual references | 2026-12-03 |
 | `assets/avera/era_wiki/book.json` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera bilingual Wikiera encyclopedia JSON | 2026-12-04 |
 | `assets/avera/era_wiki/categories/aether_seals.json` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera bilingual Wikiera encyclopedia JSON | 2026-12-04 |
 | `assets/avera/era_wiki/categories/boss_seals.json` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera bilingual Wikiera encyclopedia JSON | 2026-12-04 |
@@ -27,7 +25,6 @@
 | `assets/avera/era_wiki/entries/en_us/casting_mold.json` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera bilingual Wikiera encyclopedia JSON | 2026-12-04 |
 | `assets/avera/era_wiki/entries/en_us/decay.json` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera bilingual Wikiera encyclopedia JSON | 2026-12-04 |
 | `assets/avera/era_wiki/entries/en_us/divine_crystal_dust.json` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera bilingual Wikiera encyclopedia JSON | 2026-12-04 |
-| `assets/avera/era_wiki/entries/en_us/divine_crystal_wafer.json` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera bilingual Wikiera encyclopedia JSON | 2026-12-04 |
 | `assets/avera/era_wiki/entries/en_us/fragile_assembly_mold.json` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera bilingual Wikiera encyclopedia JSON | 2026-12-04 |
 | `assets/avera/era_wiki/entries/en_us/fragile_casting_mold.json` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera bilingual Wikiera encyclopedia JSON | 2026-12-04 |
 | `assets/avera/era_wiki/entries/en_us/getting_started.json` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera bilingual Wikiera encyclopedia JSON | 2026-12-04 |
@@ -62,7 +59,6 @@
 | `assets/avera/era_wiki/entries/zh_cn/casting_mold.json` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera bilingual Wikiera encyclopedia JSON | 2026-12-04 |
 | `assets/avera/era_wiki/entries/zh_cn/decay.json` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera bilingual Wikiera encyclopedia JSON | 2026-12-04 |
 | `assets/avera/era_wiki/entries/zh_cn/divine_crystal_dust.json` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera bilingual Wikiera encyclopedia JSON | 2026-12-04 |
-| `assets/avera/era_wiki/entries/zh_cn/divine_crystal_wafer.json` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera bilingual Wikiera encyclopedia JSON | 2026-12-04 |
 | `assets/avera/era_wiki/entries/zh_cn/fragile_assembly_mold.json` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera bilingual Wikiera encyclopedia JSON | 2026-12-04 |
 | `assets/avera/era_wiki/entries/zh_cn/fragile_casting_mold.json` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera bilingual Wikiera encyclopedia JSON | 2026-12-04 |
 | `assets/avera/era_wiki/entries/zh_cn/getting_started.json` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera bilingual Wikiera encyclopedia JSON | 2026-12-04 |
@@ -154,6 +150,7 @@
 | `assets/avera/textures/block/thermal_mana_converter_front.png` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera procedural pixel art via assets-gen/generate_art.py | 2026-12-03 |
 | `assets/avera/textures/block/thermal_mana_converter_front_lit.png` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera procedural pixel art via assets-gen/generate_art.py | 2026-12-03 |
 | `assets/avera/textures/block/thermal_mana_converter_side.png` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera procedural pixel art via assets-gen/generate_art.py | 2026-12-03 |
+| `assets/avera/textures/block/thermal_mana_converter_side_lit.png` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera procedural pixel art via assets-gen/generate_art.py | 2026-12-06 |
 | `assets/avera/textures/block/thermal_mana_converter_top.png` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera procedural pixel art via assets-gen/generate_art.py | 2026-12-03 |
 | `assets/avera/textures/gui/high_voltage_executioner.png` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera industrial GUI generated from assets-gen/gui_coordinates.json | 2026-12-03 |
 | `assets/avera/textures/gui/mana_assembler.png` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera industrial GUI generated from assets-gen/gui_coordinates.json | 2026-12-03 |
@@ -175,7 +172,6 @@
 | `assets/avera/textures/item/bucket_contents/unstable_mana.png` | new | Advera 项目 | CC BY-SA 4.0 | Derived from Machinera (CC BY-SA 4.0) bucket_contents/distilled_water.png 36px mask via assets-gen/generate_art.py | 2026-12-03 |
 | `assets/avera/textures/item/casting_mold.png` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera procedural pixel art via assets-gen/generate_art.py | 2026-12-03 |
 | `assets/avera/textures/item/divine_crystal_dust.png` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera procedural pixel art via assets-gen/generate_art.py | 2026-12-03 |
-| `assets/avera/textures/item/divine_crystal_wafer.png` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera procedural pixel art via assets-gen/generate_art.py | 2026-12-03 |
 | `assets/avera/textures/item/fragile_assembly_mold.png` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera procedural pixel art via assets-gen/generate_art.py | 2026-12-03 |
 | `assets/avera/textures/item/fragile_casting_mold.png` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera procedural pixel art via assets-gen/generate_art.py | 2026-12-03 |
 | `assets/avera/textures/item/healing_hot_spring_cell.png` | new | Advera 项目 | CC BY-SA 4.0 | Derived from Machinera (CC BY-SA 4.0) fluid_cell.png casing + recolored 40px window via assets-gen/generate_art.py | 2026-12-03 |
@@ -191,3 +187,5 @@
 | `assets/avera/textures/item/tf_ur_ghast_seal.png` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera procedural pixel art via assets-gen/generate_art.py | 2026-12-03 |
 | `assets/avera/textures/item/unstable_mana_bomb.png` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera procedural pixel art via assets-gen/generate_art.py | 2026-12-03 |
 | `assets/avera/textures/item/unstable_mana_cell.png` | new | Advera 项目 | CC BY-SA 4.0 | Derived from Machinera (CC BY-SA 4.0) fluid_cell.png casing + recolored 40px window via assets-gen/generate_art.py | 2026-12-03 |
+| `assets/brand/cover.png` | new | Advera 项目 | CC BY-SA 4.0 | OpenAI ImageGen; Advera icon and Transitera cover used as visual references | 2026-12-03 |
+| `assets/brand/icon.png` | new | Advera 项目 | CC BY-SA 4.0 | OpenAI ImageGen; original Advera icon with Ecolera and Transitera branding as style references | 2026-12-03 |

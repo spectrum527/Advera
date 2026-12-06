@@ -13,9 +13,9 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 /**
  * Dynamically injects pruned Advera {@code macerator}, {@code extractor}, and {@code compressor}
- * recipes (including {@code avera:divine_crystal_wafer -> 2x avera:divine_crystal_dust}) into both
- * Machinera's {@code ProcessingRecipes#find} and {@code ProcessingRecipes#all} so execution and
- * JEI/EMI stay 100% synchronized.
+ * recipes (including {@code aether:ambrosium_shard -> 2x avera:divine_crystal_dust} when Aether is
+ * loaded) into both Machinera's {@code ProcessingRecipes#find} and {@code ProcessingRecipes#all} so
+ * execution and JEI/EMI stay 100% synchronized.
  */
 @Mixin(targets = "com.machinera.mhera.content.ProcessingRecipes", remap = false)
 public final class ProcessingRecipesMixin {

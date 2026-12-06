@@ -20,7 +20,7 @@ import net.minecraft.world.item.Items;
 
 /**
  * Suite 5: Verifies Mold Press (template NOT consumed + complete NBT/enchantment/damage stripping),
- * Mana Caster moldless {@code avera:divine_crystal_wafer} crafting, fragile mold use decrement in
+ * Mana Caster moldless {@code avera:divine_crystal_dust} crafting, fragile mold use decrement in
  * Mana Caster, and Mana Assembler crafting with an assembly mold.
  */
 final class Suite5MoldAndFabricators {
@@ -141,15 +141,15 @@ final class Suite5MoldAndFabricators {
                             && elytraBp.category() == MoldCategory.ASSEMBLING,
                     "bp=" + elytraBp);
 
-            // Assert moldless divine_crystal_wafer casting
-            ItemStack waferOut = casterWafer.getItem(CASTER_OUTPUT_SLOT);
+            // Assert moldless divine_crystal_dust casting
+            ItemStack dustOut = casterWafer.getItem(CASTER_OUTPUT_SLOT);
             checks.check(
-                    "s5.caster.moldless_divine_crystal_wafer",
-                    AveraConstants.DIVINE_CRYSTAL_WAFER_ID.equals(AveraPlatform.itemId(waferOut))
-                            && waferOut.getCount() == 2
+                    "s5.caster.moldless_divine_crystal_dust",
+                    AveraConstants.DIVINE_CRYSTAL_DUST_ID.equals(AveraPlatform.itemId(dustOut))
+                            && dustOut.getCount() == 4
                             && casterWafer.getItem(AbstractFabricatorBlockEntity.SLOT_MOLD)
                                     .isEmpty(),
-                    AveraPlatform.itemId(waferOut) + " x" + waferOut.getCount());
+                    AveraPlatform.itemId(dustOut) + " x" + dustOut.getCount());
 
             // Start Phase 2: Fragile mold casting + Assembler elytra crafting
             setupPhase2(level, fragileMold.copy(), elytraMold.copy(), checks);
@@ -245,7 +245,7 @@ final class Suite5MoldAndFabricators {
         pressElytra.setItem(MoldPressBlockEntity.SLOT_TEMPLATE, new ItemStack(Items.ELYTRA));
         pressElytra.receive(16_000.0);
 
-        // 4. Moldless divine_crystal_wafer in Mana Caster
+        // 4. Moldless divine_crystal_dust in Mana Caster
         ManaCasterBlockEntity casterWafer =
                 (ManaCasterBlockEntity) level.getBlockEntity(CASTER_WAFER_POS);
         int inorg =

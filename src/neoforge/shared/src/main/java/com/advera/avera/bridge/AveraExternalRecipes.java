@@ -170,25 +170,44 @@ public final class AveraExternalRecipes {
                     if (inj != null) rawInjections.add(inj);
                 });
 
-        // Always guarantee divine_crystal_wafer -> 2x divine_crystal_dust macerator injection even
-        // if bundled resource enumeration is unavailable in an exotic classloader.
-        boolean hasWaferMaceration =
+        // Always guarantee aether:ambrosium_shard -> 2x divine_crystal_dust (pruned if aether is
+        // absent) and vanilla shulker_shell -> 2x mhera:obsidian_dust macerator injections even if
+        // bundled resource enumeration is unavailable in an exotic classloader.
+        boolean hasAmbrosiumMaceration =
                 rawInjections.stream()
                         .anyMatch(
                                 r ->
                                         "macerator".equals(r.machine())
-                                                && AveraConstants.DIVINE_CRYSTAL_WAFER_ID.equals(
+                                                && AveraConstants.AETHER_AMBROSIUM_SHARD_ID.equals(
                                                         r.inputItemId()));
-        if (!hasWaferMaceration) {
+        if (!hasAmbrosiumMaceration) {
             rawInjections.add(
                     new MheraInjectionRecipe(
-                            "avera:mac_divine_crystal_wafer",
+                            "avera:mac_aether_ambrosium_shard",
                             "macerator",
-                            AveraConstants.DIVINE_CRYSTAL_WAFER_ID,
+                            AveraConstants.AETHER_AMBROSIUM_SHARD_ID,
                             1,
                             List.of(
                                     new MheraInjectionRecipe.OutputStack(
                                             AveraConstants.DIVINE_CRYSTAL_DUST_ID, 2)),
+                            0,
+                            "aether"));
+        }
+        boolean hasShulkerMaceration =
+                rawInjections.stream()
+                        .anyMatch(
+                                r ->
+                                        "macerator".equals(r.machine())
+                                                && "minecraft:shulker_shell"
+                                                        .equals(r.inputItemId()));
+        if (!hasShulkerMaceration) {
+            rawInjections.add(
+                    new MheraInjectionRecipe(
+                            "avera:mac_shulker_shell",
+                            "macerator",
+                            "minecraft:shulker_shell",
+                            1,
+                            List.of(new MheraInjectionRecipe.OutputStack("mhera:obsidian_dust", 2)),
                             0,
                             null));
         }

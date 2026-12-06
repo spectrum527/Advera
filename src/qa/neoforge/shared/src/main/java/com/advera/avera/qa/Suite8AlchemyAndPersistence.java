@@ -29,10 +29,14 @@ import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.entity.Mob;
+import net.minecraft.world.entity.item.ItemEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.Block;
 import net.minecraft.world.level.block.Blocks;
+import net.minecraft.world.level.block.DispenserBlock;
+import net.minecraft.world.level.block.entity.DispenserBlockEntity;
+import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
 
 /**
@@ -47,6 +51,7 @@ final class Suite8AlchemyAndPersistence {
     private static final int Y = QaChecks.FLOOR_Y + 1;
     private static final BlockPos BOMB_MAKER_POS = new BlockPos(34, Y, 50);
     private static final BlockPos BOMB_ARENA_CENTER = new BlockPos(46, Y, 50);
+    private static final BlockPos BOMB_DISPENSER_POS = new BlockPos(46, Y, 58);
     private static final BlockPos UPGRADER_POS = new BlockPos(56, Y, 50);
 
     // Isolated persistence row at z = 68 (verified in cold-restart qaRead)
@@ -67,6 +72,8 @@ final class Suite8AlchemyAndPersistence {
     private Mob bombTamedWolf;
     private UnstableManaBombEntity thrownBomb;
     private float hostileHpBeforeBomb;
+    private Mob dispenserHostile;
+    private float dispenserHostileHpBefore;
 
     private boolean readVerified;
 
@@ -141,8 +148,8 @@ final class Suite8AlchemyAndPersistence {
             return false;
         }
 
-        // Wait for bomb to detonate (hits floor within ~3-6 ticks)
-        if (!thrownBomb.isRemoved() && tick - phaseStartTick < 30) {
+        // Wait for thrown bomb and dispenser-launched bomb to detonate
+        if ((!thrownBomb.isRemoved() || tick - phaseStartTick < 15) && tick - phaseStartTick < 30) {
             return false;
         }
 
@@ -192,6 +199,42 @@ final class Suite8AlchemyAndPersistence {
         }
         if (bombTamedWolf.isAlive()) {
             bombTamedWolf.discard();
+        }
+
+        // Assert vanilla Dispenser fired the bomb as a projectile (consumed 1, no dropped item,
+        // glass backstop intact, hostile damaged)
+        DispenserBlockEntity dispenser =
+                (DispenserBlockEntity) level.getBlockEntity(BOMB_DISPENSER_POS);
+        int dispenserRemaining = dispenser == null ? -1 : dispenser.getItem(0).getCount();
+        long droppedBombs =
+                level.getEntitiesOfClass(
+                                ItemEntity.class,
+                                new AABB(BOMB_DISPENSER_POS).inflate(6.0),
+                                e -> e.getItem().is(AveraRegistries.UNSTABLE_MANA_BOMB.get()))
+                        .size();
+        boolean dispenserGlassIntact =
+                level.getBlockState(BOMB_DISPENSER_POS.east(3)).is(Blocks.GLASS);
+        boolean dispenserHostileDamaged =
+                !dispenserHostile.isAlive()
+                        || dispenserHostile.getHealth() < dispenserHostileHpBefore - 5.0F;
+        checks.check(
+                "s8.bomb.dispenser_fires_projectile_and_detonates",
+                dispenserRemaining == 1
+                        && droppedBombs == 0
+                        && dispenserGlassIntact
+                        && dispenserHostileDamaged,
+                "remaining="
+                        + dispenserRemaining
+                        + ", droppedBombs="
+                        + droppedBombs
+                        + ", glassIntact="
+                        + dispenserGlassIntact
+                        + ", hostileAlive="
+                        + dispenserHostile.isAlive()
+                        + ", hostileHp="
+                        + dispenserHostile.getHealth());
+        if (dispenserHostile.isAlive()) {
+            dispenserHostile.discard();
         }
 
         // Stage deterministic persistence array and write expected snapshot for cold-restart qaRead
@@ -328,6 +371,50 @@ final class Suite8AlchemyAndPersistence {
                 BOMB_ARENA_CENTER.getX() + 0.5, Y + 1.8, BOMB_ARENA_CENTER.getZ() + 0.5);
         thrownBomb.setDeltaMovement(new Vec3(0.0, -0.75, 0.0));
         level.addFreshEntity(thrownBomb);
+
+        // Dispenser firing test: Dispenser facing EAST -> hostile at +2 -> glass backstop at +3
+        for (int dx = 0; dx <= 3; dx++) {
+            level.setBlock(
+                    BOMB_DISPENSER_POS.offset(dx, -1, 0),
+                    Blocks.STONE.defaultBlockState(),
+                    Block.UPDATE_CLIENTS);
+            if (dx >= 1 && dx <= 2) {
+                level.setBlock(
+                        BOMB_DISPENSER_POS.east(dx),
+                        Blocks.AIR.defaultBlockState(),
+                        Block.UPDATE_CLIENTS);
+                level.setBlock(
+                        BOMB_DISPENSER_POS.east(dx).above(),
+                        Blocks.AIR.defaultBlockState(),
+                        Block.UPDATE_CLIENTS);
+            }
+        }
+        level.setBlock(
+                BOMB_DISPENSER_POS.east(3), Blocks.GLASS.defaultBlockState(), Block.UPDATE_CLIENTS);
+        level.setBlock(
+                BOMB_DISPENSER_POS.east(3).above(),
+                Blocks.GLASS.defaultBlockState(),
+                Block.UPDATE_CLIENTS);
+        level.setBlock(
+                BOMB_DISPENSER_POS,
+                Blocks.DISPENSER
+                        .defaultBlockState()
+                        .setValue(DispenserBlock.FACING, Direction.EAST),
+                Block.UPDATE_ALL);
+        DispenserBlockEntity dispenser =
+                (DispenserBlockEntity) level.getBlockEntity(BOMB_DISPENSER_POS);
+        dispenser.setItem(0, new ItemStack(AveraRegistries.UNSTABLE_MANA_BOMB.get(), 2));
+        dispenserHostile =
+                QaPlatform.spawnZombie(
+                        level,
+                        BOMB_DISPENSER_POS.getX() + 2.4,
+                        Y + 0.1,
+                        BOMB_DISPENSER_POS.getZ() + 0.5);
+        dispenserHostileHpBefore = dispenserHostile.getHealth();
+        level.setBlock(
+                BOMB_DISPENSER_POS.above(),
+                Blocks.REDSTONE_BLOCK.defaultBlockState(),
+                Block.UPDATE_ALL);
     }
 
     private void stagePersistenceMachinesAndSnapshot(ServerLevel level, QaChecks checks)
@@ -377,7 +464,7 @@ final class Suite8AlchemyAndPersistence {
                         2);
         pCaster.setItem(
                 AbstractFabricatorBlockEntity.SLOT_MOLD, MoldItem.createMoldStack(fragile2of3));
-        pCaster.setItem(4, new ItemStack(AveraRegistries.DIVINE_CRYSTAL_WAFER.get(), 4));
+        pCaster.setItem(4, new ItemStack(AveraRegistries.DIVINE_CRYSTAL_DUST.get(), 4));
 
         // 5. Executioner with FLUID_HARVEST mode, looting=3, EU, organic tank (no mobs -> idle)
         QaChecks.placeBlock(

@@ -21,7 +21,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;avera:unstable_mana_bomb> 是在§<link;avera:mana_bomb_maker#overview;魔力炸药机>中由 10 mB §<link;avera:unstable_mana#overview;不稳定魔力流体>凝结而成的手持投掷爆炸物（2 EU/t × 100 tick），单格堆叠上限为 16，每次右键投掷后附带 15 tick（0.75 秒）冷却。"
+          "text": "§<item;avera:unstable_mana_bomb> 是在§<link;avera:mana_bomb_maker#overview;魔力炸药机>中由 10 mB §<link;avera:unstable_mana#overview;不稳定魔力流体>凝结而成的投掷爆炸物（2 EU/t × 100 tick），单格堆叠上限为 16，每次右键投掷后附带 15 tick（0.75 秒）冷却，也支持放入原版发射器直接发射。"
         },
         {
           "type": "table",

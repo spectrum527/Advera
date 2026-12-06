@@ -23,4 +23,17 @@ public abstract class AveraProjectileBase extends ThrowableItemProjectile {
             setItem(item);
         }
     }
+
+    protected AveraProjectileBase(
+            EntityType<? extends AveraProjectileBase> type,
+            double x,
+            double y,
+            double z,
+            Level level,
+            ItemStack item) {
+        super(type, x, y, z, level);
+        if (item != null && !item.isEmpty()) {
+            setItem(item);
+        }
+    }
 }

@@ -2,9 +2,9 @@
   "id": "molds_materials",
   "parent": "",
   "order": 60,
-  "icon": "avera:divine_crystal_wafer",
+  "icon": "avera:divine_crystal_dust",
   "title": {
-    "zh_cn": "模具、晶片与魔力炸弹",
-    "en_us": "Molds, crystals, and bombs"
+    "zh_cn": "模具、粉剂与魔力炸弹",
+    "en_us": "Molds, dust, and bombs"
   }
 }

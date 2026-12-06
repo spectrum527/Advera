@@ -82,7 +82,7 @@ flowchart LR
   - **化学反应池官方附属 API（`Machinera v2.2.0` 新增）**：直接调用 `com.machinera.mhera.content.ChemicalReactionRecipes.registerAddon(List<ChemicalReactionRecipe>)` 注册 **不稳定魔力流体** 与 **治愈温泉水** 化学反应配方（同步支持 `data/avera/chemical_reaction/*.json` 数据包覆写与 JEI/EMI 自动展示，**零 Mixin**！）；
   - 交互与自动化：`WrenchTarget`（扳手旋转/无损拆卸）、`MachineAccessTarget`（手持单元/桶直接存取流体，供魔力升级台直接倒入不稳定魔力流体）、`ProcessingUpgrades` & `MachineAutomation`（直接兼容 `mhera` 全套超频/升压/储能/弹出/抽入/流体弹出抽入/红石反转升级）、`IndustrialSounds`。
 - **8 个隔离 `@Mixin(..., remap = false)` 桥接点**（精确方法签名详见 `CONTRACTS.md` 第 4 节）：
-  1. `WorkshopNodeHeatAccessor`（四端）：`@Invoker("pullHeat")` 跨包向相邻 `mhera` 五大热发生机拉取 HU，并先通过公开 `BlockStateProperties.FACING` 预检朝向，空载不白烧燃料。
+  1. `WorkshopNodeHeatAccessor`（四端）：`@Invoker("pullHeat")` 跨包向紧贴本机水平非正面三侧铜质导热口（左/右/背）的相邻 `mhera` 五大热发生机拉取 HU，并先通过公开 `BlockStateProperties.FACING` / `HORIZONTAL_FACING` 预检朝向，空载不白烧燃料。
   2. `CableBlockMixin`（NF `gameplay.CableBlock` / Forge `forge.content.CableBlock`）：消除客户端放置线缆首帧连线闪烁。
   3. `CellFamilyMixin`（四端）：将全部 **4 种** 命名单元（`inorganic_mana_cell`、`organic_mana_cell`、`unstable_mana_cell`、`healing_hot_spring_cell`）接入 `CellFamily.UNIVERSAL`，令 `mhera:fluid_cell` 满 1000 mB 自动 `retype` 为可 64 堆叠的命名单元。
   4. `TransportPlatformMixin`（NF 完整版 6 注入点 / Forge 轻量版）：实现 `retype` 跨命名空间解析、满容清冗余组件恢复 64 堆叠、自动挂载流体物品能力。
@@ -112,9 +112,9 @@ flowchart LR
    - **流体输入**：`500 mB avera:inorganic_mana` + `500 mB avera:organic_mana` + `500 mB minecraft:lava`
    - **流体输出**：**`1,000 mB avera:unstable_mana`**
    - **参数**：`16 EU/t`，`160 ticks`（总计 `2,560 EU`）
-2. **神能晶片 → 神能晶片粉 → 治愈温泉水 (`avera:chemical_reaction/healing_hot_spring`)**：
-   - **神能晶片 (`avera:divine_crystal_wafer`)**（`avera:mana_caster` 熔铸机无模具直造，零冒险模组依赖）：`1× mhera:energy_crystal` + `2× mhera:silicon_dioxide_dust` + `2× mhera:gold_plate` + `500 mB avera:inorganic_mana` + `500 mB avera:organic_mana`（`64 EU/t × 300t = 19,200 EU`）→ **`2× avera:divine_crystal_wafer`**；
-   - **神能晶片粉 (`avera:divine_crystal_dust`)**（注入 `mhera:macerator` 粉碎机）：`1× avera:divine_crystal_wafer` → **`2× avera:divine_crystal_dust`**；
+2. **神能晶片粉 → 治愈温泉水 (`avera:chemical_reaction/healing_hot_spring`)**：
+   - **天境神能晶片粉碎（`aether` 已安装）**：注入 `mhera:macerator` 粉碎机：`1× aether:ambrosium_shard`（天境神能晶片，本模组不重复注册该物品）→ **`2× avera:divine_crystal_dust`**；
+   - **无天境工业直造（零冒险模组依赖）**：`avera:mana_caster` 熔铸机无模具直造：`1× mhera:energy_crystal` + `2× mhera:silicon_dioxide_dust` + `2× mhera:gold_plate` + `500 mB avera:inorganic_mana` + `500 mB avera:organic_mana`（`64 EU/t × 300t = 19,200 EU`）→ **`4× avera:divine_crystal_dust`**；
    - **治愈温泉水**（`mhera:chemical_reaction_pool`，标准 2 槽即可运行）：`1,000 mB mhera:hot_water`（机电纪元热水）+ `2× #c:dusts/sulfur`（`mhera:sulfur_dust`，1.19.2 为 `#forge:dusts/sulfur`）+ `1× avera:divine_crystal_dust` → **`1,000 mB avera:healing_hot_spring`**（`12 EU/t`，`160 ticks`，总计 `1,920 EU`）。
 
 ### 4.2 太阳能与热能怪物材料转化机
@@ -122,7 +122,7 @@ flowchart LR
 | 机器 | ID | 能量源 | 加工速度 | 储液槽 | 产率倍率 | 升级槽 |
 |---|---|---|---|---|---|---|
 | **太阳能怪物材料转化机** | `avera:solar_mana_converter` | 免费日照（复用 `mhera:solar_generator` 判据） | 基础 `200–400 tick`/次 | 无机 `8 B` + 有机 `8 B` | 全档位固定 `1.0×` | 无 |
-| **热能怪物材料转化机** | `avera:thermal_mana_converter` | `mhera` HU 热源（通过 `WorkshopNodeHeatAccessor` 吸热，上限 `100 HU/t`，内部 `10,000 HU` 缓冲） | 每次耗 `1,200 HU`（满热 `100 HU/t` 最快 `12t`/次，速度较太阳能提升最高 `~16×`） | 无机 `16 B` + 有机 `16 B` | **T1 `1.0×` / T2 `1.20×` / T3 `1.35×` / T4 `1.60×` / T5 `2.00×`** | 2 格（流体弹出 / 抽入 / 高级抽入 / 红石反转） |
+| **热能怪物材料转化机** | `avera:thermal_mana_converter` | `mhera` HU 热源（通过水平非正面三侧铜质导热口经 `AveraHeatPuller` / `WorkshopNodeHeatAccessor` 吸热，上限 `100 HU/t`，内部 `10,000 HU` 缓冲） | 每次耗 `1,200 HU`（满热 `100 HU/t` 最快 `12t`/次，速度较太阳能提升最高 `~16×`） | 无机 `16 B` + 有机 `16 B` | **T1 `1.0×` / T2 `1.20×` / T3 `1.35×` / T4 `1.60×` / T5 `2.00×`** | 2 格（流体弹出 / 抽入 / 高级抽入 / 红石反转） |
 
 > **防吞物与精度保证**：输出液槽剩余空间不足容纳本次完整产出（单流或双流任一侧不足）时暂停在 `OUTPUT_FULL` 状态，绝不丢弃输入物品或流体。
 
@@ -181,7 +181,7 @@ flowchart LR
 | `mhera` 目标机器 | 代表注入配方（输入 → 精确输出） | 工业循环意义 |
 |---|---|---|
 | **提取机 (`extractor`)** | `minecraft:slime_ball ×1` → `mhera:rubber ×2`；`rotten_flesh ×4` → `leather ×1`；`phantom_membrane ×1` → `mhera:carbon_fibre ×2`；`ghast_tear ×1` → `mhera:small_lithium_dust ×4`；`breeze_rod ×1` → `wind_charge ×6`；`twilightforest:borer_essence ×1` → `mhera:resin ×2`；`naga_scale ×1` → `mhera:carbon_mesh ×1`；`aether:swet_ball ×1` → `mhera:rubber ×2`；`aechor_petal ×1` → `mhera:grin_powder ×2`；`cataclysm:burning_ashes ×1` → `mhera:sulfur_dust ×2`；`iceandfire:pixie_dust ×1` → `mhera:energium_dust ×2`；`myrmex_*_resin ×1` → `mhera:rubber ×3` | 打通橡胶、碳纤维、树脂、能量粉、硫磺与锂粉的冒险替代获取路径 |
-| **粉碎机 (`macerator`)** | `avera:divine_crystal_wafer ×1` → `avera:divine_crystal_dust ×2`；`shulker_shell ×1` → `mhera:obsidian_dust ×2`；`prismarine_shard ×2` → `mhera:lapis_dust ×1`；`echo_shard ×1` → `mhera:ender_pearl_dust ×2`；`nautilus_shell ×1` → `mhera:clay_dust ×2`；`twilightforest:raw_ironwood ×1` → `mhera:iron_dust ×2`；`aether:zanite_gemstone ×1` → `mhera:lapis_dust ×1`；`cataclysm:crystallized_coral_fragments ×1` → `mhera:silicon_dioxide_dust ×2`；`ancient_metal_ingot ×1` → `mhera:bronze_dust ×2`；`iceandfire:dragonbone ×1` → `bone_meal ×6`；`witherbone ×1` → `mhera:coal_dust ×2` | 制取神能晶片粉（供治愈温泉水），并消化刷怪塔副产反哺黏土粉、青金石粉、二氧化硅粉与金属粉 |
+| **粉碎机 (`macerator`)** | `aether:ambrosium_shard ×1` → `avera:divine_crystal_dust ×2`；`shulker_shell ×1` → `mhera:obsidian_dust ×2`；`prismarine_shard ×2` → `mhera:lapis_dust ×1`；`echo_shard ×1` → `mhera:ender_pearl_dust ×2`；`nautilus_shell ×1` → `mhera:clay_dust ×2`；`twilightforest:raw_ironwood ×1` → `mhera:iron_dust ×2`；`aether:zanite_gemstone ×1` → `mhera:lapis_dust ×1`；`cataclysm:crystallized_coral_fragments ×1` → `mhera:silicon_dioxide_dust ×2`；`ancient_metal_ingot ×1` → `mhera:bronze_dust ×2`；`iceandfire:dragonbone ×1` → `bone_meal ×6`；`witherbone ×1` → `mhera:coal_dust ×2` | 制取神能晶片粉（供治愈温泉水），并消化刷怪塔副产反哺黏土粉、青金石粉、二氧化硅粉与金属粉 |
 | **压缩机 (`compressor`)** | `rotten_flesh ×8` → `mhera:plant_ball ×1`；`shulker_shell ×4` → `mhera:obsidian_plate ×1`；`twilightforest:arctic_fur ×4` → `mhera:carbon_plate ×1`；`aether:cold_aercloud ×4` → `mhera:cf_powder ×2`；`iceandfire:stymphalian_bird_feather ×4` → `mhera:bronze_plate ×1`；`troll_leather_* ×4` → `mhera:carbon_mesh ×1`；`cataclysm:amethyst_crab_meat ×4` → `mhera:bio_chaff ×1` | 废旧毛皮/羽毛/肉类升级为金属板、碳板、建筑泡沫与生物糠 |
 | **热力离心机 (`centrifuge`)** | `magma_cream ×4` (`1000 HU`) → `blaze_powder ×2 + mhera:sulfur_dust ×2 + mhera:rubber ×2`；`wither_skeleton_skull ×1` (`2000 HU`) → `mhera:coal_dust ×4 + small_obsidian_dust ×4 + small_sulfur_dust ×4`；`nether_star ×1` (`4000 HU`) → `mhera:iridium_shard ×4 + energium_dust ×4 + diamond_dust ×2`；`twilightforest:carminite ×4` (`1500 HU`) → `redstone ×4 + sulfur_dust ×2 + small_gold_dust ×3`；`aether:enchanted_gravitite ×1` (`3000 HU`) → `silver_dust ×2 + energium_dust ×2 + small_lithium_dust ×3`；`iceandfire:dragonscales_* ×4` (`2000 HU`) → `bio_chaff ×2 + small_diamond_dust ×1 + ashes ×1`；`dread_shard ×2` (`2000 HU`) → `silver_dust ×1 + small_lead_dust ×1 + lapis_dust ×1` | 冒险高阶战利品高温精馏，为冒险流玩家提供非 UU 线的铱碎片与稀有金属粉来源 |
 

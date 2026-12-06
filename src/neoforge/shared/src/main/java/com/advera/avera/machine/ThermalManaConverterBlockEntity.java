@@ -87,7 +87,14 @@ public final class ThermalManaConverterBlockEntity extends AveraMachineBlockEnti
                         inputStack.getCount(),
                         inorganicTank.freeSpace(),
                         organicTank.freeSpace());
-        int pulled = want > 0 ? AveraHeatPuller.pullFromNeighbors(level, worldPosition, want) : 0;
+        Direction facing =
+                state.hasProperty(AveraMachineBlock.FACING)
+                        ? state.getValue(AveraMachineBlock.FACING)
+                        : Direction.NORTH;
+        int pulled =
+                want > 0
+                        ? AveraHeatPuller.pullFromNeighbors(level, worldPosition, facing, want)
+                        : 0;
         if (pulled > 0) {
             engine.receiveHeat(pulled);
             changed = true;

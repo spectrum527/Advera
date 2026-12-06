@@ -20,4 +20,14 @@ public abstract class AveraProjectileBase extends ThrowableItemProjectile {
             ItemStack item) {
         super(type, shooter, level, item);
     }
+
+    protected AveraProjectileBase(
+            EntityType<? extends AveraProjectileBase> type,
+            double x,
+            double y,
+            double z,
+            Level level,
+            ItemStack item) {
+        super(type, x, y, z, level, item);
+    }
 }
