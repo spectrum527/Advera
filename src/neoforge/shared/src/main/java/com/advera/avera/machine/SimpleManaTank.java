@@ -264,14 +264,19 @@ public class SimpleManaTank {
                 continue;
             }
             int placed = -1;
+            boolean foundExisting = false;
             for (int i = 0; i < tanks.length; i++) {
                 if (simAmts[i] > 0 && out.fluidId().equals(simIds[i])) {
+                    foundExisting = true;
                     if (tanks[i].capacity() - simAmts[i] >= out.amountMb()) {
                         simAmts[i] += out.amountMb();
                         placed = i;
                     }
                     break;
                 }
+            }
+            if (foundExisting && placed < 0) {
+                return false;
             }
             if (placed < 0) {
                 for (int i = 0; i < tanks.length; i++) {
