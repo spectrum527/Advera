@@ -35,6 +35,8 @@ public class ManaBombMakerBlockEntity extends AveraBaseMachineBlockEntity {
     public static final int SLOT_UPGRADE_START = 1;
     public static final int UPGRADE_SLOTS = 4;
 
+    private static final int[] AUTOMATED_SLOTS = {SLOT_OUTPUT};
+
     private final ManaBombMakerEngine engine = new ManaBombMakerEngine();
     private final FluidTank unstableTank =
             new FluidTank(
@@ -45,6 +47,7 @@ public class ManaBombMakerBlockEntity extends AveraBaseMachineBlockEntity {
                     setChanged();
                 }
             };
+    private final IFluidHandler fluidHandler = AveraDualTankHandler.inputOnly(unstableTank);
 
     private int currentDuration = ManaBombMakerEngine.BASE_DURATION_TICKS;
 
@@ -128,8 +131,18 @@ public class ManaBombMakerBlockEntity extends AveraBaseMachineBlockEntity {
     }
 
     @Override
+    protected int[] automatedSlots(@Nullable Direction side) {
+        return AUTOMATED_SLOTS;
+    }
+
+    @Override
+    protected boolean canAutomateExtract(int slot, ItemStack stack, @Nullable Direction side) {
+        return slot == SLOT_OUTPUT;
+    }
+
+    @Override
     protected @Nullable IFluidHandler exposedFluidHandler(@Nullable Direction side) {
-        return unstableTank;
+        return fluidHandler;
     }
 
     @Override

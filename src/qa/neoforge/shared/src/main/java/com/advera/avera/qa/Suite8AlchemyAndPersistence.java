@@ -19,6 +19,7 @@ import com.advera.avera.machine.ManaQuencherBlockEntity;
 import com.advera.avera.machine.MoldPressBlockEntity;
 import com.advera.avera.machine.SimpleManaTank;
 import com.advera.avera.machine.SolarManaConverterBlockEntity;
+import com.advera.avera.machine.ThermalManaConverterBlockEntity;
 import com.advera.avera.platform.AveraPlatform;
 import java.io.IOException;
 import java.lang.reflect.Field;
@@ -581,6 +582,66 @@ final class Suite8AlchemyAndPersistence {
                         && pSolar.inorganicMb() == Integer.parseInt(snap.getProperty("solar.inorg"))
                         && pSolar.organicMb() == Integer.parseInt(snap.getProperty("solar.org")),
                 pSolar == null ? "null" : pSolar.inorganicMb() + "/" + pSolar.organicMb());
+
+        // 1b. Near-full Solar & Thermal converters survived cold reload without losing fluid/input/HU
+        SolarManaConverterBlockEntity rSolarFull =
+                (SolarManaConverterBlockEntity) level.getBlockEntity(Suite3Converters.SOLAR_FULL_POS);
+        checks.check(
+                "s8.read.solar_near_full_persisted_no_loss",
+                rSolarFull != null
+                        && rSolarFull.organicMb() == AveraConstants.SOLAR_CONVERTER_TANK_CAPACITY - 20
+                        && rSolarFull.inorganicMb() == 0
+                        && rSolarFull
+                                        .getItem(SolarManaConverterBlockEntity.SLOT_INPUT)
+                                        .getCount()
+                                == 1,
+                rSolarFull == null
+                        ? "null"
+                        : "org=" + rSolarFull.organicMb() + ", inorg=" + rSolarFull.inorganicMb());
+
+        ThermalManaConverterBlockEntity rThermalBlaze =
+                (ThermalManaConverterBlockEntity)
+                        level.getBlockEntity(Suite3Converters.THERMAL_FULL_BLAZE_POS);
+        checks.check(
+                "s8.read.thermal_near_full_blaze_persisted_no_loss",
+                rThermalBlaze != null
+                        && rThermalBlaze.inorganicMb()
+                                == AveraConstants.THERMAL_CONVERTER_TANK_CAPACITY - 20
+                        && rThermalBlaze.organicMb() == 0
+                        && rThermalBlaze
+                                        .getItem(ThermalManaConverterBlockEntity.SLOT_INPUT)
+                                        .getCount()
+                                == 1
+                        && rThermalBlaze.heatBuffer() == 0
+                        && rThermalBlaze.heatProgress() == 0,
+                rThermalBlaze == null
+                        ? "null"
+                        : "inorg="
+                                + rThermalBlaze.inorganicMb()
+                                + ", huBuf="
+                                + rThermalBlaze.heatBuffer());
+
+        ThermalManaConverterBlockEntity rThermalRotten =
+                (ThermalManaConverterBlockEntity)
+                        level.getBlockEntity(Suite3Converters.THERMAL_FULL_ROTTEN_POS);
+        checks.check(
+                "s8.read.thermal_near_full_rotten_persisted_no_loss",
+                rThermalRotten != null
+                        && rThermalRotten.organicMb()
+                                == AveraConstants.THERMAL_CONVERTER_TANK_CAPACITY - 20
+                        && rThermalRotten.inorganicMb() == 0
+                        && rThermalRotten
+                                        .getItem(ThermalManaConverterBlockEntity.SLOT_INPUT)
+                                        .getCount()
+                                == 1
+                        && rThermalRotten.heatBuffer() == 0
+                        && rThermalRotten.heatProgress() == 0,
+                rThermalRotten == null
+                        ? "null"
+                        : "org="
+                                + rThermalRotten.organicMb()
+                                + ", huBuf="
+                                + rThermalRotten.heatBuffer());
 
         // 2. Generator
         ManaFluidGeneratorBlockEntity pGen =

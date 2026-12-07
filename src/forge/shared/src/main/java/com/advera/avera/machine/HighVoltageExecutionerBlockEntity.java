@@ -240,6 +240,16 @@ public class HighVoltageExecutionerBlockEntity extends AveraBaseMachineBlockEnti
     }
 
     @Override
+    protected int[] automatedSlots(@Nullable Direction side) {
+        return LOOT_SLOT_INDICES;
+    }
+
+    @Override
+    protected boolean canAutomateExtract(int slot, ItemStack stack, @Nullable Direction side) {
+        return slot >= 0 && slot < LOOT_SLOTS;
+    }
+
+    @Override
     protected @Nullable IFluidHandler exposedFluidHandler(@Nullable Direction side) {
         return fluidHandler;
     }

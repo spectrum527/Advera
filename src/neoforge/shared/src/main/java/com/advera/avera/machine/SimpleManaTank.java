@@ -256,8 +256,8 @@ public class SimpleManaTank {
         String[] simIds = new String[tanks.length];
         int[] simAmts = new int[tanks.length];
         for (int i = 0; i < tanks.length; i++) {
-            simIds[i] = tanks[i].fluidId();
-            simAmts[i] = tanks[i].amount();
+            simIds[i] = tanks[i] == null ? "" : tanks[i].fluidId();
+            simAmts[i] = tanks[i] == null ? 0 : tanks[i].amount();
         }
         for (FluidAmount out : outputs) {
             if (out == null || out.amountMb() <= 0) {
@@ -266,7 +266,7 @@ public class SimpleManaTank {
             int placed = -1;
             boolean foundExisting = false;
             for (int i = 0; i < tanks.length; i++) {
-                if (simAmts[i] > 0 && out.fluidId().equals(simIds[i])) {
+                if (tanks[i] != null && simAmts[i] > 0 && out.fluidId().equals(simIds[i])) {
                     foundExisting = true;
                     if (tanks[i].capacity() - simAmts[i] >= out.amountMb()) {
                         simAmts[i] += out.amountMb();
@@ -280,7 +280,8 @@ public class SimpleManaTank {
             }
             if (placed < 0) {
                 for (int i = 0; i < tanks.length; i++) {
-                    if (simAmts[i] == 0
+                    if (tanks[i] != null
+                            && simAmts[i] == 0
                             && out.fluidId().equals(tanks[i].expectedFluidId())
                             && tanks[i].accepts(out.fluidId())
                             && tanks[i].capacity() >= out.amountMb()) {
@@ -293,7 +294,8 @@ public class SimpleManaTank {
             }
             if (placed < 0) {
                 for (int i = 0; i < tanks.length; i++) {
-                    if (simAmts[i] == 0
+                    if (tanks[i] != null
+                            && simAmts[i] == 0
                             && tanks[i].accepts(out.fluidId())
                             && tanks[i].capacity() >= out.amountMb()) {
                         simIds[i] = out.fluidId();

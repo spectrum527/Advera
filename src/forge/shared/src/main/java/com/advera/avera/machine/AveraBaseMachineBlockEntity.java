@@ -5,6 +5,7 @@ import com.advera.avera.bridge.AveraBridgePlatform;
 import com.advera.avera.bridge.AveraEnergyHelper;
 import com.advera.avera.bridge.AveraFluidHelper;
 import com.machinera.mhera.access.MachineAccessTarget;
+import com.machinera.mhera.access.MachinePortCache;
 import com.machinera.mhera.content.ProcessingUpgrades;
 import com.machinera.mhera.energy.graph.EnergyGraph;
 import com.machinera.mhera.power.EuBuffer;
@@ -54,12 +55,13 @@ public abstract class AveraBaseMachineBlockEntity extends BlockEntity
                 MenuProvider,
                 AveraTelemetryProvider {
 
+    protected static final int[] EMPTY_SLOTS = new int[0];
+
     protected double storedEu;
     protected long lastTickGameTime = Long.MIN_VALUE;
 
     protected final ItemStackHandler inventory;
-    private LazyOptional<IItemHandler> itemCap = LazyOptional.empty();
-    private LazyOptional<IFluidHandler> fluidCap = LazyOptional.empty();
+    private final MachinePortCache portCache = new MachinePortCache(this);
 
     protected AveraBaseMachineBlockEntity(
             BlockEntityType<?> type, BlockPos pos, BlockState state, int slotCount) {
@@ -87,6 +89,32 @@ public abstract class AveraBaseMachineBlockEntity extends BlockEntity
             return AveraEnergyHelper.isUpgradeItem(stack);
         }
         return true;
+    }
+
+    /** Internal inventory slot indices exposed to external item automation on {@code side}. */
+    protected int[] automatedSlots(@Nullable Direction side) {
+        return EMPTY_SLOTS;
+    }
+
+    /**
+     * Whether external automation on {@code side} may insert {@code stack} into internal {@code
+     * slot}.
+     */
+    protected boolean canAutomateInsert(int slot, ItemStack stack, @Nullable Direction side) {
+        return false;
+    }
+
+    /**
+     * Whether external automation on {@code side} may extract {@code stack} from internal {@code
+     * slot}.
+     */
+    protected boolean canAutomateExtract(int slot, ItemStack stack, @Nullable Direction side) {
+        return false;
+    }
+
+    /** Maximum stack size external automation may place into internal {@code slot}. */
+    protected int automationSlotLimit(int slot, ItemStack stack) {
+        return stack.isEmpty() ? 64 : stack.getMaxStackSize();
     }
 
     protected void onInventorySlotChanged(int slot) {}
@@ -331,22 +359,24 @@ public abstract class AveraBaseMachineBlockEntity extends BlockEntity
     }
 
     protected void rebuildCapabilities() {
-        itemCap = LazyOptional.of(() -> inventory);
-        IFluidHandler fh = exposedFluidHandler(null);
-        fluidCap = fh != null ? LazyOptional.of(() -> fh) : LazyOptional.empty();
+        portCache.invalidate();
     }
 
     @Override
     public void invalidateMachinePorts() {
-        invalidateCaps();
-        rebuildCapabilities();
+        portCache.invalidate();
     }
 
     @Override
     public void invalidateCaps() {
         super.invalidateCaps();
-        itemCap.invalidate();
-        fluidCap.invalidate();
+        portCache.invalidate();
+    }
+
+    @Override
+    public void reviveCaps() {
+        super.reviveCaps();
+        portCache.invalidate();
     }
 
     @Override
@@ -368,16 +398,110 @@ public abstract class AveraBaseMachineBlockEntity extends BlockEntity
     @Override
     public <T> @NotNull LazyOptional<T> getCapability(
             @NotNull Capability<T> cap, @Nullable Direction side) {
-        if (cap == ForgeCapabilities.ITEM_HANDLER && inventory.getSlots() > 0) {
-            return itemCap.cast();
+        if (cap == ForgeCapabilities.ITEM_HANDLER && automatedSlots(side).length > 0) {
+            return portCache.item(side, () -> new AutomatedItemHandler(side)).cast();
         }
         if (cap == ForgeCapabilities.FLUID_HANDLER) {
             IFluidHandler sided = exposedFluidHandler(side);
             if (sided != null) {
-                return side == null ? fluidCap.cast() : LazyOptional.of(() -> sided).cast();
+                return portCache.fluid(side, () -> sided).cast();
             }
         }
         return super.getCapability(cap, side);
+    }
+
+    /**
+     * External role-gated {@link IItemHandler} view over {@link #automatedSlots(Direction)},
+     * wrapped by {@link MachinePortCache} / {@link com.machinera.mhera.access.MachinePorts} so
+     * hoppers, pipes, and third-party automation only see role-permitted slots and respect per-face
+     * {@code MachineAccess} permissions.
+     */
+    private final class AutomatedItemHandler implements IItemHandler {
+        private final @Nullable Direction side;
+
+        private AutomatedItemHandler(@Nullable Direction side) {
+            this.side = side;
+        }
+
+        private int mapSlot(int externalSlot) {
+            int[] slots = automatedSlots(side);
+            if (externalSlot < 0 || externalSlot >= slots.length) {
+                return -1;
+            }
+            return slots[externalSlot];
+        }
+
+        @Override
+        public int getSlots() {
+            return automatedSlots(side).length;
+        }
+
+        @Override
+        public @NotNull ItemStack getStackInSlot(int slot) {
+            int internal = mapSlot(slot);
+            return internal < 0 ? ItemStack.EMPTY : inventory.getStackInSlot(internal);
+        }
+
+        @Override
+        public @NotNull ItemStack insertItem(int slot, @NotNull ItemStack stack, boolean simulate) {
+            if (stack.isEmpty()) {
+                return ItemStack.EMPTY;
+            }
+            int internal = mapSlot(slot);
+            if (internal < 0 || !canAutomateInsert(internal, stack, side)) {
+                return stack;
+            }
+            int limit =
+                    Math.min(
+                            inventory.getSlotLimit(internal), automationSlotLimit(internal, stack));
+            int existingCount = inventory.getStackInSlot(internal).getCount();
+            int room = limit - existingCount;
+            if (room <= 0) {
+                return stack;
+            }
+            if (room >= stack.getCount()) {
+                return inventory.insertItem(internal, stack, simulate);
+            }
+            ItemStack offered = AveraBridgePlatform.copyWithCount(stack, room);
+            ItemStack leftover = inventory.insertItem(internal, offered, simulate);
+            int inserted = room - leftover.getCount();
+            if (inserted <= 0) {
+                return stack;
+            }
+            ItemStack remainder = stack.copy();
+            remainder.shrink(inserted);
+            return remainder;
+        }
+
+        @Override
+        public @NotNull ItemStack extractItem(int slot, int amount, boolean simulate) {
+            if (amount <= 0) {
+                return ItemStack.EMPTY;
+            }
+            int internal = mapSlot(slot);
+            if (internal < 0) {
+                return ItemStack.EMPTY;
+            }
+            ItemStack current = inventory.getStackInSlot(internal);
+            if (current.isEmpty() || !canAutomateExtract(internal, current, side)) {
+                return ItemStack.EMPTY;
+            }
+            return inventory.extractItem(internal, amount, simulate);
+        }
+
+        @Override
+        public int getSlotLimit(int slot) {
+            int internal = mapSlot(slot);
+            return internal < 0 ? 0 : inventory.getSlotLimit(internal);
+        }
+
+        @Override
+        public boolean isItemValid(int slot, @NotNull ItemStack stack) {
+            int internal = mapSlot(slot);
+            return internal >= 0
+                    && canAutomateInsert(internal, stack, side)
+                    && inventory.isItemValid(internal, stack);
+        }
     }
 
     // -------------------------------------------------------------------------

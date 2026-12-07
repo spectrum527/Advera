@@ -43,6 +43,8 @@ public class ThermalManaConverterBlockEntity extends AveraBaseMachineBlockEntity
     public static final int SLOT_UPGRADE_START = 1;
     public static final int UPGRADE_SLOTS = 2;
 
+    private static final int[] AUTOMATED_SLOTS = {SLOT_INPUT};
+
     private final ThermalConverterEngine engine = new ThermalConverterEngine();
     private final FluidTank inorganicTank =
             new FluidTank(AveraConstants.THERMAL_CONVERTER_TANK_CAPACITY, fs -> !fs.isEmpty()) {
@@ -120,6 +122,24 @@ public class ThermalManaConverterBlockEntity extends AveraBaseMachineBlockEntity
     @Override
     protected int upgradeSlotCount() {
         return UPGRADE_SLOTS;
+    }
+
+    @Override
+    protected boolean isSlotValid(int slot, ItemStack stack) {
+        if (slot == SLOT_INPUT) {
+            return AveraCatalogManager.findConversion(stack).isPresent();
+        }
+        return super.isSlotValid(slot, stack);
+    }
+
+    @Override
+    protected int[] automatedSlots(@Nullable Direction side) {
+        return AUTOMATED_SLOTS;
+    }
+
+    @Override
+    protected boolean canAutomateInsert(int slot, ItemStack stack, @Nullable Direction side) {
+        return slot == SLOT_INPUT && AveraCatalogManager.findConversion(stack).isPresent();
     }
 
     @Override

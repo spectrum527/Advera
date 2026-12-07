@@ -27,6 +27,7 @@ import com.advera.avera.machine.MoldPressBlockEntity;
 import com.advera.avera.machine.SolarManaConverterBlockEntity;
 import com.advera.avera.machine.ThermalManaConverterBlockEntity;
 import com.advera.avera.registry.AveraRegistries;
+import com.machinera.mhera.access.MachineAccess;
 import com.machinera.mhera.content.ChemicalReactionRecipe;
 import com.machinera.mhera.content.ChemicalReactionRecipes;
 import com.machinera.mhera.content.ProcessingMachine;
@@ -77,6 +78,7 @@ import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.minecraft.world.level.block.entity.BlockEntity;
 import net.minecraft.world.level.block.entity.DispenserBlockEntity;
+import net.minecraft.world.level.block.entity.HopperBlockEntity;
 import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.block.state.properties.BlockStateProperties;
 import net.minecraft.world.level.material.Fluid;
@@ -189,6 +191,8 @@ final class AveraQaRunner {
     private final BlockPos s5CasterFragilePos = new BlockPos(4, SURFACE_Y, 44);
     private final BlockPos s5CasterMoldlessPos = new BlockPos(6, SURFACE_Y, 44);
     private final BlockPos s5AssemblerPos = new BlockPos(8, SURFACE_Y, 44);
+    private final BlockPos s5HopperBelowPos = new BlockPos(10, SURFACE_Y, 44);
+    private final BlockPos s5CasterHopperPos = new BlockPos(10, SURFACE_Y + 1, 44);
 
     // Scenario 6 executioner coordinates
     private final BlockPos s6ExecPos = new BlockPos(20, SURFACE_Y, 44);
@@ -1020,6 +1024,30 @@ final class AveraQaRunner {
                         IFluidHandler.FluidAction.EXECUTE);
         assembler.inventory().setStackInSlot(1, new ItemStack(Items.GLASS_BOTTLE, 2));
         assembler.inventory().setStackInSlot(2, mheraItem("lapis_dust", 2));
+
+        // 5) BUG-04 regression: Mana Caster directly above a vanilla Hopper with upgrades
+        level.setBlock(s5HopperBelowPos, Blocks.HOPPER.defaultBlockState(), Block.UPDATE_ALL);
+        level.setBlock(
+                s5CasterHopperPos,
+                AveraRegistries.MANA_CASTER_BLOCK.get().defaultBlockState(),
+                Block.UPDATE_ALL);
+        ManaCasterBlockEntity casterHopper =
+                (ManaCasterBlockEntity) level.getBlockEntity(s5CasterHopperPos);
+        casterHopper.receive(AveraConstants.FABRICATOR_EU_BUFFER);
+        casterHopper
+                .inorganicTank()
+                .fill(
+                        new FluidStack(AveraRegistries.INORGANIC_MANA.get(), 2000),
+                        IFluidHandler.FluidAction.EXECUTE);
+        casterHopper
+                .organicTank()
+                .fill(
+                        new FluidStack(AveraRegistries.ORGANIC_MANA.get(), 2000),
+                        IFluidHandler.FluidAction.EXECUTE);
+        casterHopper.inventory().setStackInSlot(1, mheraItem("energy_crystal", 1));
+        casterHopper.inventory().setStackInSlot(2, mheraItem("silicon_dioxide_dust", 2));
+        casterHopper.inventory().setStackInSlot(3, mheraItem("gold_plate", 2));
+        casterHopper.inventory().setStackInSlot(5, mheraItem("overclocker_upgrade", 2));
     }
 
     private void tickScenario5WaitMolds(ServerLevel level) {
@@ -1120,15 +1148,32 @@ final class AveraQaRunner {
                 (ManaCasterBlockEntity) level.getBlockEntity(s5CasterMoldlessPos);
         ManaAssemblerBlockEntity assembler =
                 (ManaAssemblerBlockEntity) level.getBlockEntity(s5AssemblerPos);
+        ManaCasterBlockEntity casterHopper =
+                (ManaCasterBlockEntity) level.getBlockEntity(s5CasterHopperPos);
+        HopperBlockEntity hopperBelow =
+                (HopperBlockEntity) level.getBlockEntity(s5HopperBelowPos);
 
-        // Keep overclocked fragile caster powered while running
+        // Keep overclocked casters powered while running
         casterFragile.receive(2000.0);
+        casterHopper.receive(2000.0);
 
         ItemStack waferOut = casterMoldless.inventory().getStackInSlot(4);
         ItemStack xpOut = assembler.inventory().getStackInSlot(5);
         ItemStack totemOut = casterFragile.inventory().getStackInSlot(4);
+        int hopperDivineCount = 0;
+        boolean hopperHasWrongItem = false;
+        for (int i = 0; i < hopperBelow.getContainerSize(); i++) {
+            ItemStack s = hopperBelow.getItem(i);
+            if (!s.isEmpty()) {
+                if (s.is(AveraRegistries.DIVINE_CRYSTAL_DUST.get())) {
+                    hopperDivineCount += s.getCount();
+                } else {
+                    hopperHasWrongItem = true;
+                }
+            }
+        }
 
-        if (waferOut.isEmpty() || xpOut.isEmpty() || totemOut.isEmpty()) {
+        if (waferOut.isEmpty() || xpOut.isEmpty() || totemOut.isEmpty() || hopperDivineCount < 4) {
             if (stageTicks > 400) {
                 throw new AssertionError(
                         "Scenario 5 fabricators timed out: wafer="
@@ -1137,11 +1182,81 @@ final class AveraQaRunner {
                                 + xpOut
                                 + ", totem="
                                 + totemOut
+                                + ", hopperDivine="
+                                + hopperDivineCount
+                                + ", hopperWrong="
+                                + hopperHasWrongItem
                                 + ", fragileProgress="
                                 + casterFragile.engine().getProgressTicks());
             }
             return;
         }
+
+        qa.check(
+                "s5.bug04_hopper_under_caster_extracts_only_output",
+                !hopperHasWrongItem
+                        && hopperDivineCount == 4
+                        && casterHopper.inventory().getStackInSlot(4).isEmpty()
+                        && casterHopper.inventory().getStackInSlot(5).getCount() == 2,
+                "hopperDivine="
+                        + hopperDivineCount
+                        + ", wrongItem="
+                        + hopperHasWrongItem
+                        + ", upgradesLeft="
+                        + casterHopper.inventory().getStackInSlot(5).getCount());
+
+        // Verify role-gated ITEM_HANDLER & MachineAccess contracts on MoldPress & ManaCaster
+        MoldPressBlockEntity pressHelmet =
+                (MoldPressBlockEntity) level.getBlockEntity(s5PressHelmetPos);
+        IItemHandler pressDown =
+                pressHelmet.getCapability(ForgeCapabilities.ITEM_HANDLER, Direction.DOWN).orElse(null);
+        boolean pressExtractedInputOrTemplate = false;
+        if (pressDown != null) {
+            for (int i = 0; i < pressDown.getSlots(); i++) {
+                ItemStack sim = pressDown.extractItem(i, 64, true);
+                if (!sim.isEmpty() && !sim.is(AveraRegistries.CASTING_MOLD.get())) {
+                    pressExtractedInputOrTemplate = true;
+                }
+            }
+        }
+        qa.check(
+                "s5.bug04_mold_press_protects_clay_template_upgrades",
+                pressDown != null && pressDown.getSlots() == 2 && !pressExtractedInputOrTemplate,
+                "pressSlots=" + (pressDown != null ? pressDown.getSlots() : -1));
+
+        // Verify casterFragile protects mold (slot 0) and upgrades (slots 5..8), and respects
+        // MachineAccess.Mode.BLOCKED
+        IItemHandler casterDown =
+                casterFragile
+                        .getCapability(ForgeCapabilities.ITEM_HANDLER, Direction.DOWN)
+                        .orElse(null);
+        boolean casterExposedMoldOrUpgrade = false;
+        if (casterDown != null) {
+            for (int i = 0; i < casterDown.getSlots(); i++) {
+                ItemStack sim = casterDown.extractItem(i, 64, true);
+                if (!sim.isEmpty() && !sim.is(Items.TOTEM_OF_UNDYING)) {
+                    casterExposedMoldOrUpgrade = true;
+                }
+            }
+        }
+        boolean blockedDown =
+                MachineAccess.set(casterFragile, 1, MachineAccess.Mode.BLOCKED.ordinal());
+        boolean capHiddenWhenBlocked =
+                !casterFragile
+                        .getCapability(ForgeCapabilities.ITEM_HANDLER, Direction.DOWN)
+                        .isPresent();
+        MachineAccess.set(casterFragile, 1, MachineAccess.Mode.FULL.ordinal());
+        qa.check(
+                "s5.bug04_caster_protects_mold_upgrades_and_machine_access",
+                casterDown != null
+                        && casterDown.getSlots() == 4
+                        && !casterExposedMoldOrUpgrade
+                        && blockedDown
+                        && capHiddenWhenBlocked,
+                "slots="
+                        + (casterDown != null ? casterDown.getSlots() : -1)
+                        + ", capHiddenWhenBlocked="
+                        + capHiddenWhenBlocked);
 
         qa.check(
                 "s5.caster_moldless_divine_crystal_dust",
@@ -1383,6 +1498,16 @@ final class AveraQaRunner {
                 "s7.quencher_inorg_after_lv1", 6000, quencher.inorganicTank().getFluidAmount());
         qa.checkEquals(
                 "s7.quencher_org_after_lv1", 6000, quencher.organicTank().getFluidAmount());
+
+        // BUG-04 regression: Quencher must refuse extracting weapon below maxLevel (Lv1 < Lv3)
+        IItemHandler quenchDown =
+                quencher.getCapability(ForgeCapabilities.ITEM_HANDLER, Direction.DOWN).orElse(null);
+        qa.check(
+                "s7.bug04_quencher_blocks_unfinished_extract",
+                quenchDown != null
+                        && quenchDown.getSlots() == 1
+                        && quenchDown.extractItem(0, 1, true).isEmpty(),
+                "slots=" + (quenchDown != null ? quenchDown.getSlots() : -1));
 
         // Toggle to DECAY and quench Lv1 onto the same sword
         quencher.toggleTargetKind();
@@ -1653,6 +1778,27 @@ final class AveraQaRunner {
                 "s8.upgrader_arms_sharpness_overcap",
                 upgrader.isUpgradeArmed(),
                 "armed=" + upgrader.isUpgradeArmed());
+
+        // BUG-04 regression: Upgrader protects target gear & lapis from extraction, and both
+        // BombMaker & Upgrader expose input-only fluid ports externally
+        IItemHandler upgDown =
+                upgrader.getCapability(ForgeCapabilities.ITEM_HANDLER, Direction.DOWN).orElse(null);
+        IFluidHandler upgFluidDown =
+                upgrader.getCapability(ForgeCapabilities.FLUID_HANDLER, Direction.DOWN).orElse(null);
+        IFluidHandler bombFluidDown =
+                bombMaker
+                        .getCapability(ForgeCapabilities.FLUID_HANDLER, Direction.DOWN)
+                        .orElse(null);
+        qa.check(
+                "s8.bug04_upgrader_and_bomb_maker_port_contracts",
+                upgDown != null
+                        && upgDown.getSlots() == 1
+                        && upgDown.extractItem(0, 64, true).isEmpty()
+                        && upgFluidDown != null
+                        && upgFluidDown.drain(1000, IFluidHandler.FluidAction.SIMULATE).isEmpty()
+                        && bombFluidDown != null
+                        && bombFluidDown.drain(1000, IFluidHandler.FluidAction.SIMULATE).isEmpty(),
+                "upgSlots=" + (upgDown != null ? upgDown.getSlots() : -1));
     }
 
     private void tickScenario8Wait(ServerLevel level) {
