@@ -205,6 +205,7 @@ jobs:
         run: |
           ./gradlew :neoforge:${{ matrix.target }}:averaQaTest \
             --no-daemon --console=plain \
+            -Pwikiera_common_jar="../.mhera-libs/wikiera-common-$MHERA_VERSION.jar" \
             -Porg.gradle.java.installations.paths="${{ steps.java17.outputs.path }},${{ steps.java21.outputs.path }},${{ steps.java25.outputs.path }}"
 
       - uses: actions/upload-artifact@v4
