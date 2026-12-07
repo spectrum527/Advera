@@ -17,6 +17,7 @@
 | Minecraft | 加载器 | Java | 发行文件 |
 | --- | --- | ---: | --- |
 | 1.19.2 | Forge 43.5.0 | 17 | `avera-forge-1.19.2-3.0.0.jar` |
+| 1.20.1 | Forge 47.4.28 | 17 | `avera-forge-1.20.1-3.0.0.jar` |
 | 1.21.1 | NeoForge 21.1.265 | 21 | `avera-neoforge-1.21.1-3.0.0.jar` |
 | 26.1.2 | NeoForge 26.1.2.128 | 25 | `avera-neoforge-26.1.2-3.0.0.jar` |
 | 26.2 | NeoForge 26.2.0.95 | 25 | `avera-neoforge-26.2-3.0.0.jar` |
@@ -25,10 +26,10 @@
 
 | 可选模组 | 命名空间 | 联动内容与版本说明 |
 | --- | --- | --- |
-| 暮色森林 (The Twilight Forest) | `twilightforest` | 四端支持；材料转化与装备法杖复刻，含限次神器模具与 8 大首领重战印记 |
-| 天境 (The Aether) | `aether` | 支持 1.19.2 与 1.21.1（26.x 自动静默跳过）；装备饰品复刻、胜利奖章量产与 3 大地牢首领重战印记 |
-| 灾变 (L_Ender's Cataclysm) | `cataclysm` | 支持 1.19.2 与 1.21.1（按版本隔离 1.20+ 新增物品）；重武器与护手复刻、寻路之眼与祭坛供品合成 |
-| 冰与火 (Ice and Fire / CE) | `iceandfire` | 兼容 1.19.2 官方版与 1.21.1 社区版；免活龙吐息冶炼三系龙钢、龙鳞制取龙血瓶与龙族装备复刻 |
+| 暮色森林 (The Twilight Forest) | `twilightforest` | 五端支持；材料转化与装备法杖复刻，含限次神器模具与 8 大首领重战印记 |
+| 天境 (The Aether) | `aether` | 支持 1.19.2、1.20.1 与 1.21.1（26.x 自动静默跳过）；装备饰品复刻、胜利奖章量产与 3 大地牢首领重战印记 |
+| 灾变 (L_Ender's Cataclysm) | `cataclysm` | 支持 1.19.2、1.20.1 与 1.21.1（按版本隔离新增物品）；重武器与护手复刻、寻路之眼与祭坛供品合成 |
+| 冰与火 (Ice and Fire / CE) | `iceandfire` | 兼容 1.19.2 / 1.20.1 官方版与 1.21.1 社区版；免活龙吐息冶炼三系龙钢、龙鳞制取龙血瓶与龙族装备复刻 |
 | [百科纪元 (Wikiera)](https://github.com/spectrum527/Wikiera) | `wikiera` | 内置中英双语图文手册（`assets/avera/era_wiki/`）与 `EraRecipeProvider` 动态配方查询 |
 | 辅助与饰品模组 | — | 隔离兼容 JEI、EMI、Jade、WTHIT、The One Probe 与 Curios |
 
@@ -88,17 +89,18 @@
 
 ## 从源码构建
 
-仓库采用「根目录 NeoForge 三端 + 独立 `forge-1.19.2/` 子工程」结构，共用 `src/common` 纯 Java 17 领域逻辑与 `assets-gen/` 多版本资源生成器。
+仓库采用根目录统一 Gradle 9.2.1 + ModDevGradle (`moddev` + `legacyforge`) 五端多模块工程，共用 `src/common` 纯 Java 17 领域逻辑、`src/forge/shared` Forge 共享层、`src/neoforge/shared` NeoForge 共享层与 `assets-gen/` 多版本资源生成器。
 
 ### 准备编译环境与前置依赖
 
-- **JDK**：Forge 1.19.2 使用 **JDK 17**，公共核心测试与 NeoForge 1.21.1 使用 **JDK 21**，NeoForge 26.1.2 与 26.2 使用 **JDK 25**。
+- **JDK**：Forge 1.19.2 与 Forge 1.20.1 使用 **JDK 17**，公共核心测试与 NeoForge 1.21.1 使用 **JDK 21**，NeoForge 26.1.2 与 26.2 使用 **JDK 25**。
 - **Python 3（含 Pillow）**：运行多版本数据包生成、美术与百科对称性校验，以及生产 JAR 字节码审计。
-- **机电纪元编译依赖**：将 [Machinera v3.0.0](https://github.com/spectrum527/Machinera/releases/tag/v3.0.0) 的四个平台 JAR 放入仓库外层的只读目录 `../.mhera-libs/`（也可通过 `-Pmhera_libs_dir=<路径>` 或环境变量 `AVERA_MHERA_LIBS_DIR` 指定，未找到时会自动回退查找 `../Ecolera/.mhera-libs` 与 `../Transitera/.mhera-deps`）。
+- **机电纪元编译依赖**：将 [Machinera v3.0.0](https://github.com/spectrum527/Machinera/releases/tag/v3.0.0) 的五个平台 JAR 放入仓库外层的只读目录 `../.mhera-libs/`（也可通过 `-Pmhera_libs_dir=<路径>` 或环境变量 `AVERA_MHERA_LIBS_DIR` 指定，未找到时会自动回退查找 `../Ecolera/.mhera-libs` 与 `../Transitera/.mhera-deps`）。
 
 ```text
 ../.mhera-libs/
 ├── mhera-forge-1.19.2-3.0.0.jar
+├── mhera-forge-1.20.1-3.0.0.jar
 ├── mhera-neoforge-1.21.1-3.0.0.jar
 ├── mhera-neoforge-26.1.2-3.0.0.jar
 └── mhera-neoforge-26.2-3.0.0.jar
@@ -109,22 +111,20 @@
 在仓库根目录执行以下命令（Windows 环境请将 `./gradlew` 替换为 `gradlew.bat`）。
 
 ```bash
-# 校验纹理像素掩码、GUI 坐标、中英语言表、Wikiera 词条对称性与四端 Datagen 输出
+# 校验纹理像素掩码、GUI 坐标、中英语言表、Wikiera 词条对称性与五端 Datagen 输出
 python3 assets-gen/verify_assets.py
 
-# 代码格式化、common 零平台导入门禁、资产登记检查、JUnit 5 单测与 NeoForge 三端构建
-./gradlew spotlessApply check build
+# 代码格式化、common 零平台导入门禁、资产登记检查、JUnit 5 单测与五端构建（含 Forge SRG 重混淆）
+./gradlew spotlessApply check build :forge:1.19.2:reobfJar :forge:1.20.1:reobfJar
 
-# 构建 Forge 1.19.2 并执行 SRG 重混淆打包（需 JDK 17）
-./gradlew -p forge-1.19.2 build reobfJar
-
-# 审计工作区洁净度与四端发行 JAR 的字节码隔离、版本目录边界及元数据契约
+# 审计工作区洁净度与五端发行 JAR 的字节码隔离、版本目录边界及元数据契约
 python3 tools/ci/audit_jars.py
 ```
 
-构建完成后，四端生产 JAR 输出在各自模块的 `build/libs/` 目录下。
+构建完成后，五端生产 JAR 输出在各自模块的 `build/libs/` 目录下。
 
-- Forge 1.19.2：`forge-1.19.2/forge/1.19.2/build/libs/avera-forge-1.19.2-3.0.0.jar`
+- Forge 1.19.2：`src/forge/1.19.2/build/libs/avera-forge-1.19.2-3.0.0.jar`
+- Forge 1.20.1：`src/forge/1.20.1/build/libs/avera-forge-1.20.1-3.0.0.jar`
 - NeoForge 1.21.1：`src/neoforge/1.21.1/build/libs/avera-neoforge-1.21.1-3.0.0.jar`
 - NeoForge 26.1.2：`src/neoforge/26.1.2/build/libs/avera-neoforge-26.1.2-3.0.0.jar`
 - NeoForge 26.2：`src/neoforge/26.2/build/libs/avera-neoforge-26.2-3.0.0.jar`

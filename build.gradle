@@ -1,6 +1,7 @@
 plugins {
     id 'base'
     id 'net.neoforged.moddev' apply false
+    id 'net.neoforged.moddev.legacyforge' apply false
     id 'com.diffplug.spotless' version '8.0.0'
 }
 
@@ -33,7 +34,10 @@ spotless {
                     exclude '**/build/**'
                 },
                 fileTree('src/minecraft/shared/src') { include '**/*.java' },
-                fileTree('forge-1.19.2/forge/1.19.2/src') { include '**/*.java' }
+                fileTree('src/forge') {
+                    include '*/src/**/*.java'
+                    exclude '**/build/**'
+                }
         googleJavaFormat('1.28.0').aosp()
     }
 }

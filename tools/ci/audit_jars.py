@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Workspace cleanroom audit and 4-target production JAR contract verifier for Advera (avera)."""
+"""Workspace cleanroom audit and 5-target production JAR contract verifier for Advera (avera)."""
 
 from __future__ import annotations
 
@@ -55,7 +55,6 @@ LEGAL_FILES = ("LICENSE", "COPYING", "LICENSE-ASSETS", "NOTICE.md")
 
 ALLOWED_JARS = {
     "gradle/wrapper/gradle-wrapper.jar",
-    "forge-1.19.2/gradle/wrapper/gradle-wrapper.jar",
 }
 
 FORBIDDEN_TRACKED_SEGMENTS = (
@@ -76,7 +75,7 @@ PROD_JAVA_PREFIXES = (
     "src/common/src/",
     "src/neoforge/",
     "src/minecraft/",
-    "forge-1.19.2/forge/1.19.2/src/",
+    "src/forge/",
 )
 REQUIRED_MHERA_SPI = "META-INF/services/com.machinera.mhera.api.MachineraExtensionProvider"
 
@@ -109,6 +108,8 @@ def audit_cleanroom() -> list[str]:
             tracked = [line for line in res.stdout.splitlines() if line]
 
     for rel in tracked:
+        if not (REPO_ROOT / rel).exists():
+            continue
         for seg in FORBIDDEN_TRACKED_SEGMENTS:
             if seg in rel:
                 errors.append(f"Forbidden tracked path: {rel}")
@@ -193,6 +194,8 @@ def audit_jar(jar_path: Path, target: str) -> list[str]:
 
     sha256 = hashlib.sha256(jar_path.read_bytes()).hexdigest()
     is_forge = target.startswith("forge-")
+    is_1192 = target == "forge-1.19.2"
+    is_1201 = target == "forge-1.20.1"
     is_26x = target in ("neoforge-26.1.2", "neoforge-26.2")
 
     with zipfile.ZipFile(jar_path) as zf:
@@ -304,16 +307,46 @@ def audit_jar(jar_path: Path, target: str) -> list[str]:
             errors.append(f"[{target}] Missing assets/avera/era_wiki/book.json")
 
         if is_forge:
-            # Required Forge 1.19.2 plural directories.
+            # Required Forge (1.19.2 & 1.20.1) plural directories.
             if not any(n.startswith("data/avera/recipes/") and n.endswith(".json") for n in names):
                 errors.append(f"[{target}] Missing data/avera/recipes/*.json in {jar_path.name}")
             if not any(n.startswith("data/avera/loot_tables/") and n.endswith(".json") for n in names):
                 errors.append(f"[{target}] Missing data/avera/loot_tables/*.json in {jar_path.name}")
-            for plural_tag in ("items", "blocks", "fluids", "entity_types"):
+            for plural_tag in ("items", "blocks", "fluids", "entity_types", "enchantments"):
                 if not any(n.startswith("data/") and f"/tags/{plural_tag}/" in n and n.endswith(".json") for n in names):
-                    errors.append(f"[{target}] Missing Forge 1.19.2 plural tag dir tags/{plural_tag}/ in {jar_path.name}")
+                    errors.append(f"[{target}] Missing Forge plural tag dir tags/{plural_tag}/ in {jar_path.name}")
 
-            # Forbidden 1.21+ directories in Forge 1.19.2.
+            # Verify SRG-reobfuscated bytecode on Forge targets.
+            for cls_name in (
+                "com/advera/avera/machine/AveraMachineBlock.class",
+                "com/advera/avera/fluid/AveraNamedCellItem.class",
+            ):
+                if cls_name not in names:
+                    errors.append(f"[{target}] Missing expected class {cls_name} in {jar_path.name}")
+                elif not re.search(rb"m_\d+_", zf.read(cls_name)):
+                    errors.append(f"[{target}] Class {cls_name} does not appear SRG-reobfuscated in {jar_path.name}")
+
+            # Forge 1.20.1 hybrid data-driven damage_type vs Forge 1.19.2 non-data-driven damage_type.
+            if is_1201:
+                for dt in (
+                    "data/avera/damage_type/arcane_strike.json",
+                    "data/avera/damage_type/unstable_mana_burn.json",
+                    "data/avera/damage_type/unstable_mana_explosion.json",
+                    "data/minecraft/tags/damage_type/bypasses_armor.json",
+                    "data/minecraft/tags/damage_type/no_knockback.json",
+                ):
+                    if dt not in names:
+                        errors.append(f"[{target}] Missing required Forge 1.20.1 data-driven damage file {dt} in {jar_path.name}")
+                if "pack.mcmeta" in names:
+                    pm = json.loads(zf.read("pack.mcmeta").decode("utf-8"))
+                    if pm.get("pack", {}).get("pack_format") != 15:
+                        errors.append(f"[{target}] Expected pack_format=15 in pack.mcmeta, got {pm}")
+            elif is_1192:
+                for name in sorted(names):
+                    if name.startswith(("data/avera/damage_type/", "data/minecraft/tags/damage_type/")):
+                        errors.append(f"[{target}] Post-1.19.2 damage_type data leaked into Forge 1.19.2 JAR: {name}")
+
+            # Forbidden 1.21+ directories in ALL Forge (1.19.2 & 1.20.1) JARs.
             for name in sorted(names):
                 if name.startswith(
                     (
@@ -324,9 +357,9 @@ def audit_jar(jar_path: Path, target: str) -> list[str]:
                         "data/avera/enchantment/",
                     )
                 ):
-                    errors.append(f"[{target}] 1.21+ data path leaked into Forge 1.19.2 JAR: {name}")
+                    errors.append(f"[{target}] 1.21+ data path leaked into {target} JAR: {name}")
                 if re.match(r"^data/[^/]+/tags/(item|block|fluid|entity_type|enchantment)/", name):
-                    errors.append(f"[{target}] Singular tag directory leaked into Forge 1.19.2 JAR: {name}")
+                    errors.append(f"[{target}] Singular tag directory leaked into {target} JAR: {name}")
         else:
             # Required NeoForge 1.21.1 / 26.x singular directories & data-driven enchantments.
             if not any(n.startswith("data/avera/recipe/") and n.endswith(".json") for n in names):
@@ -348,11 +381,11 @@ def audit_jar(jar_path: Path, target: str) -> list[str]:
                 if not any(n.startswith("assets/avera/items/") and n.endswith(".json") for n in names):
                     errors.append(f"[{target}] Missing 26.x item definitions under assets/avera/items/*.json")
 
-            # Forbidden Forge 1.19.2 directories in NeoForge.
+            # Forbidden Forge directories in NeoForge.
             for name in sorted(names):
                 if name.startswith(("data/forge/", "data/avera/recipes/", "data/avera/loot_tables/")):
-                    errors.append(f"[{target}] Forge 1.19.2 data path leaked into NeoForge JAR: {name}")
-                if re.match(r"^data/[^/]+/tags/(items|blocks|fluids|entity_types)/", name):
+                    errors.append(f"[{target}] Forge data path leaked into NeoForge JAR: {name}")
+                if re.match(r"^data/[^/]+/tags/(items|blocks|fluids|entity_types|enchantments)/", name):
                     errors.append(f"[{target}] Plural tag directory leaked into NeoForge JAR: {name}")
 
     print(
@@ -371,18 +404,18 @@ def read_mod_version(props_path: Path) -> str:
 
 
 def default_release_jars() -> list[tuple[str, Path]]:
-    nf_ver = read_mod_version(REPO_ROOT / "gradle.properties")
-    fg_ver = read_mod_version(REPO_ROOT / "forge-1.19.2/gradle.properties")
+    ver = read_mod_version(REPO_ROOT / "gradle.properties")
     return [
-        ("forge-1.19.2", REPO_ROOT / f"forge-1.19.2/forge/1.19.2/build/libs/avera-forge-1.19.2-{fg_ver}.jar"),
-        ("neoforge-1.21.1", REPO_ROOT / f"src/neoforge/1.21.1/build/libs/avera-neoforge-1.21.1-{nf_ver}.jar"),
-        ("neoforge-26.1.2", REPO_ROOT / f"src/neoforge/26.1.2/build/libs/avera-neoforge-26.1.2-{nf_ver}.jar"),
-        ("neoforge-26.2", REPO_ROOT / f"src/neoforge/26.2/build/libs/avera-neoforge-26.2-{nf_ver}.jar"),
+        ("forge-1.19.2", REPO_ROOT / f"src/forge/1.19.2/build/libs/avera-forge-1.19.2-{ver}.jar"),
+        ("forge-1.20.1", REPO_ROOT / f"src/forge/1.20.1/build/libs/avera-forge-1.20.1-{ver}.jar"),
+        ("neoforge-1.21.1", REPO_ROOT / f"src/neoforge/1.21.1/build/libs/avera-neoforge-1.21.1-{ver}.jar"),
+        ("neoforge-26.1.2", REPO_ROOT / f"src/neoforge/26.1.2/build/libs/avera-neoforge-26.1.2-{ver}.jar"),
+        ("neoforge-26.2", REPO_ROOT / f"src/neoforge/26.2/build/libs/avera-neoforge-26.2-{ver}.jar"),
     ]
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Audit Advera workspace cleanliness and 4-target production JARs.")
+    parser = argparse.ArgumentParser(description="Audit Advera workspace cleanliness and 5-target production JARs.")
     parser.add_argument("--cleanroom-only", action="store_true", help="Only run workspace cleanroom checks.")
     parser.add_argument("--jar", type=Path, help="Audit a single JAR file.")
     parser.add_argument("--target", type=str, default="", help="Target label for --jar (e.g. forge-1.19.2).")

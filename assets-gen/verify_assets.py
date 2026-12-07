@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Comprehensive static asset, pixel-mask, GUI, Wikiera, Machinera-ID, and 4-target datagen verifier for Advera."""
+"""Comprehensive static asset, pixel-mask, GUI, Wikiera, Machinera-ID, and 5-target datagen verifier for Advera."""
 
 from __future__ import annotations
 
@@ -515,14 +515,15 @@ class Verifier:
             if items_dir.exists():
                 self.fail(f"[{target}] Non-26.x target must not emit assets/avera/items/")
 
-        # Strict Forge 1.19.2 vs NeoForge directory isolation!
-        if cfg.is_1192:
+        # Strict Forge (1.19.2 & 1.20.1) vs NeoForge directory isolation!
+        if cfg.is_forge:
             must_exist = [
                 data_dir / "recipes",
                 data_dir / "loot_tables" / "blocks",
                 data_dir / "tags" / "items" / "enchantable" / "quench_weapon.json",
                 data_dir / "tags" / "fluids" / "inorganic_mana.json",
                 data_dir / "tags" / "entity_types" / "organic_mobs.json",
+                data_dir / "tags" / "enchantments" / "upgrade_forbidden_enchantments.json",
                 out_dir / "data" / "forge" / "tags" / "fluids" / "inorganic_mana.json",
                 out_dir / "data" / "forge" / "tags" / "items" / "buckets" / "inorganic_mana.json",
             ]
@@ -532,13 +533,25 @@ class Verifier:
                 data_dir / "recipe",
                 data_dir / "loot_table",
                 data_dir / "enchantment",
-                data_dir / "damage_type",
                 data_dir / "tags" / "item",
                 data_dir / "tags" / "block",
                 data_dir / "tags" / "fluid",
                 data_dir / "tags" / "entity_type",
                 data_dir / "tags" / "enchantment",
             ]
+            if cfg.use_data_damage_types:
+                must_exist.extend([
+                    out_dir / "data" / "minecraft" / "tags" / "damage_type" / "bypasses_armor.json",
+                    out_dir / "data" / "minecraft" / "tags" / "damage_type" / "no_knockback.json",
+                    data_dir / "damage_type" / "arcane_strike.json",
+                    data_dir / "damage_type" / "unstable_mana_burn.json",
+                    data_dir / "damage_type" / "unstable_mana_explosion.json",
+                ])
+            else:
+                must_not_exist.extend([
+                    data_dir / "damage_type",
+                    out_dir / "data" / "minecraft" / "tags" / "damage_type",
+                ])
         else:
             must_exist = [
                 data_dir / "recipe",
@@ -563,6 +576,7 @@ class Verifier:
                 data_dir / "tags" / "blocks",
                 data_dir / "tags" / "fluids",
                 data_dir / "tags" / "entity_types",
+                data_dir / "tags" / "enchantments",
             ]
 
         for p in must_exist:
@@ -572,17 +586,17 @@ class Verifier:
             if p.exists():
                 self.fail(f"[{target}] Forbidden cross-version path leaked: {p.relative_to(out_dir)}")
 
-        # Guard against 1.20.4+ vanilla weapon tags in MC 1.19.2 quench_weapon tag
-        if cfg.is_1192:
+        # Guard against 1.20.4+ vanilla weapon tags in MC 1.19.2 & 1.20.1 quench_weapon tag
+        if not cfg.has_121_items:
             qw_path = data_dir / "tags" / "items" / "enchantable" / "quench_weapon.json"
             if qw_path.is_file():
                 qw_vals = json.loads(qw_path.read_text(encoding="utf-8")).get("values", [])
-                for bad_tag in ("#minecraft:swords", "#minecraft:axes"):
+                for bad_tag in ("#minecraft:swords", "#minecraft:axes", "minecraft:mace"):
                     if bad_tag in qw_vals:
-                        self.fail(f"[{target}] quench_weapon.json must not reference post-1.19.2 tag {bad_tag}")
+                        self.fail(f"[{target}] quench_weapon.json must not reference post-1.20.1 entry {bad_tag}")
                 for required_item in ("minecraft:diamond_sword", "minecraft:diamond_axe", "minecraft:trident"):
                     if required_item not in qw_vals:
-                        self.fail(f"[{target}] quench_weapon.json missing vanilla 1.19.2 weapon {required_item}")
+                        self.fail(f"[{target}] quench_weapon.json missing vanilla pre-1.21 weapon {required_item}")
 
         # Verify WIP blacklist never leaks into conversions, mold_rules, or fabricator_recipes
         avera_data = data_dir / "avera_data"
@@ -594,7 +608,7 @@ class Verifier:
                         self.fail(f"[{target}] WIP blacklisted item {wip} leaked into {sub}/{jp.name}")
 
         # Verify critical avera_data files exist (including scute vs turtle_scute guard)
-        expected_scute = "minecraft_scute.json" if cfg.is_1192 else "minecraft_turtle_scute.json"
+        expected_scute = "minecraft_turtle_scute.json" if cfg.has_121_items else "minecraft_scute.json"
         if not (avera_data / "mana_conversions" / expected_scute).is_file():
             self.fail(f"[{target}] Expected version-guarded scute conversion missing: {expected_scute}")
         if not (avera_data / "mhera_injections" / "mac_aether_ambrosium_shard.json").is_file():

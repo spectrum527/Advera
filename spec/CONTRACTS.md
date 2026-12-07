@@ -11,12 +11,12 @@
 | 正式中文名 / 英文名 | `冒险纪元` / `Advera` |
 | Mod ID / 资源命名空间 | `avera` |
 | Maven Group / Java 根包名 | `com.advera.avera` |
-| 主入口类 (`@Mod("avera")`) | `com.advera.avera.Advera`（NeoForge 三端与 Forge 1.19.2 同名） |
+| 主入口类 (`@Mod("avera")`) | `com.advera.avera.Advera`（Forge 两端与 NeoForge 三端同名） |
 | 开源许可 | 代码 `LGPL-3.0-only`（`LICENSE`、`COPYING`、`NOTICE.md`）；原创与衍生游戏美术 `CC BY-SA 4.0`（`LICENSE-ASSETS`、`assets/SOURCES.md`） |
-| 唯一模组前置依赖 | 仅 `mhera >= 3.0.0`（`type = "required"` / `mandatory = true`，`ordering = "AFTER"`；外部只读目录 `../.mhera-libs/`，Forge 子工程 `../../.mhera-libs/`，支持 `-Pmhera_libs_dir` / `AVERA_MHERA_LIBS_DIR` 覆盖，绝不打入成品 JAR） |
+| 唯一模组前置依赖 | 仅 `mhera >= 3.0.0`（`type = "required"` / `mandatory = true`，`ordering = "AFTER"`；外部只读目录 `../.mhera-libs/`，支持 `-Pmhera_libs_dir` / `AVERA_MHERA_LIBS_DIR` 覆盖，绝不打入成品 JAR） |
 | 可选软联动模组（**严禁设为前置**，零编译依赖） | `twilightforest`、`aether`（26.x 预留 `aether_ii`）、`cataclysm`、`iceandfire`（含 CE）——`mods.toml` / `neoforge.mods.toml` 严禁将其标为必需前置（可完全不声明或仅 `type = "optional"` / `mandatory = false`），未安装时零报错正常启动 |
 | 可选工具兼容（仅 `compat/` 包 `compileOnly`） | `jei`、`emi`、`jade`、`wthit`、`theoneprobe`、`curios`、`wikiera:common`（SPI） |
-| 四端构建目标 | Forge `1.19.2` (`43.5.0`, Java 17) · NeoForge `1.21.1` (`21.1.265`, Java 21) · NeoForge `26.1.2` (`26.1.2.128`, Java 25) · NeoForge `26.2` (`26.2.0.95`, Java 25) |
+| 五端构建目标 | Forge `1.19.2` (`43.5.0`, Java 17) · Forge `1.20.1` (`47.4.28`, Java 17) · NeoForge `1.21.1` (`21.1.265`, Java 21) · NeoForge `26.1.2` (`26.1.2.128`, Java 25) · NeoForge `26.2` (`26.2.0.95`, Java 25) |
 
 ---
 
@@ -66,18 +66,18 @@
 - **专属附魔**：
   - `avera:arcane_strike`（附术 / Arcane Strike，最大等级 `3`）
   - `avera:decay`（衰变 / Decay，最大等级 `3`）
-  - *Forge 1.19.2*：Java `Enchantment` 子类注册，`isDiscoverable=false`、`isTradeable=false`、`isAllowedOnBooks=false`、`canApplyAtEnchantingTable=false`、`checkCompatibility=true`。
+  - *Forge 1.19.2 / 1.20.1*：Java `Enchantment` 子类注册，`isDiscoverable=false`、`isTradeable=false`、`isAllowedOnBooks=false`、`canApplyAtEnchantingTable=false`、`checkCompatibility=true`。
   - *NeoForge 1.21.1 / 26.x*：数据驱动 `data/avera/enchantment/{arcane_strike,decay}.json`，绑定 `#avera:enchantable/quench_weapon`，`exclusive_set: []`，不加入任何原版 `#minecraft:in_enchanting_table` / `#minecraft:tradeable` / `#minecraft:on_random_loot` 标签。
-- **自定义伤害类型**（均加入 `#minecraft:bypasses_armor`，1.19.2 对应 `DamageSource(...).bypassArmor().setMagic()`）：
+- **自定义伤害类型**（1.20.1 / 1.21.1 / 26.x 为数据驱动 `data/avera/damage_type/*.json` 并加入 `#minecraft:bypasses_armor`；1.19.2 对应 `DamageSource(...).bypassArmor().setMagic()`）：
   - `avera:arcane_strike`（附术附加法术伤害）
   - `avera:unstable_mana_burn`（落入世界不稳定魔力流体灼伤）
   - `avera:unstable_mana_explosion`（不稳定魔力炸弹爆炸法术伤害）
 - **创造模式标签页**：`avera:main`（图标 `avera:mana_quencher`）。
-- **统一标签命名（四端同名，仅 1.19.2 放复数目录 `tags/items`、`tags/entity_types`，1.21+/26.x 放单数目录 `tags/item`、`tags/entity_type`）**：
+- **统一标签命名（五端同名，Forge 1.19.2 / 1.20.1 放复数目录 `tags/items`、`tags/entity_types`、`tags/enchantments`，NeoForge 1.21+/26.x 放单数目录 `tags/item`、`tags/entity_type`、`tags/enchantment`）**：
   - 实体标签：`#avera:organic_mobs`、`#avera:inorganic_mobs`、`#avera:hybrid_mobs`、`#avera:executioner_blacklist`、`#avera:bomb_immune`、`#avera:healing_spring_blacklist`
   - 物品标签：`#avera:enchantable/quench_weapon`、`#avera:mold_blacklist`、`#avera:iaf_dragon_scales`、`#avera:iaf_sea_serpent_scales`
-  - 附魔标签（1.21+/26.x 为 `tags/enchantment/`，1.19.2 为配置/内置集合，双端取配置与标签并集）：`#avera:upgrade_forbidden_enchantments`（强制含 `avera:arcane_strike`、`avera:decay`）
-  - 流体标签：`#c:{inorganic_mana,organic_mana,unstable_mana,healing_hot_spring}`（NF） / `#forge:{...}`（1.19.2）
+  - 附魔标签（1.21+/26.x 为 `tags/enchantment/`，Forge 1.19.2 / 1.20.1 为 `tags/enchantments/`，双端取配置与标签并集）：`#avera:upgrade_forbidden_enchantments`（强制含 `avera:arcane_strike`、`avera:decay`）
+  - 流体标签：`#c:{inorganic_mana,organic_mana,unstable_mana,healing_hot_spring}`（NF） / `#forge:{...}`（Forge 1.19.2 / 1.20.1）
 
 ---
 
@@ -215,10 +215,11 @@
 8. **魔力炸药机配方**（`data/*/avera_data/bomb_maker_recipes/*.json`）：字段 `id`, `fluid_id`, `fluid_mb`, `eu_per_tick`, `duration_ticks`, `output_item`, `output_count`, `required_mod?`。
 9. **魔力升级台附魔覆写**（`data/*/avera_data/upgrader_overrides/*.json`）：字段 `enchantment_id`, `forbidden`, `max_overcap?`, `cost_multiplier`, `catalyst_tag?`, `required_mod?`。
 
-### 四端 Datagen 与零 Mixin 强隔离边界（`assets-gen/generate_data.py` + `audit_jars.py` 强制门禁）
-- **四端共通零 Mixin 门禁**：必须包含 `META-INF/services/com.machinera.mhera.api.MachineraExtensionProvider` 且 `mhera` 依赖范围为 `[3.0.0,)`；**严禁出现**任何 `*.mixins.json`、`*refmap.json`、`com/advera/avera/mixin/*` 类、`META-INF/MANIFEST.MF` 中的 `MixinConfigs`、`mods.toml`/`neoforge.mods.toml` 中的 `[[mixins]]` 或生产源码中的 `MethodHandles.privateLookupIn`。
-- **Forge 1.19.2 JAR**：必须包含 `recipes/`、`loot_tables/`、`tags/{items,blocks,fluids,entity_types}/`、`#forge:*`；**严禁出现** `data/c/`、`data/neoforge/`、`recipe/`、`loot_table/`、`enchantment/` 或单数 `tags/*/`。
-- **NeoForge 1.21.1 / 26.x JAR**：必须包含 `recipe/`、`loot_table/`、`tags/{item,block,fluid,entity_type}/`、`#c:*`、`data/avera/enchantment/{arcane_strike,decay}.json`（26.x 另含 `assets/avera/items/*.json`）；**严禁出现** `data/forge/`、`recipes/`、`loot_tables/` 或复数 `tags/*/`。
+### 五端 Datagen 与零 Mixin 强隔离边界（`assets-gen/generate_data.py` + `audit_jars.py` 强制门禁）
+- **五端共通零 Mixin 门禁**：必须包含 `META-INF/services/com.machinera.mhera.api.MachineraExtensionProvider` 且 `mhera` 依赖范围为 `[3.0.0,)`；**严禁出现**任何 `*.mixins.json`、`*refmap.json`、`com/advera/avera/mixin/*` 类、`META-INF/MANIFEST.MF` 中的 `MixinConfigs`、`mods.toml`/`neoforge.mods.toml` 中的 `[[mixins]]` 或生产源码中的 `MethodHandles.privateLookupIn`。
+- **Forge 1.19.2 JAR**：必须包含 `recipes/`、`loot_tables/`、`tags/{items,blocks,fluids,entity_types,enchantments}/`、`#forge:*`；**严禁出现** `data/c/`、`data/neoforge/`、`recipe/`、`loot_table/`、`enchantment/`、`damage_type/` 或单数 `tags/*/`。
+- **Forge 1.20.1 JAR（混合契约）**：必须包含 `recipes/`、`loot_tables/`、`tags/{items,blocks,fluids,entity_types,enchantments}/`、`#forge:*`、**数据驱动 `data/avera/damage_type/*.json` 与 `data/minecraft/tags/damage_type/*.json`** 及 `pack_format=15`；**严禁出现** `data/c/`、`data/neoforge/`、`recipe/`、`loot_table/`、`data/avera/enchantment/` 或单数 `tags/(item|block|fluid|entity_type|enchantment)/`。
+- **NeoForge 1.21.1 / 26.x JAR**：必须包含 `recipe/`、`loot_table/`、`tags/{item,block,fluid,entity_type}/`、`#c:*`、`data/avera/damage_type/*.json`、`data/avera/enchantment/{arcane_strike,decay}.json`（26.x 另含 `assets/avera/items/*.json`）；**严禁出现** `data/forge/`、`recipes/`、`loot_tables/` 或复数 `tags/*/`。
 
 ---
 
