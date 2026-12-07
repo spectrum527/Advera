@@ -21,6 +21,7 @@ env:
   MHERA_VERSION: "3.0.0"
   MHERA_RELEASE_PRIMARY: "https://github.com/spectrum527/Machinera/releases/download/v3.0.0-hotfix"
   MHERA_RELEASE_FALLBACK: "https://github.com/spectrum527/Machinera/releases/download/v3.0.0"
+  WIKIERA_RELEASE_URL: "https://github.com/spectrum527/Wikiera/releases/download/v3.0.0-forge1201"
 
 jobs:
   assets-and-governance:
@@ -111,17 +112,20 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Fetch verified Machinera 3.0.0 Forge ${{ matrix.target }} JAR (external to repo)
+      - name: Fetch verified Machinera 3.0.0 Forge ${{ matrix.target }} JAR and Wikiera SPI JAR (external to repo)
         run: |
           mkdir -p ../.mhera-libs
           jar="mhera-forge-${{ matrix.target }}-$MHERA_VERSION.jar"
           curl -fsSL "$MHERA_RELEASE_PRIMARY/$jar" -o "../.mhera-libs/$jar" \
             || curl -fsSL "$MHERA_RELEASE_FALLBACK/$jar" -o "../.mhera-libs/$jar"
+          curl -fsSL "$WIKIERA_RELEASE_URL/wikiera-forge-1.20.1-$MHERA_VERSION.jar" \
+            -o "../.mhera-libs/wikiera-common-$MHERA_VERSION.jar"
 
       - name: Build and SRG-reobfuscate Forge ${{ matrix.target }} JAR
         run: |
           ./gradlew :forge:${{ matrix.target }}:build :forge:${{ matrix.target }}:reobfJar \
             --no-daemon --console=plain \
+            -Pwikiera_common_jar="../.mhera-libs/wikiera-common-$MHERA_VERSION.jar" \
             -Porg.gradle.java.installations.paths="${{ steps.java17.outputs.path }},${{ steps.java21.outputs.path }}"
 
       - name: Audit packaged Forge ${{ matrix.target }} JAR
@@ -173,17 +177,20 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Fetch verified Machinera 3.0.0 NeoForge ${{ matrix.target }} JAR (external to repo)
+      - name: Fetch verified Machinera 3.0.0 NeoForge ${{ matrix.target }} JAR and Wikiera SPI JAR (external to repo)
         run: |
           mkdir -p ../.mhera-libs
           jar="mhera-neoforge-${{ matrix.target }}-$MHERA_VERSION.jar"
           curl -fsSL "$MHERA_RELEASE_PRIMARY/$jar" -o "../.mhera-libs/$jar" \
             || curl -fsSL "$MHERA_RELEASE_FALLBACK/$jar" -o "../.mhera-libs/$jar"
+          curl -fsSL "$WIKIERA_RELEASE_URL/wikiera-forge-1.20.1-$MHERA_VERSION.jar" \
+            -o "../.mhera-libs/wikiera-common-$MHERA_VERSION.jar"
 
       - name: Build NeoForge ${{ matrix.target }} JAR
         run: |
           ./gradlew :neoforge:${{ matrix.target }}:build \
             --no-daemon --console=plain \
+            -Pwikiera_common_jar="../.mhera-libs/wikiera-common-$MHERA_VERSION.jar" \
             -Porg.gradle.java.installations.paths="${{ steps.java17.outputs.path }},${{ steps.java21.outputs.path }},${{ steps.java25.outputs.path }}"
 
       - name: Audit packaged NeoForge ${{ matrix.target }} JAR

@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import io
 import json
 import os
 import re
@@ -93,17 +94,37 @@ class Verifier:
         self.stats["mhera_known_ids"] = len(ids)
         return ids
 
+    def _open_mhera_template(self, repo_path: Path, jar_entry: str) -> Image.Image | None:
+        if repo_path.is_file():
+            return Image.open(repo_path).convert("RGBA")
+        jar_candidates = [
+            REPO_ROOT.parent / ".mhera-libs" / "mhera-neoforge-1.21.1-3.0.0.jar",
+            REPO_ROOT.parent / "Ecolera" / ".mhera-libs" / "mhera-neoforge-1.21.1-3.0.0.jar",
+            REPO_ROOT.parent / "Transitera" / ".mhera-deps" / "mhera-neoforge-1.21.1-3.0.0.jar",
+        ]
+        for jar in jar_candidates:
+            if jar.is_file():
+                with zipfile.ZipFile(jar) as z:
+                    if jar_entry in z.namelist():
+                        return Image.open(io.BytesIO(z.read(jar_entry))).convert("RGBA")
+        return None
+
     def verify_cells_and_buckets(self) -> None:
-        if not MHERA_CELL_TEMPLATE.is_file() or not MHERA_WINDOW_TEMPLATE.is_file():
+        casing_ref = self._open_mhera_template(
+            MHERA_CELL_TEMPLATE, "assets/mhera/textures/items/cell/fluid_cell.png"
+        )
+        win_ref = self._open_mhera_template(
+            MHERA_WINDOW_TEMPLATE, "assets/mhera/textures/items/cell/fluid_cell_window.png"
+        )
+        bucket_ref = self._open_mhera_template(
+            MHERA_BUCKET_TEMPLATE, "assets/mhera/textures/items/bucket_contents/distilled_water.png"
+        )
+        if casing_ref is None or win_ref is None:
             self.fail(f"Machinera cell templates missing: {MHERA_CELL_TEMPLATE}")
             return
-        if not MHERA_BUCKET_TEMPLATE.is_file():
+        if bucket_ref is None:
             self.fail(f"Machinera bucket template missing: {MHERA_BUCKET_TEMPLATE}")
             return
-
-        casing_ref = Image.open(MHERA_CELL_TEMPLATE).convert("RGBA")
-        win_ref = Image.open(MHERA_WINDOW_TEMPLATE).convert("RGBA")
-        bucket_ref = Image.open(MHERA_BUCKET_TEMPLATE).convert("RGBA")
 
         window_coords = {(x, y) for y in range(16) for x in range(16) if win_ref.getpixel((x, y))[3] > 0}
         casing_coords = {(x, y) for y in range(16) for x in range(16) if casing_ref.getpixel((x, y))[3] > 0} - window_coords
