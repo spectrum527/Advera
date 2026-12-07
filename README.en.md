@@ -17,6 +17,7 @@ Install [Machinera](https://github.com/spectrum527/Machinera) (`mhera` v3.0.0+) 
 | Minecraft | Loader | Java | Release file |
 | --- | --- | ---: | --- |
 | 1.19.2 | Forge 43.5.0 | 17 | `avera-forge-1.19.2-3.0.0.jar` |
+| 1.20.1 | Forge 47.4.28 | 17 | `avera-forge-1.20.1-3.0.0.jar` |
 | 1.21.1 | NeoForge 21.1.265 | 21 | `avera-neoforge-1.21.1-3.0.0.jar` |
 | 26.1.2 | NeoForge 26.1.2.128 | 25 | `avera-neoforge-26.1.2-3.0.0.jar` |
 | 26.2 | NeoForge 26.2.0.95 | 25 | `avera-neoforge-26.2-3.0.0.jar` |
@@ -25,10 +26,10 @@ Every companion mod is optional. Uninstalled mods, version-specific items, and u
 
 | Optional mod | Namespace | Integration scope and version notes |
 | --- | --- | --- |
-| The Twilight Forest | `twilightforest` | All four targets; drop conversion, armor/weapon/scepter replication, fragile artifact molds, and 8 boss rematch seals |
-| The Aether | `aether` | 1.19.2 and 1.21.1 (silently skipped on 26.x); gear and accessory replication, Victory Medal casting, and 3 dungeon boss rematch seals |
-| L_Ender's Cataclysm | `cataclysm` | 1.19.2 and 1.21.1 (with per-item guards for 1.20+ additions); boss weapon/gauntlet replication, locator eyes, and altar offerings |
-| Ice and Fire (Official / CE) | `iceandfire` | 1.19.2 official release and 1.21.1 community port; forge-free Dragonsteel smelting, Dragon Blood bottling from scales, and dragon gear |
+| The Twilight Forest | `twilightforest` | All five targets; drop conversion, armor/weapon/scepter replication, fragile artifact molds, and 8 boss rematch seals |
+| The Aether | `aether` | 1.19.2, 1.20.1, and 1.21.1 (silently skipped on 26.x); gear and accessory replication, Victory Medal casting, and 3 dungeon boss rematch seals |
+| L_Ender's Cataclysm | `cataclysm` | 1.19.2, 1.20.1, and 1.21.1 (with per-item guards for version additions); boss weapon/gauntlet replication, locator eyes, and altar offerings |
+| Ice and Fire (Official / CE) | `iceandfire` | 1.19.2 / 1.20.1 official releases and 1.21.1 community port; forge-free Dragonsteel smelting, Dragon Blood bottling from scales, and dragon gear |
 | [Wikiera](https://github.com/spectrum527/Wikiera) | `wikiera` | Built-in bilingual handbook (`assets/avera/era_wiki/`) and live `EraRecipeProvider` recipe/usage lookup |
 | Recipe, HUD, and slot mods | `compat/` | Isolated optional support for JEI, EMI, Jade, WTHIT, The One Probe, and Curios |
 
@@ -88,17 +89,18 @@ In the Mana Enchantment Upgrader (`avera:mana_enchantment_upgrader`, HV `512 EU/
 
 ## Build from source
 
-The repository uses a root Gradle build for `:common`, `:test`, and the three NeoForge targets alongside a standalone `forge-1.19.2/` build for Legacy Forge. All four targets share pure Java 17 domain logic in `src/common` and the Python asset and datagen scripts in `assets-gen/`.
+The repository uses a unified root Gradle 9.2.1 + ModDevGradle (`moddev` + `legacyforge`) build for `:common`, `:test`, both Forge targets (`1.19.2`, `1.20.1`), and all three NeoForge targets (`1.21.1`, `26.1.2`, `26.2`). All five targets share pure Java 17 domain logic in `src/common` and the Python asset and datagen scripts in `assets-gen/`, with shared Forge code in `src/forge/shared` and shared NeoForge code in `src/neoforge/shared`.
 
 ### Requirements and Machinera JARs
 
-- JDK 17 for Forge 1.19.2, JDK 21 for `:common` unit tests and NeoForge 1.21.1, and JDK 25 for NeoForge 26.1.2 and 26.2.
+- JDK 17 for Forge 1.19.2 and Forge 1.20.1, JDK 21 for `:common` unit tests and NeoForge 1.21.1, and JDK 25 for NeoForge 26.1.2 and 26.2.
 - Python 3 with Pillow for multi-version datagen, texture and GUI verification, and JAR bytecode audits.
 - External [Machinera v3.0.0](https://github.com/spectrum527/Machinera/releases/tag/v3.0.0) JARs placed in the read-only sibling folder `../.mhera-libs/` (you can also set `-Pmhera_libs_dir=<path>` or `AVERA_MHERA_LIBS_DIR`, and the build falls back to `../Ecolera/.mhera-libs` and `../Transitera/.mhera-deps` if needed).
 
 ```text
 ../.mhera-libs/
 ├── mhera-forge-1.19.2-3.0.0.jar
+├── mhera-forge-1.20.1-3.0.0.jar
 ├── mhera-neoforge-1.21.1-3.0.0.jar
 ├── mhera-neoforge-26.1.2-3.0.0.jar
 └── mhera-neoforge-26.2-3.0.0.jar
@@ -109,22 +111,20 @@ The repository uses a root Gradle build for `:common`, `:test`, and the three Ne
 Run these commands from the repository root (on Windows, replace `./gradlew` with `gradlew.bat`):
 
 ```bash
-# Validate pixel masks, GUI coordinates, localization keys, Wikiera symmetry, and 4-target datagen
+# Validate pixel masks, GUI coordinates, localization keys, Wikiera symmetry, and 5-target datagen
 python3 assets-gen/verify_assets.py
 
-# Format Java sources, check zero-platform imports and asset registration, run unit tests, and build NeoForge JARs
-./gradlew spotlessApply check build
+# Format Java sources, check zero-platform imports and asset registration, run unit tests, and build all 5 JARs
+./gradlew spotlessApply check build :forge:1.19.2:reobfJar :forge:1.20.1:reobfJar
 
-# Build Forge 1.19.2 and produce the SRG reobfuscated JAR (requires JDK 17)
-./gradlew -p forge-1.19.2 build reobfJar
-
-# Audit workspace cleanliness and verify bytecode isolation, version boundaries, and metadata across all 4 JARs
+# Audit workspace cleanliness and verify bytecode isolation, version boundaries, and metadata across all 5 JARs
 python3 tools/ci/audit_jars.py
 ```
 
-The build writes the four release JARs to:
+The build writes the five release JARs to:
 
-- `forge-1.19.2/forge/1.19.2/build/libs/avera-forge-1.19.2-3.0.0.jar`
+- `src/forge/1.19.2/build/libs/avera-forge-1.19.2-3.0.0.jar`
+- `src/forge/1.20.1/build/libs/avera-forge-1.20.1-3.0.0.jar`
 - `src/neoforge/1.21.1/build/libs/avera-neoforge-1.21.1-3.0.0.jar`
 - `src/neoforge/26.1.2/build/libs/avera-neoforge-26.1.2-3.0.0.jar`
 - `src/neoforge/26.2/build/libs/avera-neoforge-26.2-3.0.0.jar`

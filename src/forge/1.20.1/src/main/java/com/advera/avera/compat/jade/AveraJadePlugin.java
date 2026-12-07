@@ -1,0 +1,59 @@
+package com.advera.avera.compat.jade;
+
+import com.advera.avera.api.AveraTelemetryProvider;
+import com.advera.avera.bridge.AveraBridgePlatform;
+import com.advera.avera.compat.AveraCompatTelemetry;
+import net.minecraft.nbt.CompoundTag;
+import net.minecraft.resources.ResourceLocation;
+import net.minecraft.world.level.block.Block;
+import net.minecraft.world.level.block.entity.BlockEntity;
+import snownee.jade.api.BlockAccessor;
+import snownee.jade.api.IBlockComponentProvider;
+import snownee.jade.api.IServerDataProvider;
+import snownee.jade.api.ITooltip;
+import snownee.jade.api.IWailaClientRegistration;
+import snownee.jade.api.IWailaCommonRegistration;
+import snownee.jade.api.IWailaPlugin;
+import snownee.jade.api.WailaPlugin;
+import snownee.jade.api.config.IPluginConfig;
+
+/** Optional Jade WAILA plugin for all {@link AveraTelemetryProvider} machines on Forge 1.20.1. */
+@WailaPlugin
+public final class AveraJadePlugin implements IWailaPlugin {
+
+    public static final ResourceLocation UID = AveraBridgePlatform.rl("machine_info");
+
+    @Override
+    public void register(IWailaCommonRegistration registration) {
+        registration.registerBlockDataProvider(new ServerProvider(), BlockEntity.class);
+    }
+
+    @Override
+    public void registerClient(IWailaClientRegistration registration) {
+        registration.registerBlockComponent(new ClientProvider(), Block.class);
+    }
+
+    private static final class ServerProvider implements IServerDataProvider<BlockAccessor> {
+        @Override
+        public ResourceLocation getUid() {
+            return UID;
+        }
+
+        @Override
+        public void appendServerData(CompoundTag tag, BlockAccessor accessor) {
+            AveraCompatTelemetry.writeServerData(tag, accessor.getBlockEntity());
+        }
+    }
+
+    private static final class ClientProvider implements IBlockComponentProvider {
+        @Override
+        public ResourceLocation getUid() {
+            return UID;
+        }
+
+        @Override
+        public void appendTooltip(ITooltip tooltip, BlockAccessor accessor, IPluginConfig config) {
+            AveraCompatTelemetry.appendClientLines(accessor.getServerData(), tooltip::add);
+        }
+    }
+}

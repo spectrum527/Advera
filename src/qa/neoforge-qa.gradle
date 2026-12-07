@@ -19,9 +19,9 @@ candidateDirs.addAll([
         rootProject.file('../Transitera/.mhera-deps')
 ])
 def mheraDepJar = candidateDirs.collect { new File(it, mheraJarFileName) }.find { it.isFile() }
+def mheraQaSearched = candidateDirs.collect { new File(it, mheraJarFileName).absolutePath }.unique().join(', ')
 if (mheraDepJar == null) {
-    def searched = candidateDirs.collect { new File(it, mheraJarFileName).absolutePath }.unique().join(', ')
-    throw new GradleException("Missing Machinera dependency JAR for QA (${mheraJarFileName}). Searched: ${searched}")
+    logger.warn("Machinera dependency JAR for QA (${mheraJarFileName}) not found. Searched: ${mheraQaSearched}")
 }
 
 sourceSets {
@@ -39,7 +39,17 @@ neoForge.addModdingDependenciesTo(sourceSets.qa)
 dependencies {
     qaCompileOnly sourceSets.main.output
     qaCompileOnly project(':common')
-    qaCompileOnly files(mheraDepJar)
+    if (mheraDepJar != null) {
+        qaCompileOnly files(mheraDepJar)
+    }
+}
+
+if (mheraDepJar == null) {
+    tasks.named('compileQaJava') {
+        doFirst {
+            throw new GradleException("Missing Machinera dependency JAR for QA (${mheraJarFileName}). Searched: ${mheraQaSearched}")
+        }
+    }
 }
 
 tasks.named('processQaResources') {
@@ -115,7 +125,7 @@ def scanLatestLogForErrors = { File runDir, String phaseName ->
         systemProperty 'avera.qa.phase', phase
         systemProperty 'avera.qa.mcVersion', minecraftVersion
         systemProperty 'avera.qa.expectedAveraJar', "avera-neoforge-${minecraftVersion}-${project.version}.jar"
-        systemProperty 'avera.qa.expectedMheraJar', mheraDepJar.name
+        systemProperty 'avera.qa.expectedMheraJar', mheraJarFileName
     }
 
     tasks.named("run${runName.capitalize()}", JavaExec) {
@@ -125,6 +135,9 @@ def scanLatestLogForErrors = { File runDir, String phaseName ->
             dependsOn 'runQaWrite'
         }
         doFirst {
+            if (mheraDepJar == null || !mheraDepJar.isFile()) {
+                throw new GradleException("Missing Machinera dependency JAR for QA (${mheraJarFileName}). Searched: ${mheraQaSearched}")
+            }
             def dir = runDir.get().asFile
             def averaArtifact = productionAveraJar.get().asFile
             if (phase == 'write') {
@@ -162,6 +175,9 @@ generator-settings={"layers":[{"block":"minecraft:bedrock","height":1},{"block":
             }
         }
         doLast {
+            if (mheraDepJar == null || !mheraDepJar.isFile()) {
+                throw new GradleException("Missing Machinera dependency JAR for QA (${mheraJarFileName}). Searched: ${mheraQaSearched}")
+            }
             def dir = runDir.get().asFile
             def averaArtifact = productionAveraJar.get().asFile
             def reportFile = new File(dir, "qa-report-${phase}.properties")

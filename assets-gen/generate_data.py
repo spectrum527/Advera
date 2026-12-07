@@ -6,6 +6,7 @@ CLI:
 
 Targets:
   - forge-1.19.2
+  - forge-1.20.1
   - neoforge-1.21.1
   - neoforge-26.1.2
   - neoforge-26.2
@@ -19,7 +20,13 @@ import shutil
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
-TARGETS = ("forge-1.19.2", "neoforge-1.21.1", "neoforge-26.1.2", "neoforge-26.2")
+TARGETS = (
+    "forge-1.19.2",
+    "forge-1.20.1",
+    "neoforge-1.21.1",
+    "neoforge-26.1.2",
+    "neoforge-26.2",
+)
 MOD_ID = "avera"
 
 MACHINES = [
@@ -100,25 +107,34 @@ class TargetConfig:
             raise ValueError(f"Unsupported target {target!r}; expected one of {TARGETS}")
         self.target = target
         self.is_1192 = target == "forge-1.19.2"
+        self.is_1201 = target == "forge-1.20.1"
+        self.is_forge = target.startswith("forge-")
         self.is_1211 = target == "neoforge-1.21.1"
         self.is_26x = target in ("neoforge-26.1.2", "neoforge-26.2")
 
-        self.recipe_dir = "recipes" if self.is_1192 else "recipe"
-        self.loot_dir = "loot_tables" if self.is_1192 else "loot_table"
-        self.tag_block_dir = "blocks" if self.is_1192 else "block"
-        self.tag_item_dir = "items" if self.is_1192 else "item"
-        self.tag_fluid_dir = "fluids" if self.is_1192 else "fluid"
-        self.tag_entity_dir = "entity_types" if self.is_1192 else "entity_type"
-        self.common_ns = "forge" if self.is_1192 else "c"
-        self.cond_key = "conditions" if self.is_1192 else "neoforge:conditions"
-        self.cond_mod = "forge:mod_loaded" if self.is_1192 else "neoforge:mod_loaded"
-        self.cond_item = "forge:item_exists" if self.is_1192 else "neoforge:item_exists"
+        # Version-separated capability flags (1.20.1 is hybrid: data-driven damage_type, Java enchantments)
+        self.use_plural_dirs = self.is_forge
+        self.use_data_damage_types = not self.is_1192
+        self.use_data_enchantments = not self.is_forge
+        self.has_120_items = not self.is_1192
+        self.has_121_items = not self.is_forge
+
+        self.recipe_dir = "recipes" if self.use_plural_dirs else "recipe"
+        self.loot_dir = "loot_tables" if self.use_plural_dirs else "loot_table"
+        self.tag_block_dir = "blocks" if self.use_plural_dirs else "block"
+        self.tag_item_dir = "items" if self.use_plural_dirs else "item"
+        self.tag_fluid_dir = "fluids" if self.use_plural_dirs else "fluid"
+        self.tag_entity_dir = "entity_types" if self.use_plural_dirs else "entity_type"
+        self.common_ns = "forge" if self.use_plural_dirs else "c"
+        self.cond_key = "conditions" if self.use_plural_dirs else "neoforge:conditions"
+        self.cond_mod = "forge:mod_loaded" if self.use_plural_dirs else "neoforge:mod_loaded"
+        self.cond_item = "forge:item_exists" if self.use_plural_dirs else "neoforge:item_exists"
 
     def glass_tag(self) -> str:
-        return "#forge:glass" if self.is_1192 else "#c:glass_blocks"
+        return "#forge:glass" if self.use_plural_dirs else "#c:glass_blocks"
 
     def sulfur_dust_tag(self) -> str:
-        return "#forge:dusts/sulfur" if self.is_1192 else "#c:dusts/sulfur"
+        return "#forge:dusts/sulfur" if self.use_plural_dirs else "#c:dusts/sulfur"
 
     def ingredient(self, spec: str) -> Any:
         is_tag = spec.startswith("#")
@@ -128,7 +144,7 @@ class TargetConfig:
         return {"tag": raw} if is_tag else {"item": raw}
 
     def result(self, item_id: str, count: int = 1) -> Dict[str, Any]:
-        if self.is_1192:
+        if self.use_plural_dirs:
             return {"item": item_id, "count": count}
         return {"id": item_id, "count": count}
 
@@ -640,8 +656,8 @@ def generate_tags_and_modern_registries(out_root: Path, cfg: TargetConfig) -> in
         emit(f"{cfg.common_ns}/tags/{cfg.tag_item_dir}/buckets/{fl}.json", {"replace": False, "values": [f"{MOD_ID}:{fl}_bucket"]})
 
     # Item tags
-    if cfg.is_1192:
-        # MC 1.19.2 predates #minecraft:swords and #minecraft:axes (added in 1.20.4)
+    if not cfg.has_121_items:
+        # MC 1.19.2 and 1.20.1 predate #minecraft:swords / #minecraft:axes (added in 1.20.4) and minecraft:mace (1.21)
         quench_weapons: List[Any] = [
             "minecraft:wooden_sword",
             "minecraft:stone_sword",
@@ -802,22 +818,8 @@ def generate_tags_and_modern_registries(out_root: Path, cfg: TargetConfig) -> in
     emit(f"{MOD_ID}/tags/{cfg.tag_entity_dir}/bomb_immune.json", {"replace": False, "values": []})
     emit(f"{MOD_ID}/tags/{cfg.tag_entity_dir}/healing_spring_blacklist.json", {"replace": False, "values": []})
 
-    # Forge 1.19.2 plural enchantment tag for Enchantment Upgrader forbidden union
-    if cfg.is_1192:
-        emit(
-            f"{MOD_ID}/tags/enchantments/upgrade_forbidden_enchantments.json",
-            {
-                "replace": False,
-                "values": [
-                    f"{MOD_ID}:arcane_strike",
-                    f"{MOD_ID}:decay",
-                ],
-            },
-        )
-
-    # Modern 1.21.1 / 26.x data-driven registries (STRICTLY omitted on Forge 1.19.2!)
-    if not cfg.is_1192:
-        # Damage Types
+    # Data-driven Damage Types (MC 1.19.4+: Forge 1.20.1, NeoForge 1.21.1 / 26.x; omitted on Forge 1.19.2)
+    if cfg.use_data_damage_types:
         for dtype in ("arcane_strike", "unstable_mana_burn", "unstable_mana_explosion"):
             emit(
                 f"{MOD_ID}/damage_type/{dtype}.json",
@@ -848,7 +850,9 @@ def generate_tags_and_modern_registries(out_root: Path, cfg: TargetConfig) -> in
             },
         )
 
-        # Data-driven Exclusive Enchantments (zero vanilla pool tags!)
+    # Enchantments: Java subclasses + plural tags/enchantments/ on Forge 1.19.2 & 1.20.1;
+    # data-driven enchantment/ + singular tags/enchantment/ on NeoForge 1.21.1 / 26.x.
+    if cfg.use_data_enchantments:
         for ench in ("arcane_strike", "decay"):
             emit(
                 f"{MOD_ID}/enchantment/{ench}.json",
@@ -866,6 +870,17 @@ def generate_tags_and_modern_registries(out_root: Path, cfg: TargetConfig) -> in
             )
         emit(
             f"{MOD_ID}/tags/enchantment/upgrade_forbidden_enchantments.json",
+            {
+                "replace": False,
+                "values": [
+                    f"{MOD_ID}:arcane_strike",
+                    f"{MOD_ID}:decay",
+                ],
+            },
+        )
+    else:
+        emit(
+            f"{MOD_ID}/tags/enchantments/upgrade_forbidden_enchantments.json",
             {
                 "replace": False,
                 "values": [
@@ -940,7 +955,7 @@ def generate_avera_data(out_root: Path, cfg: TargetConfig) -> int:
 
     # 4.2 mana_conversions/*.json (Complete DESIGN.md 4.4 table!)
     # Tuple: (item_or_tag, tier, inorg_mb, org_mb, remainder, required_mod)
-    scute_id = "minecraft:scute" if cfg.is_1192 else "minecraft:turtle_scute"
+    scute_id = "minecraft:turtle_scute" if cfg.has_121_items else "minecraft:scute"
     conversions: List[Tuple[str, int, int, int, Optional[str], Optional[str]]] = [
         # Vanilla T1
         ("minecraft:rotten_flesh", 1, 0, 50, None, None),
@@ -977,7 +992,7 @@ def generate_avera_data(out_root: Path, cfg: TargetConfig) -> int:
         ("minecraft:dragon_breath", 5, 200, 200, "minecraft:glass_bottle", None),
         ("minecraft:nether_star", 5, 1000, 1000, None, None),
     ]
-    if not cfg.is_1192:
+    if cfg.has_121_items:
         conversions.extend([
             ("minecraft:armadillo_scute", 1, 0, 80, None, None),
             ("minecraft:breeze_rod", 2, 200, 0, None, None),
@@ -1193,8 +1208,9 @@ def generate_avera_data(out_root: Path, cfg: TargetConfig) -> int:
             1600, 800, 128, 600,
         )
     add_mold_line("minecraft:turtle_helmet", "casting", "infinite", 0, [(scute_id, 3), ("mhera:bronze_plate", 2)], 400, 800, 64, 300)
-    if not cfg.is_1192:
+    if cfg.has_121_items:
         add_mold_line("minecraft:wolf_armor", "casting", "infinite", 0, [("minecraft:armadillo_scute", 4), ("mhera:iron_plate", 2)], 300, 600, 64, 300)
+    if cfg.has_120_items:
         add_mold_line("minecraft:netherite_upgrade_smithing_template", "casting", "infinite", 0, [("mhera:industrial_diamond", 4), ("mhera:obsidian_plate", 2)], 1200, 400, 96, 400)
 
     # Twilight Forest Casting
@@ -1278,7 +1294,7 @@ def generate_avera_data(out_root: Path, cfg: TargetConfig) -> int:
     # --- B. Infinite Assembly Molds (100% Machinera Parts Reuse) ---
     add_mold_line("minecraft:trident", "assembling", "infinite", 0, [("mhera:alloy", 3), ("mhera:steel_shaft", 1), ("minecraft:prismarine_shard", 4)], 1200, 800, 96, 500)
     add_mold_line("minecraft:elytra", "assembling", "infinite", 0, [("mhera:carbon_plate", 4), ("minecraft:phantom_membrane", 4), ("mhera:electric_motor", 1)], 1200, 1600, 128, 600)
-    if not cfg.is_1192:
+    if cfg.has_121_items:
         add_mold_line("minecraft:mace", "assembling", "infinite", 0, [("minecraft:heavy_core", 1), ("minecraft:breeze_rod", 2), ("mhera:dense_steel_plate", 2)], 1600, 800, 128, 600)
 
     # Twilight Forest Assembling
@@ -1328,7 +1344,7 @@ def generate_avera_data(out_root: Path, cfg: TargetConfig) -> int:
     # --- C. Fragile Artifact Molds (DESIGN.md 5.2 C exact table!) ---
     add_mold_line("minecraft:totem_of_undying", "casting", "fragile_artifact", 4, [("mhera:gold_plate", 4), ("mhera:emerald_dust", 4), ("mhera:advanced_circuit", 1)], 2500, 2500, 128, 1200)
     add_mold_line("minecraft:enchanted_golden_apple", "casting", "fragile_artifact", 3, [("mhera:dense_gold_plate", 2), ("mhera:iridium_shard", 2), ("minecraft:apple", 1)], 2000, 4000, 128, 1200)
-    if not cfg.is_1192:
+    if cfg.has_121_items:
         add_mold_line("minecraft:heavy_core", "casting", "fragile_artifact", 3, [("mhera:dense_steel_plate", 4), ("mhera:dense_obsidian_plate", 2), ("mhera:iridium_shard", 3)], 4000, 0, 128, 1400)
     add_mold_line("twilightforest:glass_sword", "assembling", "fragile_artifact", 6, [("mhera:silicon_dioxide_dust", 6), ("mhera:industrial_diamond", 2), ("mhera:steel_shaft", 1)], 2400, 1200, 128, 1200, "twilightforest")
     add_mold_line("twilightforest:ore_magnet", "assembling", "fragile_artifact", 5, [("mhera:coil", 4), ("mhera:power_unit", 1), ("mhera:advanced_circuit", 1), ("mhera:steel_casing", 2)], 2800, 0, 128, 1200, "twilightforest")
@@ -1429,7 +1445,7 @@ def generate_avera_data(out_root: Path, cfg: TargetConfig) -> int:
     add_moldless("supply_golden_carrot", "mana_assembler", [("minecraft:carrot", 4), ("mhera:small_gold_dust", 4)], 100, 200, 64, 200, "minecraft:golden_carrot", 4)
     add_moldless("supply_golden_apple", "mana_assembler", [("minecraft:apple", 1), ("mhera:gold_plate", 2)], 200, 300, 64, 240, "minecraft:golden_apple", 1)
     add_moldless("supply_experience_bottle", "mana_assembler", [("minecraft:glass_bottle", 2), ("mhera:lapis_dust", 2)], 250, 250, 64, 200, "minecraft:experience_bottle", 2)
-    if not cfg.is_1192:
+    if cfg.has_121_items:
         add_moldless("supply_trial_key", "mana_assembler", [("mhera:copper_boiler", 1), ("mhera:bronze_plate", 2), ("mhera:circuit", 1)], 800, 400, 96, 400, "minecraft:trial_key", 1)
     add_moldless("supply_tf_meef_stroganoff", "mana_assembler", [("twilightforest:raw_meef", 2), ("minecraft:bowl", 1), ("minecraft:brown_mushroom", 2)], 0, 300, 64, 200, "twilightforest:meef_stroganoff", 1, "twilightforest")
     add_moldless("supply_tf_hydra_chop", "mana_assembler", [("twilightforest:fiery_blood", 1), ("minecraft:cooked_beef", 2)], 0, 500, 64, 240, "twilightforest:hydra_chop", 2, "twilightforest")
@@ -1489,7 +1505,7 @@ def generate_avera_data(out_root: Path, cfg: TargetConfig) -> int:
         ("cen_iaf_dragon_scales", "centrifuge", ("#avera:iaf_dragon_scales", 4), [("mhera:bio_chaff", 2), ("mhera:small_diamond_dust", 1), ("mhera:ashes", 1)], {"heat": 2000}, "iceandfire"),
         ("cen_iaf_dread_shard", "centrifuge", ("iceandfire:dread_shard", 2), [("mhera:silver_dust", 1), ("mhera:small_lead_dust", 1), ("mhera:lapis_dust", 1)], {"heat": 2000}, "iceandfire"),
     ]
-    if not cfg.is_1192:
+    if cfg.has_121_items:
         injections.append(("ext_breeze_rod", "extractor", ("minecraft:breeze_rod", 1), [("minecraft:wind_charge", 6)], {}, None))
 
     for name, mach, inp, outs, reqs, req_mod in injections:
