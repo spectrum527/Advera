@@ -24,9 +24,14 @@ mheraCandidateDirs.addAll([
         rootProject.file('../Transitera/.mhera-deps')
 ])
 def mheraJar = mheraCandidateDirs.collect { new File(it, mheraJarName) }.find { it.isFile() }
+def mheraSearchedPaths = mheraCandidateDirs.collect { new File(it, mheraJarName).absolutePath }.unique().join(', ')
 if (mheraJar == null) {
-    def searched = mheraCandidateDirs.collect { new File(it, mheraJarName).absolutePath }.unique().join(', ')
-    throw new GradleException("Required Machinera (mhera) ${mheraVersion} JAR (${mheraJarName}) not found. Searched: ${searched}")
+    logger.warn("Machinera (mhera) ${mheraVersion} JAR (${mheraJarName}) not found. Searched: ${mheraSearchedPaths}")
+    tasks.named('compileJava') {
+        doFirst {
+            throw new GradleException("Required Machinera (mhera) ${mheraVersion} JAR (${mheraJarName}) not found. Searched: ${mheraSearchedPaths}")
+        }
+    }
 }
 
 configurations {
@@ -36,9 +41,11 @@ configurations {
 
 dependencies {
     implementation project(':common')
-    // Compile against Machinera (mhera) ${mheraVersion} and load it in dev runs, NEVER bundle it inside Advera's JAR.
-    compileOnly files(mheraJar)
-    localRuntime files(mheraJar)
+    if (mheraJar != null) {
+        // Compile against Machinera (mhera) ${mheraVersion} and load it in dev runs, NEVER bundle it inside Advera's JAR.
+        compileOnly files(mheraJar)
+        localRuntime files(mheraJar)
+    }
 }
 
 apply from: rootProject.file('gradle/optional-mods.gradle')
