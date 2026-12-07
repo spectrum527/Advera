@@ -11,6 +11,7 @@ import com.advera.avera.item.MoldItem;
 import com.advera.avera.registry.AveraRegistries;
 import java.util.Set;
 import net.minecraft.core.BlockPos;
+import net.minecraft.core.Direction;
 import net.minecraft.nbt.CompoundTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
@@ -22,6 +23,7 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
+import org.jetbrains.annotations.Nullable;
 
 /**
  * Mold Press ({@code avera:mold_press}) BlockEntity: LV 32 EU/pkt, 16k EU, consumable + template ->
@@ -35,6 +37,8 @@ public class MoldPressBlockEntity extends AveraBaseMachineBlockEntity {
     public static final int SLOT_OUTPUT = 2;
     public static final int SLOT_UPGRADE_START = 3;
     public static final int UPGRADE_SLOTS = 4;
+
+    private static final int[] AUTOMATED_SLOTS = {SLOT_CLAY, SLOT_OUTPUT};
 
     private final MoldPressEngine engine = new MoldPressEngine();
     private int currentDuration = MoldPressEngine.DEFAULT_DURATION_TICKS;
@@ -126,10 +130,28 @@ public class MoldPressBlockEntity extends AveraBaseMachineBlockEntity {
         if (slot == SLOT_CLAY) {
             return isAcceptedConsumable(stack);
         }
+        if (slot == SLOT_TEMPLATE) {
+            return !stack.isEmpty() && !(stack.getItem() instanceof MoldItem);
+        }
         if (slot == SLOT_OUTPUT) {
             return false;
         }
         return super.isSlotValid(slot, stack);
+    }
+
+    @Override
+    protected int[] automatedSlots(@Nullable Direction side) {
+        return AUTOMATED_SLOTS;
+    }
+
+    @Override
+    protected boolean canAutomateInsert(int slot, ItemStack stack, @Nullable Direction side) {
+        return slot == SLOT_CLAY && isAcceptedConsumable(stack);
+    }
+
+    @Override
+    protected boolean canAutomateExtract(int slot, ItemStack stack, @Nullable Direction side) {
+        return slot == SLOT_OUTPUT;
     }
 
     @Override

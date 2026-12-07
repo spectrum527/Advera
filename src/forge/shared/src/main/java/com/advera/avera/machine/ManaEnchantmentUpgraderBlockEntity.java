@@ -50,6 +50,8 @@ public class ManaEnchantmentUpgraderBlockEntity extends AveraBaseMachineBlockEnt
     public static final int SLOT_UPGRADE_START = 3;
     public static final int UPGRADE_SLOTS = 2;
 
+    private static final int[] AUTOMATED_SLOTS = {SLOT_LAPIS};
+
     private final EnchantmentUpgraderEngine engine = new EnchantmentUpgraderEngine();
     private final FluidTank unstableTank =
             new FluidTank(
@@ -60,6 +62,7 @@ public class ManaEnchantmentUpgraderBlockEntity extends AveraBaseMachineBlockEnt
                     setChanged();
                 }
             };
+    private final IFluidHandler fluidHandler = AveraDualTankHandler.inputOnly(unstableTank);
 
     private String selectedEnchantId = "";
     private boolean upgradeArmed = false;
@@ -251,8 +254,18 @@ public class ManaEnchantmentUpgraderBlockEntity extends AveraBaseMachineBlockEnt
     }
 
     @Override
+    protected int[] automatedSlots(@Nullable Direction side) {
+        return AUTOMATED_SLOTS;
+    }
+
+    @Override
+    protected boolean canAutomateInsert(int slot, ItemStack stack, @Nullable Direction side) {
+        return slot == SLOT_LAPIS && isAcceptedCatalyst(stack);
+    }
+
+    @Override
     protected @Nullable IFluidHandler exposedFluidHandler(@Nullable Direction side) {
-        return unstableTank;
+        return fluidHandler;
     }
 
     @Override

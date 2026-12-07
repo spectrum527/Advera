@@ -40,6 +40,7 @@ public abstract class AbstractManaFabricatorBlockEntity extends AveraBaseMachine
     protected final int inputSlotCount;
     protected final int outputSlot;
     protected final int upgradeStart;
+    private final int[] automatedSlotIndices;
     protected final MoldCategory expectedMoldCategory;
     protected final ManaFabricatorEngine engine;
 
@@ -105,6 +106,11 @@ public abstract class AbstractManaFabricatorBlockEntity extends AveraBaseMachine
         this.inputSlotCount = inputSlotCount;
         this.outputSlot = 1 + inputSlotCount;
         this.upgradeStart = outputSlot + 1;
+        this.automatedSlotIndices = new int[inputSlotCount + 1];
+        for (int i = 0; i < inputSlotCount; i++) {
+            this.automatedSlotIndices[i] = 1 + i;
+        }
+        this.automatedSlotIndices[inputSlotCount] = this.outputSlot;
         this.expectedMoldCategory = expectedMoldCategory;
         this.engine = new ManaFabricatorEngine(machinePath);
     }
@@ -165,6 +171,12 @@ public abstract class AbstractManaFabricatorBlockEntity extends AveraBaseMachine
         return 4;
     }
 
+    private static boolean isMoldStack(ItemStack stack) {
+        return !stack.isEmpty()
+                && (stack.getItem() instanceof MoldItem
+                        || MoldItem.readBlueprint(stack).isPresent());
+    }
+
     @Override
     protected boolean isSlotValid(int slot, ItemStack stack) {
         if (slot == SLOT_MOLD) {
@@ -184,10 +196,28 @@ public abstract class AbstractManaFabricatorBlockEntity extends AveraBaseMachine
             }
             return false;
         }
+        if (slot >= 1 && slot <= inputSlotCount) {
+            return !isMoldStack(stack);
+        }
         if (slot == outputSlot) {
             return false;
         }
         return super.isSlotValid(slot, stack);
+    }
+
+    @Override
+    protected int[] automatedSlots(@Nullable Direction side) {
+        return automatedSlotIndices;
+    }
+
+    @Override
+    protected boolean canAutomateInsert(int slot, ItemStack stack, @Nullable Direction side) {
+        return slot >= 1 && slot <= inputSlotCount && !isMoldStack(stack);
+    }
+
+    @Override
+    protected boolean canAutomateExtract(int slot, ItemStack stack, @Nullable Direction side) {
+        return slot == outputSlot;
     }
 
     @Override

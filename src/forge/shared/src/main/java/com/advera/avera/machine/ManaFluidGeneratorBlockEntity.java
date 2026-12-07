@@ -38,6 +38,8 @@ public class ManaFluidGeneratorBlockEntity extends AveraBaseMachineBlockEntity {
     public static final int SLOT_UPGRADE_START = 1;
     public static final int UPGRADE_SLOTS = 2;
 
+    private static final int[] AUTOMATED_SLOTS = {SLOT_CHARGE};
+
     private final ManaGeneratorEngine engine = new ManaGeneratorEngine();
     private final FluidTank inorganicTank =
             new FluidTank(
@@ -180,6 +182,31 @@ public class ManaFluidGeneratorBlockEntity extends AveraBaseMachineBlockEntity {
             return AveraEnergyHelper.acceptsCharge(stack, effectiveTier());
         }
         return super.isSlotValid(slot, stack);
+    }
+
+    @Override
+    protected int[] automatedSlots(@Nullable Direction side) {
+        return AUTOMATED_SLOTS;
+    }
+
+    @Override
+    protected boolean canAutomateInsert(int slot, ItemStack stack, @Nullable Direction side) {
+        int tier = effectiveTier();
+        return slot == SLOT_CHARGE
+                && AveraEnergyHelper.acceptsCharge(stack, tier)
+                && !AveraEnergyHelper.chargeComplete(stack, tier);
+    }
+
+    @Override
+    protected boolean canAutomateExtract(int slot, ItemStack stack, @Nullable Direction side) {
+        return slot == SLOT_CHARGE && AveraEnergyHelper.chargeComplete(stack, effectiveTier());
+    }
+
+    @Override
+    protected int automationSlotLimit(int slot, ItemStack stack) {
+        return slot == SLOT_CHARGE
+                ? AveraEnergyHelper.powerSlotLimit(stack)
+                : super.automationSlotLimit(slot, stack);
     }
 
     @Override

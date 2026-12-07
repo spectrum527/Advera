@@ -203,16 +203,75 @@ public class AveraDualTankHandler implements IFluidHandler {
                     return false;
                 }
                 a1 += amt;
-            } else if (f0.isEmpty() && first.isFluidValid(probe) && amt <= c0) {
-                f0 = id;
-                a0 = amt;
-            } else if (f1.isEmpty() && second.isFluidValid(probe) && amt <= c1) {
-                f1 = id;
-                a1 = amt;
             } else {
-                return false;
+                boolean preferSecond =
+                        com.advera.avera.common.AveraConstants.ORGANIC_MANA_ID.equals(id);
+                if (preferSecond) {
+                    if (f1.isEmpty() && second.isFluidValid(probe) && amt <= c1) {
+                        f1 = id;
+                        a1 = amt;
+                    } else if (f0.isEmpty() && first.isFluidValid(probe) && amt <= c0) {
+                        f0 = id;
+                        a0 = amt;
+                    } else {
+                        return false;
+                    }
+                } else {
+                    if (f0.isEmpty() && first.isFluidValid(probe) && amt <= c0) {
+                        f0 = id;
+                        a0 = amt;
+                    } else if (f1.isEmpty() && second.isFluidValid(probe) && amt <= c1) {
+                        f1 = id;
+                        a1 = amt;
+                    } else {
+                        return false;
+                    }
+                }
             }
         }
         return true;
+    }
+
+    /**
+     * Wraps a single {@link IFluidHandler} to allow external filling while rejecting external
+     * draining, matching NeoForge's input-only tank capability contract.
+     */
+    public static IFluidHandler inputOnly(IFluidHandler delegate) {
+        return new IFluidHandler() {
+            @Override
+            public int getTanks() {
+                return delegate.getTanks();
+            }
+
+            @Override
+            public @NotNull FluidStack getFluidInTank(int tank) {
+                return delegate.getFluidInTank(tank);
+            }
+
+            @Override
+            public int getTankCapacity(int tank) {
+                return delegate.getTankCapacity(tank);
+            }
+
+            @Override
+            public boolean isFluidValid(int tank, @NotNull FluidStack stack) {
+                return delegate.isFluidValid(tank, stack);
+            }
+
+            @Override
+            public int fill(FluidStack resource, FluidAction action) {
+                return delegate.fill(resource, action);
+            }
+
+            @Override
+            public @NotNull FluidStack drain(FluidStack resource, FluidAction action) {
+                return FluidStack.EMPTY;
+            }
+
+            @Override
+            public @NotNull FluidStack drain(int maxDrain, FluidAction action) {
+                return FluidStack.EMPTY;
+            }
+        };
     }
 }

@@ -44,6 +44,8 @@ public class ManaQuencherBlockEntity extends AveraBaseMachineBlockEntity {
     public static final int SLOT_UPGRADE_START = 1;
     public static final int UPGRADE_SLOTS = 4;
 
+    private static final int[] AUTOMATED_SLOTS = {SLOT_WEAPON};
+
     private final QuencherEngine engine = new QuencherEngine();
     private String targetEnchantmentId = AveraConstants.ARCANE_STRIKE_ID;
     private int currentDuration = QuencherEngine.COST_LV1.durationTicks();
@@ -214,6 +216,29 @@ public class ManaQuencherBlockEntity extends AveraBaseMachineBlockEntity {
             return stack.is(AveraBridgePlatform.QUENCH_WEAPON_TAG);
         }
         return super.isSlotValid(slot, stack);
+    }
+
+    @Override
+    protected int[] automatedSlots(@Nullable Direction side) {
+        return AUTOMATED_SLOTS;
+    }
+
+    @Override
+    protected boolean canAutomateInsert(int slot, ItemStack stack, @Nullable Direction side) {
+        return slot == SLOT_WEAPON && stack.is(AveraBridgePlatform.QUENCH_WEAPON_TAG);
+    }
+
+    @Override
+    protected boolean canAutomateExtract(int slot, ItemStack stack, @Nullable Direction side) {
+        if (slot != SLOT_WEAPON || stack.isEmpty()) {
+            return false;
+        }
+        QuenchRecipe recipe = targetRecipe();
+        Enchantment targetEnchant = AveraBridgePlatform.findEnchantment(recipe.enchantmentId());
+        if (targetEnchant == null) {
+            return false;
+        }
+        return EnchantmentHelper.getItemEnchantmentLevel(targetEnchant, stack) >= recipe.maxLevel();
     }
 
     @Override

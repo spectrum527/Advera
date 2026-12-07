@@ -37,6 +37,8 @@ public class SolarManaConverterBlockEntity extends AveraBaseMachineBlockEntity {
     public static final int SLOT_INORGANIC_CONTAINER = 1;
     public static final int SLOT_ORGANIC_CONTAINER = 2;
 
+    private static final int[] AUTOMATED_SLOTS = {SLOT_INPUT};
+
     private final SolarConverterEngine engine = new SolarConverterEngine();
     private final FluidTank inorganicTank =
             new FluidTank(AveraConstants.SOLAR_CONVERTER_TANK_CAPACITY, fs -> !fs.isEmpty()) {
@@ -104,6 +106,16 @@ public class SolarManaConverterBlockEntity extends AveraBaseMachineBlockEntity {
 
     public boolean hasSunlight() {
         return hasSunlight;
+    }
+
+    @Override
+    protected int[] automatedSlots(@Nullable Direction side) {
+        return AUTOMATED_SLOTS;
+    }
+
+    @Override
+    protected boolean canAutomateInsert(int slot, ItemStack stack, @Nullable Direction side) {
+        return slot == SLOT_INPUT && AveraCatalogManager.findConversion(stack).isPresent();
     }
 
     @Override

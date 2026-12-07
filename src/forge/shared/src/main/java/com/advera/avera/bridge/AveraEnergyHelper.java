@@ -1,5 +1,6 @@
 package com.advera.avera.bridge;
 
+import com.machinera.mhera.access.MachineAccess;
 import com.machinera.mhera.content.ProcessingUpgrades;
 import com.machinera.mhera.content.UpgradeIds;
 import com.machinera.mhera.energy.graph.EnergyGraph;
@@ -58,6 +59,20 @@ public final class AveraEnergyHelper {
             return false;
         }
         return ForgeGear.acceptsCharge(stack, tier);
+    }
+
+    public static boolean chargeComplete(ItemStack stack, int tier) {
+        if (stack == null || stack.isEmpty()) {
+            return false;
+        }
+        return ForgeGear.chargeComplete(stack, tier);
+    }
+
+    public static int powerSlotLimit(ItemStack stack) {
+        if (stack == null || stack.isEmpty()) {
+            return 1;
+        }
+        return ForgeGear.powerSlotLimit(stack);
     }
 
     public static double chargeStack(ItemStack stack, double offer, int chargerTier) {
@@ -229,7 +244,11 @@ public final class AveraEnergyHelper {
             }
             int limit = ProcessingUpgrades.transferLimit(upgrade.getCount());
             List<Direction> faces = MachineAutomation.faces(upgrade);
+            BlockEntity selfBe = level.getBlockEntity(pos);
             for (Direction face : faces) {
+                if (selfBe != null && !MachineAccess.allowsUpgrade(selfBe, face, eject, false)) {
+                    continue;
+                }
                 BlockPos neighborPos = pos.relative(face);
                 if (!level.hasChunkAt(neighborPos)) {
                     continue;
