@@ -100,9 +100,6 @@ public class MoldItem extends AveraItemBase {
     protected void appendTooltip(ItemStack stack, Consumer<Component> tooltip) {
         MoldBlueprint bp = readBlueprint(stack);
         if (bp == null) {
-            tooltip.accept(
-                    Component.translatable("tooltip.avera.mold.blank")
-                            .withStyle(ChatFormatting.GRAY));
             return;
         }
         Item target = AveraPlatform.findItem(bp.targetItemId());
@@ -118,10 +115,6 @@ public class MoldItem extends AveraItemBase {
                     Component.translatable(
                                     "tooltip.avera.mold.fragile", bp.remainingUses(), bp.maxUses())
                             .withStyle(ChatFormatting.LIGHT_PURPLE));
-        } else {
-            tooltip.accept(
-                    Component.translatable("tooltip.avera.mold.infinite")
-                            .withStyle(ChatFormatting.GREEN));
         }
     }
 }

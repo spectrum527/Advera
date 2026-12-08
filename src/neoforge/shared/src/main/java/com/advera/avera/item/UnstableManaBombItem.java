@@ -4,9 +4,6 @@ import com.advera.avera.AveraConfig;
 import com.advera.avera.AveraRegistries;
 import com.advera.avera.platform.AveraItemBase;
 import com.advera.avera.platform.AveraPlatform;
-import java.util.function.Consumer;
-import net.minecraft.ChatFormatting;
-import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.InteractionHand;
@@ -50,12 +47,5 @@ public final class UnstableManaBombItem extends AveraItemBase {
             stack.shrink(1);
         }
         return true;
-    }
-
-    @Override
-    protected void appendTooltip(ItemStack stack, Consumer<Component> tooltip) {
-        tooltip.accept(
-                Component.translatable("tooltip.avera.bomb.desc")
-                        .withStyle(ChatFormatting.LIGHT_PURPLE));
     }
 }

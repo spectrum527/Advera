@@ -2,9 +2,6 @@ package com.advera.avera.item;
 
 import com.advera.avera.config.AveraConfig;
 import com.advera.avera.entity.UnstableManaBombEntity;
-import java.util.List;
-import net.minecraft.ChatFormatting;
-import net.minecraft.network.chat.Component;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.stats.Stats;
@@ -13,9 +10,7 @@ import net.minecraft.world.InteractionResultHolder;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.item.Item;
 import net.minecraft.world.item.ItemStack;
-import net.minecraft.world.item.TooltipFlag;
 import net.minecraft.world.level.Level;
-import org.jetbrains.annotations.Nullable;
 
 /** Throwable Unstable Mana Bomb ({@code avera:unstable_mana_bomb}, stack 16, 15t cooldown). */
 public final class UnstableManaBombItem extends Item {
@@ -52,13 +47,5 @@ public final class UnstableManaBombItem extends Item {
             stack.shrink(1);
         }
         return InteractionResultHolder.sidedSuccess(stack, level.isClientSide());
-    }
-
-    @Override
-    public void appendHoverText(
-            ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
-        tooltip.add(
-                Component.translatable("tooltip.avera.bomb.desc")
-                        .withStyle(ChatFormatting.LIGHT_PURPLE));
     }
 }

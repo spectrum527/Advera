@@ -141,11 +141,8 @@ public class BossSealItem extends AveraItemBase {
     @Override
     protected void appendTooltip(ItemStack stack, Consumer<Component> tooltip) {
         BossSealDefinition def = resolveDefinition(stack);
-        if (isModRequirementMet(def.requiredMod()) && AveraPlatform.entityExists(def.entityId())) {
-            tooltip.accept(
-                    Component.translatable("tooltip.avera.seal.use")
-                            .withStyle(ChatFormatting.GOLD));
-        } else {
+        if (!isModRequirementMet(def.requiredMod())
+                || !AveraPlatform.entityExists(def.entityId())) {
             tooltip.accept(
                     Component.translatable("tooltip.avera.seal.mod_missing")
                             .withStyle(ChatFormatting.RED));

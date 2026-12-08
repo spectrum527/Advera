@@ -89,14 +89,5 @@ public class AveraNamedCellItem extends Item {
                                     AveraConstants.FLUID_UNIT_MB)
                             .withStyle(ChatFormatting.AQUA));
         }
-        if (AveraConstants.UNSTABLE_MANA_PATH.equals(fluidProps.path())) {
-            tooltip.add(
-                    Component.translatable("tooltip.avera.fluid.unstable")
-                            .withStyle(ChatFormatting.LIGHT_PURPLE));
-        } else if (AveraConstants.HEALING_HOT_SPRING_PATH.equals(fluidProps.path())) {
-            tooltip.add(
-                    Component.translatable("tooltip.avera.fluid.healing")
-                            .withStyle(ChatFormatting.GREEN));
-        }
     }
 }

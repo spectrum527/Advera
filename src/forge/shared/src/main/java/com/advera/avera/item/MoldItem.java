@@ -171,9 +171,6 @@ public class MoldItem extends Item {
             ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
         Optional<MoldBlueprint> blueprint = readBlueprint(stack);
         if (blueprint.isEmpty()) {
-            tooltip.add(
-                    Component.translatable("tooltip.avera.mold.blank")
-                            .withStyle(ChatFormatting.GRAY));
             return;
         }
         MoldBlueprint bp = blueprint.get();
@@ -190,10 +187,6 @@ public class MoldItem extends Item {
                     Component.translatable(
                                     "tooltip.avera.mold.fragile", bp.remainingUses(), bp.maxUses())
                             .withStyle(ChatFormatting.GOLD));
-        } else {
-            tooltip.add(
-                    Component.translatable("tooltip.avera.mold.infinite")
-                            .withStyle(ChatFormatting.GREEN));
         }
     }
 }

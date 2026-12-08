@@ -167,12 +167,8 @@ public class BossSealItem extends Item {
     public void appendHoverText(
             ItemStack stack, @Nullable Level level, List<Component> tooltip, TooltipFlag flag) {
         BossSealDefinition def = resolveDefinition(stack);
-        if (isModRequirementMet(def.requiredMod())
-                && AveraBridgePlatform.findEntityType(def.entityId()) != null) {
-            tooltip.add(
-                    Component.translatable("tooltip.avera.seal.use")
-                            .withStyle(ChatFormatting.GOLD));
-        } else {
+        if (!isModRequirementMet(def.requiredMod())
+                || AveraBridgePlatform.findEntityType(def.entityId()) == null) {
             tooltip.add(
                     Component.translatable("tooltip.avera.seal.mod_missing")
                             .withStyle(ChatFormatting.RED));
