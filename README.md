@@ -6,21 +6,21 @@
 
 **冒险纪元（`avera`）** 是 [机电纪元 (Machinera)](https://github.com/spectrum527/Machinera) 的探索与战斗工业扩展模组，属于 **纪元（Era）科技模组生态**。模组围绕魔力流体转化与化工反应搭建了完整的工业线，涵盖流体共振发电等冒险模组与科技模组的联动，支持无损模具复刻与首领重战，并提供刷怪塔友好的高压处决机、武器淬火以及魔力炸弹和附魔超限升级。
 
-全模组唯一必需前置为机电纪元（`mhera` v3.0.0+）。对暮色森林与天境、灾变与冰与火的支持全部采用条件数据包与运行时注册表裁剪，未安装任何冒险模组时，仅凭原版生物和机电纪元即可零报错启动并跑通全部机器与产线。
+全模组唯一必需前置为机电纪元（`mhera` v3.0.1+）。对暮色森林与天境、灾变与冰与火的支持全部采用条件数据包与运行时注册表裁剪，未安装任何冒险模组时，仅凭原版生物和机电纪元即可零报错启动并跑通全部机器与产线。
 
 ## 下载与安装
 
-请先安装对应 Minecraft 版本的 [机电纪元](https://github.com/spectrum527/Machinera)（`mhera` v3.0.0 及以上），再将下表对应平台的 `avera` JAR 放入实例的 `mods/` 目录。多人联机需在客户端与服务端同时安装。
+请先安装对应 Minecraft 版本的 [机电纪元](https://github.com/spectrum527/Machinera)（`mhera` v3.0.1 及以上），再将下表对应平台的 `avera` JAR 放入实例的 `mods/` 目录。多人联机需在客户端与服务端同时安装。
 
-[v3.0.0 发行页](https://github.com/spectrum527/Advera/releases/tag/v3.0.0) · [设计规格文档](spec/DESIGN.md) · [数据与接口契约](spec/CONTRACTS.md)
+[v3.0.1 发行页](https://github.com/spectrum527/Advera/releases/tag/v3.0.1) · [设计规格文档](spec/DESIGN.md) · [数据与接口契约](spec/CONTRACTS.md)
 
 | Minecraft | 加载器 | Java | 发行文件 |
 | --- | --- | ---: | --- |
-| 1.19.2 | Forge 43.5.0 | 17 | `avera-forge-1.19.2-3.0.0.jar` |
-| 1.20.1 | Forge 47.4.28 | 17 | `avera-forge-1.20.1-3.0.0.jar` |
-| 1.21.1 | NeoForge 21.1.265 | 21 | `avera-neoforge-1.21.1-3.0.0.jar` |
-| 26.1.2 | NeoForge 26.1.2.128 | 25 | `avera-neoforge-26.1.2-3.0.0.jar` |
-| 26.2 | NeoForge 26.2.0.95 | 25 | `avera-neoforge-26.2-3.0.0.jar` |
+| 1.19.2 | Forge 43.5.0 | 17 | `avera-forge-1.19.2-3.0.1.jar` |
+| 1.20.1 | Forge 47.4.28 | 17 | `avera-forge-1.20.1-3.0.1.jar` |
+| 1.21.1 | NeoForge 21.1.265 | 21 | `avera-neoforge-1.21.1-3.0.1.jar` |
+| 26.1.2 | NeoForge 26.1.2.128 | 25 | `avera-neoforge-26.1.2-3.0.1.jar` |
+| 26.2 | NeoForge 26.2.0.95 | 25 | `avera-neoforge-26.2-3.0.1.jar` |
 
 下列联动模组均为按需可选安装，缺失条目与未实装 WIP 物品会自动静默隐藏。
 
@@ -95,15 +95,15 @@
 
 - **JDK**：Forge 1.19.2 与 Forge 1.20.1 使用 **JDK 17**，公共核心测试与 NeoForge 1.21.1 使用 **JDK 21**，NeoForge 26.1.2 与 26.2 使用 **JDK 25**。
 - **Python 3（含 Pillow）**：运行多版本数据包生成、美术与百科对称性校验，以及生产 JAR 字节码审计。
-- **机电纪元编译依赖**：将 [Machinera v3.0.0](https://github.com/spectrum527/Machinera/releases/tag/v3.0.0) 的五个平台 JAR 放入仓库外层的只读目录 `../.mhera-libs/`（也可通过 `-Pmhera_libs_dir=<路径>` 或环境变量 `AVERA_MHERA_LIBS_DIR` 指定，未找到时会自动回退查找 `../Ecolera/.mhera-libs` 与 `../Transitera/.mhera-deps`）。
+- **机电纪元编译依赖**：将 [Machinera v3.0.1](https://github.com/spectrum527/Machinera/releases/tag/v3.0.1) 的五个平台 JAR 放入仓库外层的只读目录 `../.mhera-libs/`（也可通过 `-Pmhera_libs_dir=<路径>` 或环境变量 `AVERA_MHERA_LIBS_DIR` 指定，未找到时会自动回退查找 `../Ecolera/.mhera-libs` 与 `../Transitera/.mhera-deps`）。
 
 ```text
 ../.mhera-libs/
-├── mhera-forge-1.19.2-3.0.0.jar
-├── mhera-forge-1.20.1-3.0.0.jar
-├── mhera-neoforge-1.21.1-3.0.0.jar
-├── mhera-neoforge-26.1.2-3.0.0.jar
-└── mhera-neoforge-26.2-3.0.0.jar
+├── mhera-forge-1.19.2-3.0.1.jar
+├── mhera-forge-1.20.1-3.0.1.jar
+├── mhera-neoforge-1.21.1-3.0.1.jar
+├── mhera-neoforge-26.1.2-3.0.1.jar
+└── mhera-neoforge-26.2-3.0.1.jar
 ```
 
 ### 构建与校验命令
@@ -123,11 +123,11 @@ python3 tools/ci/audit_jars.py
 
 构建完成后，五端生产 JAR 输出在各自模块的 `build/libs/` 目录下。
 
-- Forge 1.19.2：`src/forge/1.19.2/build/libs/avera-forge-1.19.2-3.0.0.jar`
-- Forge 1.20.1：`src/forge/1.20.1/build/libs/avera-forge-1.20.1-3.0.0.jar`
-- NeoForge 1.21.1：`src/neoforge/1.21.1/build/libs/avera-neoforge-1.21.1-3.0.0.jar`
-- NeoForge 26.1.2：`src/neoforge/26.1.2/build/libs/avera-neoforge-26.1.2-3.0.0.jar`
-- NeoForge 26.2：`src/neoforge/26.2/build/libs/avera-neoforge-26.2-3.0.0.jar`
+- Forge 1.19.2：`src/forge/1.19.2/build/libs/avera-forge-1.19.2-3.0.1.jar`
+- Forge 1.20.1：`src/forge/1.20.1/build/libs/avera-forge-1.20.1-3.0.1.jar`
+- NeoForge 1.21.1：`src/neoforge/1.21.1/build/libs/avera-neoforge-1.21.1-3.0.1.jar`
+- NeoForge 26.1.2：`src/neoforge/26.1.2/build/libs/avera-neoforge-26.1.2-3.0.1.jar`
+- NeoForge 26.2：`src/neoforge/26.2/build/libs/avera-neoforge-26.2-3.0.1.jar`
 
 ## 开源协议与声明
 
@@ -135,4 +135,4 @@ python3 tools/ci/audit_jars.py
 
 - **源代码**：采用 `LGPL-3.0-only` 授权（见 [LICENSE](LICENSE) 与 [COPYING](COPYING)）。
 - **游戏美术资源**：原创纹理与界面素材，以及基于机电纪元 `CC BY-SA 4.0` 模板重绘的素材，均采用 `CC BY-SA 4.0` 授权（见 [LICENSE-ASSETS](LICENSE-ASSETS) 与 [assets/SOURCES.md](assets/SOURCES.md)）。
-- **署名与项目声明**：详见 [NOTICE.md](NOTICE.md)。
+- **署名与项目声明**：详见 [NOTICE.md](NOTICE.md)。纪元（Era）科技模组生态各仓库（分布于 `spectrum527`、`Alexme9125` 与 `MongolslingoNavy` GitHub 账号下）均由同一作者与维护团队（Alex9125 / Era Ecosystem）统一创作与维护。

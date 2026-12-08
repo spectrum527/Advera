@@ -139,6 +139,8 @@ tasks.named('jar') {
     from(rootProject.file('LICENSE-ASSETS'))
     inputs.file(rootProject.file('NOTICE.md'))
     from(rootProject.file('NOTICE.md'))
+    inputs.file(rootProject.file('assets/brand/logo.png'))
+    from(rootProject.file('assets/brand/logo.png'))
 }
 
 apply from: rootProject.file('src/qa/neoforge-qa.gradle')

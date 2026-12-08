@@ -257,6 +257,8 @@ def audit_jar(jar_path: Path, target: str) -> list[str]:
         for legal in LEGAL_FILES:
             if legal not in names:
                 errors.append(f"[{target}] Missing legal file {legal} in {jar_path.name}")
+        if "logo.png" not in names:
+            errors.append(f"[{target}] Missing logo.png in {jar_path.name}")
 
         # Strict Zero-Mixin / Zero-Refmap hard gate (Machinera >= 3.0.0 public API & SPI migration).
         for name in sorted(names):

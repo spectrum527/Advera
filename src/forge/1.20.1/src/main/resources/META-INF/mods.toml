@@ -6,8 +6,10 @@ issueTrackerURL="https://github.com/spectrum527/Advera/issues"
 [[mods]]
 modId="avera"
 version="${version}"
-displayName="Advera"
-authors="Advera Contributors"
+displayName="Advera (冒险纪元)"
+authors="Alex9125"
+logoFile="logo.png"
+logoBlur=false
 displayURL="https://github.com/spectrum527/Advera"
 description="Machinera (mhera) addon for mob material mana conversion, mana fluid power generation, healing hot spring water, mold imprinting and gear fabrication, high-voltage mob execution, weapon quenching, mana bombs, and enchantment upgrading."
 
@@ -21,13 +23,13 @@ side="BOTH"
 [[dependencies.avera]]
 modId="minecraft"
 mandatory=true
-versionRange="[1.20.1,1.21)"
+versionRange="[1.20.1,1.20.2)"
 ordering="NONE"
 side="BOTH"
 
 [[dependencies.avera]]
 modId="mhera"
 mandatory=true
-versionRange="[3.0.0,)"
+versionRange="[3.0.1,)"
 ordering="AFTER"
 side="BOTH"

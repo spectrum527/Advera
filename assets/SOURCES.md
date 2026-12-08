@@ -188,4 +188,5 @@
 | `assets/avera/textures/item/unstable_mana_bomb.png` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera procedural pixel art via assets-gen/generate_art.py | 2026-12-03 |
 | `assets/avera/textures/item/unstable_mana_cell.png` | new | Advera 项目 | CC BY-SA 4.0 | Derived from Machinera (CC BY-SA 4.0) fluid_cell.png casing + recolored 40px window via assets-gen/generate_art.py | 2026-12-03 |
 | `assets/brand/cover.png` | new | Advera 项目 | CC BY-SA 4.0 | OpenAI ImageGen; Advera icon and Transitera cover used as visual references | 2026-12-03 |
-| `assets/brand/icon.png` | new | Advera 项目 | CC BY-SA 4.0 | OpenAI ImageGen; original Advera icon with Ecolera and Transitera branding as style references | 2026-12-03 |
+| `assets/brand/icon.png` | new | Advera 项目 | CC BY-SA 4.0 | OpenAI ImageGen; original Advera icon with Ecolera and Transitera branding as style references; resized to 512x512 transparent rounded PNG for storefront compliance | 2026-12-08 |
+| `assets/brand/logo.png` | new | Advera 项目 | CC BY-SA 4.0 | Derived from assets/brand/icon.png (128x128 transparent rounded PNG for in-game & launcher mod list) | 2026-12-08 |
