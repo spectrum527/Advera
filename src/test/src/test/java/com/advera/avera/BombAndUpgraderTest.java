@@ -7,8 +7,15 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import com.advera.avera.common.AveraConstants;
 import com.advera.avera.common.alchemy.AveraChemicalRecipes;
 import com.advera.avera.common.alchemy.BombFalloffMath;
+import com.advera.avera.common.alchemy.BombMakerRecipe;
+import com.advera.avera.common.alchemy.BombMakerRecipeRegistry;
 import com.advera.avera.common.alchemy.EnchantmentUpgraderEngine;
+import com.advera.avera.common.alchemy.HealingSpringBombMath;
 import com.advera.avera.common.alchemy.ManaBombMakerEngine;
+import com.advera.avera.common.alchemy.UnstableManaBurnPolicy;
+import com.advera.avera.common.mana.ManaFuelRegistry;
+import com.advera.avera.common.mana.ManaGeneratorEngine;
+import com.advera.avera.common.mana.ManaGeneratorFuel;
 import java.util.List;
 import java.util.Set;
 import org.junit.jupiter.api.Test;
@@ -29,10 +36,14 @@ class BombAndUpgraderTest {
         assertEquals(2_560, unstable.totalEu());
         assertEquals(AveraConstants.UNSTABLE_MANA_ID, unstable.fluidOutputs().get(0).fluidId());
         assertEquals(1_000, unstable.fluidOutputs().get(0).amountMb());
+        assertFalse(unstable.isHeated());
+        assertEquals("none", unstable.heatTier());
 
         AveraChemicalRecipes.ChemicalRecipeSpec springNeo = neoRecipes.get(1);
         assertEquals(AveraChemicalRecipes.HEALING_HOT_SPRING_RECIPE_ID, springNeo.id());
         assertFalse(springNeo.requiresFluidExpansion());
+        assertTrue(springNeo.isHeated());
+        assertEquals("low", springNeo.heatTier());
         assertEquals(160, springNeo.durationTicks());
         assertEquals(12, springNeo.energyPerTick());
         assertEquals(1_920, springNeo.totalEu());
@@ -180,5 +191,133 @@ class BombAndUpgraderTest {
         assertEquals(64_000, totalEu);
         assertEquals(1_000, last.unstableManaConsumedMb());
         assertEquals(4, last.lapisDustConsumed());
+    }
+
+    @Test
+    void healingSpringBombRecipeAndNonHostileFilteringMatchSpec() {
+        BombMakerRecipeRegistry.resetToDefaults();
+        assertTrue(ManaBombMakerEngine.isAcceptedFluid(AveraConstants.HEALING_HOT_SPRING_ID));
+        BombMakerRecipe recipe =
+                BombMakerRecipeRegistry.findById(
+                                BombMakerRecipeRegistry.HEALING_SPRING_BOMB_RECIPE_ID)
+                        .orElseThrow();
+        assertEquals(AveraConstants.HEALING_HOT_SPRING_ID, recipe.fluidId());
+        assertEquals(100, recipe.fluidMb());
+        assertEquals(4, recipe.euPerTick());
+        assertEquals(100, recipe.durationTicks());
+        assertEquals(400, recipe.totalEu());
+        assertEquals(AveraConstants.HEALING_SPRING_BOMB_ID, recipe.outputItemId());
+        assertEquals(1, recipe.outputCount());
+
+        ManaBombMakerEngine maker = new ManaBombMakerEngine();
+        int totalEu = 0;
+        ManaBombMakerEngine.RecipeTickResult last = null;
+        for (int t = 0; t < 100; t++) {
+            last = maker.tickRecipe(recipe, 100, 16_000, true, 0);
+            totalEu += last.euConsumed();
+        }
+        assertTrue(last.completed());
+        assertEquals(400, totalEu);
+        assertEquals(100, last.consumedFluidMb());
+        assertEquals(AveraConstants.HEALING_SPRING_BOMB_ID, last.outputItemId());
+
+        // Strictly excludes Enemy, #avera:healing_spring_blacklist, ArmorStand, and > 4.0 blocks
+        assertTrue(HealingSpringBombMath.shouldHealEntity(false, false, false, 0.0));
+        assertTrue(HealingSpringBombMath.shouldHealEntity(false, false, false, 4.0));
+        assertFalse(HealingSpringBombMath.shouldHealEntity(false, false, false, 4.0001));
+        assertFalse(HealingSpringBombMath.shouldHealEntity(true, false, false, 1.0));
+        assertFalse(HealingSpringBombMath.shouldHealEntity(false, true, false, 1.0));
+        assertFalse(HealingSpringBombMath.shouldHealEntity(false, false, true, 1.0));
+    }
+
+    @Test
+    void unstableManaBurnPolicyRespectsSuitTierAnd20TickThrottle() {
+        var none =
+                UnstableManaBurnPolicy.evaluateBurn(UnstableManaBurnPolicy.SuitProtection.NONE, 20);
+        assertFalse(none.cancelDefault());
+        assertEquals(0.0f, none.damageAmount(), 1e-6f);
+
+        var immune =
+                UnstableManaBurnPolicy.evaluateBurn(
+                        UnstableManaBurnPolicy.SuitProtection.IMMUNE, 20);
+        assertTrue(immune.cancelDefault());
+        assertEquals(0.0f, immune.damageAmount(), 1e-6f);
+
+        var halfOffTick =
+                UnstableManaBurnPolicy.evaluateBurn(
+                        UnstableManaBurnPolicy.SuitProtection.HALF_DAMAGE, 19);
+        assertTrue(halfOffTick.cancelDefault());
+        assertEquals(0.0f, halfOffTick.damageAmount(), 1e-6f);
+
+        var halfOnTick =
+                UnstableManaBurnPolicy.evaluateBurn(
+                        UnstableManaBurnPolicy.SuitProtection.HALF_DAMAGE, 20);
+        assertTrue(halfOnTick.cancelDefault());
+        assertEquals(1.0f, halfOnTick.damageAmount(), 1e-6f);
+        assertEquals(AveraConstants.DAMAGE_UNSTABLE_MANA_BURN_ID, halfOnTick.damageTypeId());
+    }
+
+    @Test
+    void naturalGasHybridFuelsRespectPriorityAndIdleWithoutMana() {
+        ManaFuelRegistry.resetToDefaults();
+        try {
+            ManaFuelRegistry.registerProgrammatic(
+                    ManaGeneratorFuel.dual(
+                            "avera:organic_natural_gas_resonance",
+                            AveraConstants.ORGANIC_MANA_ID,
+                            1,
+                            "ecera:natural_gas",
+                            4,
+                            200,
+                            "gui.avera.generator.mode.organic_natural_gas_resonance",
+                            "ecera"));
+            ManaFuelRegistry.registerProgrammatic(
+                    ManaGeneratorFuel.dual(
+                            "avera:inorganic_natural_gas_resonance",
+                            AveraConstants.INORGANIC_MANA_ID,
+                            2,
+                            "ecera:natural_gas",
+                            4,
+                            280,
+                            "gui.avera.generator.mode.inorganic_natural_gas_resonance",
+                            "ecera"));
+
+            ManaGeneratorEngine engine = new ManaGeneratorEngine();
+            // Natural gas alone never burns in Mana Fluid Generator
+            var gasOnly = engine.tickFluids("ecera:natural_gas", 1_000, "", 0, 10_000);
+            assertEquals(0, gasOnly.euGenerated());
+
+            // Organic + Natural Gas = 200 EU/t
+            var orgGas =
+                    engine.tickFluids(
+                            AveraConstants.ORGANIC_MANA_ID, 100, "ecera:natural_gas", 100, 10_000);
+            assertEquals(200, orgGas.euGenerated());
+            assertEquals(1, orgGas.consumedAmountOf(AveraConstants.ORGANIC_MANA_ID));
+            assertEquals(4, orgGas.consumedAmountOf("ecera:natural_gas"));
+
+            // Inorganic + Natural Gas = 280 EU/t
+            var inorgGas =
+                    engine.tickFluids(
+                            AveraConstants.INORGANIC_MANA_ID,
+                            100,
+                            "ecera:natural_gas",
+                            100,
+                            10_000);
+            assertEquals(280, inorgGas.euGenerated());
+            assertEquals(2, inorgGas.consumedAmountOf(AveraConstants.INORGANIC_MANA_ID));
+            assertEquals(4, inorgGas.consumedAmountOf("ecera:natural_gas"));
+
+            // Pure dual-mana resonance still beats both hybrid fuels at 360 EU/t
+            var pureDual =
+                    engine.tickFluids(
+                            AveraConstants.INORGANIC_MANA_ID,
+                            100,
+                            AveraConstants.ORGANIC_MANA_ID,
+                            100,
+                            10_000);
+            assertEquals(360, pureDual.euGenerated());
+        } finally {
+            ManaFuelRegistry.resetToDefaults();
+        }
     }
 }

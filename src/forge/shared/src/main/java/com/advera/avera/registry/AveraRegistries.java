@@ -6,6 +6,7 @@ import com.advera.avera.common.AveraConstants.FluidProperties;
 import com.advera.avera.common.mold.MoldCategory;
 import com.advera.avera.common.mold.MoldDurabilityKind;
 import com.advera.avera.enchantment.AveraQuenchEnchantment;
+import com.advera.avera.entity.HealingSpringBombEntity;
 import com.advera.avera.entity.UnstableManaBombEntity;
 import com.advera.avera.fluid.AveraBucketItem;
 import com.advera.avera.fluid.AveraFlowingFluid;
@@ -14,6 +15,8 @@ import com.advera.avera.fluid.AveraFluidBlock.ContactKind;
 import com.advera.avera.fluid.AveraFluidType;
 import com.advera.avera.fluid.AveraNamedCellItem;
 import com.advera.avera.item.BossSealItem;
+import com.advera.avera.item.HealingSpringBombItem;
+import com.advera.avera.item.ManaCoolantCellItem;
 import com.advera.avera.item.MoldItem;
 import com.advera.avera.item.UnstableManaBombItem;
 import com.advera.avera.machine.AveraMachineBlock;
@@ -505,6 +508,14 @@ public final class AveraRegistries {
             ITEMS.register(
                     AveraConstants.UNSTABLE_MANA_BOMB_PATH,
                     () -> new UnstableManaBombItem(tabItemProperties()));
+    public static final RegistryObject<Item> HEALING_SPRING_BOMB =
+            ITEMS.register(
+                    AveraConstants.HEALING_SPRING_BOMB_PATH,
+                    () -> new HealingSpringBombItem(tabItemProperties()));
+    public static final RegistryObject<Item> MANA_COOLANT_CELL_60K =
+            ITEMS.register(
+                    AveraConstants.MANA_COOLANT_CELL_60K_PATH,
+                    () -> new ManaCoolantCellItem(tabItemProperties()));
 
     public static final RegistryObject<Item> CASTING_MOLD =
             ITEMS.register(
@@ -625,6 +636,17 @@ public final class AveraRegistries {
                                             .clientTrackingRange(4)
                                             .updateInterval(10)
                                             .build(AveraConstants.UNSTABLE_MANA_BOMB_ID));
+    public static final RegistryObject<EntityType<HealingSpringBombEntity>>
+            HEALING_SPRING_BOMB_ENTITY =
+                    ENTITIES.register(
+                            AveraConstants.HEALING_SPRING_BOMB_PATH,
+                            () ->
+                                    EntityType.Builder.<HealingSpringBombEntity>of(
+                                                    HealingSpringBombEntity::new, MobCategory.MISC)
+                                            .sized(0.25F, 0.25F)
+                                            .clientTrackingRange(4)
+                                            .updateInterval(10)
+                                            .build(AveraConstants.HEALING_SPRING_BOMB_ID));
 
     public static final RegistryObject<Enchantment> ARCANE_STRIKE =
             ENCHANTMENTS.register(AveraConstants.ARCANE_STRIKE_PATH, AveraQuenchEnchantment::new);

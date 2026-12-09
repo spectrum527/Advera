@@ -36,11 +36,11 @@
             ],
             [
               "流体输入槽",
-              "1 个 8,000 mB 不稳定魔力流体槽"
+              "1 个 8,000 mB 动态流体输入槽（默认支持不稳定魔力流体与治愈温泉水）"
             ],
             [
               "单颗成型消耗",
-              "10 mB 不稳定魔力流体 + 2 EU/t × 100 tick（200 EU）"
+              "不稳定魔力炸弹：10 mB + 2 EU/t × 100 tick；温泉净愈弹：100 mB + 4 EU/t × 100 tick"
             ],
             [
               "槽位配置",
@@ -71,6 +71,23 @@
           "energy_per_tick": 2,
           "duration_ticks": 100,
           "fluid_input": "10 mB",
+          "fluid_output": "",
+          "progress_style": "compress"
+        },
+        {
+          "type": "machine_recipe",
+          "machine": "avera:mana_bomb_maker",
+          "machine_name": "凝结温泉净愈弹",
+          "inputs": [],
+          "outputs": [
+            {
+              "item": "avera:healing_spring_bomb",
+              "count": 1
+            }
+          ],
+          "energy_per_tick": 4,
+          "duration_ticks": 100,
+          "fluid_input": "100 mB 治愈温泉水",
           "fluid_output": "",
           "progress_style": "compress"
         }

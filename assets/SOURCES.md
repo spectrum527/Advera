@@ -29,11 +29,13 @@
 | `assets/avera/era_wiki/entries/en_us/fragile_casting_mold.json` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera bilingual Wikiera encyclopedia JSON | 2026-12-04 |
 | `assets/avera/era_wiki/entries/en_us/getting_started.json` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera bilingual Wikiera encyclopedia JSON | 2026-12-04 |
 | `assets/avera/era_wiki/entries/en_us/healing_hot_spring.json` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera bilingual Wikiera encyclopedia JSON | 2026-12-04 |
+| `assets/avera/era_wiki/entries/en_us/healing_spring_bomb.json` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera bilingual Wikiera encyclopedia JSON | 2026-12-09 |
 | `assets/avera/era_wiki/entries/en_us/high_voltage_executioner.json` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera bilingual Wikiera encyclopedia JSON | 2026-12-04 |
 | `assets/avera/era_wiki/entries/en_us/inorganic_mana.json` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera bilingual Wikiera encyclopedia JSON | 2026-12-04 |
 | `assets/avera/era_wiki/entries/en_us/mana_assembler.json` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera bilingual Wikiera encyclopedia JSON | 2026-12-04 |
 | `assets/avera/era_wiki/entries/en_us/mana_bomb_maker.json` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera bilingual Wikiera encyclopedia JSON | 2026-12-04 |
 | `assets/avera/era_wiki/entries/en_us/mana_caster.json` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera bilingual Wikiera encyclopedia JSON | 2026-12-04 |
+| `assets/avera/era_wiki/entries/en_us/mana_coolant_cell_60k.json` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera bilingual Wikiera encyclopedia JSON | 2026-12-09 |
 | `assets/avera/era_wiki/entries/en_us/mana_enchantment_upgrader.json` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera bilingual Wikiera encyclopedia JSON | 2026-12-04 |
 | `assets/avera/era_wiki/entries/en_us/mana_fluid_generator.json` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera bilingual Wikiera encyclopedia JSON | 2026-12-04 |
 | `assets/avera/era_wiki/entries/en_us/mana_quencher.json` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera bilingual Wikiera encyclopedia JSON | 2026-12-04 |
@@ -63,11 +65,13 @@
 | `assets/avera/era_wiki/entries/zh_cn/fragile_casting_mold.json` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera bilingual Wikiera encyclopedia JSON | 2026-12-04 |
 | `assets/avera/era_wiki/entries/zh_cn/getting_started.json` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera bilingual Wikiera encyclopedia JSON | 2026-12-04 |
 | `assets/avera/era_wiki/entries/zh_cn/healing_hot_spring.json` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera bilingual Wikiera encyclopedia JSON | 2026-12-04 |
+| `assets/avera/era_wiki/entries/zh_cn/healing_spring_bomb.json` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera bilingual Wikiera encyclopedia JSON | 2026-12-09 |
 | `assets/avera/era_wiki/entries/zh_cn/high_voltage_executioner.json` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera bilingual Wikiera encyclopedia JSON | 2026-12-04 |
 | `assets/avera/era_wiki/entries/zh_cn/inorganic_mana.json` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera bilingual Wikiera encyclopedia JSON | 2026-12-04 |
 | `assets/avera/era_wiki/entries/zh_cn/mana_assembler.json` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera bilingual Wikiera encyclopedia JSON | 2026-12-04 |
 | `assets/avera/era_wiki/entries/zh_cn/mana_bomb_maker.json` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera bilingual Wikiera encyclopedia JSON | 2026-12-04 |
 | `assets/avera/era_wiki/entries/zh_cn/mana_caster.json` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera bilingual Wikiera encyclopedia JSON | 2026-12-04 |
+| `assets/avera/era_wiki/entries/zh_cn/mana_coolant_cell_60k.json` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera bilingual Wikiera encyclopedia JSON | 2026-12-09 |
 | `assets/avera/era_wiki/entries/zh_cn/mana_enchantment_upgrader.json` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera bilingual Wikiera encyclopedia JSON | 2026-12-04 |
 | `assets/avera/era_wiki/entries/zh_cn/mana_fluid_generator.json` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera bilingual Wikiera encyclopedia JSON | 2026-12-04 |
 | `assets/avera/era_wiki/entries/zh_cn/mana_quencher.json` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera bilingual Wikiera encyclopedia JSON | 2026-12-04 |
@@ -175,7 +179,9 @@
 | `assets/avera/textures/item/fragile_assembly_mold.png` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera procedural pixel art via assets-gen/generate_art.py | 2026-12-03 |
 | `assets/avera/textures/item/fragile_casting_mold.png` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera procedural pixel art via assets-gen/generate_art.py | 2026-12-03 |
 | `assets/avera/textures/item/healing_hot_spring_cell.png` | new | Advera 项目 | CC BY-SA 4.0 | Derived from Machinera (CC BY-SA 4.0) fluid_cell.png casing + recolored 40px window via assets-gen/generate_art.py | 2026-12-03 |
+| `assets/avera/textures/item/healing_spring_bomb.png` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera procedural pixel art via assets-gen/generate_art.py | 2026-12-09 |
 | `assets/avera/textures/item/inorganic_mana_cell.png` | new | Advera 项目 | CC BY-SA 4.0 | Derived from Machinera (CC BY-SA 4.0) fluid_cell.png casing + recolored 40px window via assets-gen/generate_art.py | 2026-12-03 |
+| `assets/avera/textures/item/mana_coolant_cell_60k.png` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera procedural pixel art via assets-gen/generate_art.py | 2026-12-09 |
 | `assets/avera/textures/item/organic_mana_cell.png` | new | Advera 项目 | CC BY-SA 4.0 | Derived from Machinera (CC BY-SA 4.0) fluid_cell.png casing + recolored 40px window via assets-gen/generate_art.py | 2026-12-03 |
 | `assets/avera/textures/item/tf_alpha_yeti_seal.png` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera procedural pixel art via assets-gen/generate_art.py | 2026-12-03 |
 | `assets/avera/textures/item/tf_hydra_seal.png` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera procedural pixel art via assets-gen/generate_art.py | 2026-12-03 |

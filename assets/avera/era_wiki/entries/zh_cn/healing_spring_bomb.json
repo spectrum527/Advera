@@ -1,0 +1,67 @@
+{
+  "id": "healing_spring_bomb",
+  "category": "molds_materials",
+  "order": 75,
+  "title": "温泉净愈弹",
+  "summary": "由魔力炸药机消耗治愈温泉水凝结而成的投掷型范围净化治疗弹，不破坏方块，绝不治疗敌对生物。",
+  "icon": "avera:healing_spring_bomb",
+  "tags": [
+    "温泉净愈弹",
+    "治愈温泉水",
+    "魔力炸药机",
+    "净化",
+    "治疗"
+  ],
+  "item_bindings": [
+    "avera:healing_spring_bomb"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "物品概述与制造参数",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;avera:healing_spring_bomb> 是便携式范围净愈投掷物，在§<link;avera:mana_bomb_maker#overview;魔力炸药机>中消耗 100 mB §<link;avera:healing_hot_spring#overview;治愈温泉水>凝结而成（4 EU/t × 100 tick，总计 400 EU）。单格堆叠上限为 16，每次右键投掷后附带 15 tick（0.75 秒）冷却，也支持放入原版发射器发射。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "参数项",
+            "规格数值"
+          ],
+          "rows": [
+            [
+              "物品与实体 ID",
+              "`avera:healing_spring_bomb`"
+            ],
+            [
+              "最大堆叠 / 投掷冷却",
+              "16 / 15 tick（0.75 秒）"
+            ],
+            [
+              "作用半径与地形影响",
+              "4.0 格；不破坏任何方块"
+            ],
+            [
+              "治疗与净化效果",
+              "瞬间回复 4.0 HP（2 颗心）+ 60 tick 生命恢复 II + 灭火 + 清除中毒与凋零"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "safety_rules",
+      "title": "目标过滤红线",
+      "blocks": [
+        {
+          "type": "callout",
+          "style": "info",
+          "title": "绝不治疗敌对生物",
+          "text": "与§<link;avera:healing_hot_spring#overview;治愈温泉水>世界泡池一致，温泉净愈弹仅对玩家、驯服宠物及非敌对生物生效，严格排除所有敌对怪物（`Enemy`）、盔甲架以及 `#avera:healing_spring_blacklist` 标签内的实体，可在首领战和团战中放心近身投掷。"
+        }
+      ]
+    }
+  ]
+}

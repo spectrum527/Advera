@@ -1,9 +1,11 @@
 package com.advera.avera.gui;
 
 import com.advera.avera.AveraRegistries;
+import com.advera.avera.common.AveraConstants;
 import com.advera.avera.common.execution.ExecutionMode;
 import com.advera.avera.machine.HighVoltageExecutionerBlockEntity;
 import com.advera.avera.platform.AveraMenuBase;
+import com.advera.avera.platform.AveraPlatform;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.Container;
@@ -17,7 +19,7 @@ import net.minecraft.world.item.ItemStack;
 /** Menu for {@code avera:high_voltage_executioner} aligned with gui_coordinates.json. */
 public final class HighVoltageExecutionerMenu extends AveraMenuBase {
 
-    private static final int DATA_COUNT = 8;
+    private static final int DATA_COUNT = 10;
     private final BlockPos machinePos;
     private final Container container;
     private final ContainerData data;
@@ -43,6 +45,8 @@ public final class HighVoltageExecutionerMenu extends AveraMenuBase {
                             case 5 -> AveraGuiHelper.getHi(cap);
                             case 6 -> be.mode().ordinal();
                             case 7 -> be.lootingLevel();
+                            case 8 -> AveraPlatform.fluidRegistryId(be.tank0FluidId());
+                            case 9 -> AveraPlatform.fluidRegistryId(be.tank1FluidId());
                             default -> 0;
                         };
                     }
@@ -139,5 +143,15 @@ public final class HighVoltageExecutionerMenu extends AveraMenuBase {
 
     public int lootingLevel() {
         return Math.max(0, Math.min(3, data.get(7)));
+    }
+
+    public String tank0FluidId() {
+        String resolved = AveraPlatform.fluidIdByRegistryId(data.get(8));
+        return resolved.isEmpty() ? AveraConstants.INORGANIC_MANA_ID : resolved;
+    }
+
+    public String tank1FluidId() {
+        String resolved = AveraPlatform.fluidIdByRegistryId(data.get(9));
+        return resolved.isEmpty() ? AveraConstants.ORGANIC_MANA_ID : resolved;
     }
 }

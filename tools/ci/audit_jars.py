@@ -173,7 +173,7 @@ def _audit_mods_toml(jar_name: str, meta_path: str, meta_text: str, is_forge: bo
         )
         if dep_mod == "mhera" and is_req:
             mhera_required = True
-            if not re.search(r'versionRange\s*=\s*"\[3\.0\.', block):
+            if not re.search(r'versionRange\s*=\s*"\[3\.\d+\.', block):
                 errors.append(
                     f"Required dependency 'mhera' must target >= 3.0.0 in {meta_path} of {jar_name}"
                 )

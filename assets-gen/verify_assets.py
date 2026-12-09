@@ -49,6 +49,19 @@ UPPERCASE_MODID_RE = re.compile(r"\b(?:MHERA|AVERA|ECERA|TRERA|MNERA|CPERA|WIKIE
 MHERA_ID_RE = re.compile(r"mhera:[a-z0-9_]+")
 
 
+def read_mhera_version() -> str:
+    props = REPO_ROOT / "gradle.properties"
+    if props.is_file():
+        for raw in props.read_text(encoding="utf-8").splitlines():
+            line = raw.strip()
+            if line.startswith("mhera_version="):
+                return line.split("=", 1)[1].strip()
+    return "3.1.0"
+
+
+MHERA_VERSION = read_mhera_version()
+
+
 def rects_overlap(a: Tuple[int, int, int, int], b: Tuple[int, int, int, int]) -> bool:
     ax, ay, aw, ah = a
     bx, by, bw, bh = b
@@ -75,10 +88,11 @@ class Verifier:
                     ids.add(f"mhera:{parts[2]}")
         # 2. Also check local mhera JAR fallback if Machinera repo isn't present
         if not ids:
+            jar_name = f"mhera-neoforge-1.21.1-{MHERA_VERSION}.jar"
             jar_candidates = [
-                REPO_ROOT.parent / ".mhera-libs" / "mhera-neoforge-1.21.1-3.0.1.jar",
-                REPO_ROOT.parent / "Ecolera" / ".mhera-libs" / "mhera-neoforge-1.21.1-3.0.1.jar",
-                REPO_ROOT.parent / "Transitera" / ".mhera-deps" / "mhera-neoforge-1.21.1-3.0.1.jar",
+                REPO_ROOT.parent / ".mhera-libs" / jar_name,
+                REPO_ROOT.parent / "Ecolera" / ".mhera-libs" / jar_name,
+                REPO_ROOT.parent / "Transitera" / ".mhera-deps" / jar_name,
             ]
             for jc in jar_candidates:
                 if jc.is_file():
@@ -97,10 +111,11 @@ class Verifier:
     def _open_mhera_template(self, repo_path: Path, jar_entry: str) -> Image.Image | None:
         if repo_path.is_file():
             return Image.open(repo_path).convert("RGBA")
+        jar_name = f"mhera-neoforge-1.21.1-{MHERA_VERSION}.jar"
         jar_candidates = [
-            REPO_ROOT.parent / ".mhera-libs" / "mhera-neoforge-1.21.1-3.0.1.jar",
-            REPO_ROOT.parent / "Ecolera" / ".mhera-libs" / "mhera-neoforge-1.21.1-3.0.1.jar",
-            REPO_ROOT.parent / "Transitera" / ".mhera-deps" / "mhera-neoforge-1.21.1-3.0.1.jar",
+            REPO_ROOT.parent / ".mhera-libs" / jar_name,
+            REPO_ROOT.parent / "Ecolera" / ".mhera-libs" / jar_name,
+            REPO_ROOT.parent / "Transitera" / ".mhera-deps" / jar_name,
         ]
         for jar in jar_candidates:
             if jar.is_file():
@@ -381,8 +396,8 @@ class Verifier:
         self.stats["wiki_entries_zh"] = len(zh_files)
         self.stats["wiki_entries_en"] = len(en_files)
 
-        if len(zh_files) != 34 or set(zh_files.keys()) != set(en_files.keys()):
-            self.fail(f"Wikiera entries must be 34 symmetric zh_cn/en_us pairs; got zh={len(zh_files)}, en={len(en_files)}")
+        if len(zh_files) != 36 or set(zh_files.keys()) != set(en_files.keys()):
+            self.fail(f"Wikiera entries must be 36 symmetric zh_cn/en_us pairs; got zh={len(zh_files)}, en={len(en_files)}")
             return
 
         valid_anchors: Set[str] = set()
@@ -435,7 +450,12 @@ class Verifier:
             | {f"avera:{c}" for c in NAMED_CELLS}
             | {f"avera:{b}" for b in BUCKETS}
             | {f"avera:{m}" for m in MOLDS}
-            | {"avera:divine_crystal_dust", "avera:unstable_mana_bomb"}
+            | {
+                "avera:divine_crystal_dust",
+                "avera:unstable_mana_bomb",
+                "avera:healing_spring_bomb",
+                "avera:mana_coolant_cell_60k",
+            }
             | {f"avera:{s}" for s in ALL_SEALS}
         )
         book_bindings = book.get("item_bindings", {})
@@ -638,6 +658,12 @@ class Verifier:
             self.fail(f"[{target}] Missing chemical_reaction/unstable_mana.json")
         if not (avera_data / "chemical_reaction" / "healing_hot_spring.json").is_file():
             self.fail(f"[{target}] Missing chemical_reaction/healing_hot_spring.json")
+        if not (avera_data / "generator_fuels" / "organic_natural_gas_resonance.json").is_file():
+            self.fail(f"[{target}] Missing generator_fuels/organic_natural_gas_resonance.json")
+        if not (avera_data / "generator_fuels" / "inorganic_natural_gas_resonance.json").is_file():
+            self.fail(f"[{target}] Missing generator_fuels/inorganic_natural_gas_resonance.json")
+        if not (avera_data / "fabricator_recipes" / "mana_coolant_cell_60k.json").is_file():
+            self.fail(f"[{target}] Missing fabricator_recipes/mana_coolant_cell_60k.json")
 
     def run_all(self) -> int:
         mhera_ids = self.load_mhera_known_ids()

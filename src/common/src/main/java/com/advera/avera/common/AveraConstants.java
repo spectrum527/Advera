@@ -249,15 +249,30 @@ public final class AveraConstants {
     public static final int HEALING_SPRING_REGEN_DURATION_TICKS = 40;
     public static final int HEALING_SPRING_REGEN_AMPLIFIER = 1;
 
+    public static final int HEALING_BOMB_FLUID_COST_MB = 100;
+    public static final int HEALING_BOMB_EU_PER_TICK = 4;
+    public static final int HEALING_BOMB_DURATION_TICKS = 100;
+    public static final double HEALING_BOMB_RADIUS = 4.0;
+    public static final float HEALING_BOMB_INSTANT_HEAL = 4.0f;
+    public static final int HEALING_BOMB_REGEN_DURATION_TICKS = 60;
+    public static final int HEALING_BOMB_REGEN_AMPLIFIER = 1;
+    public static final int HEALING_BOMB_COOLDOWN_TICKS = 15;
+
+    public static final int MANA_COOLANT_CELL_60K_HEAT_CAPACITY = 60_000;
+
     // -------------------------------------------------------------------------
-    // Materials, throwables, and molds
+    // Materials, throwables, reactor components, and molds
     // -------------------------------------------------------------------------
     public static final String AETHER_AMBROSIUM_SHARD_ID = "aether:ambrosium_shard";
     public static final String DIVINE_CRYSTAL_DUST_PATH = "divine_crystal_dust";
     public static final String UNSTABLE_MANA_BOMB_PATH = "unstable_mana_bomb";
+    public static final String HEALING_SPRING_BOMB_PATH = "healing_spring_bomb";
+    public static final String MANA_COOLANT_CELL_60K_PATH = "mana_coolant_cell_60k";
 
     public static final String DIVINE_CRYSTAL_DUST_ID = id(DIVINE_CRYSTAL_DUST_PATH);
     public static final String UNSTABLE_MANA_BOMB_ID = id(UNSTABLE_MANA_BOMB_PATH);
+    public static final String HEALING_SPRING_BOMB_ID = id(HEALING_SPRING_BOMB_PATH);
+    public static final String MANA_COOLANT_CELL_60K_ID = id(MANA_COOLANT_CELL_60K_PATH);
 
     public static final String CASTING_MOLD_PATH = "casting_mold";
     public static final String ASSEMBLY_MOLD_PATH = "assembly_mold";

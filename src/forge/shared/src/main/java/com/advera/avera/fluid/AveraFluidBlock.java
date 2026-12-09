@@ -81,7 +81,9 @@ public class AveraFluidBlock extends LiquidBlock {
                 cancelDefault = true;
             }
             if (outcome.damageAmount() > 0.0f) {
-                living.hurt(AveraDamageSources.unstableManaBurn(level), outcome.damageAmount());
+                var src = AveraDamageSources.byId(level, outcome.damageTypeId());
+                AveraCombatEvents.runWithoutKnockback(
+                        living, () -> living.hurt(src, outcome.damageAmount()));
             }
             if (outcome.healAmount() > 0.0f) {
                 living.heal(outcome.healAmount());

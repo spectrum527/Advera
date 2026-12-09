@@ -53,6 +53,11 @@ public final class AveraEmiPlugin implements EmiPlugin {
                         "mana_fluid_generator",
                         "jei.avera.mana_fluid_generator",
                         new ItemStack(AveraRegistries.MANA_FLUID_GENERATOR.get()));
+        EmiRecipeCategory quenchCategory =
+                category(
+                        "mana_quencher",
+                        "jei.avera.mana_quencher",
+                        new ItemStack(AveraRegistries.MANA_QUENCHER.get()));
 
         registry.addCategory(convCategory);
         registry.addWorkstation(
@@ -77,6 +82,9 @@ public final class AveraEmiPlugin implements EmiPlugin {
         registry.addCategory(bombCategory);
         registry.addWorkstation(bombCategory, EmiStack.of(AveraRegistries.MANA_BOMB_MAKER.get()));
 
+        registry.addCategory(quenchCategory);
+        registry.addWorkstation(quenchCategory, EmiStack.of(AveraRegistries.MANA_QUENCHER.get()));
+
         for (AveraCompatRecipes.ConversionEntry entry : AveraCompatRecipes.conversionEntries()) {
             registry.addRecipe(new ConversionEmiRecipe(convCategory, entry));
         }
@@ -97,6 +105,9 @@ public final class AveraEmiPlugin implements EmiPlugin {
         }
         for (AveraCompatRecipes.BombEntry entry : AveraCompatRecipes.bombEntries()) {
             registry.addRecipe(new BombEmiRecipe(bombCategory, entry));
+        }
+        for (AveraCompatRecipes.QuenchEntry entry : AveraCompatRecipes.quenchEntries()) {
+            registry.addRecipe(new QuenchEmiRecipe(quenchCategory, entry));
         }
     }
 
@@ -132,13 +143,8 @@ public final class AveraEmiPlugin implements EmiPlugin {
             super(category, syntheticId(entry.id()), 172, 54);
             this.entry = entry;
             this.inputs.add(itemChoices(entry.inputs()));
-            if (entry.inorganicSolarMb() > 0) {
-                this.outputs.add(
-                        EmiStack.of(AveraCompatRecipes.inorganicFluid(), entry.inorganicSolarMb()));
-            }
-            if (entry.organicSolarMb() > 0) {
-                this.outputs.add(
-                        EmiStack.of(AveraCompatRecipes.organicFluid(), entry.organicSolarMb()));
+            for (AveraCompatRecipes.FluidRequirement freq : entry.solarFluids()) {
+                this.outputs.add(EmiStack.of(freq.fluid(), freq.amountMb()));
             }
         }
 
@@ -157,8 +163,7 @@ public final class AveraEmiPlugin implements EmiPlugin {
                             "T"
                                     + entry.tier()
                                     + " Solar: "
-                                    + AveraCompatRecipes.formatFluidPair(
-                                            entry.inorganicSolarMb(), entry.organicSolarMb())),
+                                    + AveraCompatRecipes.formatFluidList(entry.solarFluids())),
                     8,
                     30,
                     0xFF283240,
@@ -166,8 +171,7 @@ public final class AveraEmiPlugin implements EmiPlugin {
             widgets.addText(
                     Component.literal(
                             "Thermal: "
-                                    + AveraCompatRecipes.formatFluidPair(
-                                            entry.inorganicThermalMb(), entry.organicThermalMb())
+                                    + AveraCompatRecipes.formatFluidList(entry.thermalFluids())
                                     + " ("
                                     + entry.baseTicks()
                                     + "t)"),
@@ -319,6 +323,67 @@ public final class AveraEmiPlugin implements EmiPlugin {
                             ? entry.rateA() + "+" + entry.rateB() + " mB/t"
                             : entry.rateA() + " mB/t";
             widgets.addText(Component.literal(rate), 8, 32, 0xFF283240, false);
+        }
+    }
+
+    private static final class QuenchEmiRecipe extends BasicEmiRecipe {
+        private final AveraCompatRecipes.QuenchEntry entry;
+        private final EmiIngredient weaponIngredient;
+        private final List<EmiStack> fluidStacks;
+
+        QuenchEmiRecipe(EmiRecipeCategory category, AveraCompatRecipes.QuenchEntry entry) {
+            super(category, syntheticId("quench_" + entry.id()), 172, 56);
+            this.entry = entry;
+            this.weaponIngredient = itemChoices(entry.eligibleWeapons());
+            this.inputs.add(this.weaponIngredient);
+            var fluids = new java.util.ArrayList<EmiStack>(2);
+            if (entry.inorganicMb() > 0) {
+                EmiStack es = EmiStack.of(AveraCompatRecipes.inorganicFluid(), entry.inorganicMb());
+                fluids.add(es);
+                this.inputs.add(es);
+            }
+            if (entry.organicMb() > 0) {
+                EmiStack es = EmiStack.of(AveraCompatRecipes.organicFluid(), entry.organicMb());
+                fluids.add(es);
+                this.inputs.add(es);
+            }
+            this.fluidStacks = List.copyOf(fluids);
+            if (!entry.eligibleWeapons().isEmpty()) {
+                this.outputs.add(EmiStack.of(entry.eligibleWeapons().get(0)));
+            }
+        }
+
+        @Override
+        public void addWidgets(WidgetHolder widgets) {
+            widgets.addSlot(weaponIngredient, 6, 6);
+            int fx = 28;
+            for (EmiStack fl : fluidStacks) {
+                widgets.addTank(fl, fx, 6, 18, 18, Math.max(100, (int) fl.getAmount()));
+                fx += 20;
+            }
+            widgets.addFillingArrow(72, 6, Math.max(500, entry.durationTicks() * 50));
+            if (!outputs.isEmpty()) {
+                widgets.addSlot(weaponIngredient, 102, 6).recipeContext(this);
+            }
+            Component label =
+                    Component.translatable(entry.displayNameKey())
+                            .append(Component.literal(" "))
+                            .append(
+                                    Component.translatable(
+                                            "jei.avera.quench.level", entry.level()));
+            widgets.addText(label, 6, 30, 0xFF3A1E7A, false);
+            widgets.addText(
+                    Component.literal(
+                            AveraGuiHelper.formatInt(entry.totalEu())
+                                    + " EU | "
+                                    + entry.durationTicks()
+                                    + "t | "
+                                    + AveraCompatRecipes.formatFluidPair(
+                                            entry.inorganicMb(), entry.organicMb())),
+                    6,
+                    42,
+                    0xFF283240,
+                    false);
         }
     }
 }

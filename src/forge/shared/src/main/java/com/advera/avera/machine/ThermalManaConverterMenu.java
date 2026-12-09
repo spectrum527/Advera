@@ -1,5 +1,6 @@
 package com.advera.avera.machine;
 
+import com.advera.avera.bridge.AveraBridgePlatform;
 import com.advera.avera.bridge.AveraForgeCompat;
 import com.advera.avera.registry.AveraRegistries;
 import net.minecraft.network.FriendlyByteBuf;
@@ -19,7 +20,7 @@ public final class ThermalManaConverterMenu
                 (ThermalManaConverterBlockEntity)
                         AveraForgeCompat.level(playerInv.player)
                                 .getBlockEntity(extra.readBlockPos()),
-                new SimpleContainerData(6));
+                new SimpleContainerData(8));
     }
 
     public ThermalManaConverterMenu(
@@ -66,5 +67,13 @@ public final class ThermalManaConverterMenu
 
     public int organicMb() {
         return data.get(5);
+    }
+
+    public String tank0FluidId() {
+        return AveraBridgePlatform.fluidIdByRegistryId(data.get(6));
+    }
+
+    public String tank1FluidId() {
+        return AveraBridgePlatform.fluidIdByRegistryId(data.get(7));
     }
 }

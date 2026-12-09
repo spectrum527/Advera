@@ -119,6 +119,12 @@ public class HighVoltageExecutionerBlockEntity extends AveraBaseMachineBlockEnti
                         case 5 -> lootingLevel;
                         case 6 -> AveraBaseMachineMenu.packHi(eu);
                         case 7 -> AveraBaseMachineMenu.packHi(cap);
+                        case 8 ->
+                                AveraBridgePlatform.fluidRegistryId(
+                                        AveraBridgePlatform.fluidId(inorganicTank.getFluid()));
+                        case 9 ->
+                                AveraBridgePlatform.fluidRegistryId(
+                                        AveraBridgePlatform.fluidId(organicTank.getFluid()));
                         default -> 0;
                     };
                 }
@@ -128,7 +134,7 @@ public class HighVoltageExecutionerBlockEntity extends AveraBaseMachineBlockEnti
 
                 @Override
                 public int getCount() {
-                    return 8;
+                    return 10;
                 }
             };
 

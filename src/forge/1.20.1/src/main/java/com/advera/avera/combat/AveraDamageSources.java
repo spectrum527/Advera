@@ -4,6 +4,7 @@ import com.advera.avera.bridge.AveraBridgePlatform;
 import com.advera.avera.common.AveraConstants;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.resources.ResourceKey;
+import net.minecraft.resources.ResourceLocation;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.tags.DamageTypeTags;
 import net.minecraft.world.damagesource.DamageSource;
@@ -42,6 +43,27 @@ public final class AveraDamageSources {
 
     public static DamageSource unstableManaBurn(Level level) {
         return create(level, UNSTABLE_MANA_BURN, null, null);
+    }
+
+    /** Resolves a data-driven {@link DamageSource} by registry ID (fallback: unstableManaBurn). */
+    public static DamageSource byId(Level level, @Nullable String damageTypeId) {
+        if (damageTypeId == null || damageTypeId.isBlank()) {
+            return unstableManaBurn(level);
+        }
+        if (AveraConstants.DAMAGE_UNSTABLE_MANA_BURN_ID.equals(damageTypeId)) {
+            return unstableManaBurn(level);
+        }
+        if (AveraConstants.DAMAGE_ARCANE_STRIKE_ID.equals(damageTypeId)) {
+            return arcaneStrike(level, null);
+        }
+        if (AveraConstants.DAMAGE_UNSTABLE_MANA_EXPLOSION_ID.equals(damageTypeId)) {
+            return unstableManaExplosion(level, null, null);
+        }
+        ResourceLocation parsed = ResourceLocation.tryParse(damageTypeId);
+        if (parsed != null) {
+            return create(level, ResourceKey.create(Registries.DAMAGE_TYPE, parsed), null, null);
+        }
+        return unstableManaBurn(level);
     }
 
     public static DamageSource unstableManaExplosion(

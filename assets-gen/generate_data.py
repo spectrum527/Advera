@@ -82,6 +82,8 @@ STANDALONE_ITEMS = (
     [
         "divine_crystal_dust",
         "unstable_mana_bomb",
+        "healing_spring_bomb",
+        "mana_coolant_cell_60k",
     ]
     + MOLDS
     + ALL_SEALS
@@ -353,9 +355,11 @@ def build_lang_tables() -> Tuple[Dict[str, str], Dict[str, str]]:
         ("item.avera.unstable_mana_bucket", "不稳定魔力流体桶", "Unstable Mana Bucket"),
         ("item.avera.healing_hot_spring_bucket", "治愈温泉水桶", "Healing Hot Spring Bucket"),
 
-        # Alchemy, Bomb & Molds
+        # Alchemy, Bomb, Reactor & Molds
         ("item.avera.divine_crystal_dust", "神能晶片粉", "Ambrosium Shard Dust"),
         ("item.avera.unstable_mana_bomb", "不稳定魔力炸弹", "Unstable Mana Bomb"),
+        ("item.avera.healing_spring_bomb", "温泉净愈弹", "Healing Spring Bomb"),
+        ("item.avera.mana_coolant_cell_60k", "魔导温泉冷却单元（60k）", "Mana Spring Coolant Cell (60k)"),
         ("item.avera.casting_mold", "熔铸模具", "Casting Mold"),
         ("item.avera.assembly_mold", "组装模具", "Assembly Mold"),
         ("item.avera.fragile_casting_mold", "易碎熔铸模具", "Fragile Casting Mold"),
@@ -376,6 +380,7 @@ def build_lang_tables() -> Tuple[Dict[str, str], Dict[str, str]]:
 
         # Entities
         ("entity.avera.unstable_mana_bomb", "不稳定魔力炸弹", "Unstable Mana Bomb"),
+        ("entity.avera.healing_spring_bomb", "温泉净愈弹", "Healing Spring Bomb"),
 
         # Exclusive Enchantments
         ("enchantment.avera.arcane_strike", "附术", "Arcane Strike"),
@@ -406,6 +411,8 @@ def build_lang_tables() -> Tuple[Dict[str, str], Dict[str, str]]:
         ("gui.avera.generator.mode.inorganic_burst", "无机模式（160 EU/t）", "Inorganic Mode (160 EU/t)"),
         ("gui.avera.generator.mode.organic_endurance", "有机模式（100 EU/t）", "Organic Mode (100 EU/t)"),
         ("gui.avera.generator.mode.dual_resonance", "双流共振（360 EU/t）", "Dual Resonance (360 EU/t)"),
+        ("gui.avera.generator.mode.organic_natural_gas_resonance", "有机—天然气混燃（200 EU/t）", "Organic-Natural Gas Resonance (200 EU/t)"),
+        ("gui.avera.generator.mode.inorganic_natural_gas_resonance", "无机—天然气混燃（280 EU/t）", "Inorganic-Natural Gas Resonance (280 EU/t)"),
         ("gui.avera.generator.custom_fuel", "%1$s（%2$s EU/t）", "%1$s (%2$s EU/t)"),
         ("gui.avera.executioner.mode.loot", "掉落物模式", "Loot Mode"),
         ("gui.avera.executioner.mode.fluid", "流体模式", "Fluid Mode"),
@@ -422,11 +429,15 @@ def build_lang_tables() -> Tuple[Dict[str, str], Dict[str, str]]:
         ("gui.avera.upgrader.deny.insufficient", "流体、青金石粉或能量不足", "Insufficient fluid, lapis dust, or EU"),
 
         # Tooltips
+        ("tooltip.avera.electrical.machine", "电压等级%1$s  最大电压%2$s EU/p", "Voltage Tier %1$s  Max Voltage %2$s EU/p"),
         ("tooltip.avera.mold.blank", "空白模具，放入模具机压印蓝图", "Blank mold; imprint a blueprint in the Mold Press"),
         ("tooltip.avera.mold.target", "目标：%1$s", "Target: %1$s"),
         ("tooltip.avera.mold.infinite", "可重复使用（产物不含附魔与耐久损耗）", "Reusable (produces an unenchanted item at full durability)"),
         ("tooltip.avera.mold.fragile", "易碎模具：剩余 %1$s / %2$s 次", "Fragile Mold: %1$s / %2$s uses left"),
         ("tooltip.avera.bomb.desc", "右键投掷；不破坏方块，半径 4 格内造成 30~6 点无视护甲法伤，不伤害驯服宠物", "Throw to detonate; no block damage, 30->6 armor-bypassing magic damage within 4 blocks, spares tamed pets"),
+        ("tooltip.avera.healing_bomb.desc", "右键投掷；不破坏方块，半径 4 格内灭火、清除中毒与凋零、瞬回 4 点生命并赋予 3 秒生命恢复 II，绝不治疗敌对生物", "Throw to cleanse; no block damage, extinguishes fire, clears Poison/Wither, heals 4 HP and grants 3s Regeneration II within 4 blocks, never heals hostiles"),
+        ("tooltip.avera.coolant_cell.heat", "已蓄热：%1$s / %2$s HU", "Stored Heat: %1$s / %2$s HU"),
+        ("tooltip.avera.coolant_cell.desc", "核反应堆冷却单元（60,000 HU 热容），可由相邻散热片持续降温", "Nuclear reactor coolant cell (60,000 HU capacity), cooled by adjacent heat vents"),
         ("tooltip.avera.seal.use", "右键地面消耗印记召唤对应首领", "Right-click ground to consume and summon the boss"),
         ("tooltip.avera.seal.mod_missing", "需要安装对应可选模组", "Requires the corresponding optional mod"),
         ("tooltip.avera.fluid.no_infinite", "无法形成 2×2 无限水源", "Cannot form a 2x2 infinite source"),
@@ -440,6 +451,8 @@ def build_lang_tables() -> Tuple[Dict[str, str], Dict[str, str]]:
         ("jei.avera.mana_caster", "魔力熔铸", "Mana Casting"),
         ("jei.avera.mana_assembler", "魔力组装", "Mana Assembling"),
         ("jei.avera.mana_quencher", "武器淬火", "Weapon Quenching"),
+        ("jei.avera.quench.level", "Lv.%1$s", "Lv.%1$s"),
+        ("jei.avera.quench.weapons", "支持武器：#avera:enchantable/quench_weapon", "Eligible: #avera:enchantable/quench_weapon"),
         ("jei.avera.mana_bomb_maker", "魔力炸药成型", "Mana Bomb Making"),
         ("jei.avera.mana_enchantment_upgrader", "附魔升级", "Enchantment Upgrading"),
     ]
@@ -685,6 +698,7 @@ def generate_tags_and_modern_registries(out_root: Path, cfg: TargetConfig) -> in
     if cfg.is_26x:
         quench_weapons.append(opt("#minecraft:spears"))
     quench_weapons.extend([
+        opt("mhera:nano_saber"),
         opt("twilightforest:giant_sword"),
         opt("twilightforest:ice_sword"),
         opt("twilightforest:glass_sword"),
@@ -1176,6 +1190,7 @@ def generate_avera_data(out_root: Path, cfg: TargetConfig) -> int:
         out_count: int = 1,
         req_mod: Optional[str] = None,
         config_flag: Optional[str] = None,
+        fluid_inputs: Optional[List[Tuple[str, int]]] = None,
     ) -> None:
         fab: Dict[str, Any] = {
             "machine": machine,
@@ -1188,6 +1203,8 @@ def generate_avera_data(out_root: Path, cfg: TargetConfig) -> int:
             "duration_ticks": ticks,
             "output": {"item": output_id, "count": out_count},
         }
+        if fluid_inputs:
+            fab["fluid_inputs"] = [{"fluid": fl, "amount": amt} for fl, amt in fluid_inputs]
         if req_mod:
             fab["required_mod"] = req_mod
         if config_flag:
@@ -1372,6 +1389,39 @@ def generate_avera_data(out_root: Path, cfg: TargetConfig) -> int:
         500, 500, 64, 300, f"{MOD_ID}:divine_crystal_dust", out_count=4,
     )
 
+    # Era Ecosystem industrial fabrication synergies (L0-11, L2-2, L2-3; 100% vanilla + mhera / optional ecera)
+    add_moldless(
+        "mana_coolant_cell_60k", "mana_caster",
+        [("mhera:tin_plate", 6), ("mhera:copper_plate", 2), ("mhera:heat_conductor", 2)],
+        0, 0, 128, 400, f"{MOD_ID}:mana_coolant_cell_60k", out_count=1,
+        fluid_inputs=[(f"{MOD_ID}:healing_hot_spring", 4000), (f"{MOD_ID}:inorganic_mana", 2000)],
+    )
+    add_moldless(
+        "carbon_rotor", "mana_assembler",
+        [("mhera:carbon_plate", 4), ("mhera:steel_shaft", 1), ("minecraft:phantom_membrane", 4)],
+        600, 600, 96, 400, "mhera:carbon_rotor", out_count=1,
+    )
+    add_moldless(
+        "ecera_irradiant_reinforced_plate", "mana_assembler",
+        [
+            ("ecera:reinforced_iridium_iron_plate", 1),
+            ("ecera:sunnarium_part", 1),
+            (f"{MOD_ID}:divine_crystal_dust", 1),
+            ("minecraft:redstone", 2),
+        ],
+        800, 400, 128, 300, "ecera:irradiant_reinforced_plate", out_count=1, req_mod="ecera",
+    )
+    add_moldless(
+        "ecera_iridium_rotor", "mana_assembler",
+        [
+            ("ecera:iridium_ingot", 2),
+            ("ecera:sunnarium_alloy", 1),
+            ("mhera:carbon_rotor", 1),
+            ("minecraft:shulker_shell", 4),
+        ],
+        1200, 800, 128, 400, "ecera:iridium_rotor", out_count=1, req_mod="ecera",
+    )
+
     # Twilight Forest 8 BOSS Rematch Seals (progression-gated!)
     tf_seal_specs = [
         ("tf_naga_seal", [("twilightforest:naga_scale", 2), ("mhera:gold_plate", 2), ("mhera:circuit", 1)], 800, 1200),
@@ -1469,7 +1519,7 @@ def generate_avera_data(out_root: Path, cfg: TargetConfig) -> int:
         ("ext_tf_borer_essence", "extractor", ("twilightforest:borer_essence", 1), [("mhera:resin", 2)], {}, "twilightforest"),
         ("ext_tf_naga_scale", "extractor", ("twilightforest:naga_scale", 1), [("mhera:carbon_mesh", 1)], {}, "twilightforest"),
         ("ext_aether_swet_ball", "extractor", ("aether:swet_ball", 1), [("mhera:rubber", 2)], {}, "aether"),
-        ("ext_aether_aechor_petal", "extractor", ("aether:aechor_petal", 1), [("mhera:grin_powder", 2)], {}, "aether"),
+        ("ext_aether_aechor_petal", "extractor", ("aether:aechor_petal", 1), [("mhera:organic_toxic_powder", 2)], {}, "aether"),
         ("ext_cat_burning_ashes", "extractor", ("cataclysm:burning_ashes", 1), [("mhera:sulfur_dust", 2)], {}, "cataclysm"),
         ("ext_iaf_pixie_dust", "extractor", ("iceandfire:pixie_dust", 1), [("mhera:energium_dust", 2)], {}, "iceandfire"),
         ("ext_iaf_myrmex_desert_resin", "extractor", ("iceandfire:myrmex_desert_resin", 1), [("mhera:rubber", 3)], {}, "iceandfire"),
@@ -1519,6 +1569,36 @@ def generate_avera_data(out_root: Path, cfg: TargetConfig) -> int:
             doc["required_mod"] = req_mod
         emit("mhera_injections", name, doc)
 
+    # 4.5b generator_fuels/*.json (L0-9: optional Ecolera natural gas hybrid resonance fuels)
+    emit(
+        "generator_fuels",
+        "organic_natural_gas_resonance",
+        {
+            "id": f"{MOD_ID}:organic_natural_gas_resonance",
+            "fluid_a": f"{MOD_ID}:organic_mana",
+            "rate_a": 1,
+            "fluid_b": "ecera:natural_gas",
+            "rate_b": 4,
+            "eu_per_tick": 200,
+            "display_key": "gui.avera.generator.mode.organic_natural_gas_resonance",
+            "required_mod": "ecera",
+        },
+    )
+    emit(
+        "generator_fuels",
+        "inorganic_natural_gas_resonance",
+        {
+            "id": f"{MOD_ID}:inorganic_natural_gas_resonance",
+            "fluid_a": f"{MOD_ID}:inorganic_mana",
+            "rate_a": 2,
+            "fluid_b": "ecera:natural_gas",
+            "rate_b": 4,
+            "eu_per_tick": 280,
+            "display_key": "gui.avera.generator.mode.inorganic_natural_gas_resonance",
+            "required_mod": "ecera",
+        },
+    )
+
     # 4.6 chemical_reaction/*.json (official API mirror for datapack overrides)
     emit(
         "chemical_reaction",
@@ -1550,7 +1630,9 @@ def generate_avera_data(out_root: Path, cfg: TargetConfig) -> int:
             "fluid_outputs": [{"fluid": f"{MOD_ID}:healing_hot_spring", "amount": 1000}],
             "item_outputs": [],
             "energy_per_tick": 12,
+            "duration": 160,
             "duration_ticks": 160,
+            "heat_tier": "low",
         },
     )
 

@@ -70,6 +70,12 @@ public class SolarManaConverterBlockEntity extends AveraBaseMachineBlockEntity {
                         case 2 -> inorganicTank.getFluidAmount();
                         case 3 -> organicTank.getFluidAmount();
                         case 4 -> hasSunlight ? 1 : 0;
+                        case 5 ->
+                                AveraBridgePlatform.fluidRegistryId(
+                                        AveraBridgePlatform.fluidId(inorganicTank.getFluid()));
+                        case 6 ->
+                                AveraBridgePlatform.fluidRegistryId(
+                                        AveraBridgePlatform.fluidId(organicTank.getFluid()));
                         default -> 0;
                     };
                 }
@@ -79,7 +85,7 @@ public class SolarManaConverterBlockEntity extends AveraBaseMachineBlockEntity {
 
                 @Override
                 public int getCount() {
-                    return 5;
+                    return 7;
                 }
             };
 

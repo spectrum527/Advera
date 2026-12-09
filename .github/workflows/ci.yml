@@ -17,11 +17,11 @@ permissions:
   contents: read
 
 env:
-  MOD_VERSION: "3.0.0"
-  MHERA_VERSION: "3.0.0"
-  MHERA_RELEASE_PRIMARY: "https://github.com/spectrum527/Machinera/releases/download/v3.0.0-hotfix"
-  MHERA_RELEASE_FALLBACK: "https://github.com/spectrum527/Machinera/releases/download/v3.0.0"
-  WIKIERA_RELEASE_URL: "https://github.com/spectrum527/Wikiera/releases/download/v3.0.0-forge1201"
+  MOD_VERSION: "3.1.0"
+  MHERA_VERSION: "3.1.0"
+  MHERA_RELEASE_PRIMARY: "https://github.com/spectrum527/Machinera/releases/download/v3.1.0"
+  MHERA_RELEASE_FALLBACK: "https://github.com/spectrum527/Machinera/releases/download/v3.1.0"
+  WIKIERA_RELEASE_URL: "https://github.com/spectrum527/Wikiera/releases/download/v3.1.0"
 
 jobs:
   assets-and-governance:
@@ -38,7 +38,7 @@ jobs:
       - name: Install Pillow
         run: python3 -m pip install --quiet pillow
 
-      - name: Fetch verified Machinera 3.0.0 reference JAR (external to repo)
+      - name: Fetch verified Machinera 3.1.0 reference JAR (external to repo)
         run: |
           mkdir -p ../.mhera-libs
           jar="mhera-neoforge-1.21.1-$MHERA_VERSION.jar"
@@ -112,7 +112,7 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Fetch verified Machinera 3.0.0 Forge ${{ matrix.target }} JAR and Wikiera SPI JAR (external to repo)
+      - name: Fetch verified Machinera 3.1.0 Forge ${{ matrix.target }} JAR and Wikiera SPI JAR (external to repo)
         run: |
           mkdir -p ../.mhera-libs
           jar="mhera-forge-${{ matrix.target }}-$MHERA_VERSION.jar"
@@ -177,7 +177,7 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Fetch verified Machinera 3.0.0 NeoForge ${{ matrix.target }} JAR and Wikiera SPI JAR (external to repo)
+      - name: Fetch verified Machinera 3.1.0 NeoForge ${{ matrix.target }} JAR and Wikiera SPI JAR (external to repo)
         run: |
           mkdir -p ../.mhera-libs
           jar="mhera-neoforge-${{ matrix.target }}-$MHERA_VERSION.jar"

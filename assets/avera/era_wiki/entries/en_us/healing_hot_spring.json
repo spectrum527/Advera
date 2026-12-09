@@ -69,16 +69,16 @@
     },
     {
       "id": "synthesis",
-      "title": "Chemical Reaction Pool synthesis",
+      "title": "Heated Chemical Reaction Pool synthesis",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "In a standard §<link;mhera:chemical_reaction_pool#overview;Chemical Reaction Pool> (no tank expansion required), combine 1,000 mB Machinera Hot Water (`mhera:hot_water`), 2 §<item;mhera:sulfur_dust> (`#c:dusts/sulfur`), and 1 §<link;avera:divine_crystal_dust#overview;Ambrosium Shard Dust> at 12 EU/t for 160 ticks (1,920 EU) to produce 1,000 mB of Healing Hot Spring Water."
+          "text": "In a §<link;mhera:heated_chemical_reaction_pool#overview;Heated Chemical Reaction Pool> (Low heat, no tank expansion required), combine 1,000 mB Machinera Hot Water (`mhera:hot_water`), 2 §<item;mhera:sulfur_dust> (`#c:dusts/sulfur`), and 1 §<link;avera:divine_crystal_dust#overview;Ambrosium Shard Dust> at 28 EU/t (12 EU/t base + 16 EU/t low heat) for 160 ticks (4,480 EU) to produce 1,000 mB of Healing Hot Spring Water."
         },
         {
           "type": "machine_recipe",
-          "machine": "mhera:chemical_reaction_pool",
-          "machine_name": "Chemical Reaction Pool: Healing Hot Spring Water",
+          "machine": "mhera:heated_chemical_reaction_pool",
+          "machine_name": "Heated Chemical Reaction Pool (Low): Healing Hot Spring Water",
           "inputs": [
             {
               "item": "mhera:sulfur_dust",
@@ -95,7 +95,7 @@
               "count": 1
             }
           ],
-          "energy_per_tick": 12,
+          "energy_per_tick": 28,
           "duration_ticks": 160,
           "fluid_input": "1,000 mB",
           "fluid_output": "1,000 mB",
@@ -112,7 +112,8 @@
           "items": [
             "Players, passive animals, and tamed pets standing in the fluid recover 2.0 HP (1 heart) every 20 ticks and receive 40 ticks of Regeneration II (`amplifier = 1`).",
             "Any burning entity entering the water is extinguished immediately, and each healing pulse clears active Poison and Wither effects.",
-            "Hostile mobs (`Enemy`) and entities in `#avera:healing_spring_blacklist` receive no healing, Regeneration, or status cleansing from the spring, so pools placed near boss arenas never heal bosses or minions."
+            "Hostile mobs (`Enemy`) and entities in `#avera:healing_spring_blacklist` receive no healing, Regeneration, or status cleansing from the spring, so pools placed near boss arenas never heal bosses or minions.",
+            "Industrial uses: feed into the §<link;avera:mana_bomb_maker#overview;Mana Bomb Maker> to condense §<link;avera:healing_spring_bomb#overview;Healing Spring Bombs>, cast §<link;avera:mana_coolant_cell_60k#overview;Mana Spring Coolant Cells (60k)> in the §<link;avera:mana_caster#overview;Mana Caster>, or blend coolant in Machinera's §<link;mhera:chemical_reaction_pool#overview;Chemical Reaction Pool>."
           ]
         }
       ]

@@ -1,5 +1,6 @@
 package com.advera.avera.combat;
 
+import com.advera.avera.common.AveraConstants;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.damagesource.DamageSource;
 import net.minecraft.world.damagesource.EntityDamageSource;
@@ -32,6 +33,24 @@ public final class AveraDamageSources {
 
     public static DamageSource unstableManaBurn(Level level) {
         return new DamageSource(UNSTABLE_MANA_BURN_ID).bypassArmor().setMagic();
+    }
+
+    /** Resolves a Forge 1.19.2 {@link DamageSource} by registry-style damage type ID. */
+    public static DamageSource byId(Level level, @Nullable String damageTypeId) {
+        if (damageTypeId == null || damageTypeId.isBlank()) {
+            return unstableManaBurn(level);
+        }
+        if (AveraConstants.DAMAGE_UNSTABLE_MANA_BURN_ID.equals(damageTypeId)) {
+            return unstableManaBurn(level);
+        }
+        if (AveraConstants.DAMAGE_ARCANE_STRIKE_ID.equals(damageTypeId)) {
+            return arcaneStrike(level, null);
+        }
+        if (AveraConstants.DAMAGE_UNSTABLE_MANA_EXPLOSION_ID.equals(damageTypeId)) {
+            return unstableManaExplosion(level, null, null);
+        }
+        String msgId = damageTypeId.replace(':', '.');
+        return new DamageSource(msgId).bypassArmor().setMagic();
     }
 
     public static DamageSource unstableManaExplosion(

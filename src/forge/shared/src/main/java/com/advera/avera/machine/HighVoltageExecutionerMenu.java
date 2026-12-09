@@ -1,5 +1,6 @@
 package com.advera.avera.machine;
 
+import com.advera.avera.bridge.AveraBridgePlatform;
 import com.advera.avera.bridge.AveraForgeCompat;
 import com.advera.avera.common.execution.ExecutionMode;
 import com.advera.avera.registry.AveraRegistries;
@@ -20,7 +21,7 @@ public final class HighVoltageExecutionerMenu
                 (HighVoltageExecutionerBlockEntity)
                         AveraForgeCompat.level(playerInv.player)
                                 .getBlockEntity(extra.readBlockPos()),
-                new SimpleContainerData(8));
+                new SimpleContainerData(10));
     }
 
     public HighVoltageExecutionerMenu(
@@ -75,5 +76,13 @@ public final class HighVoltageExecutionerMenu
 
     public int lootingLevel() {
         return data.get(5);
+    }
+
+    public String tank0FluidId() {
+        return AveraBridgePlatform.fluidIdByRegistryId(data.get(8));
+    }
+
+    public String tank1FluidId() {
+        return AveraBridgePlatform.fluidIdByRegistryId(data.get(9));
     }
 }

@@ -24,6 +24,8 @@ import java.util.Set;
 public final class BombMakerRecipeRegistry {
 
     public static final String UNSTABLE_MANA_BOMB_RECIPE_ID = AveraConstants.UNSTABLE_MANA_BOMB_ID;
+    public static final String HEALING_SPRING_BOMB_RECIPE_ID =
+            AveraConstants.HEALING_SPRING_BOMB_ID;
 
     public static final BombMakerRecipe BUILTIN_UNSTABLE_MANA_BOMB =
             new BombMakerRecipe(
@@ -36,7 +38,19 @@ public final class BombMakerRecipeRegistry {
                     1,
                     null);
 
-    private static final List<BombMakerRecipe> DEFAULTS = List.of(BUILTIN_UNSTABLE_MANA_BOMB);
+    public static final BombMakerRecipe BUILTIN_HEALING_SPRING_BOMB =
+            new BombMakerRecipe(
+                    HEALING_SPRING_BOMB_RECIPE_ID,
+                    AveraConstants.HEALING_HOT_SPRING_ID,
+                    AveraConstants.HEALING_BOMB_FLUID_COST_MB,
+                    AveraConstants.HEALING_BOMB_EU_PER_TICK,
+                    AveraConstants.HEALING_BOMB_DURATION_TICKS,
+                    AveraConstants.HEALING_SPRING_BOMB_ID,
+                    1,
+                    null);
+
+    private static final List<BombMakerRecipe> DEFAULTS =
+            List.of(BUILTIN_UNSTABLE_MANA_BOMB, BUILTIN_HEALING_SPRING_BOMB);
 
     private static final Object LOCK = new Object();
     private static final Map<String, BombMakerRecipe> PROGRAMMATIC = new LinkedHashMap<>();

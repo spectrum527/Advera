@@ -1,22 +1,29 @@
 package com.advera.avera;
 
 import com.advera.avera.api.AveraApi;
+import com.advera.avera.api.FluidContactEffect;
 import com.advera.avera.bridge.AveraDataLoader;
 import com.advera.avera.bridge.AveraExternalRecipes;
 import com.advera.avera.bridge.AveraMachineraExtension;
 import com.advera.avera.combat.AveraCombatEvents;
 import com.advera.avera.common.AveraConstants;
 import com.advera.avera.common.alchemy.AveraChemicalRecipes;
+import com.advera.avera.common.alchemy.UnstableManaBurnPolicy;
 import com.advera.avera.fluid.AveraFluids;
+import com.advera.avera.item.HealingSpringBombEntity;
 import com.advera.avera.item.UnstableManaBombEntity;
+import com.advera.avera.machine.AveraElectricalTooltips;
 import com.advera.avera.network.AveraMachineActionPayload;
 import com.advera.avera.platform.AveraPlatform;
 import com.machinera.mhera.content.ChemicalReactionRecipe;
 import com.machinera.mhera.content.ChemicalReactionRecipes;
+import com.machinera.mhera.content.HeatTier;
+import com.machinera.mhera.equipment.ArmorEffects;
 import net.minecraft.core.Direction;
 import net.minecraft.core.Position;
 import net.minecraft.core.dispenser.BlockSource;
 import net.minecraft.core.dispenser.DefaultDispenseItemBehavior;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.DispenserBlock;
 import net.neoforged.api.distmarker.Dist;
@@ -41,9 +48,30 @@ public final class Advera {
     public static final String MOD_ID = AveraConstants.MOD_ID;
     private static final Logger LOG = LoggerFactory.getLogger(Advera.class);
 
+    private static final FluidContactEffect UNSTABLE_MANA_SUIT_PROTECTION =
+            context -> {
+                if (!(context.entityHandle() instanceof LivingEntity living)) {
+                    return FluidContactEffect.FluidContactOutcome.PASS;
+                }
+                var tier = ArmorEffects.wornCompleteSuit(living);
+                if (tier == null) {
+                    return FluidContactEffect.FluidContactOutcome.PASS;
+                }
+                var protection =
+                        switch (tier) {
+                            case QUANTUM -> UnstableManaBurnPolicy.SuitProtection.IMMUNE;
+                            case HAZMAT, NANO -> UnstableManaBurnPolicy.SuitProtection.HALF_DAMAGE;
+                            default -> UnstableManaBurnPolicy.SuitProtection.NONE;
+                        };
+                return UnstableManaBurnPolicy.evaluateBurn(protection, context.entityTickCount());
+            };
+
     public Advera(IEventBus modBus, ModContainer container, Dist dist) {
         AveraConfig.register(container);
         AveraMachineraExtension.registerNamedCells();
+        AveraMachineraExtension.registerReactorComponents();
+        AveraApi.registerFluidContactEffect(
+                AveraConstants.UNSTABLE_MANA_ID, UNSTABLE_MANA_SUIT_PROTECTION);
         int spiCount = AveraApi.discoverProviders();
         if (spiCount > 0) {
             LOG.info("Discovered {} Advera SPI extension provider(s)", spiCount);
@@ -63,6 +91,9 @@ public final class Advera {
         AveraPlatform.registerWrenchListener(gameBus);
         AveraPlatform.registerReloadListener(gameBus, "avera_data", new AveraDataLoader());
         AveraCombatEvents.register(gameBus);
+        gameBus.addListener(
+                net.neoforged.neoforge.event.entity.player.ItemTooltipEvent.class,
+                AveraElectricalTooltips::onItemTooltip);
 
         if (dist == Dist.CLIENT) {
             AveraClientSetup.install(modBus);
@@ -89,6 +120,39 @@ public final class Advera {
                                     UnstableManaBombEntity bomb =
                                             new UnstableManaBombEntity(
                                                     AveraRegistries.UNSTABLE_MANA_BOMB_ENTITY.get(),
+                                                    position.x(),
+                                                    position.y(),
+                                                    position.z(),
+                                                    source.level(),
+                                                    stack.copyWithCount(1));
+                                    bomb.shoot(
+                                            direction.getStepX(),
+                                            direction.getStepY() + 0.1F,
+                                            direction.getStepZ(),
+                                            1.35F,
+                                            4.0F);
+                                    source.level().addFreshEntity(bomb);
+                                    stack.shrink(1);
+                                    return stack;
+                                }
+
+                                @Override
+                                protected void playSound(BlockSource source) {
+                                    source.level().levelEvent(1002, source.pos(), 0);
+                                }
+                            });
+                    DispenserBlock.registerBehavior(
+                            AveraRegistries.HEALING_SPRING_BOMB.get(),
+                            new DefaultDispenseItemBehavior() {
+                                @Override
+                                protected ItemStack execute(BlockSource source, ItemStack stack) {
+                                    Direction direction =
+                                            source.state().getValue(DispenserBlock.FACING);
+                                    Position position = DispenserBlock.getDispensePosition(source);
+                                    HealingSpringBombEntity bomb =
+                                            new HealingSpringBombEntity(
+                                                    AveraRegistries.HEALING_SPRING_BOMB_ENTITY
+                                                            .get(),
                                                     position.x(),
                                                     position.y(),
                                                     position.z(),
@@ -157,7 +221,9 @@ public final class Advera {
                                                                                 o.count()))
                                                         .toList(),
                                                 spec.durationTicks(),
-                                                spec.energyPerTick()))
+                                                spec.energyPerTick(),
+                                                java.util.List.of(),
+                                                HeatTier.byId(spec.heatTier())))
                         .toList();
         ChemicalReactionRecipes.registerAddon(recipes);
     }

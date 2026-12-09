@@ -1,5 +1,6 @@
 package com.advera.avera.machine;
 
+import com.advera.avera.bridge.AveraBridgePlatform;
 import com.advera.avera.bridge.AveraForgeCompat;
 import com.advera.avera.registry.AveraRegistries;
 import net.minecraft.network.FriendlyByteBuf;
@@ -18,7 +19,7 @@ public final class ManaCasterMenu extends AveraBaseMachineMenu<ManaCasterBlockEn
                 (ManaCasterBlockEntity)
                         AveraForgeCompat.level(playerInv.player)
                                 .getBlockEntity(extra.readBlockPos()),
-                new SimpleContainerData(8));
+                new SimpleContainerData(10));
     }
 
     public ManaCasterMenu(
@@ -62,5 +63,13 @@ public final class ManaCasterMenu extends AveraBaseMachineMenu<ManaCasterBlockEn
 
     public int organicMb() {
         return data.get(5);
+    }
+
+    public String tank0FluidId() {
+        return AveraBridgePlatform.fluidIdByRegistryId(data.get(8));
+    }
+
+    public String tank1FluidId() {
+        return AveraBridgePlatform.fluidIdByRegistryId(data.get(9));
     }
 }

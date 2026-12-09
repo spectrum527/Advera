@@ -7,6 +7,7 @@ import com.machinera.mhera.content.ChemicalReactionRecipe.FluidAmount;
 import com.machinera.mhera.content.ChemicalReactionRecipe.ItemIngredient;
 import com.machinera.mhera.content.ChemicalReactionRecipe.ItemOutput;
 import com.machinera.mhera.content.ChemicalReactionRecipes;
+import com.machinera.mhera.content.HeatTier;
 import java.util.ArrayList;
 import java.util.List;
 import org.slf4j.Logger;
@@ -50,7 +51,9 @@ public final class AveraChemicalBridge {
                             fluidOut,
                             itemOut,
                             spec.durationTicks(),
-                            spec.energyPerTick()));
+                            spec.energyPerTick(),
+                            List.of(),
+                            HeatTier.byId(spec.heatTier())));
         }
         ChemicalReactionRecipes.registerAddon(mapped);
         LOG.info(

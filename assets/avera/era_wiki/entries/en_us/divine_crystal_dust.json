@@ -67,7 +67,7 @@
         },
         {
           "type": "paragraph",
-          "text": "Combine 1 Ambrosium Shard Dust with 1,000 mB Machinera Hot Water and 2 §<item;mhera:sulfur_dust> in Machinera's §<link;mhera:chemical_reaction_pool#overview;Chemical Reaction Pool> to produce 1,000 mB of §<link;avera:healing_hot_spring#overview;Healing Hot Spring Water>."
+          "text": "Combine 1 Ambrosium Shard Dust with 1,000 mB Machinera Hot Water and 2 §<item;mhera:sulfur_dust> in Machinera's §<link;mhera:heated_chemical_reaction_pool#overview;Heated Chemical Reaction Pool> (Low heat) to produce 1,000 mB of §<link;avera:healing_hot_spring#overview;Healing Hot Spring Water>."
         }
       ]
     }

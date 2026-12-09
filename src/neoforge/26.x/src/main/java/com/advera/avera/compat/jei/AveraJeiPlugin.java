@@ -8,6 +8,7 @@ import com.advera.avera.gui.ManaAssemblerScreen;
 import com.advera.avera.gui.ManaBombMakerScreen;
 import com.advera.avera.gui.ManaCasterScreen;
 import com.advera.avera.gui.ManaFluidGeneratorScreen;
+import com.advera.avera.gui.ManaQuencherScreen;
 import com.advera.avera.gui.MoldPressScreen;
 import com.advera.avera.gui.SolarManaConverterScreen;
 import com.advera.avera.gui.ThermalManaConverterScreen;
@@ -46,6 +47,7 @@ public final class AveraJeiPlugin implements IModPlugin {
     private static final Identifier TEX_MOLD = id("textures/gui/mold_press.png");
     private static final Identifier TEX_CASTER = id("textures/gui/mana_caster.png");
     private static final Identifier TEX_ASSEMBLER = id("textures/gui/mana_assembler.png");
+    private static final Identifier TEX_QUENCHER = id("textures/gui/mana_quencher.png");
     private static final Identifier TEX_BOMB = id("textures/gui/mana_bomb_maker.png");
 
     public static final IRecipeType<AveraCompatRecipes.ConversionEntry> CONVERSION_TYPE =
@@ -78,6 +80,10 @@ public final class AveraJeiPlugin implements IModPlugin {
                     "mana_fluid_generator",
                     AveraCompatRecipes.GeneratorFuelEntry.class);
 
+    public static final IRecipeType<AveraCompatRecipes.QuenchEntry> QUENCH_TYPE =
+            IRecipeType.create(
+                    AveraConstants.MOD_ID, "mana_quencher", AveraCompatRecipes.QuenchEntry.class);
+
     @Override
     public Identifier getPluginUid() {
         return PLUGIN_UID;
@@ -102,7 +108,8 @@ public final class AveraJeiPlugin implements IModPlugin {
                         Component.translatable("jei.avera.mana_assembler"),
                         new ItemStack(AveraRegistries.MANA_ASSEMBLER.get()),
                         TEX_ASSEMBLER),
-                new BombCategory(gui));
+                new BombCategory(gui),
+                new QuenchCategory(gui));
     }
 
     @Override
@@ -116,6 +123,7 @@ public final class AveraJeiPlugin implements IModPlugin {
                 ASSEMBLER_TYPE,
                 AveraCompatRecipes.fabricatorEntries(AveraConstants.MANA_ASSEMBLER_PATH));
         registration.addRecipes(BOMB_TYPE, AveraCompatRecipes.bombEntries());
+        registration.addRecipes(QUENCH_TYPE, AveraCompatRecipes.quenchEntries());
     }
 
     @Override
@@ -133,6 +141,8 @@ public final class AveraJeiPlugin implements IModPlugin {
                 ASSEMBLER_TYPE, new ItemStack(AveraRegistries.MANA_ASSEMBLER.get()));
         registration.addCraftingStation(
                 BOMB_TYPE, new ItemStack(AveraRegistries.MANA_BOMB_MAKER.get()));
+        registration.addCraftingStation(
+                QUENCH_TYPE, new ItemStack(AveraRegistries.MANA_QUENCHER.get()));
     }
 
     @Override
@@ -147,6 +157,7 @@ public final class AveraJeiPlugin implements IModPlugin {
         registration.addRecipeClickArea(ManaCasterScreen.class, 84, 22, 24, 15, CASTER_TYPE);
         registration.addRecipeClickArea(ManaAssemblerScreen.class, 82, 22, 24, 15, ASSEMBLER_TYPE);
         registration.addRecipeClickArea(ManaBombMakerScreen.class, 62, 39, 24, 15, BOMB_TYPE);
+        registration.addRecipeClickArea(ManaQuencherScreen.class, 98, 46, 24, 15, QUENCH_TYPE);
     }
 
     private static Identifier id(String path) {
@@ -207,25 +218,14 @@ public final class AveraJeiPlugin implements IModPlugin {
                     .setStandardSlotBackground()
                     .addItemStacks(recipe.inputs());
             int outX = 76;
-            if (recipe.inorganicSolarMb() > 0) {
+            for (AveraCompatRecipes.FluidRequirement freq : recipe.solarFluids()) {
                 builder.addSlot(RecipeIngredientRole.OUTPUT, outX, 8)
                         .setStandardSlotBackground()
                         .add(
                                 NeoForgeTypes.FLUID_STACK,
-                                new FluidStack(
-                                        AveraCompatRecipes.inorganicFluid(),
-                                        recipe.inorganicSolarMb()))
-                        .setFluidRenderer(Math.max(100, recipe.inorganicSolarMb()), false, 16, 16);
+                                new FluidStack(freq.fluid(), freq.amountMb()))
+                        .setFluidRenderer(Math.max(100, freq.amountMb()), false, 16, 16);
                 outX += 24;
-            }
-            if (recipe.organicSolarMb() > 0) {
-                builder.addSlot(RecipeIngredientRole.OUTPUT, outX, 8)
-                        .setStandardSlotBackground()
-                        .add(
-                                NeoForgeTypes.FLUID_STACK,
-                                new FluidStack(
-                                        AveraCompatRecipes.organicFluid(), recipe.organicSolarMb()))
-                        .setFluidRenderer(Math.max(100, recipe.organicSolarMb()), false, 16, 16);
             }
         }
 
@@ -243,12 +243,10 @@ public final class AveraJeiPlugin implements IModPlugin {
                     "T"
                             + recipe.tier()
                             + " | Solar: "
-                            + AveraCompatRecipes.formatFluidPair(
-                                    recipe.inorganicSolarMb(), recipe.organicSolarMb());
+                            + AveraCompatRecipes.formatFluidList(recipe.solarFluids());
             String thermalLine =
                     "Thermal: "
-                            + AveraCompatRecipes.formatFluidPair(
-                                    recipe.inorganicThermalMb(), recipe.organicThermalMb())
+                            + AveraCompatRecipes.formatFluidList(recipe.thermalFluids())
                             + " ("
                             + recipe.baseTicks()
                             + "t)";
@@ -595,6 +593,111 @@ public final class AveraJeiPlugin implements IModPlugin {
                             : recipe.rateA() + " mB/t";
             graphics.text(font, recipe.euPerTick() + " EU/t", 92, 12, 0xFF1A5A2A, false);
             graphics.text(font, rate, 8, 34, 0xFF283240, false);
+        }
+    }
+
+    private static final class QuenchCategory
+            implements IRecipeCategory<AveraCompatRecipes.QuenchEntry> {
+        private static final int WIDTH = 176;
+        private static final int HEIGHT = 58;
+
+        private final IDrawable icon;
+        private final IDrawableStatic arrowEmpty;
+        private final IDrawableAnimated arrowFill;
+
+        QuenchCategory(IGuiHelper gui) {
+            this.icon =
+                    gui.createDrawableItemStack(new ItemStack(AveraRegistries.MANA_QUENCHER.get()));
+            this.arrowEmpty = gui.getRecipeArrow();
+            this.arrowFill =
+                    gui.drawableBuilder(TEX_QUENCHER, 178, 0, 24, 15)
+                            .setTextureSize(256, 256)
+                            .buildAnimated(80, IDrawableAnimated.StartDirection.LEFT, false);
+        }
+
+        @Override
+        public IRecipeType<AveraCompatRecipes.QuenchEntry> getRecipeType() {
+            return QUENCH_TYPE;
+        }
+
+        @Override
+        public Component getTitle() {
+            return Component.translatable("jei.avera.mana_quencher");
+        }
+
+        @Override
+        public int getWidth() {
+            return WIDTH;
+        }
+
+        @Override
+        public int getHeight() {
+            return HEIGHT;
+        }
+
+        @Override
+        public IDrawable getIcon() {
+            return icon;
+        }
+
+        @Override
+        public void setRecipe(
+                IRecipeLayoutBuilder builder,
+                AveraCompatRecipes.QuenchEntry recipe,
+                IFocusGroup focuses) {
+            builder.addSlot(RecipeIngredientRole.INPUT, 8, 8)
+                    .setStandardSlotBackground()
+                    .addItemStacks(recipe.eligibleWeapons());
+            int fx = 30;
+            if (recipe.inorganicMb() > 0) {
+                builder.addSlot(RecipeIngredientRole.INPUT, fx, 8)
+                        .setStandardSlotBackground()
+                        .add(
+                                NeoForgeTypes.FLUID_STACK,
+                                new FluidStack(
+                                        AveraCompatRecipes.inorganicFluid(), recipe.inorganicMb()))
+                        .setFluidRenderer(Math.max(100, recipe.inorganicMb()), false, 16, 16);
+                fx += 20;
+            }
+            if (recipe.organicMb() > 0) {
+                builder.addSlot(RecipeIngredientRole.INPUT, fx, 8)
+                        .setStandardSlotBackground()
+                        .add(
+                                NeoForgeTypes.FLUID_STACK,
+                                new FluidStack(
+                                        AveraCompatRecipes.organicFluid(), recipe.organicMb()))
+                        .setFluidRenderer(Math.max(100, recipe.organicMb()), false, 16, 16);
+            }
+            builder.addSlot(RecipeIngredientRole.OUTPUT, 108, 8)
+                    .setStandardSlotBackground()
+                    .addItemStacks(recipe.eligibleWeapons());
+        }
+
+        @Override
+        public void draw(
+                AveraCompatRecipes.QuenchEntry recipe,
+                IRecipeSlotsView slotsView,
+                GuiGraphicsExtractor graphics,
+                double mouseX,
+                double mouseY) {
+            arrowEmpty.draw(graphics, 76, 9);
+            arrowFill.draw(graphics, 76, 9);
+            Font font = Minecraft.getInstance().font;
+            Component label =
+                    Component.translatable(recipe.displayNameKey())
+                            .append(Component.literal(" "))
+                            .append(
+                                    Component.translatable(
+                                            "jei.avera.quench.level", recipe.level()));
+            graphics.text(font, label, 8, 32, 0xFF3A1E7A, false);
+            String costLine =
+                    AveraGuiHelper.formatInt(recipe.totalEu())
+                            + " EU | "
+                            + recipe.durationTicks()
+                            + "t | "
+                            + AveraCompatRecipes.formatFluidPair(
+                                    recipe.inorganicMb(), recipe.organicMb());
+            graphics.text(font, costLine, 8, 44, 0xFF283240, false);
         }
     }
 }

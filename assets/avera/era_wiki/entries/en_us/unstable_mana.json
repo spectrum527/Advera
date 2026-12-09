@@ -113,9 +113,9 @@
         {
           "type": "bullets",
           "items": [
-            "Entities standing in Unstable Mana Fluid take 2.0 armor-bypassing magic damage (`avera:unstable_mana_burn`, with no knockback) every 20 ticks.",
+            "Entities standing in Unstable Mana Fluid take 2.0 armor-bypassing magic damage (`avera:unstable_mana_burn`, with no knockback) every 20 ticks. Wearing a complete Hazmat or Nano suit halves this burn (1.0 per 20 ticks), and a complete Quantum suit (including compatible solar helmets) grants full immunity.",
             "The §<link;avera:mana_fluid_generator#overview;Mana Fluid Generator> rejects Unstable Mana Fluid and cannot burn it for EU.",
-            "Supplies the §<link;avera:mana_bomb_maker#overview;Mana Bomb Maker> (10 mB per bomb) and the §<link;avera:mana_enchantment_upgrader#overview;Mana Enchantment Upgrader>."
+            "Supplies the §<link;avera:mana_bomb_maker#overview;Mana Bomb Maker> (10 mB per bomb), the §<link;avera:mana_enchantment_upgrader#overview;Mana Enchantment Upgrader>, and Machinera's §<link;mhera:chemical_sprayer#overview;Chemical Sprayer>."
           ]
         }
       ]

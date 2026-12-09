@@ -223,6 +223,14 @@ public class SolarManaConverterBlockEntity extends AveraMachineBlockEntityBase {
         return organicTank.amount();
     }
 
+    public String tank0FluidId() {
+        return inorganicTank.fluidId();
+    }
+
+    public String tank1FluidId() {
+        return organicTank.fluidId();
+    }
+
     public int progressTicks() {
         return engine.getProgressTicks();
     }

@@ -12,6 +12,10 @@ import com.advera.avera.common.mold.FabricatorIngredient;
 import com.advera.avera.common.mold.FabricatorRecipe;
 import com.advera.avera.common.mold.MoldPressEngine;
 import com.advera.avera.common.mold.MoldRule;
+import com.advera.avera.common.quench.QuenchCost;
+import com.advera.avera.common.quench.QuenchRecipe;
+import com.advera.avera.common.quench.QuenchRecipeRegistry;
+import com.advera.avera.platform.AveraPlatform;
 import com.wikiera.core.api.EraRecipeProvider;
 import com.wikiera.core.model.WikiBlock;
 import com.wikiera.core.model.WikiItemStack;
@@ -71,6 +75,14 @@ public final class AveraRecipeProvider implements EraRecipeProvider {
             }
         }
 
+        // 5. Mana Quencher (by machine ID or enchantment ID)
+        for (QuenchRecipe qr : QuenchRecipeRegistry.all()) {
+            if (AveraConstants.MANA_QUENCHER_ID.equalsIgnoreCase(norm)
+                    || qr.enchantmentId().equalsIgnoreCase(norm)) {
+                appendQuenchRecipes(results, qr, "minecraft:diamond_sword");
+            }
+        }
+
         return results;
     }
 
@@ -118,6 +130,29 @@ public final class AveraRecipeProvider implements EraRecipeProvider {
         for (var inj : AveraExternalRecipes.catalog().mheraInjections()) {
             if (inj.inputItemId().equalsIgnoreCase(norm)) {
                 results.add(toInjectionWikiRecipe(inj));
+            }
+        }
+
+        // 6. Mana Bomb Maker (matching fluid ID or named cell)
+        for (BombMakerRecipe bomb : BombMakerRecipeRegistry.all()) {
+            if (bomb.fluidId().equalsIgnoreCase(lookupFluid)) {
+                results.add(toBombMakerWikiRecipe(bomb));
+            }
+        }
+
+        // 7. Mana Quencher (eligible quench weapons, mana cells/fluids, or quencher machine)
+        var probeStack = AveraPlatform.itemStack(norm, 1);
+        boolean isQuenchWeapon =
+                !probeStack.isEmpty()
+                        && AveraPlatform.hasItemTag(probeStack, "#avera:enchantable/quench_weapon");
+        boolean isQuenchFluid =
+                AveraConstants.INORGANIC_MANA_ID.equalsIgnoreCase(lookupFluid)
+                        || AveraConstants.ORGANIC_MANA_ID.equalsIgnoreCase(lookupFluid)
+                        || AveraConstants.MANA_QUENCHER_ID.equalsIgnoreCase(norm);
+        if (isQuenchWeapon || isQuenchFluid) {
+            String weaponId = isQuenchWeapon ? norm : "minecraft:diamond_sword";
+            for (QuenchRecipe qr : QuenchRecipeRegistry.all()) {
+                appendQuenchRecipes(results, qr, weaponId);
             }
         }
 
@@ -206,6 +241,36 @@ public final class AveraRecipeProvider implements EraRecipeProvider {
                 recipe.fluidMb() + " mB " + friendlyFluidName(recipe.fluidId()),
                 "",
                 WikiBlock.ProgressStyle.COMPRESS);
+    }
+
+    private static void appendQuenchRecipes(
+            List<WikiMachineRecipe> out, QuenchRecipe recipe, String weaponItemId) {
+        for (int lvl = 1; lvl <= recipe.maxLevel(); lvl++) {
+            var costOpt = recipe.costForTargetLevel(lvl);
+            if (costOpt.isEmpty()) {
+                continue;
+            }
+            QuenchCost cost = costOpt.get();
+            var fluids = new ArrayList<FluidAmount>(2);
+            if (cost.inorganicMb() > 0) {
+                fluids.add(new FluidAmount(AveraConstants.INORGANIC_MANA_ID, cost.inorganicMb()));
+            }
+            if (cost.organicMb() > 0) {
+                fluids.add(new FluidAmount(AveraConstants.ORGANIC_MANA_ID, cost.organicMb()));
+            }
+            int euPerTick = cost.totalEu() / Math.max(1, cost.durationTicks());
+            out.add(
+                    new WikiMachineRecipe(
+                            AveraConstants.MANA_QUENCHER_ID,
+                            "Mana Quencher",
+                            List.of(WikiItemStack.of(weaponItemId, 1)),
+                            List.of(WikiItemStack.of(weaponItemId, 1)),
+                            euPerTick,
+                            cost.durationTicks(),
+                            formatFluidList(fluids),
+                            recipe.enchantmentId() + " Lv." + lvl,
+                            WikiBlock.ProgressStyle.ARROW));
+        }
     }
 
     private static WikiMachineRecipe toInjectionWikiRecipe(
