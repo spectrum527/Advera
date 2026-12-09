@@ -8,6 +8,23 @@
 
 全模组唯一必需前置为机电纪元（`mhera` v3.0.1+）。对暮色森林与天境、灾变与冰与火的支持全部采用条件数据包与运行时注册表裁剪，未安装任何冒险模组时，仅凭原版生物和机电纪元即可零报错启动并跑通全部机器与产线。
 
+## 游戏画廊
+
+中文界面截图启用了 Modern UI；点击图片可查看原图。
+
+<table>
+  <tr>
+    <td align="center">
+      <a href="docs/gallery/01-machine-wall.png"><img src="docs/gallery/01-machine-wall.png" alt="设备墙" width="260"></a><br>
+      设备墙
+    </td>
+    <td align="center">
+      <a href="docs/gallery/zh-cn/01-gui-mana-caster.png"><img src="docs/gallery/zh-cn/01-gui-mana-caster.png" alt="熔铸机（Modern UI）" width="260"></a><br>
+      熔铸机（Modern UI）
+    </td>
+  </tr>
+</table>
+
 ## 下载与安装
 
 请先安装对应 Minecraft 版本的 [机电纪元](https://github.com/spectrum527/Machinera)（`mhera` v3.0.1 及以上），再将下表对应平台的 `avera` JAR 放入实例的 `mods/` 目录。多人联机需在客户端与服务端同时安装。

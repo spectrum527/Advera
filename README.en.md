@@ -8,6 +8,27 @@ Advera (`avera`) is an exploration and combat industrial addon for [Machinera](h
 
 Machinera (`mhera` v3.0.1 or newer) is the only required dependency. Support for The Twilight Forest, The Aether, L_Ender's Cataclysm, and Ice and Fire runs on conditional datapacks and runtime registry pruning. Without any adventure mods installed, Advera starts cleanly with plain Vanilla mobs and Machinera and keeps every machine and progression loop playable.
 
+## Gallery
+
+Click an image to view it at full size.
+
+<table>
+  <tr>
+    <td align="center">
+      <a href="docs/gallery/01-machine-wall.png"><img src="docs/gallery/01-machine-wall.png" alt="Machine wall" width="260"></a><br>
+      Machine wall
+    </td>
+    <td align="center">
+      <a href="docs/gallery/en/02-gui-mana-caster.png"><img src="docs/gallery/en/02-gui-mana-caster.png" alt="Mana Caster" width="260"></a><br>
+      Mana Caster
+    </td>
+    <td align="center">
+      <a href="docs/gallery/en/03-gui-solar-mana-converter.png"><img src="docs/gallery/en/03-gui-solar-mana-converter.png" alt="Solar Mana Converter" width="260"></a><br>
+      Solar Mana Converter
+    </td>
+  </tr>
+</table>
+
 ## Download and install
 
 Install [Machinera](https://github.com/spectrum527/Machinera) (`mhera` v3.0.1+) for your Minecraft version first, then put the matching `avera` JAR into your instance's `mods/` folder. Multiplayer requires the mod on both the client and the dedicated server.
