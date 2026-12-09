@@ -69,16 +69,16 @@
     },
     {
       "id": "synthesis",
-      "title": "化学反应池合成配方",
+      "title": "加热化学反应池合成配方",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "在默认两槽配置的§<link;mhera:chemical_reaction_pool#overview;化学反应池>中（无需流体罐扩展升级），输入 1,000 mB 机电纪元热水（`mhera:hot_water`）、2 份§<item;mhera:sulfur_dust>（`#c:dusts/sulfur`）与 1 份§<link;avera:divine_crystal_dust#overview;神能晶片粉>，以 12 EU/t 运行 160 tick（总计 1,920 EU）即可产出 1,000 mB 治愈温泉水。"
+          "text": "在默认两槽配置的§<link;mhera:heated_chemical_reaction_pool#overview;加热化学反应池>中（低热档，无需流体罐扩展升级），输入 1,000 mB 机电纪元热水（`mhera:hot_water`）、2 份§<item;mhera:sulfur_dust>（`#c:dusts/sulfur`）与 1 份§<link;avera:divine_crystal_dust#overview;神能晶片粉>，以 28 EU/t（基础 12 EU/t + 低热 16 EU/t）运行 160 tick（总计 4,480 EU）即可产出 1,000 mB 治愈温泉水。"
         },
         {
           "type": "machine_recipe",
-          "machine": "mhera:chemical_reaction_pool",
-          "machine_name": "化学反应池：合成治愈温泉水",
+          "machine": "mhera:heated_chemical_reaction_pool",
+          "machine_name": "加热化学反应池（低热档）：合成治愈温泉水",
           "inputs": [
             {
               "item": "mhera:sulfur_dust",
@@ -95,7 +95,7 @@
               "count": 1
             }
           ],
-          "energy_per_tick": 12,
+          "energy_per_tick": 28,
           "duration_ticks": 160,
           "fluid_input": "1,000 mB",
           "fluid_output": "1,000 mB",
@@ -112,7 +112,8 @@
           "items": [
             "周期回血与再生：玩家、被动动物与已驯服宠物浸入温泉水时，每 20 tick 直接回复 2.0 点生命值（1 颗心），并刷新 40 tick 的生命恢复 II（`amplifier = 1`）。",
             "灭火与负面净化：任何着火实体进入温泉水都会立即熄灭火焰；每次回血触发时同时移除中毒（`Poison`）与凋零（`Wither`）状态。",
-            "敌对与黑名单过滤：一切敌对怪物（`Enemy`）及 `#avera:healing_spring_blacklist` 标签内的实体均不会获得回血、生命恢复或清毒效果，可在首领战场地边缘安全布置恢复池。"
+            "敌对与黑名单过滤：一切敌对怪物（`Enemy`）及 `#avera:healing_spring_blacklist` 标签内的实体均不会获得回血、生命恢复或清毒效果，可在首领战场地边缘安全布置恢复池。",
+            "工业衍生用途：可送入§<link;avera:mana_bomb_maker#overview;魔力炸药机>凝结§<link;avera:healing_spring_bomb#overview;温泉净愈弹>，或在§<link;avera:mana_caster#overview;熔铸机>中配合无机魔力流体封装§<link;avera:mana_coolant_cell_60k#overview;魔导温泉冷却单元（60k）>，亦可在机电纪元§<link;mhera:chemical_reaction_pool#overview;化学反应池>中用于调配冷却液。"
           ]
         }
       ]

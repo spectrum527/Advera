@@ -14,6 +14,9 @@ import com.advera.avera.gui.MoldPressMenu;
 import com.advera.avera.gui.SolarManaConverterMenu;
 import com.advera.avera.gui.ThermalManaConverterMenu;
 import com.advera.avera.item.BossSealItem;
+import com.advera.avera.item.HealingSpringBombEntity;
+import com.advera.avera.item.HealingSpringBombItem;
+import com.advera.avera.item.ManaCoolantCellItem;
 import com.advera.avera.item.MoldBlueprintComponent;
 import com.advera.avera.item.MoldItem;
 import com.advera.avera.item.UnstableManaBombEntity;
@@ -379,6 +382,18 @@ public final class AveraRegistries {
                     AveraConstants.UNSTABLE_MANA_BOMB_PATH,
                     UnstableManaBombItem::new,
                     Item.Properties::new);
+    public static final DeferredHolder<Item, HealingSpringBombItem> HEALING_SPRING_BOMB =
+            AveraPlatform.registerItem(
+                    ITEMS,
+                    AveraConstants.HEALING_SPRING_BOMB_PATH,
+                    HealingSpringBombItem::new,
+                    Item.Properties::new);
+    public static final DeferredHolder<Item, ManaCoolantCellItem> MANA_COOLANT_CELL_60K =
+            AveraPlatform.registerItem(
+                    ITEMS,
+                    AveraConstants.MANA_COOLANT_CELL_60K_PATH,
+                    ManaCoolantCellItem::new,
+                    Item.Properties::new);
 
     public static final DeferredHolder<Item, MoldItem> CASTING_MOLD =
             AveraPlatform.registerItem(
@@ -448,7 +463,7 @@ public final class AveraRegistries {
     public static final DeferredHolder<Item, BossSealItem> AETHER_SUN_SPIRIT_SEAL =
             registerSeal(AveraConstants.AETHER_SUN_SPIRIT_SEAL_PATH, "aether", "aether:sun_spirit");
 
-    // ---- Thrown Unstable Mana Bomb Entity ----
+    // ---- Thrown Bomb Entities ----
     public static final DeferredHolder<EntityType<?>, EntityType<UnstableManaBombEntity>>
             UNSTABLE_MANA_BOMB_ENTITY =
                     ENTITIES.register(
@@ -458,6 +473,19 @@ public final class AveraRegistries {
                                             AveraConstants.UNSTABLE_MANA_BOMB_PATH,
                                             EntityType.Builder.<UnstableManaBombEntity>of(
                                                             UnstableManaBombEntity::new,
+                                                            MobCategory.MISC)
+                                                    .sized(0.25F, 0.25F)
+                                                    .clientTrackingRange(4)
+                                                    .updateInterval(10)));
+    public static final DeferredHolder<EntityType<?>, EntityType<HealingSpringBombEntity>>
+            HEALING_SPRING_BOMB_ENTITY =
+                    ENTITIES.register(
+                            AveraConstants.HEALING_SPRING_BOMB_PATH,
+                            () ->
+                                    AveraPlatform.buildEntityType(
+                                            AveraConstants.HEALING_SPRING_BOMB_PATH,
+                                            EntityType.Builder.<HealingSpringBombEntity>of(
+                                                            HealingSpringBombEntity::new,
                                                             MobCategory.MISC)
                                                     .sized(0.25F, 0.25F)
                                                     .clientTrackingRange(4)
@@ -497,9 +525,11 @@ public final class AveraRegistries {
                                                 out.accept(
                                                         AveraFluids.HEALING_HOT_SPRING_BUCKET
                                                                 .get());
-                                                // Materials, Bomb & Molds
+                                                // Materials, Bombs, Reactor Cell & Molds
                                                 out.accept(DIVINE_CRYSTAL_DUST.get());
                                                 out.accept(UNSTABLE_MANA_BOMB.get());
+                                                out.accept(HEALING_SPRING_BOMB.get());
+                                                out.accept(MANA_COOLANT_CELL_60K.get());
                                                 out.accept(CASTING_MOLD.get());
                                                 out.accept(ASSEMBLY_MOLD.get());
                                                 out.accept(FRAGILE_CASTING_MOLD.get());

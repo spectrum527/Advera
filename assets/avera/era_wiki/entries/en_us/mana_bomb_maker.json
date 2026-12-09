@@ -36,11 +36,11 @@
             ],
             [
               "Input tank",
-              "One 8,000 mB Unstable Mana Fluid tank"
+              "One 8,000 mB dynamic input tank (Unstable Mana Fluid and Healing Hot Spring Water by default)"
             ],
             [
               "Cost per bomb",
-              "10 mB Unstable Mana Fluid + 2 EU/t for 100 ticks (200 EU)"
+              "Unstable Mana Bomb: 10 mB + 2 EU/t x 100t; Healing Spring Bomb: 100 mB + 4 EU/t x 100t"
             ],
             [
               "Inventory slots",
@@ -71,6 +71,23 @@
           "energy_per_tick": 2,
           "duration_ticks": 100,
           "fluid_input": "10 mB",
+          "fluid_output": "",
+          "progress_style": "compress"
+        },
+        {
+          "type": "machine_recipe",
+          "machine": "avera:mana_bomb_maker",
+          "machine_name": "Healing Spring Bomb condensation",
+          "inputs": [],
+          "outputs": [
+            {
+              "item": "avera:healing_spring_bomb",
+              "count": 1
+            }
+          ],
+          "energy_per_tick": 4,
+          "duration_ticks": 100,
+          "fluid_input": "100 mB Healing Hot Spring",
           "fluid_output": "",
           "progress_style": "compress"
         }

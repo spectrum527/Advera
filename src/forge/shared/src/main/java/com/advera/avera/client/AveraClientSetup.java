@@ -79,5 +79,7 @@ public final class AveraClientSetup {
     private static void onRegisterRenderers(EntityRenderersEvent.RegisterRenderers event) {
         event.registerEntityRenderer(
                 AveraRegistries.UNSTABLE_MANA_BOMB_ENTITY.get(), ThrownItemRenderer::new);
+        event.registerEntityRenderer(
+                AveraRegistries.HEALING_SPRING_BOMB_ENTITY.get(), ThrownItemRenderer::new);
     }
 }

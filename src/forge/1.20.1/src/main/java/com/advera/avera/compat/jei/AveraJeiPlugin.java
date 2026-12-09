@@ -12,6 +12,9 @@ import com.advera.avera.common.mold.FabricatorIngredient;
 import com.advera.avera.common.mold.FabricatorRecipe;
 import com.advera.avera.common.mold.MoldPressEngine;
 import com.advera.avera.common.mold.MoldRule;
+import com.advera.avera.common.quench.QuenchCost;
+import com.advera.avera.common.quench.QuenchRecipe;
+import com.advera.avera.common.quench.QuenchRecipeRegistry;
 import com.advera.avera.data.AveraCatalogManager;
 import com.advera.avera.item.MoldItem;
 import com.advera.avera.registry.AveraRegistries;
@@ -59,8 +62,20 @@ public final class AveraJeiPlugin implements IModPlugin {
             RecipeType.create(AveraConstants.MOD_ID, "mana_assembler", FabricatorRecipe.class);
     public static final RecipeType<BombRecipeEntry> BOMB_MAKER_TYPE =
             RecipeType.create(AveraConstants.MOD_ID, "mana_bomb_maker", BombRecipeEntry.class);
+    public static final RecipeType<QuenchRecipeEntry> QUENCH_TYPE =
+            RecipeType.create(AveraConstants.MOD_ID, "mana_quencher", QuenchRecipeEntry.class);
 
     public record BombRecipeEntry(FluidStack inputFluid, ItemStack output, int totalEu) {}
+
+    public record QuenchRecipeEntry(
+            String enchantmentId,
+            String displayNameKey,
+            int level,
+            List<ItemStack> weapons,
+            int inorganicMb,
+            int organicMb,
+            int totalEu,
+            int durationTicks) {}
 
     @Override
     public ResourceLocation getPluginUid() {
@@ -84,7 +99,8 @@ public final class AveraJeiPlugin implements IModPlugin {
                         ASSEMBLER_TYPE,
                         "jei.avera.mana_assembler",
                         new ItemStack(AveraRegistries.MANA_ASSEMBLER_ITEM.get())),
-                new BombMakerCategory(gui));
+                new BombMakerCategory(gui),
+                new QuenchCategory(gui));
     }
 
     @Override
@@ -111,6 +127,36 @@ public final class AveraJeiPlugin implements IModPlugin {
             }
         }
         registration.addRecipes(BOMB_MAKER_TYPE, bombEntries);
+
+        List<ItemStack> quenchWeapons =
+                AveraBridgePlatform.allItemsInTag("#avera:enchantable/quench_weapon", 1);
+        if (quenchWeapons.isEmpty()) {
+            quenchWeapons =
+                    List.of(
+                            new ItemStack(Items.DIAMOND_SWORD),
+                            new ItemStack(Items.NETHERITE_SWORD));
+        }
+        List<QuenchRecipeEntry> quenchEntries = new ArrayList<>();
+        for (QuenchRecipe qr : QuenchRecipeRegistry.all()) {
+            for (int lvl = 1; lvl <= qr.maxLevel(); lvl++) {
+                var costOpt = qr.costForTargetLevel(lvl);
+                if (costOpt.isEmpty()) {
+                    continue;
+                }
+                QuenchCost cost = costOpt.get();
+                quenchEntries.add(
+                        new QuenchRecipeEntry(
+                                qr.enchantmentId(),
+                                qr.displayNameKey(),
+                                lvl,
+                                quenchWeapons,
+                                cost.inorganicMb(),
+                                cost.organicMb(),
+                                cost.totalEu(),
+                                cost.durationTicks()));
+            }
+        }
+        registration.addRecipes(QUENCH_TYPE, quenchEntries);
     }
 
     @Override
@@ -130,6 +176,8 @@ public final class AveraJeiPlugin implements IModPlugin {
                 new ItemStack(AveraRegistries.MANA_ASSEMBLER_ITEM.get()), ASSEMBLER_TYPE);
         registration.addRecipeCatalyst(
                 new ItemStack(AveraRegistries.MANA_BOMB_MAKER_ITEM.get()), BOMB_MAKER_TYPE);
+        registration.addRecipeCatalyst(
+                new ItemStack(AveraRegistries.MANA_QUENCHER_ITEM.get()), QUENCH_TYPE);
     }
 
     private static final class ConversionCategory implements IRecipeCategory<ConversionInput> {
@@ -434,6 +482,86 @@ public final class AveraJeiPlugin implements IModPlugin {
                 double mouseY) {
             var font = Minecraft.getInstance().font;
             guiGraphics.drawString(font, recipe.totalEu() + " EU", 44, 16, 0xFF334455, false);
+        }
+    }
+
+    private static final class QuenchCategory implements IRecipeCategory<QuenchRecipeEntry> {
+        private final IDrawable bg;
+        private final IDrawable icon;
+
+        QuenchCategory(IGuiHelper gui) {
+            this.bg = gui.createBlankDrawable(168, 54);
+            this.icon =
+                    gui.createDrawableItemStack(
+                            new ItemStack(AveraRegistries.MANA_QUENCHER_ITEM.get()));
+        }
+
+        @Override
+        public RecipeType<QuenchRecipeEntry> getRecipeType() {
+            return QUENCH_TYPE;
+        }
+
+        @Override
+        public Component getTitle() {
+            return Component.translatable("jei.avera.mana_quencher");
+        }
+
+        @Override
+        public IDrawable getBackground() {
+            return bg;
+        }
+
+        @Override
+        public IDrawable getIcon() {
+            return icon;
+        }
+
+        @Override
+        public void setRecipe(
+                IRecipeLayoutBuilder builder, QuenchRecipeEntry recipe, IFocusGroup focuses) {
+            builder.addSlot(RecipeIngredientRole.INPUT, 8, 6).addItemStacks(recipe.weapons());
+            int fx = 30;
+            if (recipe.inorganicMb() > 0) {
+                FluidStack fs =
+                        AveraBridgePlatform.fluidStack(
+                                AveraConstants.INORGANIC_MANA_ID, recipe.inorganicMb());
+                if (!fs.isEmpty()) {
+                    builder.addSlot(RecipeIngredientRole.INPUT, fx, 6)
+                            .addIngredient(ForgeTypes.FLUID_STACK, fs)
+                            .setFluidRenderer(Math.max(100, recipe.inorganicMb()), false, 16, 16);
+                    fx += 20;
+                }
+            }
+            if (recipe.organicMb() > 0) {
+                FluidStack fs =
+                        AveraBridgePlatform.fluidStack(
+                                AveraConstants.ORGANIC_MANA_ID, recipe.organicMb());
+                if (!fs.isEmpty()) {
+                    builder.addSlot(RecipeIngredientRole.INPUT, fx, 6)
+                            .addIngredient(ForgeTypes.FLUID_STACK, fs)
+                            .setFluidRenderer(Math.max(100, recipe.organicMb()), false, 16, 16);
+                }
+            }
+            builder.addSlot(RecipeIngredientRole.OUTPUT, 134, 6).addItemStacks(recipe.weapons());
+        }
+
+        @Override
+        public void draw(
+                QuenchRecipeEntry recipe,
+                IRecipeSlotsView slotsView,
+                GuiGraphics guiGraphics,
+                double mouseX,
+                double mouseY) {
+            var font = Minecraft.getInstance().font;
+            Component label =
+                    Component.translatable(recipe.displayNameKey())
+                            .append(Component.literal(" "))
+                            .append(
+                                    Component.translatable(
+                                            "jei.avera.quench.level", recipe.level()));
+            guiGraphics.drawString(font, label, 8, 28, 0xFF3A1E7A, false);
+            String info = recipe.totalEu() + " EU | " + recipe.durationTicks() + "t";
+            guiGraphics.drawString(font, info, 8, 40, 0xFF334455, false);
         }
     }
 }

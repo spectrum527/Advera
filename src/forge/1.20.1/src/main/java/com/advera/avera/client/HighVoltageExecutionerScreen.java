@@ -35,7 +35,7 @@ public final class HighVoltageExecutionerScreen
     protected void renderBg(GuiGraphics gg, float partialTick, int mouseX, int mouseY) {
         drawBasePanel(gg);
         drawVerticalBar(gg, 10, 22, 8, 50, 178, 0, menu.storedEu(), menu.maxEu());
-        drawFluidTank(
+        drawDynamicFluidTank(
                 gg,
                 24,
                 22,
@@ -43,10 +43,11 @@ public final class HighVoltageExecutionerScreen
                 50,
                 190,
                 0,
+                menu.tank0FluidId(),
                 AveraConstants.INORGANIC_MANA_PROPS,
                 menu.inorganicMb(),
                 AveraConstants.EXECUTIONER_TANK_CAPACITY);
-        drawFluidTank(
+        drawDynamicFluidTank(
                 gg,
                 42,
                 22,
@@ -54,6 +55,7 @@ public final class HighVoltageExecutionerScreen
                 50,
                 190,
                 0,
+                menu.tank1FluidId(),
                 AveraConstants.ORGANIC_MANA_PROPS,
                 menu.organicMb(),
                 AveraConstants.EXECUTIONER_TANK_CAPACITY);
@@ -122,7 +124,7 @@ public final class HighVoltageExecutionerScreen
     @Override
     protected void renderCustomTooltips(GuiGraphics gg, int mouseX, int mouseY) {
         renderEnergyTooltip(gg, mouseX, mouseY, 8, 20, 12, 54, menu.storedEu(), menu.maxEu());
-        renderTankTooltip(
+        renderDynamicTankTooltip(
                 gg,
                 mouseX,
                 mouseY,
@@ -130,10 +132,11 @@ public final class HighVoltageExecutionerScreen
                 20,
                 16,
                 54,
+                menu.tank0FluidId(),
                 AveraConstants.INORGANIC_MANA_PROPS,
                 menu.inorganicMb(),
                 AveraConstants.EXECUTIONER_TANK_CAPACITY);
-        renderTankTooltip(
+        renderDynamicTankTooltip(
                 gg,
                 mouseX,
                 mouseY,
@@ -141,6 +144,7 @@ public final class HighVoltageExecutionerScreen
                 20,
                 16,
                 54,
+                menu.tank1FluidId(),
                 AveraConstants.ORGANIC_MANA_PROPS,
                 menu.organicMb(),
                 AveraConstants.EXECUTIONER_TANK_CAPACITY);

@@ -688,6 +688,52 @@ def generate_items() -> None:
     px(img, 9, 2, PAL["inorg_hi"])
     save_png(add_item_outline(img), idir / "unstable_mana_bomb.png")
 
+    # 3b. healing_spring_bomb (warm-jade aqua glass sphere with restorative mist cap)
+    img = Image.new("RGBA", (16, 16), PAL["transparent"])
+    for y in range(3, 15):
+        for x in range(2, 14):
+            d = math.hypot(x - 7.5, y - 9.0)
+            if d <= 4.8:
+                if d <= 2.1:
+                    col = PAL["bevel_white"] if (x == 7 or y == 9) else PAL["spring_hi"]
+                elif d <= 3.6:
+                    col = PAL["spring_hi"] if (x + y) % 2 == 0 else PAL["spring_mid"]
+                else:
+                    col = PAL["spring_lo"]
+                px(img, x, y, col)
+    # Brass mist diffuser neck & steam highlight
+    fill_rect(img, 6, 2, 4, 3, PAL["gold_mid"])
+    fill_rect(img, 6, 2, 2, 1, PAL["gold_hi"])
+    px(img, 7, 1, PAL["bevel_white"])
+    px(img, 8, 1, PAL["spring_hi"])
+    px(img, 9, 2, PAL["gold_dark"])
+    save_png(add_item_outline(img), idir / "healing_spring_bomb.png")
+
+    # 3c. mana_coolant_cell_60k (heavy industrial dual-chamber reactor coolant canister)
+    img = Image.new("RGBA", (16, 16), PAL["transparent"])
+    # Main reinforced casing & top/bottom reactor coupling collars
+    make_bevel_box(img, 3, 2, 10, 12, fill=PAL["slate_mid"], raised=True, hi=PAL["bevel_hi"], lo=PAL["slate_dark"])
+    fill_rect(img, 5, 1, 6, 2, PAL["copper_mid"])
+    fill_rect(img, 5, 1, 3, 1, PAL["copper_hi"])
+    fill_rect(img, 5, 13, 6, 2, PAL["copper_dark"])
+    fill_rect(img, 5, 13, 3, 1, PAL["copper_mid"])
+    # Recessed twin sight-glass chambers: left Healing Hot Spring, right Inorganic Mana
+    fill_rect(img, 4, 4, 8, 8, PAL["lcd_bg"])
+    for yy in range(4, 12):
+        # Left chamber (x=5..6): warm-jade healing spring
+        px(img, 5, yy, PAL["spring_hi"] if yy in (5, 7, 9) else PAL["spring_mid"])
+        px(img, 6, yy, PAL["spring_mid"] if yy < 9 else PAL["spring_lo"])
+        # Center thermal fin divider (x=7..8)
+        px(img, 7, yy, PAL["gold_hi"] if yy % 3 == 0 else PAL["slate_light"])
+        px(img, 8, yy, PAL["gold_mid"] if yy % 3 == 0 else PAL["slate_dark"])
+        # Right chamber (x=9..10): arcane cyan inorganic mana
+        px(img, 9, yy, PAL["inorg_hi"] if yy in (4, 6, 8) else PAL["inorg_mid"])
+        px(img, 10, yy, PAL["inorg_mid"] if yy < 9 else PAL["inorg_lo"])
+    # Corner cooling studs
+    for sx, sy in [(3, 3), (12, 3), (3, 12), (12, 12)]:
+        px(img, sx, sy, PAL["gold_hi"])
+    save_png(add_item_outline(img), idir / "mana_coolant_cell_60k.png")
+
     # 4-7. Molds (casting, assembly, fragile_casting, fragile_assembly)
     def make_mold(is_assembly: bool, fragile: bool) -> Image.Image:
         m = Image.new("RGBA", (16, 16), PAL["transparent"])

@@ -317,7 +317,11 @@ public final class AveraFluids {
                                         ? AveraConstants.DAMAGE_UNSTABLE_MANA_BURN_ID
                                         : outcome.damageTypeId();
                         var src = AveraPlatform.damageSource(server, dmgType, null, null);
-                        AveraPlatform.hurtEntity(living, server, src, outcome.damageAmount());
+                        AveraCombatEvents.runWithoutKnockback(
+                                living,
+                                () ->
+                                        AveraPlatform.hurtEntity(
+                                                living, server, src, outcome.damageAmount()));
                     }
                     if (outcome.healAmount() > 0.0f) {
                         living.heal(outcome.healAmount());

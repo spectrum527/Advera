@@ -45,7 +45,7 @@ def assetIsolation = tasks.register('checkAssetIsolation') {
             }
             if (p.startsWith('assets/') && !isExcludedAsset(p)) {
                 resourceSet.add(p)
-            } else if (!p.startsWith('assets-gen/') && !p.startsWith('spec/') && !p.startsWith('tools/')
+            } else if (!p.startsWith('assets-gen/') && !p.startsWith('docs/') && !p.startsWith('spec/') && !p.startsWith('tools/')
                     && !p.startsWith('assets/qa/') && !p.startsWith('assets/brand/')) {
                 if (p ==~ /.*\.(png|ogg|wav|jpg|jpeg|webp|obj|glb|gltf)$/ ||
                         p ==~ /.*\/(textures|models|sounds|blockstates)\/.*\.json$/) {

@@ -90,11 +90,16 @@ public final class AveraForgeCompat {
                                                 out.accept(
                                                         AveraRegistries.HEALING_HOT_SPRING_BUCKET
                                                                 .get());
-                                                // Materials, Bomb & Molds
+                                                // Materials, Bombs, Reactor Cell & Molds
                                                 out.accept(
                                                         AveraRegistries.DIVINE_CRYSTAL_DUST.get());
                                                 out.accept(
                                                         AveraRegistries.UNSTABLE_MANA_BOMB.get());
+                                                out.accept(
+                                                        AveraRegistries.HEALING_SPRING_BOMB.get());
+                                                out.accept(
+                                                        AveraRegistries.MANA_COOLANT_CELL_60K
+                                                                .get());
                                                 out.accept(AveraRegistries.CASTING_MOLD.get());
                                                 out.accept(AveraRegistries.ASSEMBLY_MOLD.get());
                                                 out.accept(

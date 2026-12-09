@@ -84,7 +84,27 @@ public final class AveraChemicalRecipes {
             List<FluidSpec> fluidOutputs,
             List<ItemSpec> itemOutputs,
             int durationTicks,
-            int energyPerTick) {
+            int energyPerTick,
+            String heatTier) {
+
+        public ChemicalRecipeSpec(
+                String id,
+                List<FluidSpec> fluidInputs,
+                List<ItemSpec> itemInputs,
+                List<FluidSpec> fluidOutputs,
+                List<ItemSpec> itemOutputs,
+                int durationTicks,
+                int energyPerTick) {
+            this(
+                    id,
+                    fluidInputs,
+                    itemInputs,
+                    fluidOutputs,
+                    itemOutputs,
+                    durationTicks,
+                    energyPerTick,
+                    "none");
+        }
 
         public ChemicalRecipeSpec {
             Objects.requireNonNull(id, "id");
@@ -92,9 +112,24 @@ public final class AveraChemicalRecipes {
             itemInputs = List.copyOf(Objects.requireNonNull(itemInputs, "itemInputs"));
             fluidOutputs = List.copyOf(Objects.requireNonNull(fluidOutputs, "fluidOutputs"));
             itemOutputs = List.copyOf(Objects.requireNonNull(itemOutputs, "itemOutputs"));
+            heatTier =
+                    heatTier == null || heatTier.isBlank()
+                            ? "none"
+                            : heatTier.trim().toLowerCase(java.util.Locale.ROOT);
+            if (!heatTier.equals("none")
+                    && !heatTier.equals("low")
+                    && !heatTier.equals("medium")
+                    && !heatTier.equals("high")) {
+                throw new IllegalArgumentException("Invalid heatTier for " + id + ": " + heatTier);
+            }
             if (durationTicks < 1 || energyPerTick < 0) {
                 throw new IllegalArgumentException("Invalid duration/energy for " + id);
             }
+        }
+
+        /** Returns whether this recipe requires Machinera's Heated Chemical Reaction Pool. */
+        public boolean isHeated() {
+            return !"none".equals(heatTier);
         }
 
         /**
@@ -154,7 +189,8 @@ public final class AveraChemicalRecipes {
                 List.of(new FluidSpec(AveraConstants.HEALING_HOT_SPRING_ID, 1_000)),
                 List.of(),
                 160,
-                12);
+                12,
+                "low");
     }
 
     /**

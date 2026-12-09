@@ -23,7 +23,7 @@ public final class ManaCasterScreen extends AveraScreenBase<ManaCasterMenu> {
         AveraGuiHelper.drawFluidTank(
                 canvas,
                 TEX,
-                AveraConstants.INORGANIC_MANA_ID,
+                menu.tank0FluidId(),
                 menu.inorganicMb(),
                 AveraConstants.FABRICATOR_TANK_CAPACITY,
                 24,
@@ -35,7 +35,7 @@ public final class ManaCasterScreen extends AveraScreenBase<ManaCasterMenu> {
         AveraGuiHelper.drawFluidTank(
                 canvas,
                 TEX,
-                AveraConstants.ORGANIC_MANA_ID,
+                menu.tank1FluidId(),
                 menu.organicMb(),
                 AveraConstants.FABRICATOR_TANK_CAPACITY,
                 42,
@@ -64,7 +64,7 @@ public final class ManaCasterScreen extends AveraScreenBase<ManaCasterMenu> {
         } else if (AveraGuiHelper.hitBox(relMouseX, relMouseY, 22, 20, 16, 54)) {
             canvas.renderTooltip(
                     AveraGuiHelper.fluidTooltip(
-                            AveraConstants.INORGANIC_MANA_ID,
+                            menu.tank0FluidId(),
                             menu.inorganicMb(),
                             AveraConstants.FABRICATOR_TANK_CAPACITY),
                     screenX,
@@ -72,7 +72,7 @@ public final class ManaCasterScreen extends AveraScreenBase<ManaCasterMenu> {
         } else if (AveraGuiHelper.hitBox(relMouseX, relMouseY, 40, 20, 16, 54)) {
             canvas.renderTooltip(
                     AveraGuiHelper.fluidTooltip(
-                            AveraConstants.ORGANIC_MANA_ID,
+                            menu.tank1FluidId(),
                             menu.organicMb(),
                             AveraConstants.FABRICATOR_TANK_CAPACITY),
                     screenX,

@@ -76,6 +76,12 @@ public class ThermalManaConverterBlockEntity extends AveraBaseMachineBlockEntity
                         case 3 -> lastHeatRate;
                         case 4 -> inorganicTank.getFluidAmount();
                         case 5 -> organicTank.getFluidAmount();
+                        case 6 ->
+                                AveraBridgePlatform.fluidRegistryId(
+                                        AveraBridgePlatform.fluidId(inorganicTank.getFluid()));
+                        case 7 ->
+                                AveraBridgePlatform.fluidRegistryId(
+                                        AveraBridgePlatform.fluidId(organicTank.getFluid()));
                         default -> 0;
                     };
                 }
@@ -85,7 +91,7 @@ public class ThermalManaConverterBlockEntity extends AveraBaseMachineBlockEntity
 
                 @Override
                 public int getCount() {
-                    return 6;
+                    return 8;
                 }
             };
 

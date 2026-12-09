@@ -1,0 +1,91 @@
+{
+  "id": "mana_coolant_cell_60k",
+  "category": "molds_materials",
+  "order": 80,
+  "title": "Mana Spring Coolant Cell (60k)",
+  "summary": "A 60,000 HU nuclear reactor coolant cell cast in the Mana Caster from Healing Hot Spring Water and Inorganic Mana Fluid.",
+  "icon": "avera:mana_coolant_cell_60k",
+  "tags": [
+    "mana coolant cell",
+    "nuclear reactor",
+    "healing hot spring",
+    "inorganic mana",
+    "coolant cell"
+  ],
+  "item_bindings": [
+    "avera:mana_coolant_cell_60k"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Overview and reactor specifications",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The §<item;avera:mana_coolant_cell_60k> is a 60,000 HU thermal buffer component for the Machinera §<link;mhera:nuclear_reactor#overview;Nuclear Reactor>. It absorbs heat from neighboring fuel rods and exchangers just like a 60k coolant cell and is continuously cooled by adjacent component heat vents and exchangers."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Parameter",
+            "Specification"
+          ],
+          "rows": [
+            [
+              "Item ID",
+              "`avera:mana_coolant_cell_60k`"
+            ],
+            [
+              "Reactor component role",
+              "Coolant Cell (bidirectional heat transfer with adjacent vents and exchangers)"
+            ],
+            [
+              "Thermal capacity",
+              "60,000 HU"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "casting",
+      "title": "Moldless Mana Caster fabrication",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Leave the §<link;avera:mana_caster#overview;Mana Caster> mold slot empty, supply 4,000 mB of §<link;avera:healing_hot_spring#overview;Healing Hot Spring Water> and 2,000 mB of §<link;avera:inorganic_mana#overview;Inorganic Mana Fluid>, and cast with 6 Tin Plates, 2 Copper Plates, and 2 Heat Conductors."
+        },
+        {
+          "type": "machine_recipe",
+          "machine": "avera:mana_caster",
+          "machine_name": "Mana Caster (moldless): Mana Spring Coolant Cell",
+          "inputs": [
+            {
+              "item": "mhera:tin_plate",
+              "count": 6
+            },
+            {
+              "item": "mhera:copper_plate",
+              "count": 2
+            },
+            {
+              "item": "mhera:heat_conductor",
+              "count": 2
+            }
+          ],
+          "outputs": [
+            {
+              "item": "avera:mana_coolant_cell_60k",
+              "count": 1
+            }
+          ],
+          "energy_per_tick": 128,
+          "duration_ticks": 400,
+          "fluid_input": "4,000 mB Healing Hot Spring + 2,000 mB Inorganic Mana",
+          "fluid_output": "",
+          "progress_style": "smelt"
+        }
+      ]
+    }
+  ]
+}

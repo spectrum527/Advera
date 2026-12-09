@@ -1,0 +1,91 @@
+{
+  "id": "mana_coolant_cell_60k",
+  "category": "molds_materials",
+  "order": 80,
+  "title": "魔导温泉冷却单元（60k）",
+  "summary": "以治愈温泉水与无机魔力流体在熔铸机中封装而成的 60,000 HU 高热容核反应堆冷却单元。",
+  "icon": "avera:mana_coolant_cell_60k",
+  "tags": [
+    "魔导温泉冷却单元",
+    "核反应堆",
+    "治愈温泉水",
+    "无机魔力流体",
+    "冷却单元"
+  ],
+  "item_bindings": [
+    "avera:mana_coolant_cell_60k"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "元件概述与热核规格",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "§<item;avera:mana_coolant_cell_60k> 是面向机电纪元§<link;mhera:nuclear_reactor#overview;核反应堆>的 60,000 HU 高热容冷却单元。它可以直接替代传统六联冷却单元承受燃料棒与热交换器传入的热量，并由相邻的元件散热片与热交换器持续降温复用，无需额外冷却液充能。"
+        },
+        {
+          "type": "table",
+          "headers": [
+            "参数项",
+            "规格数值"
+          ],
+          "rows": [
+            [
+              "物品 ID",
+              "`avera:mana_coolant_cell_60k`"
+            ],
+            [
+              "反应堆元件类别",
+              "冷却单元（可与相邻散热片、热交换器双向导热）"
+            ],
+            [
+              "最大蓄热容量",
+              "60,000 HU"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "casting",
+      "title": "熔铸机无模具封装",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "在§<link;avera:mana_caster#overview;熔铸机>模具槽留空，同时通入 4,000 mB §<link;avera:healing_hot_spring#overview;治愈温泉水>与 2,000 mB §<link;avera:inorganic_mana#overview;无机魔力流体>，配以 6 块锡板、2 块铜板与 2 个热导体即可直接铸造封装。"
+        },
+        {
+          "type": "machine_recipe",
+          "machine": "avera:mana_caster",
+          "machine_name": "熔铸机（无需模具）：封装魔导温泉冷却单元",
+          "inputs": [
+            {
+              "item": "mhera:tin_plate",
+              "count": 6
+            },
+            {
+              "item": "mhera:copper_plate",
+              "count": 2
+            },
+            {
+              "item": "mhera:heat_conductor",
+              "count": 2
+            }
+          ],
+          "outputs": [
+            {
+              "item": "avera:mana_coolant_cell_60k",
+              "count": 1
+            }
+          ],
+          "energy_per_tick": 128,
+          "duration_ticks": 400,
+          "fluid_input": "4,000 mB 治愈温泉水 + 2,000 mB 无机魔力流体",
+          "fluid_output": "",
+          "progress_style": "smelt"
+        }
+      ]
+    }
+  ]
+}

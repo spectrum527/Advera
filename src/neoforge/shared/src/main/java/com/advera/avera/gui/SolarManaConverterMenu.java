@@ -1,8 +1,10 @@
 package com.advera.avera.gui;
 
 import com.advera.avera.AveraRegistries;
+import com.advera.avera.common.AveraConstants;
 import com.advera.avera.machine.SolarManaConverterBlockEntity;
 import com.advera.avera.platform.AveraMenuBase;
+import com.advera.avera.platform.AveraPlatform;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.world.Container;
@@ -16,7 +18,7 @@ import net.minecraft.world.item.ItemStack;
 /** Menu for {@code avera:solar_mana_converter} aligned with gui_coordinates.json. */
 public final class SolarManaConverterMenu extends AveraMenuBase {
 
-    private static final int DATA_COUNT = 5;
+    private static final int DATA_COUNT = 7;
     private final Container container;
     private final ContainerData data;
 
@@ -35,6 +37,8 @@ public final class SolarManaConverterMenu extends AveraMenuBase {
                             case 2 -> be.progressTicks();
                             case 3 -> be.totalTicks();
                             case 4 -> be.sunState();
+                            case 5 -> AveraPlatform.fluidRegistryId(be.tank0FluidId());
+                            case 6 -> AveraPlatform.fluidRegistryId(be.tank1FluidId());
                             default -> 0;
                         };
                     }
@@ -108,5 +112,15 @@ public final class SolarManaConverterMenu extends AveraMenuBase {
 
     public int sunState() {
         return data.get(4);
+    }
+
+    public String tank0FluidId() {
+        String resolved = AveraPlatform.fluidIdByRegistryId(data.get(5));
+        return resolved.isEmpty() ? AveraConstants.INORGANIC_MANA_ID : resolved;
+    }
+
+    public String tank1FluidId() {
+        String resolved = AveraPlatform.fluidIdByRegistryId(data.get(6));
+        return resolved.isEmpty() ? AveraConstants.ORGANIC_MANA_ID : resolved;
     }
 }

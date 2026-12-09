@@ -1,5 +1,6 @@
 package com.advera.avera.compat.wikiera;
 
+import com.advera.avera.bridge.AveraBridgePlatform;
 import com.advera.avera.common.AveraConstants;
 import com.advera.avera.common.alchemy.BombMakerRecipe;
 import com.advera.avera.common.alchemy.BombMakerRecipeRegistry;
@@ -13,6 +14,9 @@ import com.advera.avera.common.mold.FabricatorIngredient;
 import com.advera.avera.common.mold.FabricatorRecipe;
 import com.advera.avera.common.mold.MoldPressEngine;
 import com.advera.avera.common.mold.MoldRule;
+import com.advera.avera.common.quench.QuenchCost;
+import com.advera.avera.common.quench.QuenchRecipe;
+import com.advera.avera.common.quench.QuenchRecipeRegistry;
 import com.advera.avera.data.AveraCatalogManager;
 import com.wikiera.core.api.EraRecipeProvider;
 import com.wikiera.core.model.WikiBlock;
@@ -21,6 +25,8 @@ import com.wikiera.core.model.WikiMachineRecipe;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
+import net.minecraft.world.item.Item;
+import net.minecraft.world.item.ItemStack;
 
 /**
  * Optional Wikiera Java SPI provider supplying Advera's dynamic machine recipes (conversions,
@@ -39,10 +45,17 @@ public final class AveraRecipeProvider implements EraRecipeProvider {
         if (itemId == null || itemId.isBlank()) {
             return List.of();
         }
+        String norm = itemId.trim();
         List<WikiMachineRecipe> out = new ArrayList<>();
         for (WikiMachineRecipe recipe : allRecipes()) {
-            if (recipe.produces(itemId)) {
+            if (recipe.produces(norm)) {
                 out.add(recipe);
+            }
+        }
+        for (QuenchRecipe qr : QuenchRecipeRegistry.all()) {
+            if (AveraConstants.MANA_QUENCHER_ID.equalsIgnoreCase(norm)
+                    || qr.enchantmentId().equalsIgnoreCase(norm)) {
+                appendQuenchRecipes(out, qr, "minecraft:diamond_sword");
             }
         }
         return out;
@@ -53,13 +66,118 @@ public final class AveraRecipeProvider implements EraRecipeProvider {
         if (itemId == null || itemId.isBlank()) {
             return List.of();
         }
+        String norm = itemId.trim();
         List<WikiMachineRecipe> out = new ArrayList<>();
         for (WikiMachineRecipe recipe : allRecipes()) {
-            if (recipe.consumes(itemId)) {
+            if (recipe.consumes(norm)) {
                 out.add(recipe);
             }
         }
+        String lookupFluid = fluidForNamedCell(norm);
+        if (lookupFluid == null) {
+            lookupFluid = norm;
+        }
+        for (ManaGeneratorFuel fuel : ManaFuelRegistry.all()) {
+            if (fuel.usesFluid(lookupFluid)) {
+                out.add(toGeneratorFuelWikiRecipe(fuel));
+            }
+        }
+        for (BombMakerRecipe bomb : BombMakerRecipeRegistry.all()) {
+            if (bomb.fluidId().equalsIgnoreCase(lookupFluid)) {
+                out.add(toBombMakerWikiRecipe(bomb));
+            }
+        }
+        Item probeItem = AveraBridgePlatform.findItem(norm);
+        boolean isQuenchWeapon =
+                probeItem != null
+                        && new ItemStack(probeItem).is(AveraBridgePlatform.QUENCH_WEAPON_TAG);
+        boolean isQuenchFluid =
+                AveraConstants.INORGANIC_MANA_ID.equalsIgnoreCase(lookupFluid)
+                        || AveraConstants.ORGANIC_MANA_ID.equalsIgnoreCase(lookupFluid)
+                        || AveraConstants.MANA_QUENCHER_ID.equalsIgnoreCase(norm);
+        if (isQuenchWeapon || isQuenchFluid) {
+            String weaponId = isQuenchWeapon ? norm : "minecraft:diamond_sword";
+            for (QuenchRecipe qr : QuenchRecipeRegistry.all()) {
+                appendQuenchRecipes(out, qr, weaponId);
+            }
+        }
         return out;
+    }
+
+    private static String fluidForNamedCell(String itemId) {
+        for (var fluid : AveraConstants.ALL_FLUIDS) {
+            if (fluid.cellId().equalsIgnoreCase(itemId)
+                    || fluid.bucketId().equalsIgnoreCase(itemId)) {
+                return fluid.id();
+            }
+        }
+        return null;
+    }
+
+    private static WikiMachineRecipe toGeneratorFuelWikiRecipe(ManaGeneratorFuel fuel) {
+        String fluidIn =
+                fuel.isDualFluid()
+                        ? fuel.rateA()
+                                + " mB/t "
+                                + friendlyFluidName(fuel.fluidA())
+                                + " + "
+                                + fuel.rateB()
+                                + " mB/t "
+                                + friendlyFluidName(fuel.fluidB())
+                        : fuel.rateA() + " mB/t " + friendlyFluidName(fuel.fluidA());
+        return new WikiMachineRecipe(
+                AveraConstants.MANA_FLUID_GENERATOR_ID,
+                "Mana Fluid Generator",
+                List.of(),
+                List.of(),
+                fuel.euPerTick(),
+                1,
+                fluidIn,
+                fuel.euPerTick() + " EU/t",
+                WikiBlock.ProgressStyle.SMELT);
+    }
+
+    private static WikiMachineRecipe toBombMakerWikiRecipe(BombMakerRecipe recipe) {
+        return new WikiMachineRecipe(
+                AveraConstants.MANA_BOMB_MAKER_ID,
+                "Mana Bomb Maker",
+                List.of(),
+                List.of(WikiItemStack.of(recipe.outputItemId(), recipe.outputCount())),
+                recipe.euPerTick(),
+                recipe.durationTicks(),
+                recipe.fluidMb() + " mB " + friendlyFluidName(recipe.fluidId()),
+                "",
+                WikiBlock.ProgressStyle.COMPRESS);
+    }
+
+    private static void appendQuenchRecipes(
+            List<WikiMachineRecipe> out, QuenchRecipe recipe, String weaponItemId) {
+        for (int lvl = 1; lvl <= recipe.maxLevel(); lvl++) {
+            var costOpt = recipe.costForTargetLevel(lvl);
+            if (costOpt.isEmpty()) {
+                continue;
+            }
+            QuenchCost cost = costOpt.get();
+            List<FluidAmount> fluids = new ArrayList<>(2);
+            if (cost.inorganicMb() > 0) {
+                fluids.add(new FluidAmount(AveraConstants.INORGANIC_MANA_ID, cost.inorganicMb()));
+            }
+            if (cost.organicMb() > 0) {
+                fluids.add(new FluidAmount(AveraConstants.ORGANIC_MANA_ID, cost.organicMb()));
+            }
+            int euPerTick = cost.totalEu() / Math.max(1, cost.durationTicks());
+            out.add(
+                    new WikiMachineRecipe(
+                            AveraConstants.MANA_QUENCHER_ID,
+                            "Mana Quencher",
+                            List.of(WikiItemStack.of(weaponItemId, 1)),
+                            List.of(WikiItemStack.of(weaponItemId, 1)),
+                            euPerTick,
+                            cost.durationTicks(),
+                            formatFluids(fluids),
+                            recipe.enchantmentId() + " Lv." + lvl,
+                            WikiBlock.ProgressStyle.ARROW));
+        }
     }
 
     private List<WikiMachineRecipe> allRecipes() {

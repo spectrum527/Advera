@@ -33,7 +33,7 @@ public final class SolarManaConverterScreen extends AveraScreenBase<SolarManaCon
         AveraGuiHelper.drawFluidTank(
                 canvas,
                 TEX,
-                AveraConstants.INORGANIC_MANA_ID,
+                menu.tank0FluidId(),
                 menu.inorganicMb(),
                 AveraConstants.SOLAR_CONVERTER_TANK_CAPACITY,
                 84,
@@ -45,7 +45,7 @@ public final class SolarManaConverterScreen extends AveraScreenBase<SolarManaCon
         AveraGuiHelper.drawFluidTank(
                 canvas,
                 TEX,
-                AveraConstants.ORGANIC_MANA_ID,
+                menu.tank1FluidId(),
                 menu.organicMb(),
                 AveraConstants.SOLAR_CONVERTER_TANK_CAPACITY,
                 110,
@@ -67,7 +67,7 @@ public final class SolarManaConverterScreen extends AveraScreenBase<SolarManaCon
         if (AveraGuiHelper.hitBox(relMouseX, relMouseY, 82, 20, 20, 54)) {
             canvas.renderTooltip(
                     AveraGuiHelper.fluidTooltip(
-                            AveraConstants.INORGANIC_MANA_ID,
+                            menu.tank0FluidId(),
                             menu.inorganicMb(),
                             AveraConstants.SOLAR_CONVERTER_TANK_CAPACITY),
                     screenX,
@@ -75,7 +75,7 @@ public final class SolarManaConverterScreen extends AveraScreenBase<SolarManaCon
         } else if (AveraGuiHelper.hitBox(relMouseX, relMouseY, 108, 20, 20, 54)) {
             canvas.renderTooltip(
                     AveraGuiHelper.fluidTooltip(
-                            AveraConstants.ORGANIC_MANA_ID,
+                            menu.tank1FluidId(),
                             menu.organicMb(),
                             AveraConstants.SOLAR_CONVERTER_TANK_CAPACITY),
                     screenX,

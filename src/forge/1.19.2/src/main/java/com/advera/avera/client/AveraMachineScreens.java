@@ -30,7 +30,7 @@ public final class AveraMachineScreens {
         @Override
         protected void renderBg(PoseStack ps, float partialTick, int mouseX, int mouseY) {
             drawBasePanel(ps);
-            drawFluidTank(
+            drawDynamicFluidTank(
                     ps,
                     84,
                     22,
@@ -38,10 +38,11 @@ public final class AveraMachineScreens {
                     50,
                     206,
                     0,
+                    menu.tank0FluidId(),
                     AveraConstants.INORGANIC_MANA_PROPS,
                     menu.inorganicMb(),
                     AveraConstants.SOLAR_CONVERTER_TANK_CAPACITY);
-            drawFluidTank(
+            drawDynamicFluidTank(
                     ps,
                     110,
                     22,
@@ -49,6 +50,7 @@ public final class AveraMachineScreens {
                     50,
                     206,
                     0,
+                    menu.tank1FluidId(),
                     AveraConstants.ORGANIC_MANA_PROPS,
                     menu.organicMb(),
                     AveraConstants.SOLAR_CONVERTER_TANK_CAPACITY);
@@ -59,7 +61,7 @@ public final class AveraMachineScreens {
 
         @Override
         protected void renderCustomTooltips(PoseStack ps, int mouseX, int mouseY) {
-            renderTankTooltip(
+            renderDynamicTankTooltip(
                     ps,
                     mouseX,
                     mouseY,
@@ -67,10 +69,11 @@ public final class AveraMachineScreens {
                     20,
                     20,
                     54,
+                    menu.tank0FluidId(),
                     AveraConstants.INORGANIC_MANA_PROPS,
                     menu.inorganicMb(),
                     AveraConstants.SOLAR_CONVERTER_TANK_CAPACITY);
-            renderTankTooltip(
+            renderDynamicTankTooltip(
                     ps,
                     mouseX,
                     mouseY,
@@ -78,6 +81,7 @@ public final class AveraMachineScreens {
                     20,
                     20,
                     54,
+                    menu.tank1FluidId(),
                     AveraConstants.ORGANIC_MANA_PROPS,
                     menu.organicMb(),
                     AveraConstants.SOLAR_CONVERTER_TANK_CAPACITY);
@@ -113,7 +117,7 @@ public final class AveraMachineScreens {
                     18,
                     menu.heatBuffer(),
                     ThermalConverterEngine.MAX_HEAT_BUFFER);
-            drawFluidTank(
+            drawDynamicFluidTank(
                     ps,
                     84,
                     22,
@@ -121,10 +125,11 @@ public final class AveraMachineScreens {
                     50,
                     208,
                     0,
+                    menu.tank0FluidId(),
                     AveraConstants.INORGANIC_MANA_PROPS,
                     menu.inorganicMb(),
                     AveraConstants.THERMAL_CONVERTER_TANK_CAPACITY);
-            drawFluidTank(
+            drawDynamicFluidTank(
                     ps,
                     110,
                     22,
@@ -132,6 +137,7 @@ public final class AveraMachineScreens {
                     50,
                     208,
                     0,
+                    menu.tank1FluidId(),
                     AveraConstants.ORGANIC_MANA_PROPS,
                     menu.organicMb(),
                     AveraConstants.THERMAL_CONVERTER_TANK_CAPACITY);
@@ -159,7 +165,7 @@ public final class AveraMachineScreens {
                         mouseX,
                         mouseY);
             }
-            renderTankTooltip(
+            renderDynamicTankTooltip(
                     ps,
                     mouseX,
                     mouseY,
@@ -167,10 +173,11 @@ public final class AveraMachineScreens {
                     20,
                     20,
                     54,
+                    menu.tank0FluidId(),
                     AveraConstants.INORGANIC_MANA_PROPS,
                     menu.inorganicMb(),
                     AveraConstants.THERMAL_CONVERTER_TANK_CAPACITY);
-            renderTankTooltip(
+            renderDynamicTankTooltip(
                     ps,
                     mouseX,
                     mouseY,
@@ -178,6 +185,7 @@ public final class AveraMachineScreens {
                     20,
                     20,
                     54,
+                    menu.tank1FluidId(),
                     AveraConstants.ORGANIC_MANA_PROPS,
                     menu.organicMb(),
                     AveraConstants.THERMAL_CONVERTER_TANK_CAPACITY);
@@ -311,7 +319,7 @@ public final class AveraMachineScreens {
         protected void renderBg(PoseStack ps, float partialTick, int mouseX, int mouseY) {
             drawBasePanel(ps);
             drawVerticalBar(ps, 10, 22, 8, 50, 178, 18, menu.storedEu(), menu.maxEu());
-            drawFluidTank(
+            drawDynamicFluidTank(
                     ps,
                     24,
                     22,
@@ -319,10 +327,11 @@ public final class AveraMachineScreens {
                     50,
                     190,
                     18,
+                    menu.tank0FluidId(),
                     AveraConstants.INORGANIC_MANA_PROPS,
                     menu.inorganicMb(),
                     AveraConstants.FABRICATOR_TANK_CAPACITY);
-            drawFluidTank(
+            drawDynamicFluidTank(
                     ps,
                     42,
                     22,
@@ -330,6 +339,7 @@ public final class AveraMachineScreens {
                     50,
                     190,
                     18,
+                    menu.tank1FluidId(),
                     AveraConstants.ORGANIC_MANA_PROPS,
                     menu.organicMb(),
                     AveraConstants.FABRICATOR_TANK_CAPACITY);
@@ -339,7 +349,7 @@ public final class AveraMachineScreens {
         @Override
         protected void renderCustomTooltips(PoseStack ps, int mouseX, int mouseY) {
             renderEnergyTooltip(ps, mouseX, mouseY, 8, 20, 12, 54, menu.storedEu(), menu.maxEu());
-            renderTankTooltip(
+            renderDynamicTankTooltip(
                     ps,
                     mouseX,
                     mouseY,
@@ -347,10 +357,11 @@ public final class AveraMachineScreens {
                     20,
                     16,
                     54,
+                    menu.tank0FluidId(),
                     AveraConstants.INORGANIC_MANA_PROPS,
                     menu.inorganicMb(),
                     AveraConstants.FABRICATOR_TANK_CAPACITY);
-            renderTankTooltip(
+            renderDynamicTankTooltip(
                     ps,
                     mouseX,
                     mouseY,
@@ -358,6 +369,7 @@ public final class AveraMachineScreens {
                     20,
                     16,
                     54,
+                    menu.tank1FluidId(),
                     AveraConstants.ORGANIC_MANA_PROPS,
                     menu.organicMb(),
                     AveraConstants.FABRICATOR_TANK_CAPACITY);
@@ -374,7 +386,7 @@ public final class AveraMachineScreens {
         protected void renderBg(PoseStack ps, float partialTick, int mouseX, int mouseY) {
             drawBasePanel(ps);
             drawVerticalBar(ps, 10, 22, 8, 50, 178, 18, menu.storedEu(), menu.maxEu());
-            drawFluidTank(
+            drawDynamicFluidTank(
                     ps,
                     24,
                     22,
@@ -382,10 +394,11 @@ public final class AveraMachineScreens {
                     50,
                     190,
                     18,
+                    menu.tank0FluidId(),
                     AveraConstants.INORGANIC_MANA_PROPS,
                     menu.inorganicMb(),
                     AveraConstants.FABRICATOR_TANK_CAPACITY);
-            drawFluidTank(
+            drawDynamicFluidTank(
                     ps,
                     42,
                     22,
@@ -393,6 +406,7 @@ public final class AveraMachineScreens {
                     50,
                     190,
                     18,
+                    menu.tank1FluidId(),
                     AveraConstants.ORGANIC_MANA_PROPS,
                     menu.organicMb(),
                     AveraConstants.FABRICATOR_TANK_CAPACITY);
@@ -402,7 +416,7 @@ public final class AveraMachineScreens {
         @Override
         protected void renderCustomTooltips(PoseStack ps, int mouseX, int mouseY) {
             renderEnergyTooltip(ps, mouseX, mouseY, 8, 20, 12, 54, menu.storedEu(), menu.maxEu());
-            renderTankTooltip(
+            renderDynamicTankTooltip(
                     ps,
                     mouseX,
                     mouseY,
@@ -410,10 +424,11 @@ public final class AveraMachineScreens {
                     20,
                     16,
                     54,
+                    menu.tank0FluidId(),
                     AveraConstants.INORGANIC_MANA_PROPS,
                     menu.inorganicMb(),
                     AveraConstants.FABRICATOR_TANK_CAPACITY);
-            renderTankTooltip(
+            renderDynamicTankTooltip(
                     ps,
                     mouseX,
                     mouseY,
@@ -421,6 +436,7 @@ public final class AveraMachineScreens {
                     20,
                     16,
                     54,
+                    menu.tank1FluidId(),
                     AveraConstants.ORGANIC_MANA_PROPS,
                     menu.organicMb(),
                     AveraConstants.FABRICATOR_TANK_CAPACITY);

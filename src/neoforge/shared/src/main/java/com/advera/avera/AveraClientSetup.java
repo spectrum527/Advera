@@ -26,6 +26,8 @@ public final class AveraClientSetup {
         modBus.addListener(AveraClientSetup::registerScreens);
         AveraClientPlatform.registerThrownItemRenderer(
                 modBus, AveraRegistries.UNSTABLE_MANA_BOMB_ENTITY);
+        AveraClientPlatform.registerThrownItemRenderer(
+                modBus, AveraRegistries.HEALING_SPRING_BOMB_ENTITY);
     }
 
     private static void registerScreens(RegisterMenuScreensEvent event) {

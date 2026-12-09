@@ -67,7 +67,7 @@
         },
         {
           "type": "paragraph",
-          "text": "随后在机电纪元§<link;mhera:chemical_reaction_pool#overview;化学反应池>中，将 1 份神能晶片粉与 1,000 mB 热水及 2 份§<item;mhera:sulfur_dust>反应，即可产出 1,000 mB §<link;avera:healing_hot_spring#overview;治愈温泉水>。"
+          "text": "随后在机电纪元§<link;mhera:heated_chemical_reaction_pool#overview;加热化学反应池>（低热档）中，将 1 份神能晶片粉与 1,000 mB 热水及 2 份§<item;mhera:sulfur_dust>反应，即可产出 1,000 mB §<link;avera:healing_hot_spring#overview;治愈温泉水>。"
         }
       ]
     }

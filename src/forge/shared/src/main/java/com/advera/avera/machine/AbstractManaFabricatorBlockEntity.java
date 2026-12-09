@@ -82,6 +82,12 @@ public abstract class AbstractManaFabricatorBlockEntity extends AveraBaseMachine
                         case 5 -> organicTank.getFluidAmount();
                         case 6 -> AveraBaseMachineMenu.packHi(eu);
                         case 7 -> AveraBaseMachineMenu.packHi(cap);
+                        case 8 ->
+                                AveraBridgePlatform.fluidRegistryId(
+                                        AveraBridgePlatform.fluidId(inorganicTank.getFluid()));
+                        case 9 ->
+                                AveraBridgePlatform.fluidRegistryId(
+                                        AveraBridgePlatform.fluidId(organicTank.getFluid()));
                         default -> 0;
                     };
                 }
@@ -91,7 +97,7 @@ public abstract class AbstractManaFabricatorBlockEntity extends AveraBaseMachine
 
                 @Override
                 public int getCount() {
-                    return 8;
+                    return 10;
                 }
             };
 

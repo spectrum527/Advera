@@ -1,19 +1,25 @@
 package com.advera.avera;
 
 import com.advera.avera.api.AveraApi;
+import com.advera.avera.api.FluidContactEffect;
 import com.advera.avera.bridge.AveraChemicalBridge;
 import com.advera.avera.bridge.AveraMachineraExtension;
 import com.advera.avera.client.AveraClientSetup;
 import com.advera.avera.combat.AveraCombatEvents;
 import com.advera.avera.common.AveraConstants;
+import com.advera.avera.common.alchemy.UnstableManaBurnPolicy;
 import com.advera.avera.compat.AveraCompatBootstrap;
 import com.advera.avera.config.AveraConfig;
 import com.advera.avera.data.AveraCatalogManager;
+import com.advera.avera.entity.HealingSpringBombEntity;
 import com.advera.avera.entity.UnstableManaBombEntity;
+import com.advera.avera.machine.AveraElectricalTooltips;
 import com.advera.avera.network.AveraNetwork;
 import com.advera.avera.registry.AveraRegistries;
+import com.machinera.mhera.equipment.ArmorEffects;
 import net.minecraft.core.Position;
 import net.minecraft.core.dispenser.AbstractProjectileDispenseBehavior;
+import net.minecraft.world.entity.LivingEntity;
 import net.minecraft.world.entity.projectile.Projectile;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.Level;
@@ -35,11 +41,32 @@ import net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext;
 @Mod(AveraConstants.MOD_ID)
 public final class Advera {
 
+    private static final FluidContactEffect UNSTABLE_MANA_SUIT_PROTECTION =
+            context -> {
+                if (!(context.entityHandle() instanceof LivingEntity living)) {
+                    return FluidContactEffect.FluidContactOutcome.PASS;
+                }
+                var tier = ArmorEffects.wornCompleteSuit(living);
+                if (tier == null) {
+                    return FluidContactEffect.FluidContactOutcome.PASS;
+                }
+                var protection =
+                        switch (tier) {
+                            case QUANTUM -> UnstableManaBurnPolicy.SuitProtection.IMMUNE;
+                            case HAZMAT, NANO -> UnstableManaBurnPolicy.SuitProtection.HALF_DAMAGE;
+                            default -> UnstableManaBurnPolicy.SuitProtection.NONE;
+                        };
+                return UnstableManaBurnPolicy.evaluateBurn(protection, context.entityTickCount());
+            };
+
     public Advera() {
         IEventBus modBus = FMLJavaModLoadingContext.get().getModEventBus();
 
         ModLoadingContext.get().registerConfig(ModConfig.Type.COMMON, AveraConfig.SPEC);
         AveraMachineraExtension.registerNamedCells();
+        AveraMachineraExtension.registerReactorComponents();
+        AveraApi.registerFluidContactEffect(
+                AveraConstants.UNSTABLE_MANA_ID, UNSTABLE_MANA_SUIT_PROTECTION);
         AveraApi.discoverProviders();
         AveraRegistries.register(modBus);
 
@@ -49,6 +76,7 @@ public final class Advera {
 
         MinecraftForge.EVENT_BUS.register(new AveraCombatEvents());
         MinecraftForge.EVENT_BUS.addListener(this::onAddReloadListeners);
+        MinecraftForge.EVENT_BUS.addListener(AveraElectricalTooltips::onItemTooltip);
 
         DistExecutor.unsafeRunWhenOn(Dist.CLIENT, () -> () -> AveraClientSetup.register(modBus));
     }
@@ -67,6 +95,34 @@ public final class Advera {
                                         Level level, Position position, ItemStack stack) {
                                     UnstableManaBombEntity bomb =
                                             new UnstableManaBombEntity(
+                                                    level,
+                                                    position.x(),
+                                                    position.y(),
+                                                    position.z());
+                                    ItemStack single = stack.copy();
+                                    single.setCount(1);
+                                    bomb.setItem(single);
+                                    return bomb;
+                                }
+
+                                @Override
+                                protected float getPower() {
+                                    return 1.35F;
+                                }
+
+                                @Override
+                                protected float getUncertainty() {
+                                    return 4.0F;
+                                }
+                            });
+                    DispenserBlock.registerBehavior(
+                            AveraRegistries.HEALING_SPRING_BOMB.get(),
+                            new AbstractProjectileDispenseBehavior() {
+                                @Override
+                                protected Projectile getProjectile(
+                                        Level level, Position position, ItemStack stack) {
+                                    HealingSpringBombEntity bomb =
+                                            new HealingSpringBombEntity(
                                                     level,
                                                     position.x(),
                                                     position.y(),

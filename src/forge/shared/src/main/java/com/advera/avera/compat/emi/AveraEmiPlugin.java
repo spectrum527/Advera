@@ -12,6 +12,9 @@ import com.advera.avera.common.mold.FabricatorIngredient;
 import com.advera.avera.common.mold.FabricatorRecipe;
 import com.advera.avera.common.mold.MoldPressEngine;
 import com.advera.avera.common.mold.MoldRule;
+import com.advera.avera.common.quench.QuenchCost;
+import com.advera.avera.common.quench.QuenchRecipe;
+import com.advera.avera.common.quench.QuenchRecipeRegistry;
 import com.advera.avera.data.AveraCatalogManager;
 import com.advera.avera.item.MoldItem;
 import com.advera.avera.registry.AveraRegistries;
@@ -63,6 +66,10 @@ public final class AveraEmiPlugin implements EmiPlugin {
                 new EmiRecipeCategory(
                         AveraBridgePlatform.rl("mana_bomb_maker"),
                         EmiStack.of(AveraRegistries.MANA_BOMB_MAKER_ITEM.get()));
+        EmiRecipeCategory quenchCat =
+                new EmiRecipeCategory(
+                        AveraBridgePlatform.rl("mana_quencher"),
+                        EmiStack.of(AveraRegistries.MANA_QUENCHER_ITEM.get()));
 
         registry.addCategory(convCat);
         registry.addWorkstation(
@@ -86,6 +93,9 @@ public final class AveraEmiPlugin implements EmiPlugin {
 
         registry.addCategory(bombCat);
         registry.addWorkstation(bombCat, EmiStack.of(AveraRegistries.MANA_BOMB_MAKER_ITEM.get()));
+
+        registry.addCategory(quenchCat);
+        registry.addWorkstation(quenchCat, EmiStack.of(AveraRegistries.MANA_QUENCHER_ITEM.get()));
 
         var catalog = AveraCatalogManager.catalog();
         int idx = 0;
@@ -156,6 +166,34 @@ public final class AveraEmiPlugin implements EmiPlugin {
                                 recipe,
                                 fluid,
                                 outItem));
+            }
+        }
+
+        List<ItemStack> quenchWeapons =
+                AveraBridgePlatform.allItemsInTag("#avera:enchantable/quench_weapon", 1);
+        if (quenchWeapons.isEmpty()) {
+            quenchWeapons =
+                    List.of(
+                            new ItemStack(Items.DIAMOND_SWORD),
+                            new ItemStack(Items.NETHERITE_SWORD));
+        }
+        EmiIngredient weaponIngredient = toIngredient(quenchWeapons);
+        idx = 0;
+        for (QuenchRecipe qr : QuenchRecipeRegistry.all()) {
+            for (int lvl = 1; lvl <= qr.maxLevel(); lvl++) {
+                var costOpt = qr.costForTargetLevel(lvl);
+                if (costOpt.isEmpty()) {
+                    continue;
+                }
+                registry.addRecipe(
+                        new QuenchEmiRecipe(
+                                quenchCat,
+                                AveraBridgePlatform.rl("emi/mana_quencher/" + (idx++)),
+                                qr,
+                                lvl,
+                                costOpt.get(),
+                                weaponIngredient,
+                                quenchWeapons.get(0)));
             }
         }
     }
@@ -303,6 +341,63 @@ public final class AveraEmiPlugin implements EmiPlugin {
             widgets.addSlot(inputs.get(0), 10, 9);
             widgets.addText(Component.literal(totalEu + " EU"), 40, 14, 0xFF334455, false);
             widgets.addSlot(outputs.get(0), 108, 9).recipeContext(this);
+        }
+    }
+
+    private static final class QuenchEmiRecipe extends BasicEmiRecipe {
+        private final QuenchRecipe recipe;
+        private final int level;
+        private final QuenchCost cost;
+        private final EmiIngredient weaponIngredient;
+
+        QuenchEmiRecipe(
+                EmiRecipeCategory cat,
+                ResourceLocation id,
+                QuenchRecipe recipe,
+                int level,
+                QuenchCost cost,
+                EmiIngredient weaponIngredient,
+                ItemStack representativeOutput) {
+            super(cat, id, 168, 52);
+            this.recipe = recipe;
+            this.level = level;
+            this.cost = cost;
+            this.weaponIngredient = weaponIngredient;
+            this.inputs.add(weaponIngredient);
+            if (cost.inorganicMb() > 0) {
+                Fluid f = AveraBridgePlatform.findFluid(AveraConstants.INORGANIC_MANA_ID);
+                if (f != Fluids.EMPTY) {
+                    this.inputs.add(EmiStack.of(f, cost.inorganicMb()));
+                }
+            }
+            if (cost.organicMb() > 0) {
+                Fluid f = AveraBridgePlatform.findFluid(AveraConstants.ORGANIC_MANA_ID);
+                if (f != Fluids.EMPTY) {
+                    this.inputs.add(EmiStack.of(f, cost.organicMb()));
+                }
+            }
+            this.outputs.add(EmiStack.of(representativeOutput));
+        }
+
+        @Override
+        public void addWidgets(WidgetHolder widgets) {
+            int x = 6;
+            for (EmiIngredient in : inputs) {
+                widgets.addSlot(in, x, 6);
+                x += 20;
+            }
+            widgets.addSlot(weaponIngredient, 134, 6).recipeContext(this);
+            Component label =
+                    Component.translatable(recipe.displayNameKey())
+                            .append(Component.literal(" "))
+                            .append(Component.translatable("jei.avera.quench.level", level));
+            widgets.addText(label, 6, 28, 0xFF3A1E7A, false);
+            widgets.addText(
+                    Component.literal(cost.totalEu() + " EU | " + cost.durationTicks() + "t"),
+                    6,
+                    40,
+                    0xFF334455,
+                    false);
         }
     }
 }

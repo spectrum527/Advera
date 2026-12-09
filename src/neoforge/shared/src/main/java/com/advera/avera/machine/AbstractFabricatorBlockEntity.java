@@ -385,6 +385,14 @@ public abstract class AbstractFabricatorBlockEntity extends AveraMachineBlockEnt
         return organicTank.amount();
     }
 
+    public String tank0FluidId() {
+        return inorganicTank.fluidId();
+    }
+
+    public String tank1FluidId() {
+        return organicTank.fluidId();
+    }
+
     public double storedEu() {
         return storedEu;
     }

@@ -13,11 +13,15 @@ import com.advera.avera.common.mold.FabricatorIngredient;
 import com.advera.avera.common.mold.FabricatorRecipe;
 import com.advera.avera.common.mold.MoldPressEngine;
 import com.advera.avera.common.mold.MoldRule;
+import com.advera.avera.common.quench.QuenchCost;
+import com.advera.avera.common.quench.QuenchRecipe;
+import com.advera.avera.common.quench.QuenchRecipeRegistry;
 import com.advera.avera.fluid.AveraFluids;
 import com.advera.avera.item.MoldItem;
 import com.advera.avera.platform.AveraPlatform;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.material.Fluid;
@@ -33,10 +37,8 @@ public final class AveraCompatRecipes {
     public record ConversionEntry(
             String id,
             List<ItemStack> inputs,
-            int inorganicSolarMb,
-            int organicSolarMb,
-            int inorganicThermalMb,
-            int organicThermalMb,
+            List<FluidRequirement> solarFluids,
+            List<FluidRequirement> thermalFluids,
             int tier,
             int baseTicks) {}
 
@@ -76,26 +78,50 @@ public final class AveraCompatRecipes {
             int durationTicks,
             ItemStack output) {}
 
+    public record QuenchEntry(
+            String id,
+            String enchantmentId,
+            String displayNameKey,
+            int level,
+            List<ItemStack> eligibleWeapons,
+            int inorganicMb,
+            int organicMb,
+            int totalEu,
+            int durationTicks) {}
+
     public static List<ConversionEntry> conversionEntries() {
         var result = new ArrayList<ConversionEntry>();
         int idx = 0;
         for (ConversionInput conv : AveraExternalRecipes.catalog().allManaConversions()) {
             List<ItemStack> stacks = resolveIngredientStacks(conv.itemId(), conv.inputCount());
             if (stacks.isEmpty()) continue;
-            var solar = conv.solarOutput();
-            var thermal = conv.thermalOutput();
+            var solarFluids = resolveFluidRequirements(conv.solarFluidOutputs());
+            if (solarFluids.isEmpty()) continue;
+            var thermalFluids = resolveFluidRequirements(conv.thermalFluidOutputs());
             result.add(
                     new ConversionEntry(
                             "conv_" + (idx++),
                             stacks,
-                            solar.inorganicMb(),
-                            solar.organicMb(),
-                            thermal.inorganicMb(),
-                            thermal.organicMb(),
+                            solarFluids,
+                            thermalFluids.isEmpty() ? solarFluids : thermalFluids,
                             conv.tier(),
                             conv.baseTicks()));
         }
         return result;
+    }
+
+    private static List<FluidRequirement> resolveFluidRequirements(List<FluidAmount> amounts) {
+        if (amounts == null || amounts.isEmpty()) {
+            return List.of();
+        }
+        var list = new ArrayList<FluidRequirement>(amounts.size());
+        for (FluidAmount fa : amounts) {
+            Fluid fl = AveraPlatform.findFluid(fa.fluidId());
+            if (fl != Fluids.EMPTY && fa.amountMb() > 0) {
+                list.add(new FluidRequirement(fl, fa.amountMb()));
+            }
+        }
+        return List.copyOf(list);
     }
 
     public static List<GeneratorFuelEntry> generatorFuelEntries() {
@@ -217,6 +243,38 @@ public final class AveraCompatRecipes {
         return result;
     }
 
+    public static List<QuenchEntry> quenchEntries() {
+        List<ItemStack> weapons = resolveIngredientStacks("#avera:enchantable/quench_weapon", 1);
+        if (weapons.isEmpty()) {
+            weapons =
+                    List.of(
+                            new ItemStack(Items.DIAMOND_SWORD),
+                            new ItemStack(Items.NETHERITE_SWORD));
+        }
+        var result = new ArrayList<QuenchEntry>();
+        for (QuenchRecipe recipe : QuenchRecipeRegistry.all()) {
+            for (int lvl = 1; lvl <= recipe.maxLevel(); lvl++) {
+                var costOpt = recipe.costForTargetLevel(lvl);
+                if (costOpt.isEmpty()) {
+                    continue;
+                }
+                QuenchCost cost = costOpt.get();
+                result.add(
+                        new QuenchEntry(
+                                recipe.enchantmentId() + "_lv" + lvl,
+                                recipe.enchantmentId(),
+                                recipe.displayNameKey(),
+                                lvl,
+                                weapons,
+                                cost.inorganicMb(),
+                                cost.organicMb(),
+                                cost.totalEu(),
+                                cost.durationTicks()));
+            }
+        }
+        return result;
+    }
+
     private static List<ItemStack> resolveIngredientStacks(String itemOrTag, int count) {
         if (itemOrTag == null || itemOrTag.isBlank()) {
             return List.of();
@@ -243,6 +301,16 @@ public final class AveraCompatRecipes {
         return AveraFluids.ORGANIC_MANA_SOURCE.get();
     }
 
+    public static String formatFluidList(List<FluidRequirement> fluids) {
+        if (fluids == null || fluids.isEmpty()) {
+            return "0 mB";
+        }
+        return fluids.stream()
+                        .map(f -> Integer.toString(f.amountMb()))
+                        .collect(Collectors.joining(" / "))
+                + " mB";
+    }
+
     public static String formatFluidPair(int inorg, int org) {
         if (inorg > 0 && org > 0) {
             return inorg + " / " + org + " mB";
@@ -262,6 +330,8 @@ public final class AveraCompatRecipes {
             case AveraConstants.MANA_ASSEMBLER_PATH ->
                     new ItemStack(AveraRegistries.MANA_ASSEMBLER.get());
             case AveraConstants.MOLD_PRESS_PATH -> new ItemStack(AveraRegistries.MOLD_PRESS.get());
+            case AveraConstants.MANA_QUENCHER_PATH ->
+                    new ItemStack(AveraRegistries.MANA_QUENCHER.get());
             case AveraConstants.MANA_BOMB_MAKER_PATH ->
                     new ItemStack(AveraRegistries.MANA_BOMB_MAKER.get());
             default -> new ItemStack(AveraRegistries.SOLAR_MANA_CONVERTER.get());

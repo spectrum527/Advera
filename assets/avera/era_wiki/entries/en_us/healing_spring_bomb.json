@@ -1,0 +1,67 @@
+{
+  "id": "healing_spring_bomb",
+  "category": "molds_materials",
+  "order": 75,
+  "title": "Healing Spring Bomb",
+  "summary": "Throwable cleansing and healing sphere condensed from Healing Hot Spring Water in the Mana Bomb Maker; breaks no blocks and never heals hostiles.",
+  "icon": "avera:healing_spring_bomb",
+  "tags": [
+    "healing spring bomb",
+    "healing hot spring",
+    "mana bomb maker",
+    "healing",
+    "cleanse"
+  ],
+  "item_bindings": [
+    "avera:healing_spring_bomb"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Overview and specifications",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "The §<item;avera:healing_spring_bomb> is a portable restorative throwable condensed in the §<link;avera:mana_bomb_maker#overview;Mana Bomb Maker> from 100 mB of §<link;avera:healing_hot_spring#overview;Healing Hot Spring Water> (4 EU/t for 100 ticks, 400 EU total). Stacks hold up to 16, throwing triggers a 15-tick (0.75-second) cooldown, and vanilla Dispensers can also launch them."
+        },
+        {
+          "type": "table",
+          "headers": [
+            "Parameter",
+            "Specification"
+          ],
+          "rows": [
+            [
+              "Item and entity ID",
+              "`avera:healing_spring_bomb`"
+            ],
+            [
+              "Max stack / throw cooldown",
+              "16 / 15 ticks (0.75s)"
+            ],
+            [
+              "Effect radius and terrain",
+              "4.0 blocks; breaks zero blocks"
+            ],
+            [
+              "Restorative effects",
+              "Instant 4.0 HP heal + 60 ticks Regeneration II + extinguishes fire + clears Poison and Wither"
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "id": "safety_rules",
+      "title": "Target filtering rules",
+      "blocks": [
+        {
+          "type": "callout",
+          "style": "info",
+          "title": "Never heals hostile mobs",
+          "text": "Matching §<link;avera:healing_hot_spring#overview;Healing Hot Spring Water> pools, the Healing Spring Bomb applies only to players, tamed companions, and friendly mobs. Hostile `Enemy` mobs, armor stands, and entities in `#avera:healing_spring_blacklist` are strictly ignored."
+        }
+      ]
+    }
+  ]
+}

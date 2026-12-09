@@ -98,6 +98,20 @@
               "2 mB/t inorganic + 1 mB/t organic",
               "360 EU/t",
               "360,000 EU per 3,000 mB total (120 EU/mB)"
+            ],
+            [
+              "Organic-Natural Gas (with Ecolera)",
+              "Organic mana and Natural Gas supplied",
+              "1 mB/t organic + 4 mB/t natural gas",
+              "200 EU/t",
+              "Dual-fuel only; natural gas alone stays idle"
+            ],
+            [
+              "Inorganic-Natural Gas (with Ecolera)",
+              "Inorganic mana and Natural Gas supplied",
+              "2 mB/t inorganic + 4 mB/t natural gas",
+              "280 EU/t",
+              "Dual-fuel only; natural gas alone stays idle"
             ]
           ]
         },
