@@ -274,4 +274,47 @@ public class AveraDualTankHandler implements IFluidHandler {
             }
         };
     }
+
+    /**
+     * Wraps a single {@link IFluidHandler} to allow external draining while rejecting external
+     * filling, matching NeoForge's output-only tank capability contract.
+     */
+    public static IFluidHandler outputOnly(IFluidHandler delegate) {
+        return new IFluidHandler() {
+            @Override
+            public int getTanks() {
+                return delegate.getTanks();
+            }
+
+            @Override
+            public @NotNull FluidStack getFluidInTank(int tank) {
+                return delegate.getFluidInTank(tank);
+            }
+
+            @Override
+            public int getTankCapacity(int tank) {
+                return delegate.getTankCapacity(tank);
+            }
+
+            @Override
+            public boolean isFluidValid(int tank, @NotNull FluidStack stack) {
+                return false;
+            }
+
+            @Override
+            public int fill(FluidStack resource, FluidAction action) {
+                return 0;
+            }
+
+            @Override
+            public @NotNull FluidStack drain(FluidStack resource, FluidAction action) {
+                return delegate.drain(resource, action);
+            }
+
+            @Override
+            public @NotNull FluidStack drain(int maxDrain, FluidAction action) {
+                return delegate.drain(maxDrain, action);
+            }
+        };
+    }
 }

@@ -8,6 +8,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import com.advera.avera.common.AveraConstants;
 import com.advera.avera.common.mana.ConversionInput;
+import com.advera.avera.common.mana.ConverterFluidRouting;
+import com.advera.avera.common.mana.ConverterFluidRouting.OutputMode;
 import com.advera.avera.common.mana.ConverterStatus;
 import com.advera.avera.common.mana.ConverterTickResult;
 import com.advera.avera.common.mana.FluidAmount;
@@ -298,6 +300,74 @@ class ManaConvertersTest {
                         List.of(
                                 new FluidAmount(AveraConstants.ORGANIC_MANA_ID, 30),
                                 new FluidAmount(AveraConstants.ORGANIC_MANA_ID, 30))));
+    }
+
+    @Test
+    void converterFluidRoutingDefaultsPackCycleAndTankPredicates() {
+        ConverterFluidRouting routing = new ConverterFluidRouting();
+        assertTrue(routing.isDefault());
+        assertEquals(ConverterFluidRouting.DEFAULT_PACKED, routing.pack());
+        for (int face = 0; face < ConverterFluidRouting.FACE_COUNT; face++) {
+            assertEquals(OutputMode.BOTH, routing.mode(face));
+            assertTrue(routing.allowsAnyOutput(face));
+            assertTrue(routing.allowsTank(face, 0));
+            assertTrue(routing.allowsTank(face, 1));
+            assertFalse(routing.allowsTank(face, 2));
+        }
+
+        // Invalid face safety
+        assertEquals(OutputMode.NONE, routing.mode(-1));
+        assertEquals(OutputMode.NONE, routing.mode(6));
+        assertFalse(routing.allowsAnyOutput(-1));
+        assertFalse(routing.allowsTank(6, 0));
+        assertFalse(routing.setMode(-1, OutputMode.INORGANIC));
+        assertFalse(routing.cycleMode(6, 1));
+        assertFalse(routing.resetDefaults());
+
+        // Forward cycling: BOTH -> INORGANIC -> ORGANIC -> NONE -> BOTH
+        assertTrue(routing.cycleMode(ConverterFluidRouting.FACE_LEFT, 1));
+        assertEquals(OutputMode.INORGANIC, routing.mode(ConverterFluidRouting.FACE_LEFT));
+        assertTrue(routing.allowsTank(ConverterFluidRouting.FACE_LEFT, 0));
+        assertFalse(routing.allowsTank(ConverterFluidRouting.FACE_LEFT, 1));
+        assertTrue(routing.allowsAnyOutput(ConverterFluidRouting.FACE_LEFT));
+
+        assertTrue(routing.cycleMode(ConverterFluidRouting.FACE_LEFT, 1));
+        assertEquals(OutputMode.ORGANIC, routing.mode(ConverterFluidRouting.FACE_LEFT));
+        assertFalse(routing.allowsTank(ConverterFluidRouting.FACE_LEFT, 0));
+        assertTrue(routing.allowsTank(ConverterFluidRouting.FACE_LEFT, 1));
+        assertTrue(routing.allowsAnyOutput(ConverterFluidRouting.FACE_LEFT));
+
+        assertTrue(routing.cycleMode(ConverterFluidRouting.FACE_LEFT, 1));
+        assertEquals(OutputMode.NONE, routing.mode(ConverterFluidRouting.FACE_LEFT));
+        assertFalse(routing.allowsTank(ConverterFluidRouting.FACE_LEFT, 0));
+        assertFalse(routing.allowsTank(ConverterFluidRouting.FACE_LEFT, 1));
+        assertFalse(routing.allowsAnyOutput(ConverterFluidRouting.FACE_LEFT));
+
+        // Backward cycling: NONE -> ORGANIC
+        assertTrue(routing.cycleMode(ConverterFluidRouting.FACE_LEFT, -1));
+        assertEquals(OutputMode.ORGANIC, routing.mode(ConverterFluidRouting.FACE_LEFT));
+
+        // Configure distinct roles across all 6 faces and verify 12-bit pack/unpack round-trip
+        assertTrue(routing.setMode(ConverterFluidRouting.FACE_UP, OutputMode.NONE));
+        assertFalse(routing.setMode(ConverterFluidRouting.FACE_DOWN, OutputMode.BOTH));
+        assertTrue(routing.setMode(ConverterFluidRouting.FACE_LEFT, OutputMode.INORGANIC));
+        assertTrue(routing.setMode(ConverterFluidRouting.FACE_RIGHT, OutputMode.ORGANIC));
+        assertTrue(routing.setMode(ConverterFluidRouting.FACE_FRONT, OutputMode.NONE));
+        assertTrue(routing.setMode(ConverterFluidRouting.FACE_BACK, OutputMode.INORGANIC));
+        assertFalse(routing.setMode(ConverterFluidRouting.FACE_BACK, OutputMode.INORGANIC));
+        assertFalse(routing.isDefault());
+
+        int packed = routing.pack();
+        assertEquals(0, packed & ~ConverterFluidRouting.PACKED_MASK);
+        // Dirty upper bits must be stripped on unpack
+        ConverterFluidRouting restored = ConverterFluidRouting.fromPacked(packed | 0xFFFFF000);
+        assertEquals(routing, restored);
+        assertEquals(routing.hashCode(), restored.hashCode());
+        assertEquals(routing, routing.copy());
+
+        assertTrue(restored.resetDefaults());
+        assertTrue(restored.isDefault());
+        assertEquals(ConverterFluidRouting.DEFAULT_PACKED, restored.pack());
     }
 
     /**

@@ -6,6 +6,7 @@ import com.advera.avera.bridge.AveraEnergyHelper;
 import com.advera.avera.bridge.AveraHeatPuller;
 import com.advera.avera.common.AveraConstants;
 import com.advera.avera.common.mana.ConversionInput;
+import com.advera.avera.common.mana.ConverterFluidRouting;
 import com.advera.avera.common.mana.ConverterStatus;
 import com.advera.avera.common.mana.ConverterTickResult;
 import com.advera.avera.common.mana.FluidAmount;
@@ -46,6 +47,7 @@ public class ThermalManaConverterBlockEntity extends AveraBaseMachineBlockEntity
     private static final int[] AUTOMATED_SLOTS = {SLOT_INPUT};
 
     private final ThermalConverterEngine engine = new ThermalConverterEngine();
+    private final ConverterFluidRouting fluidRouting = new ConverterFluidRouting();
     private final FluidTank inorganicTank =
             new FluidTank(AveraConstants.THERMAL_CONVERTER_TANK_CAPACITY, fs -> !fs.isEmpty()) {
                 @Override
@@ -62,6 +64,9 @@ public class ThermalManaConverterBlockEntity extends AveraBaseMachineBlockEntity
             };
     private final AveraDualTankHandler fluidHandler =
             new AveraDualTankHandler(inorganicTank, organicTank, false, true);
+    private final IFluidHandler inorganicOutputHandler =
+            AveraDualTankHandler.outputOnly(inorganicTank);
+    private final IFluidHandler organicOutputHandler = AveraDualTankHandler.outputOnly(organicTank);
 
     private int lastHeatRate;
 
@@ -82,6 +87,8 @@ public class ThermalManaConverterBlockEntity extends AveraBaseMachineBlockEntity
                         case 7 ->
                                 AveraBridgePlatform.fluidRegistryId(
                                         AveraBridgePlatform.fluidId(organicTank.getFluid()));
+                        case 8 -> fluidRouting.pack();
+                        case 9 -> machineFacing().get3DDataValue();
                         default -> 0;
                     };
                 }
@@ -91,7 +98,7 @@ public class ThermalManaConverterBlockEntity extends AveraBaseMachineBlockEntity
 
                 @Override
                 public int getCount() {
-                    return 8;
+                    return 10;
                 }
             };
 
@@ -150,7 +157,52 @@ public class ThermalManaConverterBlockEntity extends AveraBaseMachineBlockEntity
 
     @Override
     protected @Nullable IFluidHandler exposedFluidHandler(@Nullable Direction side) {
-        return fluidHandler;
+        if (side == null) {
+            return fluidHandler;
+        }
+        return switch (fluidRouting.mode(relativeFace(side))) {
+            case BOTH -> fluidHandler;
+            case INORGANIC -> inorganicOutputHandler;
+            case ORGANIC -> organicOutputHandler;
+            case NONE -> null;
+        };
+    }
+
+    @Override
+    protected @Nullable IFluidHandler heldInteractionFluidHandler(@Nullable Direction side) {
+        return exposedFluidHandler(side);
+    }
+
+    public ConverterFluidRouting fluidRouting() {
+        return fluidRouting.copy();
+    }
+
+    public int packedFluidRouting() {
+        return fluidRouting.pack();
+    }
+
+    public boolean cycleFaceFluidOutput(int relativeFace, int delta) {
+        if (!fluidRouting.cycleMode(relativeFace, delta)) {
+            return false;
+        }
+        notifyRoutingChanged();
+        return true;
+    }
+
+    public boolean setFaceFluidOutput(int relativeFace, ConverterFluidRouting.OutputMode mode) {
+        if (!fluidRouting.setMode(relativeFace, mode)) {
+            return false;
+        }
+        notifyRoutingChanged();
+        return true;
+    }
+
+    public boolean resetFluidRouting() {
+        if (!fluidRouting.resetDefaults()) {
+            return false;
+        }
+        notifyRoutingChanged();
+        return true;
     }
 
     @Override
@@ -159,7 +211,8 @@ public class ThermalManaConverterBlockEntity extends AveraBaseMachineBlockEntity
         if (!upgrades.isEmpty()) {
             AveraEnergyHelper.runItemUpgrades(
                     server, worldPosition, inventory, new int[] {SLOT_INPUT}, null, upgrades);
-            AveraEnergyHelper.runFluidUpgrades(server, worldPosition, upgrades, fluidHandler, null);
+            AveraEnergyHelper.runFluidUpgrades(
+                    server, worldPosition, upgrades, this::exposedFluidHandler, null);
         }
 
         if (isRedstoneSuppressed()) {
@@ -268,6 +321,7 @@ public class ThermalManaConverterBlockEntity extends AveraBaseMachineBlockEntity
         if (engine.getActiveItemId() != null) {
             tag.putString("ActiveItem", engine.getActiveItemId());
         }
+        tag.putInt("FluidRouting", fluidRouting.pack());
     }
 
     @Override
@@ -284,6 +338,10 @@ public class ThermalManaConverterBlockEntity extends AveraBaseMachineBlockEntity
             engine.setActiveHeatTarget(tag.getInt("HeatTarget"));
         }
         engine.setActiveItemId(tag.contains("ActiveItem") ? tag.getString("ActiveItem") : null);
+        fluidRouting.unpack(
+                tag.contains("FluidRouting")
+                        ? tag.getInt("FluidRouting")
+                        : ConverterFluidRouting.DEFAULT_PACKED);
     }
 
     @Override

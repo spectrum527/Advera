@@ -4,6 +4,7 @@ import com.advera.avera.AveraRegistries;
 import com.advera.avera.bridge.AveraExternalRecipes;
 import com.advera.avera.common.AveraConstants;
 import com.advera.avera.common.mana.ConversionInput;
+import com.advera.avera.common.mana.ConverterFluidRouting;
 import com.advera.avera.common.mana.ConverterStatus;
 import com.advera.avera.common.mana.FluidAmount;
 import com.advera.avera.common.mana.SolarConverterEngine;
@@ -41,6 +42,7 @@ public class SolarManaConverterBlockEntity extends AveraMachineBlockEntityBase {
     private static final int[] AUTOMATED_SLOTS = {SLOT_INPUT};
 
     private final SolarConverterEngine engine = new SolarConverterEngine();
+    private final ConverterFluidRouting fluidRouting = new ConverterFluidRouting();
     private final SimpleManaTank inorganicTank =
             SimpleManaTank.filtered(
                     id -> true,
@@ -137,7 +139,49 @@ public class SolarManaConverterBlockEntity extends AveraMachineBlockEntityBase {
 
     @Override
     public AveraFluidTankView fluidCapabilityTank(Direction side) {
-        return SimpleManaTank.viewOf(this::setChanged, false, true, inorganicTank, organicTank);
+        if (side == null) {
+            return SimpleManaTank.viewOf(this::setChanged, false, true, inorganicTank, organicTank);
+        }
+        return switch (fluidRouting.mode(relativeFace(side))) {
+            case BOTH ->
+                    SimpleManaTank.viewOf(
+                            this::setChanged, false, true, inorganicTank, organicTank);
+            case INORGANIC -> SimpleManaTank.viewOf(this::setChanged, false, true, inorganicTank);
+            case ORGANIC -> SimpleManaTank.viewOf(this::setChanged, false, true, organicTank);
+            case NONE -> null;
+        };
+    }
+
+    public ConverterFluidRouting fluidRouting() {
+        return fluidRouting.copy();
+    }
+
+    public int packedFluidRouting() {
+        return fluidRouting.pack();
+    }
+
+    public boolean cycleFaceFluidOutput(int relativeFace, int delta) {
+        if (!fluidRouting.cycleMode(relativeFace, delta)) {
+            return false;
+        }
+        notifyRoutingChanged();
+        return true;
+    }
+
+    public boolean setFaceFluidOutput(int relativeFace, ConverterFluidRouting.OutputMode mode) {
+        if (!fluidRouting.setMode(relativeFace, mode)) {
+            return false;
+        }
+        notifyRoutingChanged();
+        return true;
+    }
+
+    public boolean resetFluidRouting() {
+        if (!fluidRouting.resetDefaults()) {
+            return false;
+        }
+        notifyRoutingChanged();
+        return true;
     }
 
     @Override
@@ -203,6 +247,7 @@ public class SolarManaConverterBlockEntity extends AveraMachineBlockEntityBase {
         out.putString(
                 "avera_active_item",
                 engine.getActiveItemId() == null ? "" : engine.getActiveItemId());
+        out.putInt("avera_fluid_routing", fluidRouting.pack());
     }
 
     @Override
@@ -213,6 +258,7 @@ public class SolarManaConverterBlockEntity extends AveraMachineBlockEntityBase {
         engine.setProgressTicks(in.getInt("avera_progress", 0));
         String active = in.getString("avera_active_item", "");
         engine.setActiveItemId(active.isEmpty() ? null : active);
+        fluidRouting.unpack(in.getInt("avera_fluid_routing", ConverterFluidRouting.DEFAULT_PACKED));
     }
 
     public int inorganicMb() {

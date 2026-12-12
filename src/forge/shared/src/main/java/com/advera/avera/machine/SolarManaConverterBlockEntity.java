@@ -4,6 +4,7 @@ import com.advera.avera.bridge.AveraBridgePlatform;
 import com.advera.avera.bridge.AveraFluidHelper;
 import com.advera.avera.common.AveraConstants;
 import com.advera.avera.common.mana.ConversionInput;
+import com.advera.avera.common.mana.ConverterFluidRouting;
 import com.advera.avera.common.mana.ConverterStatus;
 import com.advera.avera.common.mana.ConverterTickResult;
 import com.advera.avera.common.mana.FluidAmount;
@@ -40,6 +41,7 @@ public class SolarManaConverterBlockEntity extends AveraBaseMachineBlockEntity {
     private static final int[] AUTOMATED_SLOTS = {SLOT_INPUT};
 
     private final SolarConverterEngine engine = new SolarConverterEngine();
+    private final ConverterFluidRouting fluidRouting = new ConverterFluidRouting();
     private final FluidTank inorganicTank =
             new FluidTank(AveraConstants.SOLAR_CONVERTER_TANK_CAPACITY, fs -> !fs.isEmpty()) {
                 @Override
@@ -56,6 +58,9 @@ public class SolarManaConverterBlockEntity extends AveraBaseMachineBlockEntity {
             };
     private final AveraDualTankHandler fluidHandler =
             new AveraDualTankHandler(inorganicTank, organicTank, false, true);
+    private final IFluidHandler inorganicOutputHandler =
+            AveraDualTankHandler.outputOnly(inorganicTank);
+    private final IFluidHandler organicOutputHandler = AveraDualTankHandler.outputOnly(organicTank);
 
     private boolean hasSunlight;
     private int currentMaxTicks = 200;
@@ -76,6 +81,8 @@ public class SolarManaConverterBlockEntity extends AveraBaseMachineBlockEntity {
                         case 6 ->
                                 AveraBridgePlatform.fluidRegistryId(
                                         AveraBridgePlatform.fluidId(organicTank.getFluid()));
+                        case 7 -> fluidRouting.pack();
+                        case 8 -> machineFacing().get3DDataValue();
                         default -> 0;
                     };
                 }
@@ -85,7 +92,7 @@ public class SolarManaConverterBlockEntity extends AveraBaseMachineBlockEntity {
 
                 @Override
                 public int getCount() {
-                    return 7;
+                    return 9;
                 }
             };
 
@@ -126,7 +133,52 @@ public class SolarManaConverterBlockEntity extends AveraBaseMachineBlockEntity {
 
     @Override
     protected @Nullable IFluidHandler exposedFluidHandler(@Nullable Direction side) {
-        return fluidHandler;
+        if (side == null) {
+            return fluidHandler;
+        }
+        return switch (fluidRouting.mode(relativeFace(side))) {
+            case BOTH -> fluidHandler;
+            case INORGANIC -> inorganicOutputHandler;
+            case ORGANIC -> organicOutputHandler;
+            case NONE -> null;
+        };
+    }
+
+    @Override
+    protected @Nullable IFluidHandler heldInteractionFluidHandler(@Nullable Direction side) {
+        return exposedFluidHandler(side);
+    }
+
+    public ConverterFluidRouting fluidRouting() {
+        return fluidRouting.copy();
+    }
+
+    public int packedFluidRouting() {
+        return fluidRouting.pack();
+    }
+
+    public boolean cycleFaceFluidOutput(int relativeFace, int delta) {
+        if (!fluidRouting.cycleMode(relativeFace, delta)) {
+            return false;
+        }
+        notifyRoutingChanged();
+        return true;
+    }
+
+    public boolean setFaceFluidOutput(int relativeFace, ConverterFluidRouting.OutputMode mode) {
+        if (!fluidRouting.setMode(relativeFace, mode)) {
+            return false;
+        }
+        notifyRoutingChanged();
+        return true;
+    }
+
+    public boolean resetFluidRouting() {
+        if (!fluidRouting.resetDefaults()) {
+            return false;
+        }
+        notifyRoutingChanged();
+        return true;
     }
 
     @Override
@@ -212,6 +264,7 @@ public class SolarManaConverterBlockEntity extends AveraBaseMachineBlockEntity {
         if (engine.getActiveItemId() != null) {
             tag.putString("ActiveItem", engine.getActiveItemId());
         }
+        tag.putInt("FluidRouting", fluidRouting.pack());
     }
 
     @Override
@@ -224,6 +277,10 @@ public class SolarManaConverterBlockEntity extends AveraBaseMachineBlockEntity {
         }
         engine.setProgressTicks(tag.getInt("Progress"));
         engine.setActiveItemId(tag.contains("ActiveItem") ? tag.getString("ActiveItem") : null);
+        fluidRouting.unpack(
+                tag.contains("FluidRouting")
+                        ? tag.getInt("FluidRouting")
+                        : ConverterFluidRouting.DEFAULT_PACKED);
     }
 
     @Override

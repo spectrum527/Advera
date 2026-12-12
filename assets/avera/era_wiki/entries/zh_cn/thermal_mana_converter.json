@@ -113,6 +113,7 @@
           "type": "bullets",
           "items": [
             "在升级槽安装§<item;mhera:fluid_ejector_upgrade> 可将生成的无机和有机魔力流体自动推送至相邻储罐、管道或§<link;avera:mana_fluid_generator#overview;魔力流体发电机>。",
+            "界面内置六面流体输出配置盘，可按相对面（顶、底、左、右、前、后）分别设置输出双流体、仅无机魔力、仅有机魔力或关闭流体输出；该配置同时作用于流体管道抽液与§<item;mhera:fluid_ejector_upgrade> 推送，且不会阻断侧面导热口吸热或物品输入。",
             "配合§<item;mhera:pulling_upgrade> 可从相邻箱子自动抽入可转化的怪物材料，不可转化的杂物会被自动过滤拒绝。"
           ]
         }

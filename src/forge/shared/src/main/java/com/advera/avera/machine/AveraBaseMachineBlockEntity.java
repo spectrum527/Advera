@@ -4,6 +4,7 @@ import com.advera.avera.api.AveraTelemetryProvider;
 import com.advera.avera.bridge.AveraBridgePlatform;
 import com.advera.avera.bridge.AveraEnergyHelper;
 import com.advera.avera.bridge.AveraFluidHelper;
+import com.machinera.mhera.access.MachineAccess;
 import com.machinera.mhera.access.MachineAccessTarget;
 import com.machinera.mhera.access.MachinePortCache;
 import com.machinera.mhera.content.ProcessingUpgrades;
@@ -245,9 +246,40 @@ public abstract class AveraBaseMachineBlockEntity extends BlockEntity
         return exposedFluidHandler(null);
     }
 
+    @Nullable
+    protected IFluidHandler heldInteractionFluidHandler(@Nullable Direction side) {
+        return heldInteractionFluidHandler();
+    }
+
+    public Direction machineFacing() {
+        BlockState state = getBlockState();
+        return state.hasProperty(AveraMachineBlock.FACING)
+                ? state.getValue(AveraMachineBlock.FACING)
+                : Direction.NORTH;
+    }
+
+    protected int relativeFace(@Nullable Direction worldSide) {
+        if (worldSide == null) {
+            return -1;
+        }
+        Direction front = machineFacing();
+        for (int face = 0; face < 6; face++) {
+            if (MachineAccess.worldSide(front, face) == worldSide) {
+                return face;
+            }
+        }
+        return -1;
+    }
+
+    protected void notifyRoutingChanged() {
+        setChanged();
+        MachineAccess.refresh(this);
+        syncToClients();
+    }
+
     @Override
     public boolean exchangeHeldFluid(Player player, InteractionHand hand, Direction side) {
-        IFluidHandler handler = heldInteractionFluidHandler();
+        IFluidHandler handler = heldInteractionFluidHandler(side);
         if (handler == null) {
             return false;
         }
@@ -348,6 +380,20 @@ public abstract class AveraBaseMachineBlockEntity extends BlockEntity
     // -------------------------------------------------------------------------
     // Lifecycle & Capabilities
     // -------------------------------------------------------------------------
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public void setBlockState(BlockState state) {
+        BlockState previous = getBlockState();
+        super.setBlockState(state);
+        if (previous != null
+                && previous.hasProperty(AveraMachineBlock.FACING)
+                && state.hasProperty(AveraMachineBlock.FACING)
+                && previous.getValue(AveraMachineBlock.FACING)
+                        != state.getValue(AveraMachineBlock.FACING)) {
+            rebuildCapabilities();
+        }
+    }
 
     @Override
     public void onLoad() {

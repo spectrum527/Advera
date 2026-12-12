@@ -5,6 +5,8 @@ import com.advera.avera.bridge.AveraForgeCompat;
 import com.advera.avera.machine.HighVoltageExecutionerBlockEntity;
 import com.advera.avera.machine.ManaEnchantmentUpgraderBlockEntity;
 import com.advera.avera.machine.ManaQuencherBlockEntity;
+import com.advera.avera.machine.SolarManaConverterBlockEntity;
+import com.advera.avera.machine.ThermalManaConverterBlockEntity;
 import java.util.function.Supplier;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
@@ -56,6 +58,11 @@ public final class AveraNetwork {
                 .encoder(QuencherSelectPacket::encode)
                 .decoder(QuencherSelectPacket::decode)
                 .consumerMainThread(QuencherSelectPacket::handle)
+                .add();
+        CHANNEL.messageBuilder(ConverterRoutingPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
+                .encoder(ConverterRoutingPacket::encode)
+                .decoder(ConverterRoutingPacket::decode)
+                .consumerMainThread(ConverterRoutingPacket::handle)
                 .add();
     }
 
@@ -171,6 +178,49 @@ public final class AveraNetwork {
                     upgrader.selectEnchantment(msg.enchantId);
                 } else if (msg.action == ACTION_START) {
                     upgrader.requestStartUpgrade(msg.enchantId);
+                }
+            }
+        }
+    }
+
+    public record ConverterRoutingPacket(BlockPos pos, int face, int delta) {
+
+        public static ConverterRoutingPacket reset(BlockPos pos) {
+            return new ConverterRoutingPacket(pos, -1, 0);
+        }
+
+        static void encode(ConverterRoutingPacket msg, FriendlyByteBuf buf) {
+            buf.writeBlockPos(msg.pos);
+            buf.writeVarInt(msg.face);
+            buf.writeVarInt(msg.delta);
+        }
+
+        static ConverterRoutingPacket decode(FriendlyByteBuf buf) {
+            return new ConverterRoutingPacket(
+                    buf.readBlockPos(), buf.readVarInt(), buf.readVarInt());
+        }
+
+        static void handle(ConverterRoutingPacket msg, Supplier<NetworkEvent.Context> ctx) {
+            ServerPlayer player = ctx.get().getSender();
+            if (!canAccess(player, msg.pos) || player.isSpectator()) {
+                return;
+            }
+            var level = AveraForgeCompat.level(player);
+            if (!level.mayInteract(player, msg.pos)) {
+                return;
+            }
+            BlockEntity be = level.getBlockEntity(msg.pos);
+            if (be instanceof SolarManaConverterBlockEntity solar) {
+                if (msg.face < 0) {
+                    solar.resetFluidRouting();
+                } else {
+                    solar.cycleFaceFluidOutput(msg.face, msg.delta < 0 ? -1 : 1);
+                }
+            } else if (be instanceof ThermalManaConverterBlockEntity thermal) {
+                if (msg.face < 0) {
+                    thermal.resetFluidRouting();
+                } else {
+                    thermal.cycleFaceFluidOutput(msg.face, msg.delta < 0 ? -1 : 1);
                 }
             }
         }

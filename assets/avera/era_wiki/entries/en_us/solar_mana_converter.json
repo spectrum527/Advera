@@ -147,6 +147,7 @@
           "items": [
             "Two dedicated GUI container slots fill empty buckets or §<item;mhera:fluid_cell> items directly from the inorganic and organic tanks, converting full cells into 64-stackable named cells.",
             "You can also right-click the machine block with buckets or cells, or extract fluids from any side with Machinera fluid pipes.",
+            "The 6-face fluid output grid on the right lets you configure each relative face (Top, Bottom, Left, Right, Front, Back) to output both fluids, inorganic mana only, organic mana only, or disable fluid output (left/right-click to cycle, bottom-left reset button to restore defaults) without affecting item input.",
             "If either output tank lacks enough free space for the full recipe yield, processing pauses without consuming the input item or truncating fluid output."
           ]
         }

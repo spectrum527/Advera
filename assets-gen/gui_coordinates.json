@@ -3,17 +3,26 @@
     "texture": "avera:textures/gui/solar_mana_converter.png",
     "panel": [0, 0, 176, 166],
     "slots": {
-      "input": {"frame": [24, 24, 18, 18], "item": [25, 25]},
-      "inorganic_container": {"frame": [138, 22, 18, 18], "item": [139, 23]},
-      "organic_container": {"frame": [138, 52, 18, 18], "item": [139, 53]}
+      "input": {"frame": [11, 23, 18, 18], "item": [12, 24]},
+      "inorganic_container": {"frame": [97, 22, 18, 18], "item": [98, 23]},
+      "organic_container": {"frame": [97, 52, 18, 18], "item": [98, 53]}
     },
     "tanks": {
-      "inorganic": {"frame": [82, 20, 20, 54], "fluid": [84, 22, 16, 50], "capacity_mb": 8000},
-      "organic": {"frame": [108, 20, 20, 54], "fluid": [110, 22, 16, 50], "capacity_mb": 8000}
+      "inorganic": {"frame": [59, 20, 16, 54], "fluid": [61, 22, 12, 50], "capacity_mb": 8000},
+      "organic": {"frame": [77, 20, 16, 54], "fluid": [79, 22, 12, 50], "capacity_mb": 8000}
+    },
+    "buttons": {
+      "face_up": [136, 23, 15, 15],
+      "face_left": [120, 39, 15, 15],
+      "face_front": [136, 39, 15, 15],
+      "face_right": [152, 39, 15, 15],
+      "face_reset": [120, 55, 15, 15],
+      "face_down": [136, 55, 15, 15],
+      "face_back": [152, 55, 15, 15]
     },
     "indicators": {
-      "sun": [26, 48, 14, 14],
-      "progress_arrow": [50, 34, 24, 15]
+      "sun": [13, 49, 14, 14],
+      "progress_arrow": [32, 34, 24, 15]
     },
     "player_inventory": {
       "bezel": [5, 81, 166, 78],
@@ -25,29 +34,38 @@
       "sun_lit": [178, 18, 14, 14],
       "sun_dark": [178, 34, 14, 14],
       "sky_blocked": [178, 50, 14, 14],
-      "tank_overlay": [206, 0, 16, 50]
+      "tank_overlay": [206, 0, 12, 50]
     }
   },
   "thermal_mana_converter": {
     "texture": "avera:textures/gui/thermal_mana_converter.png",
     "panel": [0, 0, 176, 166],
     "slots": {
-      "input": {"frame": [28, 24, 18, 18], "item": [29, 25]},
+      "input": {"frame": [21, 23, 18, 18], "item": [22, 24]},
       "upgrades": [
-        {"frame": [146, 24, 18, 18], "item": [147, 25]},
-        {"frame": [146, 44, 18, 18], "item": [147, 45]}
+        {"frame": [152, 27, 18, 18], "item": [153, 28]},
+        {"frame": [152, 47, 18, 18], "item": [153, 48]}
       ]
     },
     "bars": {
-      "hu": {"frame": [10, 20, 14, 54], "fill": [12, 22, 10, 50], "capacity": 10000, "orientation": "vertical"}
+      "hu": {"frame": [7, 20, 12, 54], "fill": [9, 22, 8, 50], "capacity": 10000, "orientation": "vertical"}
     },
     "tanks": {
-      "inorganic": {"frame": [82, 20, 20, 54], "fluid": [84, 22, 16, 50], "capacity_mb": 16000},
-      "organic": {"frame": [108, 20, 20, 54], "fluid": [110, 22, 16, 50], "capacity_mb": 16000}
+      "inorganic": {"frame": [67, 20, 16, 54], "fluid": [69, 22, 12, 50], "capacity_mb": 16000},
+      "organic": {"frame": [85, 20, 16, 54], "fluid": [87, 22, 12, 50], "capacity_mb": 16000}
+    },
+    "buttons": {
+      "face_up": [119, 23, 15, 15],
+      "face_left": [103, 39, 15, 15],
+      "face_front": [119, 39, 15, 15],
+      "face_right": [135, 39, 15, 15],
+      "face_reset": [103, 55, 15, 15],
+      "face_down": [119, 55, 15, 15],
+      "face_back": [135, 55, 15, 15]
     },
     "indicators": {
-      "heat_rate": [30, 50, 14, 14],
-      "progress_arrow": [52, 34, 24, 15]
+      "heat_rate": [23, 49, 14, 14],
+      "progress_arrow": [41, 34, 24, 15]
     },
     "player_inventory": {
       "bezel": [5, 81, 166, 78],
@@ -56,10 +74,10 @@
     },
     "sprites": {
       "progress_fill": [178, 0, 24, 15],
-      "hu_bar_fill": [178, 18, 10, 50],
-      "flame_lit": [192, 18, 14, 14],
-      "flame_unlit": [192, 34, 14, 14],
-      "tank_overlay": [208, 0, 16, 50]
+      "hu_bar_fill": [178, 18, 8, 50],
+      "flame_lit": [190, 18, 14, 14],
+      "flame_unlit": [190, 34, 14, 14],
+      "tank_overlay": [208, 0, 12, 50]
     }
   },
   "mana_fluid_generator": {

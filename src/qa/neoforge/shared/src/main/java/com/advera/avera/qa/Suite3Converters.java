@@ -1,10 +1,14 @@
 package com.advera.avera.qa;
 
 import com.advera.avera.common.AveraConstants;
+import com.advera.avera.common.mana.ConverterFluidRouting;
+import com.advera.avera.common.mana.ConverterFluidRouting.OutputMode;
+import com.advera.avera.machine.ManaCasterBlockEntity;
 import com.advera.avera.machine.SimpleManaTank;
 import com.advera.avera.machine.SolarManaConverterBlockEntity;
 import com.advera.avera.machine.ThermalManaConverterBlockEntity;
 import com.advera.avera.platform.AveraPlatform;
+import com.machinera.mhera.content.UpgradeIds;
 import java.lang.reflect.Field;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -41,6 +45,13 @@ final class Suite3Converters {
     private static final BlockPos HEAT_GEN_FULL_ROTTEN = new BlockPos(33, Y, 16);
     private static final BlockPos THERMAL_FULL_OCCUPIED_POS = new BlockPos(40, Y, 16);
     private static final BlockPos HEAT_GEN_FULL_OCCUPIED = new BlockPos(39, Y, 16);
+
+    // Per-face fluid output routing verification row at Z = 30
+    private static final BlockPos SOLAR_ROUTED_POS = new BlockPos(6, Y, 30);
+    private static final BlockPos THERMAL_ROUTED_POS = new BlockPos(18, Y, 30);
+    private static final BlockPos THERMAL_ROUTED_LEFT_GEN = new BlockPos(17, Y, 30);
+    private static final BlockPos THERMAL_ROUTED_RIGHT_GEN = new BlockPos(19, Y, 30);
+    private static final BlockPos THERMAL_ROUTED_BACK_GEN = new BlockPos(18, Y, 29);
 
     private boolean initialized;
     private int startTick;
@@ -267,6 +278,93 @@ final class Suite3Converters {
                 !sawBlockedThermalHuPull,
                 "sawBlockedThermalHuPull=" + sawBlockedThermalHuPull);
 
+        // Verify Solar converter per-face fluid capability routing (facing SOUTH: LEFT=WEST, RIGHT=EAST, BACK=NORTH)
+        var solarPullLeftOrg =
+                AveraPlatform.pullFluidFromNeighbor(
+                        level,
+                        SOLAR_ROUTED_POS,
+                        Direction.WEST,
+                        AveraConstants.ORGANIC_MANA_ID::equals,
+                        500);
+        var solarPullLeftInorg =
+                AveraPlatform.pullFluidFromNeighbor(
+                        level,
+                        SOLAR_ROUTED_POS,
+                        Direction.WEST,
+                        AveraConstants.INORGANIC_MANA_ID::equals,
+                        500);
+        var solarPullRightInorg =
+                AveraPlatform.pullFluidFromNeighbor(
+                        level,
+                        SOLAR_ROUTED_POS,
+                        Direction.EAST,
+                        AveraConstants.INORGANIC_MANA_ID::equals,
+                        500);
+        var solarPullRightOrg =
+                AveraPlatform.pullFluidFromNeighbor(
+                        level,
+                        SOLAR_ROUTED_POS,
+                        Direction.EAST,
+                        AveraConstants.ORGANIC_MANA_ID::equals,
+                        500);
+        var solarPullBackAny =
+                AveraPlatform.pullFluidFromNeighbor(
+                        level, SOLAR_ROUTED_POS, Direction.NORTH, id -> true, 500);
+        checks.check(
+                "s3.solar.face_fluid_routing_separates_fluids",
+                solarPullLeftOrg == null
+                        && solarPullLeftInorg != null
+                        && AveraConstants.INORGANIC_MANA_ID.equals(solarPullLeftInorg.fluidId())
+                        && solarPullLeftInorg.amountMb() == 500
+                        && solarPullRightInorg == null
+                        && solarPullRightOrg != null
+                        && AveraConstants.ORGANIC_MANA_ID.equals(solarPullRightOrg.fluidId())
+                        && solarPullRightOrg.amountMb() == 500
+                        && solarPullBackAny == null,
+                "leftInorg="
+                        + (solarPullLeftInorg == null ? 0 : solarPullLeftInorg.amountMb())
+                        + ", rightOrg="
+                        + (solarPullRightOrg == null ? 0 : solarPullRightOrg.amountMb())
+                        + ", backAny="
+                        + solarPullBackAny);
+
+        // Verify Thermal converter Fluid Ejector Upgrade respects per-face routing
+        ManaCasterBlockEntity leftReceiver =
+                (ManaCasterBlockEntity) level.getBlockEntity(THERMAL_ROUTED_LEFT_GEN);
+        ManaCasterBlockEntity rightReceiver =
+                (ManaCasterBlockEntity) level.getBlockEntity(THERMAL_ROUTED_RIGHT_GEN);
+        ManaCasterBlockEntity backReceiver =
+                (ManaCasterBlockEntity) level.getBlockEntity(THERMAL_ROUTED_BACK_GEN);
+        int leftInorg = fluidAmountIn(leftReceiver, AveraConstants.INORGANIC_MANA_ID);
+        int leftOrg = fluidAmountIn(leftReceiver, AveraConstants.ORGANIC_MANA_ID);
+        int rightInorg = fluidAmountIn(rightReceiver, AveraConstants.INORGANIC_MANA_ID);
+        int rightOrg = fluidAmountIn(rightReceiver, AveraConstants.ORGANIC_MANA_ID);
+        int backInorg = fluidAmountIn(backReceiver, AveraConstants.INORGANIC_MANA_ID);
+        int backOrg = fluidAmountIn(backReceiver, AveraConstants.ORGANIC_MANA_ID);
+        checks.check(
+                "s3.thermal.face_fluid_routing_ejector_separates_fluids",
+                leftReceiver != null
+                        && leftInorg == 2_000
+                        && leftOrg == 0
+                        && rightReceiver != null
+                        && rightInorg == 0
+                        && rightOrg == 2_000
+                        && backReceiver != null
+                        && backInorg == 0
+                        && backOrg == 0,
+                "left="
+                        + leftInorg
+                        + "/"
+                        + leftOrg
+                        + ", right="
+                        + rightInorg
+                        + "/"
+                        + rightOrg
+                        + ", back="
+                        + backInorg
+                        + "/"
+                        + backOrg);
+
         return true;
     }
 
@@ -424,6 +522,51 @@ final class Suite3Converters {
         prefillTank(thermalFullOcc, "organicTank", AveraConstants.ORGANIC_MANA_ID, 1);
         thermalFullOcc.setItem(
                 ThermalManaConverterBlockEntity.SLOT_INPUT, new ItemStack(Items.BLAZE_ROD, 1));
+
+        // Per-face fluid output routing verification setups (facing SOUTH: LEFT=WEST, RIGHT=EAST, BACK=NORTH)
+        QaChecks.placeBlock(
+                level, SOLAR_ROUTED_POS, AveraConstants.SOLAR_MANA_CONVERTER_ID, Direction.SOUTH);
+        SolarManaConverterBlockEntity solarRouted =
+                (SolarManaConverterBlockEntity) level.getBlockEntity(SOLAR_ROUTED_POS);
+        solarRouted.setFaceFluidOutput(ConverterFluidRouting.FACE_LEFT, OutputMode.INORGANIC);
+        solarRouted.setFaceFluidOutput(ConverterFluidRouting.FACE_RIGHT, OutputMode.ORGANIC);
+        solarRouted.setFaceFluidOutput(ConverterFluidRouting.FACE_BACK, OutputMode.NONE);
+        prefillTank(solarRouted, "inorganicTank", AveraConstants.INORGANIC_MANA_ID, 1_000);
+        prefillTank(solarRouted, "organicTank", AveraConstants.ORGANIC_MANA_ID, 1_000);
+
+        QaChecks.placeBlock(
+                level,
+                THERMAL_ROUTED_POS,
+                AveraConstants.THERMAL_MANA_CONVERTER_ID,
+                Direction.SOUTH);
+        QaChecks.placeBlock(
+                level,
+                THERMAL_ROUTED_LEFT_GEN,
+                AveraConstants.MANA_CASTER_ID,
+                Direction.SOUTH);
+        QaChecks.placeBlock(
+                level,
+                THERMAL_ROUTED_RIGHT_GEN,
+                AveraConstants.MANA_CASTER_ID,
+                Direction.SOUTH);
+        QaChecks.placeBlock(
+                level,
+                THERMAL_ROUTED_BACK_GEN,
+                AveraConstants.MANA_CASTER_ID,
+                Direction.SOUTH);
+        ThermalManaConverterBlockEntity thermalRouted =
+                (ThermalManaConverterBlockEntity) level.getBlockEntity(THERMAL_ROUTED_POS);
+        thermalRouted.setFaceFluidOutput(ConverterFluidRouting.FACE_LEFT, OutputMode.INORGANIC);
+        thermalRouted.setFaceFluidOutput(ConverterFluidRouting.FACE_RIGHT, OutputMode.ORGANIC);
+        thermalRouted.setFaceFluidOutput(ConverterFluidRouting.FACE_BACK, OutputMode.NONE);
+        thermalRouted.setFaceFluidOutput(ConverterFluidRouting.FACE_UP, OutputMode.NONE);
+        thermalRouted.setFaceFluidOutput(ConverterFluidRouting.FACE_DOWN, OutputMode.NONE);
+        thermalRouted.setFaceFluidOutput(ConverterFluidRouting.FACE_FRONT, OutputMode.NONE);
+        prefillTank(thermalRouted, "inorganicTank", AveraConstants.INORGANIC_MANA_ID, 2_000);
+        prefillTank(thermalRouted, "organicTank", AveraConstants.ORGANIC_MANA_ID, 2_000);
+        thermalRouted.setItem(
+                ThermalManaConverterBlockEntity.SLOT_UPGRADE_START,
+                AveraPlatform.itemStack(UpgradeIds.FLUID_EJECTOR, 1));
     }
 
     private static void setupThermalWithHeater(
@@ -433,6 +576,20 @@ final class Suite3Converters {
         QaChecks.placeBlock(level, heaterPos, "mhera:solid_heat_generator", Direction.EAST);
         AveraPlatform.pushItemToNeighbor(
                 level, heaterPos, Direction.UP, new ItemStack(Items.COAL, 16));
+    }
+
+    private static int fluidAmountIn(ManaCasterBlockEntity receiver, String fluidId) {
+        if (receiver == null || fluidId == null || fluidId.isEmpty()) {
+            return 0;
+        }
+        int total = 0;
+        if (fluidId.equals(receiver.tank0FluidId())) {
+            total += receiver.inorganicMb();
+        }
+        if (fluidId.equals(receiver.tank1FluidId())) {
+            total += receiver.organicMb();
+        }
+        return total;
     }
 
     private static void prefillTank(

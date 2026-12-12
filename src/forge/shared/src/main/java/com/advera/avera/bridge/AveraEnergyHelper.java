@@ -10,6 +10,7 @@ import com.machinera.mhera.world.MachineAutomation;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Function;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
 import net.minecraft.server.level.ServerLevel;
@@ -135,6 +136,24 @@ public final class AveraEnergyHelper {
             List<ItemStack> upgradeStacks,
             IFluidHandler selfEjectSource,
             IFluidHandler selfPullTarget) {
+        return runFluidUpgrades(
+                level,
+                pos,
+                upgradeStacks,
+                selfEjectSource == null ? null : face -> selfEjectSource,
+                selfPullTarget == null ? null : face -> selfPullTarget);
+    }
+
+    /**
+     * Face-aware variant of {@link #runFluidUpgrades} allowing machines with per-face fluid routing
+     * to select which tank(s) may be pushed or pulled through each world face.
+     */
+    public static boolean runFluidUpgrades(
+            ServerLevel level,
+            BlockPos pos,
+            List<ItemStack> upgradeStacks,
+            Function<Direction, IFluidHandler> ejectSourceForFace,
+            Function<Direction, IFluidHandler> pullTargetForFace) {
         if (upgradeStacks == null || upgradeStacks.isEmpty()) {
             return false;
         }
@@ -150,6 +169,10 @@ public final class AveraEnergyHelper {
                             BlockPos neighborPos,
                             Direction neighborFace,
                             int maxAmount) {
+                        if (ejectSourceForFace == null || maxAmount <= 0) {
+                            return 0;
+                        }
+                        IFluidHandler selfEjectSource = ejectSourceForFace.apply(machineFace);
                         if (selfEjectSource == null) {
                             return 0;
                         }
@@ -165,19 +188,33 @@ public final class AveraEnergyHelper {
                         if (neighbor == null) {
                             return 0;
                         }
-                        FluidStack sim =
-                                selfEjectSource.drain(
-                                        maxAmount, IFluidHandler.FluidAction.SIMULATE);
-                        if (sim.isEmpty()) {
-                            return 0;
+                        int moved = 0;
+                        int tankCount = selfEjectSource.getTanks();
+                        for (int t = 0; t < tankCount && moved < maxAmount; t++) {
+                            FluidStack stored = selfEjectSource.getFluidInTank(t);
+                            if (stored.isEmpty()) {
+                                continue;
+                            }
+                            int offerAmt = Math.min(maxAmount - moved, stored.getAmount());
+                            if (offerAmt <= 0) {
+                                continue;
+                            }
+                            FluidStack req = new FluidStack(stored, offerAmt);
+                            FluidStack sim =
+                                    selfEjectSource.drain(req, IFluidHandler.FluidAction.SIMULATE);
+                            if (sim.isEmpty()) {
+                                continue;
+                            }
+                            int filled = neighbor.fill(sim, IFluidHandler.FluidAction.EXECUTE);
+                            if (filled > 0) {
+                                FluidStack drained =
+                                        selfEjectSource.drain(
+                                                new FluidStack(sim, filled),
+                                                IFluidHandler.FluidAction.EXECUTE);
+                                moved += drained.getAmount();
+                            }
                         }
-                        int filled = neighbor.fill(sim, IFluidHandler.FluidAction.EXECUTE);
-                        if (filled > 0) {
-                            selfEjectSource.drain(
-                                    new FluidStack(sim.getFluid(), filled),
-                                    IFluidHandler.FluidAction.EXECUTE);
-                        }
-                        return filled;
+                        return moved;
                     }
 
                     @Override
@@ -187,6 +224,10 @@ public final class AveraEnergyHelper {
                             BlockPos neighborPos,
                             Direction neighborFace,
                             int maxAmount) {
+                        if (pullTargetForFace == null || maxAmount <= 0) {
+                            return 0;
+                        }
+                        IFluidHandler selfPullTarget = pullTargetForFace.apply(machineFace);
                         if (selfPullTarget == null) {
                             return 0;
                         }
