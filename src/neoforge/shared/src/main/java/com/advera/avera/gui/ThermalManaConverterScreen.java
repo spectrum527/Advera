@@ -12,6 +12,8 @@ import net.minecraft.world.entity.player.Inventory;
 public final class ThermalManaConverterScreen extends AveraScreenBase<ThermalManaConverterMenu> {
 
     private static final String TEX = "textures/gui/thermal_mana_converter.png";
+    private static final int ROUTING_X = 103;
+    private static final int ROUTING_Y = 23;
 
     public ThermalManaConverterScreen(
             ThermalManaConverterMenu menu, Inventory inv, Component title) {
@@ -22,29 +24,29 @@ public final class ThermalManaConverterScreen extends AveraScreenBase<ThermalMan
     protected void drawBackground(AveraCanvas canvas, int relMouseX, int relMouseY) {
         canvas.blit(TEX, 0, 0, 0, 0, 176, 166);
 
-        // HU bar [12, 22, 10, 50]
+        // HU bar [9, 22, 8, 50]
         AveraGuiHelper.drawVerticalBar(
                 canvas,
                 TEX,
                 menu.heatBuffer(),
                 ThermalConverterEngine.MAX_HEAT_BUFFER,
-                12,
+                9,
                 22,
-                10,
+                8,
                 50,
                 178,
                 18);
 
-        // Flame indicator [30, 50, 14, 14]
-        canvas.blit(TEX, 30, 50, 192, menu.lastHeatRate() > 0 ? 18 : 34, 14, 14);
+        // Flame indicator [23, 49, 14, 14]
+        canvas.blit(TEX, 23, 49, 190, menu.lastHeatRate() > 0 ? 18 : 34, 14, 14);
 
-        // Progress arrow [52, 34, 24, 15]
+        // Progress arrow [41, 34, 24, 15]
         AveraGuiHelper.drawHorizontalBar(
                 canvas,
                 TEX,
                 menu.heatProgress(),
                 ThermalConverterEngine.HEAT_PER_OPERATION,
-                52,
+                41,
                 34,
                 24,
                 15,
@@ -58,9 +60,9 @@ public final class ThermalManaConverterScreen extends AveraScreenBase<ThermalMan
                 menu.tank0FluidId(),
                 menu.inorganicMb(),
                 AveraConstants.THERMAL_CONVERTER_TANK_CAPACITY,
-                84,
+                69,
                 22,
-                16,
+                12,
                 50,
                 208,
                 0);
@@ -70,12 +72,15 @@ public final class ThermalManaConverterScreen extends AveraScreenBase<ThermalMan
                 menu.tank1FluidId(),
                 menu.organicMb(),
                 AveraConstants.THERMAL_CONVERTER_TANK_CAPACITY,
-                110,
+                87,
                 22,
-                16,
+                12,
                 50,
                 208,
                 0);
+
+        ConverterFluidRoutingWidget.draw(
+                canvas, ROUTING_X, ROUTING_Y, menu.fluidRouting(), relMouseX, relMouseY);
     }
 
     @Override
@@ -84,9 +89,32 @@ public final class ThermalManaConverterScreen extends AveraScreenBase<ThermalMan
     }
 
     @Override
+    protected boolean handleMouseClick(int relX, int relY, int button) {
+        return ConverterFluidRoutingWidget.handleClick(
+                menu.machinePos(), ROUTING_X, ROUTING_Y, relX, relY, button);
+    }
+
+    @Override
     protected void drawTooltips(
             AveraCanvas canvas, int relMouseX, int relMouseY, int screenX, int screenY) {
-        if (AveraGuiHelper.hitBox(relMouseX, relMouseY, 10, 20, 14, 54)) {
+        if (ConverterFluidRoutingWidget.renderTooltips(
+                canvas,
+                ROUTING_X,
+                ROUTING_Y,
+                menu.fluidRouting(),
+                menu.facing(),
+                menu.tank0FluidId(),
+                menu.inorganicMb(),
+                menu.tank1FluidId(),
+                menu.organicMb(),
+                AveraConstants.THERMAL_CONVERTER_TANK_CAPACITY,
+                relMouseX,
+                relMouseY,
+                screenX,
+                screenY)) {
+            return;
+        }
+        if (AveraGuiHelper.hitBox(relMouseX, relMouseY, 7, 20, 12, 54)) {
             canvas.renderTooltip(
                     List.of(
                             Component.translatable(
@@ -99,7 +127,7 @@ public final class ThermalManaConverterScreen extends AveraScreenBase<ThermalMan
                                     AveraGuiHelper.formatInt(menu.lastHeatRate()))),
                     screenX,
                     screenY);
-        } else if (AveraGuiHelper.hitBox(relMouseX, relMouseY, 30, 50, 14, 14)) {
+        } else if (AveraGuiHelper.hitBox(relMouseX, relMouseY, 23, 49, 14, 14)) {
             canvas.renderTooltip(
                     List.of(
                             Component.translatable(
@@ -107,7 +135,7 @@ public final class ThermalManaConverterScreen extends AveraScreenBase<ThermalMan
                                     AveraGuiHelper.formatInt(menu.lastHeatRate()))),
                     screenX,
                     screenY);
-        } else if (AveraGuiHelper.hitBox(relMouseX, relMouseY, 82, 20, 20, 54)) {
+        } else if (AveraGuiHelper.hitBox(relMouseX, relMouseY, 67, 20, 16, 54)) {
             canvas.renderTooltip(
                     AveraGuiHelper.fluidTooltip(
                             menu.tank0FluidId(),
@@ -115,7 +143,7 @@ public final class ThermalManaConverterScreen extends AveraScreenBase<ThermalMan
                             AveraConstants.THERMAL_CONVERTER_TANK_CAPACITY),
                     screenX,
                     screenY);
-        } else if (AveraGuiHelper.hitBox(relMouseX, relMouseY, 108, 20, 20, 54)) {
+        } else if (AveraGuiHelper.hitBox(relMouseX, relMouseY, 85, 20, 16, 54)) {
             canvas.renderTooltip(
                     AveraGuiHelper.fluidTooltip(
                             menu.tank1FluidId(),

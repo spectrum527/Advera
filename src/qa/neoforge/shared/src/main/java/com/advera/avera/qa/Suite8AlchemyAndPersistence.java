@@ -3,6 +3,8 @@ package com.advera.avera.qa;
 import com.advera.avera.AveraRegistries;
 import com.advera.avera.common.AveraConstants;
 import com.advera.avera.common.execution.ExecutionMode;
+import com.advera.avera.common.mana.ConverterFluidRouting;
+import com.advera.avera.common.mana.ConverterFluidRouting.OutputMode;
 import com.advera.avera.common.mold.MoldBlueprint;
 import com.advera.avera.common.mold.MoldCategory;
 import com.advera.avera.common.mold.MoldDurabilityKind;
@@ -427,6 +429,9 @@ final class Suite8AlchemyAndPersistence {
                 (SolarManaConverterBlockEntity) level.getBlockEntity(PERSIST_SOLAR);
         prefillTank(pSolar, "inorganicTank", AveraConstants.INORGANIC_MANA_ID, 1_234);
         prefillTank(pSolar, "organicTank", AveraConstants.ORGANIC_MANA_ID, 2_345);
+        pSolar.setFaceFluidOutput(ConverterFluidRouting.FACE_LEFT, OutputMode.INORGANIC);
+        pSolar.setFaceFluidOutput(ConverterFluidRouting.FACE_RIGHT, OutputMode.ORGANIC);
+        pSolar.setFaceFluidOutput(ConverterFluidRouting.FACE_BACK, OutputMode.NONE);
         pSolar.setChanged();
 
         // 2. Generator with buffered EU (no fluids -> idle)
@@ -576,12 +581,23 @@ final class Suite8AlchemyAndPersistence {
         // 1. Solar
         SolarManaConverterBlockEntity pSolar =
                 (SolarManaConverterBlockEntity) level.getBlockEntity(PERSIST_SOLAR);
+        ConverterFluidRouting expectedSolarRouting = new ConverterFluidRouting();
+        expectedSolarRouting.setMode(ConverterFluidRouting.FACE_LEFT, OutputMode.INORGANIC);
+        expectedSolarRouting.setMode(ConverterFluidRouting.FACE_RIGHT, OutputMode.ORGANIC);
+        expectedSolarRouting.setMode(ConverterFluidRouting.FACE_BACK, OutputMode.NONE);
         checks.check(
                 "s8.read.solar_persisted",
                 pSolar != null
                         && pSolar.inorganicMb() == Integer.parseInt(snap.getProperty("solar.inorg"))
-                        && pSolar.organicMb() == Integer.parseInt(snap.getProperty("solar.org")),
-                pSolar == null ? "null" : pSolar.inorganicMb() + "/" + pSolar.organicMb());
+                        && pSolar.organicMb() == Integer.parseInt(snap.getProperty("solar.org"))
+                        && pSolar.packedFluidRouting() == expectedSolarRouting.pack(),
+                pSolar == null
+                        ? "null"
+                        : pSolar.inorganicMb()
+                                + "/"
+                                + pSolar.organicMb()
+                                + " routing="
+                                + pSolar.packedFluidRouting());
 
         // 1b. Near-full Solar & Thermal converters survived cold reload without losing fluid/input/HU
         SolarManaConverterBlockEntity rSolarFull =

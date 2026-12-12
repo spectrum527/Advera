@@ -32,9 +32,9 @@ public final class AveraMachineScreens {
             drawBasePanel(ps);
             drawDynamicFluidTank(
                     ps,
-                    84,
+                    61,
                     22,
-                    16,
+                    12,
                     50,
                     206,
                     0,
@@ -44,9 +44,9 @@ public final class AveraMachineScreens {
                     AveraConstants.SOLAR_CONVERTER_TANK_CAPACITY);
             drawDynamicFluidTank(
                     ps,
-                    110,
+                    79,
                     22,
-                    16,
+                    12,
                     50,
                     206,
                     0,
@@ -54,20 +54,56 @@ public final class AveraMachineScreens {
                     AveraConstants.ORGANIC_MANA_PROPS,
                     menu.organicMb(),
                     AveraConstants.SOLAR_CONVERTER_TANK_CAPACITY);
-            drawHorizontalBar(ps, 50, 34, 24, 15, 178, 0, menu.progress(), menu.maxProgress());
+            drawHorizontalBar(ps, 32, 34, 24, 15, 178, 0, menu.progress(), menu.maxProgress());
             bindPanelTexture();
-            blit(ps, leftPos + 26, topPos + 48, 178, menu.hasSunlight() ? 18 : 50, 14, 14);
+            blit(ps, leftPos + 13, topPos + 49, 178, menu.hasSunlight() ? 18 : 50, 14, 14);
+            drawConverterRouting(
+                    ps,
+                    ConverterRoutingLayout.SOLAR_ORIGIN_X,
+                    ConverterRoutingLayout.SOLAR_ORIGIN_Y,
+                    menu.fluidRouting(),
+                    mouseX,
+                    mouseY);
+        }
+
+        @Override
+        public boolean mouseClicked(double mouseX, double mouseY, int button) {
+            if (ConverterRoutingLayout.handleClick(
+                    menu.blockEntity().getBlockPos(),
+                    ConverterRoutingLayout.SOLAR_ORIGIN_X,
+                    ConverterRoutingLayout.SOLAR_ORIGIN_Y,
+                    (int) Math.floor(mouseX - leftPos),
+                    (int) Math.floor(mouseY - topPos),
+                    button)) {
+                return true;
+            }
+            return super.mouseClicked(mouseX, mouseY, button);
         }
 
         @Override
         protected void renderCustomTooltips(PoseStack ps, int mouseX, int mouseY) {
+            if (renderConverterRoutingTooltip(
+                    ps,
+                    ConverterRoutingLayout.SOLAR_ORIGIN_X,
+                    ConverterRoutingLayout.SOLAR_ORIGIN_Y,
+                    menu.fluidRouting(),
+                    menu.facing(),
+                    menu.tank0FluidId(),
+                    menu.inorganicMb(),
+                    menu.tank1FluidId(),
+                    menu.organicMb(),
+                    AveraConstants.SOLAR_CONVERTER_TANK_CAPACITY,
+                    mouseX,
+                    mouseY)) {
+                return;
+            }
             renderDynamicTankTooltip(
                     ps,
                     mouseX,
                     mouseY,
-                    82,
+                    59,
                     20,
-                    20,
+                    16,
                     54,
                     menu.tank0FluidId(),
                     AveraConstants.INORGANIC_MANA_PROPS,
@@ -77,15 +113,15 @@ public final class AveraMachineScreens {
                     ps,
                     mouseX,
                     mouseY,
-                    108,
+                    77,
                     20,
-                    20,
+                    16,
                     54,
                     menu.tank1FluidId(),
                     AveraConstants.ORGANIC_MANA_PROPS,
                     menu.organicMb(),
                     AveraConstants.SOLAR_CONVERTER_TANK_CAPACITY);
-            if (isHoveringBox(26, 48, 14, 14, mouseX, mouseY)) {
+            if (isHoveringBox(13, 49, 14, 14, mouseX, mouseY)) {
                 renderTooltip(
                         ps,
                         Component.translatable(
@@ -109,9 +145,9 @@ public final class AveraMachineScreens {
             drawBasePanel(ps);
             drawVerticalBar(
                     ps,
-                    12,
+                    9,
                     22,
-                    10,
+                    8,
                     50,
                     178,
                     18,
@@ -119,9 +155,9 @@ public final class AveraMachineScreens {
                     ThermalConverterEngine.MAX_HEAT_BUFFER);
             drawDynamicFluidTank(
                     ps,
-                    84,
+                    69,
                     22,
-                    16,
+                    12,
                     50,
                     208,
                     0,
@@ -131,9 +167,9 @@ public final class AveraMachineScreens {
                     AveraConstants.THERMAL_CONVERTER_TANK_CAPACITY);
             drawDynamicFluidTank(
                     ps,
-                    110,
+                    87,
                     22,
-                    16,
+                    12,
                     50,
                     208,
                     0,
@@ -141,14 +177,50 @@ public final class AveraMachineScreens {
                     AveraConstants.ORGANIC_MANA_PROPS,
                     menu.organicMb(),
                     AveraConstants.THERMAL_CONVERTER_TANK_CAPACITY);
-            drawHorizontalBar(ps, 52, 34, 24, 15, 178, 0, menu.progress(), menu.maxProgress());
+            drawHorizontalBar(ps, 41, 34, 24, 15, 178, 0, menu.progress(), menu.maxProgress());
             bindPanelTexture();
-            blit(ps, leftPos + 30, topPos + 50, 192, menu.heatRate() > 0 ? 18 : 34, 14, 14);
+            blit(ps, leftPos + 23, topPos + 49, 190, menu.heatRate() > 0 ? 18 : 34, 14, 14);
+            drawConverterRouting(
+                    ps,
+                    ConverterRoutingLayout.THERMAL_ORIGIN_X,
+                    ConverterRoutingLayout.THERMAL_ORIGIN_Y,
+                    menu.fluidRouting(),
+                    mouseX,
+                    mouseY);
+        }
+
+        @Override
+        public boolean mouseClicked(double mouseX, double mouseY, int button) {
+            if (ConverterRoutingLayout.handleClick(
+                    menu.blockEntity().getBlockPos(),
+                    ConverterRoutingLayout.THERMAL_ORIGIN_X,
+                    ConverterRoutingLayout.THERMAL_ORIGIN_Y,
+                    (int) Math.floor(mouseX - leftPos),
+                    (int) Math.floor(mouseY - topPos),
+                    button)) {
+                return true;
+            }
+            return super.mouseClicked(mouseX, mouseY, button);
         }
 
         @Override
         protected void renderCustomTooltips(PoseStack ps, int mouseX, int mouseY) {
-            if (isHoveringBox(10, 20, 14, 54, mouseX, mouseY)) {
+            if (renderConverterRoutingTooltip(
+                    ps,
+                    ConverterRoutingLayout.THERMAL_ORIGIN_X,
+                    ConverterRoutingLayout.THERMAL_ORIGIN_Y,
+                    menu.fluidRouting(),
+                    menu.facing(),
+                    menu.tank0FluidId(),
+                    menu.inorganicMb(),
+                    menu.tank1FluidId(),
+                    menu.organicMb(),
+                    AveraConstants.THERMAL_CONVERTER_TANK_CAPACITY,
+                    mouseX,
+                    mouseY)) {
+                return;
+            }
+            if (isHoveringBox(7, 20, 12, 54, mouseX, mouseY)) {
                 renderTooltip(
                         ps,
                         Component.translatable(
@@ -158,7 +230,7 @@ public final class AveraMachineScreens {
                         mouseX,
                         mouseY);
             }
-            if (isHoveringBox(30, 50, 14, 14, mouseX, mouseY)) {
+            if (isHoveringBox(23, 49, 14, 14, mouseX, mouseY)) {
                 renderTooltip(
                         ps,
                         Component.translatable("gui.avera.heat_rate", menu.heatRate()),
@@ -169,9 +241,9 @@ public final class AveraMachineScreens {
                     ps,
                     mouseX,
                     mouseY,
-                    82,
+                    67,
                     20,
-                    20,
+                    16,
                     54,
                     menu.tank0FluidId(),
                     AveraConstants.INORGANIC_MANA_PROPS,
@@ -181,9 +253,9 @@ public final class AveraMachineScreens {
                     ps,
                     mouseX,
                     mouseY,
-                    108,
+                    85,
                     20,
-                    20,
+                    16,
                     54,
                     menu.tank1FluidId(),
                     AveraConstants.ORGANIC_MANA_PROPS,

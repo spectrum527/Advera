@@ -148,9 +148,9 @@ public final class AveraJeiPlugin implements IModPlugin {
     @Override
     public void registerGuiHandlers(IGuiHandlerRegistration registration) {
         registration.addRecipeClickArea(
-                SolarManaConverterScreen.class, 50, 34, 24, 15, CONVERSION_TYPE);
+                SolarManaConverterScreen.class, 32, 34, 24, 15, CONVERSION_TYPE);
         registration.addRecipeClickArea(
-                ThermalManaConverterScreen.class, 52, 34, 24, 15, CONVERSION_TYPE);
+                ThermalManaConverterScreen.class, 41, 34, 24, 15, CONVERSION_TYPE);
         registration.addRecipeClickArea(
                 ManaFluidGeneratorScreen.class, 62, 20, 48, 30, GENERATOR_FUEL_TYPE);
         registration.addRecipeClickArea(MoldPressScreen.class, 62, 38, 24, 15, MOLD_TYPE);

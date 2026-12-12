@@ -5,6 +5,7 @@ import com.advera.avera.api.AveraTelemetryProvider;
 import com.advera.avera.bridge.AveraHeatPuller;
 import com.advera.avera.common.AveraConstants;
 import com.advera.avera.common.mana.ConversionInput;
+import com.advera.avera.common.mana.ConverterFluidRouting;
 import com.advera.avera.common.mana.ConverterStatus;
 import com.advera.avera.common.mana.FluidAmount;
 import com.advera.avera.common.mana.ThermalConverterEngine;
@@ -43,8 +44,10 @@ public class ThermalManaConverterBlockEntity extends AveraMachineBlockEntityBase
     public static final int INVENTORY_SIZE = 3;
 
     private static final int[] AUTOMATED_SLOTS = {SLOT_INPUT};
+    private static final SimpleManaTank[] NO_OUTPUT_TANKS = new SimpleManaTank[0];
 
     private final ThermalConverterEngine engine = new ThermalConverterEngine();
+    private final ConverterFluidRouting fluidRouting = new ConverterFluidRouting();
     private final SimpleManaTank inorganicTank =
             SimpleManaTank.filtered(
                     id -> true,
@@ -73,8 +76,8 @@ public class ThermalManaConverterBlockEntity extends AveraMachineBlockEntityBase
         boolean changed = false;
 
         changed |=
-                runFluidEjectorUpgrades(
-                        level, SLOT_UPGRADE_START, UPGRADE_COUNT, inorganicTank, organicTank);
+                runSidedFluidEjectorUpgrades(
+                        level, SLOT_UPGRADE_START, UPGRADE_COUNT, this::outputTanksForFace);
         changed |=
                 runItemAutomation(
                         level,
@@ -153,7 +156,61 @@ public class ThermalManaConverterBlockEntity extends AveraMachineBlockEntityBase
 
     @Override
     public AveraFluidTankView fluidCapabilityTank(Direction side) {
-        return SimpleManaTank.viewOf(this::setChanged, false, true, inorganicTank, organicTank);
+        if (side == null) {
+            return SimpleManaTank.viewOf(this::setChanged, false, true, inorganicTank, organicTank);
+        }
+        return switch (fluidRouting.mode(relativeFace(side))) {
+            case BOTH ->
+                    SimpleManaTank.viewOf(
+                            this::setChanged, false, true, inorganicTank, organicTank);
+            case INORGANIC -> SimpleManaTank.viewOf(this::setChanged, false, true, inorganicTank);
+            case ORGANIC -> SimpleManaTank.viewOf(this::setChanged, false, true, organicTank);
+            case NONE -> null;
+        };
+    }
+
+    private SimpleManaTank[] outputTanksForFace(Direction side) {
+        if (side == null) {
+            return new SimpleManaTank[] {inorganicTank, organicTank};
+        }
+        return switch (fluidRouting.mode(relativeFace(side))) {
+            case BOTH -> new SimpleManaTank[] {inorganicTank, organicTank};
+            case INORGANIC -> new SimpleManaTank[] {inorganicTank};
+            case ORGANIC -> new SimpleManaTank[] {organicTank};
+            case NONE -> NO_OUTPUT_TANKS;
+        };
+    }
+
+    public ConverterFluidRouting fluidRouting() {
+        return fluidRouting.copy();
+    }
+
+    public int packedFluidRouting() {
+        return fluidRouting.pack();
+    }
+
+    public boolean cycleFaceFluidOutput(int relativeFace, int delta) {
+        if (!fluidRouting.cycleMode(relativeFace, delta)) {
+            return false;
+        }
+        notifyRoutingChanged();
+        return true;
+    }
+
+    public boolean setFaceFluidOutput(int relativeFace, ConverterFluidRouting.OutputMode mode) {
+        if (!fluidRouting.setMode(relativeFace, mode)) {
+            return false;
+        }
+        notifyRoutingChanged();
+        return true;
+    }
+
+    public boolean resetFluidRouting() {
+        if (!fluidRouting.resetDefaults()) {
+            return false;
+        }
+        notifyRoutingChanged();
+        return true;
     }
 
     @Override
@@ -219,6 +276,7 @@ public class ThermalManaConverterBlockEntity extends AveraMachineBlockEntityBase
         out.putString(
                 "avera_active_item",
                 engine.getActiveItemId() == null ? "" : engine.getActiveItemId());
+        out.putInt("avera_fluid_routing", fluidRouting.pack());
     }
 
     @Override
@@ -232,6 +290,7 @@ public class ThermalManaConverterBlockEntity extends AveraMachineBlockEntityBase
                 in.getInt("avera_hu_target", ThermalConverterEngine.HEAT_PER_OPERATION));
         String active = in.getString("avera_active_item", "");
         engine.setActiveItemId(active.isEmpty() ? null : active);
+        fluidRouting.unpack(in.getInt("avera_fluid_routing", ConverterFluidRouting.DEFAULT_PACKED));
     }
 
     public int inorganicMb() {

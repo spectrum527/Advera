@@ -7,6 +7,8 @@ import com.advera.avera.common.AveraConstants.FluidProperties;
 import com.advera.avera.common.alchemy.EnchantmentUpgraderEngine.UpgradeQuote;
 import com.advera.avera.common.execution.ExecutionMode;
 import com.advera.avera.common.execution.ExecutionerEngine;
+import com.advera.avera.common.mana.ConverterFluidRouting;
+import com.advera.avera.common.mana.ConverterFluidRouting.OutputMode;
 import com.advera.avera.common.mana.ManaGeneratorMode;
 import com.advera.avera.common.mold.MoldBlueprint;
 import com.advera.avera.common.mold.MoldCategory;
@@ -849,6 +851,82 @@ final class AveraQaRunner {
                 "s3.thermal_inorganic_tier2_bonus_mb", 72, thermal.inorganicTank().getFluidAmount());
         qa.checkEquals(
                 "s3.thermal_organic_tier2_bonus_mb", 72, thermal.organicTank().getFluidAmount());
+
+        // Per-face fluid routing verification on Forge (default facing NORTH: LEFT=EAST, RIGHT=WEST, BACK=SOUTH)
+        solar.setFaceFluidOutput(ConverterFluidRouting.FACE_LEFT, OutputMode.INORGANIC);
+        solar.setFaceFluidOutput(ConverterFluidRouting.FACE_RIGHT, OutputMode.ORGANIC);
+        solar.setFaceFluidOutput(ConverterFluidRouting.FACE_BACK, OutputMode.NONE);
+        IFluidHandler solarLeft =
+                solar.getCapability(ForgeCapabilities.FLUID_HANDLER, Direction.EAST).orElse(null);
+        IFluidHandler solarRight =
+                solar.getCapability(ForgeCapabilities.FLUID_HANDLER, Direction.WEST).orElse(null);
+        IFluidHandler solarBack =
+                solar.getCapability(ForgeCapabilities.FLUID_HANDLER, Direction.SOUTH).orElse(null);
+        qa.check(
+                "s3.solar_face_routing_capabilities",
+                solarLeft != null
+                        && solarLeft.getTanks() == 1
+                        && solarLeft.drain(
+                                        new FluidStack(AveraRegistries.ORGANIC_MANA.get(), 10),
+                                        IFluidHandler.FluidAction.SIMULATE)
+                                .isEmpty()
+                        && solarLeft.drain(
+                                        new FluidStack(AveraRegistries.INORGANIC_MANA.get(), 10),
+                                        IFluidHandler.FluidAction.SIMULATE)
+                                .getAmount()
+                                == 10
+                        && solarRight != null
+                        && solarRight.getTanks() == 1
+                        && solarRight.drain(
+                                        new FluidStack(AveraRegistries.INORGANIC_MANA.get(), 10),
+                                        IFluidHandler.FluidAction.SIMULATE)
+                                .isEmpty()
+                        && solarRight.drain(
+                                        new FluidStack(AveraRegistries.ORGANIC_MANA.get(), 10),
+                                        IFluidHandler.FluidAction.SIMULATE)
+                                .getAmount()
+                                == 10
+                        && solarBack == null,
+                "left=" + solarLeft + ", right=" + solarRight + ", back=" + solarBack);
+        solar.resetFluidRouting();
+
+        thermal.setFaceFluidOutput(ConverterFluidRouting.FACE_LEFT, OutputMode.INORGANIC);
+        thermal.setFaceFluidOutput(ConverterFluidRouting.FACE_RIGHT, OutputMode.ORGANIC);
+        thermal.setFaceFluidOutput(ConverterFluidRouting.FACE_BACK, OutputMode.NONE);
+        IFluidHandler thermalLeft =
+                thermal.getCapability(ForgeCapabilities.FLUID_HANDLER, Direction.EAST).orElse(null);
+        IFluidHandler thermalRight =
+                thermal.getCapability(ForgeCapabilities.FLUID_HANDLER, Direction.WEST).orElse(null);
+        IFluidHandler thermalBack =
+                thermal.getCapability(ForgeCapabilities.FLUID_HANDLER, Direction.SOUTH)
+                        .orElse(null);
+        qa.check(
+                "s3.thermal_face_routing_capabilities",
+                thermalLeft != null
+                        && thermalLeft.getTanks() == 1
+                        && thermalLeft.drain(
+                                        new FluidStack(AveraRegistries.ORGANIC_MANA.get(), 10),
+                                        IFluidHandler.FluidAction.SIMULATE)
+                                .isEmpty()
+                        && thermalLeft.drain(
+                                        new FluidStack(AveraRegistries.INORGANIC_MANA.get(), 10),
+                                        IFluidHandler.FluidAction.SIMULATE)
+                                .getAmount()
+                                == 10
+                        && thermalRight != null
+                        && thermalRight.getTanks() == 1
+                        && thermalRight.drain(
+                                        new FluidStack(AveraRegistries.INORGANIC_MANA.get(), 10),
+                                        IFluidHandler.FluidAction.SIMULATE)
+                                .isEmpty()
+                        && thermalRight.drain(
+                                        new FluidStack(AveraRegistries.ORGANIC_MANA.get(), 10),
+                                        IFluidHandler.FluidAction.SIMULATE)
+                                .getAmount()
+                                == 10
+                        && thermalBack == null,
+                "left=" + thermalLeft + ", right=" + thermalRight + ", back=" + thermalBack);
+        thermal.resetFluidRouting();
 
         advance(Stage.S4_GENERATOR_SETUP);
     }
@@ -1947,6 +2025,9 @@ final class AveraQaRunner {
                 .fill(
                         new FluidStack(AveraRegistries.ORGANIC_MANA.get(), 567),
                         IFluidHandler.FluidAction.EXECUTE);
+        pSolar.setFaceFluidOutput(ConverterFluidRouting.FACE_LEFT, OutputMode.INORGANIC);
+        pSolar.setFaceFluidOutput(ConverterFluidRouting.FACE_RIGHT, OutputMode.ORGANIC);
+        pSolar.setFaceFluidOutput(ConverterFluidRouting.FACE_BACK, OutputMode.NONE);
 
         // 2) Thermal Mana Converter
         level.setBlock(
@@ -1963,6 +2044,9 @@ final class AveraQaRunner {
                 .fill(
                         new FluidStack(AveraRegistries.ORGANIC_MANA.get(), 678),
                         IFluidHandler.FluidAction.EXECUTE);
+        pThermal.setFaceFluidOutput(ConverterFluidRouting.FACE_LEFT, OutputMode.ORGANIC);
+        pThermal.setFaceFluidOutput(ConverterFluidRouting.FACE_RIGHT, OutputMode.INORGANIC);
+        pThermal.setFaceFluidOutput(ConverterFluidRouting.FACE_UP, OutputMode.NONE);
 
         // 3) Mana Fluid Generator (redstone-suppressed so exact fluid & EU persist)
         level.setBlock(pGenRedstonePos, Blocks.REDSTONE_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
@@ -2155,6 +2239,14 @@ final class AveraQaRunner {
         qa.check("read.solar_be_reloaded", pSolar != null, "pSolar at " + pSolarPos);
         qa.checkEquals("read.solar_inorg_mb", 1234, pSolar.inorganicTank().getFluidAmount());
         qa.checkEquals("read.solar_org_mb", 567, pSolar.organicTank().getFluidAmount());
+        ConverterFluidRouting expectedSolarRouting = new ConverterFluidRouting();
+        expectedSolarRouting.setMode(ConverterFluidRouting.FACE_LEFT, OutputMode.INORGANIC);
+        expectedSolarRouting.setMode(ConverterFluidRouting.FACE_RIGHT, OutputMode.ORGANIC);
+        expectedSolarRouting.setMode(ConverterFluidRouting.FACE_BACK, OutputMode.NONE);
+        qa.checkEquals(
+                "read.solar_fluid_routing",
+                expectedSolarRouting.pack(),
+                pSolar.packedFluidRouting());
 
         // 2) Thermal Mana Converter
         ThermalManaConverterBlockEntity pThermal =
@@ -2162,6 +2254,14 @@ final class AveraQaRunner {
         qa.check("read.thermal_be_reloaded", pThermal != null, "pThermal at " + pThermalPos);
         qa.checkEquals("read.thermal_inorg_mb", 2345, pThermal.inorganicTank().getFluidAmount());
         qa.checkEquals("read.thermal_org_mb", 678, pThermal.organicTank().getFluidAmount());
+        ConverterFluidRouting expectedThermalRouting = new ConverterFluidRouting();
+        expectedThermalRouting.setMode(ConverterFluidRouting.FACE_LEFT, OutputMode.ORGANIC);
+        expectedThermalRouting.setMode(ConverterFluidRouting.FACE_RIGHT, OutputMode.INORGANIC);
+        expectedThermalRouting.setMode(ConverterFluidRouting.FACE_UP, OutputMode.NONE);
+        qa.checkEquals(
+                "read.thermal_fluid_routing",
+                expectedThermalRouting.pack(),
+                pThermal.packedFluidRouting());
 
         // 3) Mana Fluid Generator
         ManaFluidGeneratorBlockEntity pGen =

@@ -3,6 +3,8 @@ package com.advera.avera.network;
 import com.advera.avera.machine.HighVoltageExecutionerBlockEntity;
 import com.advera.avera.machine.ManaEnchantmentUpgraderBlockEntity;
 import com.advera.avera.machine.ManaQuencherBlockEntity;
+import com.advera.avera.machine.SolarManaConverterBlockEntity;
+import com.advera.avera.machine.ThermalManaConverterBlockEntity;
 import com.advera.avera.platform.AveraPlatform;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.RegistryFriendlyByteBuf;
@@ -32,6 +34,12 @@ public record AveraMachineActionPayload(BlockPos pos, int action, int intArg, St
     public static final int ACTION_UPGRADER_SELECT = 4;
     public static final int ACTION_UPGRADER_START = 5;
     public static final int ACTION_QUENCHER_SELECT_TARGET = 6;
+    public static final int ACTION_CONVERTER_CYCLE_FACE = 7;
+    public static final int ACTION_CONVERTER_RESET_ROUTING = 8;
+
+    public static int packFaceCycleArg(int relativeFace, int delta) {
+        return (relativeFace & 0x7) | (delta < 0 ? 0x10 : 0);
+    }
 
     public static final CustomPacketPayload.Type<AveraMachineActionPayload> TYPE =
             AveraPlatform.payloadType("machine_action");
@@ -96,6 +104,28 @@ public record AveraMachineActionPayload(BlockPos pos, int action, int intArg, St
             case ACTION_UPGRADER_START -> {
                 if (be instanceof ManaEnchantmentUpgraderBlockEntity upgrader) {
                     upgrader.startUpgrade(payload.stringArg());
+                }
+            }
+            case ACTION_CONVERTER_CYCLE_FACE -> {
+                if (player.isSpectator() || !level.mayInteract(player, payload.pos())) {
+                    return;
+                }
+                int face = payload.intArg() & 0x7;
+                int delta = (payload.intArg() & 0x10) != 0 ? -1 : 1;
+                if (be instanceof SolarManaConverterBlockEntity solar) {
+                    solar.cycleFaceFluidOutput(face, delta);
+                } else if (be instanceof ThermalManaConverterBlockEntity thermal) {
+                    thermal.cycleFaceFluidOutput(face, delta);
+                }
+            }
+            case ACTION_CONVERTER_RESET_ROUTING -> {
+                if (player.isSpectator() || !level.mayInteract(player, payload.pos())) {
+                    return;
+                }
+                if (be instanceof SolarManaConverterBlockEntity solar) {
+                    solar.resetFluidRouting();
+                } else if (be instanceof ThermalManaConverterBlockEntity thermal) {
+                    thermal.resetFluidRouting();
                 }
             }
             default -> {}

@@ -113,6 +113,7 @@
           "type": "bullets",
           "items": [
             "Install a §<item;mhera:fluid_ejector_upgrade> to push inorganic and organic mana automatically into adjacent tanks, pipes, or a §<link;avera:mana_fluid_generator#overview;Mana Fluid Generator>.",
+            "The built-in 6-face fluid output grid configures each relative face (Top, Bottom, Left, Right, Front, Back) to output both fluids, inorganic mana only, organic mana only, or disable fluid output. This routing applies to both fluid pipes and §<item;mhera:fluid_ejector_upgrade> pushing without blocking side heat intake or item automation.",
             "Install a §<item;mhera:pulling_upgrade> to pull valid conversion items from neighboring storage while ignoring non-convertible drops."
           ]
         }

@@ -20,6 +20,7 @@ import com.machinera.mhera.world.MachineAutomation;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
+import java.util.function.Function;
 import java.util.function.Predicate;
 import net.minecraft.core.BlockPos;
 import net.minecraft.core.Direction;
@@ -164,6 +165,34 @@ public abstract class AveraMachineBlockEntityBase extends AveraBlockEntityBase
         return null;
     }
 
+    public Direction machineFacing() {
+        BlockState state = getBlockState();
+        return state.hasProperty(AveraMachineBlock.FACING)
+                ? state.getValue(AveraMachineBlock.FACING)
+                : Direction.NORTH;
+    }
+
+    protected int relativeFace(Direction worldSide) {
+        if (worldSide == null) {
+            return -1;
+        }
+        Direction front = machineFacing();
+        for (int face = 0; face < 6; face++) {
+            if (MachineAccess.worldSide(front, face) == worldSide) {
+                return face;
+            }
+        }
+        return -1;
+    }
+
+    protected void notifyRoutingChanged() {
+        setChanged();
+        MachineAccess.refresh(this);
+        if (getLevel() instanceof ServerLevel server) {
+            server.updateNeighborsAt(worldPosition, getBlockState().getBlock());
+        }
+    }
+
     protected void syncLitState(ServerLevel level, BlockState state, boolean lit) {
         if (!isRemoved()
                 && state.hasProperty(AveraMachineBlock.LIT)
@@ -218,8 +247,19 @@ public abstract class AveraMachineBlockEntityBase extends AveraBlockEntityBase
 
     protected boolean runFluidEjectorUpgrades(
             ServerLevel level, int firstUpgradeSlot, int count, SimpleManaTank... outputTanks) {
+        if (outputTanks == null || outputTanks.length == 0) {
+            return false;
+        }
+        return runSidedFluidEjectorUpgrades(level, firstUpgradeSlot, count, face -> outputTanks);
+    }
+
+    protected boolean runSidedFluidEjectorUpgrades(
+            ServerLevel level,
+            int firstUpgradeSlot,
+            int count,
+            Function<Direction, SimpleManaTank[]> tanksForFace) {
         var upgrades = upgradeStacks(firstUpgradeSlot, count);
-        if (upgrades.isEmpty() || outputTanks == null || outputTanks.length == 0) {
+        if (upgrades.isEmpty() || tanksForFace == null) {
             return false;
         }
         return MachineAutomation.transferFluids(
@@ -234,9 +274,13 @@ public abstract class AveraMachineBlockEntityBase extends AveraBlockEntityBase
                             BlockPos neighbor,
                             Direction neighborFace,
                             int maxAmount) {
+                        SimpleManaTank[] faceTanks = tanksForFace.apply(machineFace);
+                        if (faceTanks == null || faceTanks.length == 0) {
+                            return 0;
+                        }
                         int moved = 0;
-                        for (SimpleManaTank tank : outputTanks) {
-                            if (tank.amount() <= 0) {
+                        for (SimpleManaTank tank : faceTanks) {
+                            if (tank == null || tank.amount() <= 0) {
                                 continue;
                             }
                             int remaining = maxAmount - moved;
