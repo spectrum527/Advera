@@ -3,7 +3,7 @@
   "category": "combat_machines",
   "order": 40,
   "title": "Mana Enchantment Upgrader",
-  "summary": "HV enchantment pedestal that consumes Unstable Mana Fluid, Lapis Lazuli Dust, and EU to raise multi-level enchantments on gear or books past vanilla caps.",
+  "summary": "Enchantment pedestal that consumes Unstable Mana Fluid, Lapis Lazuli Dust, and EU to raise multi-level enchantments on gear or books past vanilla caps. Voltage tier 3, max voltage 512 EU/p.",
   "icon": "avera:mana_enchantment_upgrader",
   "tags": [
     "mana enchantment upgrader",
@@ -22,7 +22,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;avera:mana_enchantment_upgrader> is a 0.75-block-tall HV-tier (Tier 3, 512 EU/pkt) pedestal. Inserting an enchanted weapon, tool, armor piece, or Enchanted Book populates a scrollable GUI list showing every present enchantment and its next-level cost; select an eligible row and click Upgrade to raise it by 1 level."
+          "text": "The §<item;avera:mana_enchantment_upgrader> is a 0.75-block-tall Tier 3 pedestal. Inserting an enchanted weapon, tool, armor piece, or Enchanted Book populates a scrollable GUI list showing every present enchantment and its next-level cost; select an eligible row and click Upgrade to raise it by 1 level."
         },
         {
           "type": "table",
@@ -32,8 +32,8 @@
           ],
           "rows": [
             [
-              "Voltage tier and buffer",
-              "HV (Tier 3, 512 EU/pkt), 500,000 EU internal buffer"
+              "Voltage and buffer",
+              "Voltage tier 3, max voltage 512 EU/p, 500,000 EU internal buffer"
             ],
             [
               "Block shape",

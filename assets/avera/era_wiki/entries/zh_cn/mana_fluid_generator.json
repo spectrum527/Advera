@@ -3,12 +3,12 @@
   "category": "converters_generators",
   "order": 30,
   "title": "魔力流体发电机",
-  "summary": "HV 级魔力发电设备，支持单一魔力流体发电，以及无机与有机魔力同时供应时的 360 EU/t 混合共振发电。",
+  "summary": "魔力发电设备，支持单一魔力流体发电，以及无机与有机魔力同时供应时的 360 EU/t 混合共振发电。电压等级3，最大电压512 EU/p。",
   "icon": "avera:mana_fluid_generator",
   "tags": [
     "魔力流体发电机",
     "发电",
-    "HV",
+    "电压等级3",
     "360 EU/t",
     "共振"
   ],
@@ -22,7 +22,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;avera:mana_fluid_generator> 是 HV 级（Tier 3，默认最大数据包 512 EU/pkt）魔力发电设备，内置 2 个 16,000 mB 流体输入槽与 500,000 EU 储电缓冲。机器根据当前无机和有机魔力流体的存量自动切换运行状态，内部缓冲充满时停止消耗流体。"
+          "text": "§<item;avera:mana_fluid_generator> 是魔力发电设备，内置 2 个 16,000 mB 流体输入槽与 500,000 EU 储电缓冲。机器根据当前无机和有机魔力流体的存量自动切换运行状态，内部缓冲充满时停止消耗流体。"
         },
         {
           "type": "table",
@@ -32,8 +32,8 @@
           ],
           "rows": [
             [
-              "输出电压等级",
-              "HV（Tier 3，512 EU/pkt，可通过高压升级提升）"
+              "输出电压",
+              "电压等级3，最大电压512 EU/p，可通过高压升级提升"
             ],
             [
               "内置储电上限",
@@ -118,8 +118,8 @@
         {
           "type": "callout",
           "style": "warning",
-          "title": "燃料限制与低压设备防护",
-          "text": "§<link;avera:unstable_mana#overview;不稳定魔力流体>与§<link;avera:healing_hot_spring#overview;治愈温泉水>无法作为发电机燃料注入本机。本机默认输出 HV（512 EU/pkt）高压电，直接连接 LV 或 MV 机器前请接入机电纪元变压器或为目标机器安装高压升级。"
+          "title": "燃料限制与降压供电",
+          "text": "§<link;avera:unstable_mana#overview;不稳定魔力流体>与§<link;avera:healing_hot_spring#overview;治愈温泉水>无法作为发电机燃料注入本机。本机默认电压等级3，最大电压512 EU/p。连接电压等级1或2的机器前请接入机电纪元变压器或为目标机器安装高压升级。"
         }
       ]
     },

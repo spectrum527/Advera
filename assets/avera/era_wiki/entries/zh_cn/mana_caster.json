@@ -3,14 +3,14 @@
   "category": "fabrication_machines",
   "order": 20,
   "title": "熔铸机",
-  "summary": "MV 级整体魔力铸造设备，制造全套盔甲与重型大剑、护符与奖章，以及无需模具的神能晶片粉和龙钢锭。",
+  "summary": "整体魔力铸造设备，制造全套盔甲与重型大剑、护符与奖章，以及无需模具的神能晶片粉和龙钢锭。电压等级2，最大电压128 EU/p。",
   "icon": "avera:mana_caster",
   "tags": [
     "熔铸机",
     "铸造",
     "神能晶片粉",
     "龙钢锭",
-    "MV"
+    "电压等级2"
   ],
   "item_bindings": [
     "avera:mana_caster"
@@ -22,7 +22,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;avera:mana_caster> 是 MV 级（Tier 2，128 EU/pkt）魔力铸造设备，配有 1 个可选模具槽、3 个固体原料槽与 2 个 16,000 mB 魔力流体槽，负责一体成型的金属、晶体与鳞甲装备制造。"
+          "text": "§<item;avera:mana_caster> 是魔力铸造设备，配有 1 个可选模具槽、3 个固体原料槽与 2 个 16,000 mB 魔力流体槽，负责一体成型的金属、晶体与鳞甲装备制造。"
         },
         {
           "type": "table",
@@ -32,8 +32,8 @@
           ],
           "rows": [
             [
-              "电压等级与缓存",
-              "MV（Tier 2，128 EU/pkt），内置 128,000 EU 缓存"
+              "电压与缓存",
+              "电压等级2，最大电压128 EU/p，内置 128,000 EU 缓存"
             ],
             [
               "配方功率与耗时",

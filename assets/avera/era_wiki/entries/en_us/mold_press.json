@@ -3,7 +3,7 @@
   "category": "fabrication_machines",
   "order": 10,
   "title": "Mold Press",
-  "summary": "LV imprinting machine that consumes clay balls to record a clean item blueprint onto a mold without consuming the template item.",
+  "summary": "Imprinting machine that consumes clay balls to record a clean item blueprint onto a mold without consuming the template item. Voltage tier 1, max voltage 32 EU/p.",
   "icon": "avera:mold_press",
   "tags": [
     "mold press",
@@ -22,7 +22,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;avera:mold_press> is an LV-tier (Tier 1, 32 EU/pkt) imprinting machine. Given Clay Balls and a supported template item, it produces a blueprint mold while leaving the original template item untouched in its slot."
+          "text": "The §<item;avera:mold_press> is a tier 1 imprinting machine. Given Clay Balls and a supported template item, it produces a blueprint mold while leaving the original template item untouched in its slot."
         },
         {
           "type": "table",
@@ -32,8 +32,8 @@
           ],
           "rows": [
             [
-              "Voltage tier and buffer",
-              "LV (Tier 1, 32 EU/pkt), 16,000 EU internal buffer"
+              "Voltage and buffer",
+              "Voltage tier 1, max voltage 32 EU/p, 16,000 EU internal buffer"
             ],
             [
               "Energy and duration",

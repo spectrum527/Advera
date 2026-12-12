@@ -3,14 +3,14 @@
   "category": "combat_machines",
   "order": 20,
   "title": "Mana Quencher",
-  "summary": "EV weapon enhancement machine that consumes both mana fluids and high-voltage EU to apply Levels 1 to 3 of Arcane Strike and Decay.",
+  "summary": "Weapon enhancement machine that consumes both mana fluids and EU to apply Levels 1 to 3 of Arcane Strike and Decay. Voltage tier 4, max voltage 2048 EU/p.",
   "icon": "avera:mana_quencher",
   "tags": [
     "mana quencher",
     "arcane strike",
     "decay",
     "weapon quenching",
-    "ev"
+    "Voltage tier 4"
   ],
   "item_bindings": [
     "avera:mana_quencher"
@@ -22,7 +22,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;avera:mana_quencher> is an EV-tier (Tier 4, 2,048 EU/pkt) weapon enhancement machine with a 1,000,000 EU internal buffer and two 16,000 mB mana tanks. Use the top toggle button to select either §<link;avera:arcane_strike#overview;Arcane Strike> or §<link;avera:decay#overview;Decay> and temper a melee weapon step by step from Level 0 to Level 3."
+          "text": "The §<item;avera:mana_quencher> is a tier 4 weapon enhancement machine with a 1,000,000 EU internal buffer and two 16,000 mB mana tanks. Use the top toggle button to select either §<link;avera:arcane_strike#overview;Arcane Strike> or §<link;avera:decay#overview;Decay> and temper a melee weapon step by step from Level 0 to Level 3."
         },
         {
           "type": "table",
@@ -32,8 +32,8 @@
           ],
           "rows": [
             [
-              "Voltage tier and buffer",
-              "EV (Tier 4, 2,048 EU/pkt), 1,000,000 EU internal buffer"
+              "Voltage and buffer",
+              "Voltage tier 4, max voltage 2048 EU/p, 1,000,000 EU internal buffer"
             ],
             [
               "Input tanks",
