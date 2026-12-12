@@ -3,14 +3,14 @@
   "category": "combat_machines",
   "order": 20,
   "title": "淬火机",
-  "summary": "EV 级武器强化设备，消耗无机与有机魔力流体及高压电，为近战武器逐级赋予 1 至 3 级「附术」与「衰变」。",
+  "summary": "武器强化设备，消耗无机与有机魔力流体及电能，为近战武器逐级赋予 1 至 3 级「附术」与「衰变」。电压等级4，最大电压2048 EU/p。",
   "icon": "avera:mana_quencher",
   "tags": [
     "淬火机",
     "附术",
     "衰变",
     "武器强化",
-    "EV"
+    "电压等级4"
   ],
   "item_bindings": [
     "avera:mana_quencher"
@@ -22,7 +22,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;avera:mana_quencher> 是 EV 级（Tier 4，2,048 EU/pkt）高级武器淬炼设备，内置 1,000,000 EU 储电缓存与 2 个 16,000 mB 魔力流体槽。通过界面顶部的切换按钮选择§<link;avera:arcane_strike#overview;附术>或§<link;avera:decay#overview;衰变>后，机器会将槽内近战武器的对应附魔从 0 级逐级强化至 3 级。"
+          "text": "§<item;avera:mana_quencher> 是高级武器淬炼设备，内置 1,000,000 EU 储电缓存与 2 个 16,000 mB 魔力流体槽。通过界面顶部的切换按钮选择§<link;avera:arcane_strike#overview;附术>或§<link;avera:decay#overview;衰变>后，机器会将槽内近战武器的对应附魔从 0 级逐级强化至 3 级。"
         },
         {
           "type": "table",
@@ -32,8 +32,8 @@
           ],
           "rows": [
             [
-              "电压等级与缓存",
-              "EV（Tier 4，2,048 EU/pkt），内置 1,000,000 EU 缓存"
+              "电压与缓存",
+              "电压等级4，最大电压2048 EU/p，内置 1,000,000 EU 缓存"
             ],
             [
               "流体输入槽",

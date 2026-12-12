@@ -3,13 +3,13 @@
   "category": "combat_machines",
   "order": 30,
   "title": "魔力炸药机",
-  "summary": "LV 级炸弹凝结设备，仅消耗不稳定魔力流体与低功率电能即可批量产出不稳定魔力炸弹。",
+  "summary": "炸弹凝结设备，仅消耗不稳定魔力流体与低功率电能即可批量产出不稳定魔力炸弹。电压等级1，最大电压32 EU/p。",
   "icon": "avera:mana_bomb_maker",
   "tags": [
     "魔力炸药机",
     "不稳定魔力炸弹",
     "不稳定魔力流体",
-    "LV"
+    "电压等级1"
   ],
   "item_bindings": [
     "avera:mana_bomb_maker"
@@ -21,7 +21,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;avera:mana_bomb_maker> 是 LV 级（Tier 1，32 EU/pkt）炸弹制造机。机器无需任何固体弹壳耗材，直接将槽内的§<link;avera:unstable_mana#overview;不稳定魔力流体>低压凝结为§<link;avera:unstable_mana_bomb#overview;不稳定魔力炸弹>，每 1,000 mB 流体可制造 100 颗炸弹。"
+          "text": "§<item;avera:mana_bomb_maker> 是炸弹制造机。机器无需任何固体弹壳耗材，直接将槽内的§<link;avera:unstable_mana#overview;不稳定魔力流体>低压凝结为§<link;avera:unstable_mana_bomb#overview;不稳定魔力炸弹>，每 1,000 mB 流体可制造 100 颗炸弹。"
         },
         {
           "type": "table",
@@ -31,8 +31,8 @@
           ],
           "rows": [
             [
-              "电压等级与缓存",
-              "LV（Tier 1，32 EU/pkt），内置 16,000 EU 缓存"
+              "电压与缓存",
+              "电压等级1，最大电压32 EU/p，内置 16,000 EU 缓存"
             ],
             [
               "流体输入槽",

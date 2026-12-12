@@ -3,12 +3,12 @@
   "category": "converters_generators",
   "order": 30,
   "title": "Mana Fluid Generator",
-  "summary": "HV-tier generator outputting 160 EU/t on inorganic mana, 100 EU/t on organic mana, or 360 EU/t when supplied with both fluids.",
+  "summary": "Generator outputting 160 EU/t on inorganic mana, 100 EU/t on organic mana, or 360 EU/t when supplied with both fluids. Voltage tier 3, max voltage 512 EU/p.",
   "icon": "avera:mana_fluid_generator",
   "tags": [
     "mana fluid generator",
     "generator",
-    "hv",
+    "Voltage tier 3",
     "360 eu/t",
     "resonance"
   ],
@@ -22,7 +22,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;avera:mana_fluid_generator> is an HV-tier (Tier 3, 512 EU/pkt) generator with two 16,000 mB input tanks and a 500,000 EU internal buffer. It switches modes automatically based on available fluid reserves and stops draining fuel whenever the internal EU buffer is full."
+          "text": "The §<item;avera:mana_fluid_generator> is a tier 3 generator with two 16,000 mB input tanks and a 500,000 EU internal buffer. It switches modes automatically based on available fluid reserves and stops draining fuel whenever the internal EU buffer is full."
         },
         {
           "type": "table",
@@ -32,8 +32,8 @@
           ],
           "rows": [
             [
-              "Output voltage tier",
-              "HV (Tier 3, 512 EU/pkt; expandable with Transformer Upgrades)"
+              "Output voltage",
+              "Voltage tier 3, max voltage 512 EU/p, adjustable with Transformer Upgrades"
             ],
             [
               "Internal EU buffer",
@@ -118,8 +118,8 @@
         {
           "type": "callout",
           "style": "warning",
-          "title": "Fuel restrictions and HV wiring",
-          "text": "§<link;avera:unstable_mana#overview;Unstable Mana Fluid> and §<link;avera:healing_hot_spring#overview;Healing Hot Spring Water> are rejected by this generator. Because the output is HV (512 EU/pkt), step it down through Machinera transformers or install Transformer Upgrades before wiring LV or MV machines."
+          "title": "Fuel restrictions and wiring",
+          "text": "§<link;avera:unstable_mana#overview;Unstable Mana Fluid> and §<link;avera:healing_hot_spring#overview;Healing Hot Spring Water> are rejected by this generator. The default output is voltage tier 3, max voltage 512 EU/p. To supply tier 1 or 2 machines, step it down through Machinera transformers or install Transformer Upgrades."
         }
       ]
     },

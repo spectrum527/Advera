@@ -3,14 +3,14 @@
   "category": "combat_machines",
   "order": 10,
   "title": "High-Voltage Executioner",
-  "summary": "HV area harvester that strikes targets in a 3x3x2 zone above the block, switching between Looting 0 to 3 item collection and nonlinear mana fluid harvesting.",
+  "summary": "Area harvester that strikes targets in a 3x3x2 zone above the block, switching between Looting 0 to 3 item collection and nonlinear mana fluid harvesting. Voltage tier 3, max voltage 512 EU/p.",
   "icon": "avera:high_voltage_executioner",
   "tags": [
     "high-voltage executioner",
     "mob grinder",
     "looting",
     "fluid mode",
-    "hv"
+    "Voltage tier 3"
   ],
   "item_bindings": [
     "avera:high_voltage_executioner"
@@ -22,7 +22,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;avera:high_voltage_executioner> is an HV-tier (Tier 3, 512 EU/pkt) mob harvester. Every 10 ticks at base speed, it shocks up to 8 valid targets inside the `3x3x2` space directly above the block for 8.0 base damage (16 DPS) with no knockback. While powered, it holds targeted mobs in place and releases them as soon as power stops, redstone disables the machine, or they leave the zone. Switch between Loot Mode and Fluid Mode at the top of the GUI."
+          "text": "The §<item;avera:high_voltage_executioner> is a tier 3 mob harvester. Every 10 ticks at base speed, it shocks up to 8 valid targets inside the `3x3x2` space directly above the block for 8.0 base damage (16 DPS) with no knockback. While powered, it holds targeted mobs in place and releases them as soon as power stops, redstone disables the machine, or they leave the zone. Switch between Loot Mode and Fluid Mode at the top of the GUI."
         },
         {
           "type": "table",
@@ -32,8 +32,8 @@
           ],
           "rows": [
             [
-              "Voltage tier and buffer",
-              "HV (Tier 3, 512 EU/pkt), 200,000 EU internal buffer"
+              "Voltage and buffer",
+              "Voltage tier 3, max voltage 512 EU/p, 200,000 EU internal buffer"
             ],
             [
               "Strike zone and cadence",

@@ -3,14 +3,14 @@
   "category": "fabrication_machines",
   "order": 30,
   "title": "Mana Assembler",
-  "summary": "MV precision assembler that builds multi-part weapons, staves, mechanical firearms, adventure supplies, and all 11 boss rematch seals.",
+  "summary": "Precision assembler that builds multi-part weapons, staves, mechanical firearms, adventure supplies, and all 11 boss rematch seals. Voltage tier 2, max voltage 128 EU/p.",
   "icon": "avera:mana_assembler",
   "tags": [
     "mana assembler",
     "assembling",
     "boss seals",
     "scepters",
-    "mv"
+    "Voltage tier 2"
   ],
   "item_bindings": [
     "avera:mana_assembler"
@@ -22,7 +22,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;avera:mana_assembler> is an MV-tier (Tier 2, 128 EU/pkt) 4-input assembly machine. Every recipe uses standard Machinera components such as Steel Shafts, Electric Motors, Coils, Circuits, Power Units, and Frequency Transmitters without adding custom intermediate parts."
+          "text": "The §<item;avera:mana_assembler> is a tier 2 assembly machine with four inputs. Every recipe uses standard Machinera components such as Steel Shafts, Electric Motors, Coils, Circuits, Power Units, and Frequency Transmitters without adding custom intermediate parts."
         },
         {
           "type": "table",
@@ -32,8 +32,8 @@
           ],
           "rows": [
             [
-              "Voltage tier and buffer",
-              "MV (Tier 2, 128 EU/pkt), 128,000 EU internal buffer"
+              "Voltage and buffer",
+              "Voltage tier 2, max voltage 128 EU/p, 128,000 EU internal buffer"
             ],
             [
               "Power and duration",

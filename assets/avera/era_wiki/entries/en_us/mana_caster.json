@@ -3,14 +3,14 @@
   "category": "fabrication_machines",
   "order": 20,
   "title": "Mana Caster",
-  "summary": "MV casting machine that produces armor sets, shields, heavy blades, charms, Ambrosium Shard Dust, and moldless Dragonsteel Ingots.",
+  "summary": "Casting machine that produces armor sets, shields, heavy blades, charms, Ambrosium Shard Dust, and moldless Dragonsteel Ingots. Voltage tier 2, max voltage 128 EU/p.",
   "icon": "avera:mana_caster",
   "tags": [
     "mana caster",
     "casting",
     "ambrosium shard dust",
     "dragonsteel",
-    "mv"
+    "Voltage tier 2"
   ],
   "item_bindings": [
     "avera:mana_caster"
@@ -22,7 +22,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;avera:mana_caster> is an MV-tier (Tier 2, 128 EU/pkt) casting machine with 1 mold slot, 3 solid ingredient slots, and two 16,000 mB mana tanks for armor, blades, baubles, and ingots."
+          "text": "The §<item;avera:mana_caster> is a tier 2 casting machine with 1 mold slot, 3 solid ingredient slots, and two 16,000 mB mana tanks for armor, blades, baubles, and ingots."
         },
         {
           "type": "table",
@@ -32,8 +32,8 @@
           ],
           "rows": [
             [
-              "Voltage tier and buffer",
-              "MV (Tier 2, 128 EU/pkt), 128,000 EU internal buffer"
+              "Voltage and buffer",
+              "Voltage tier 2, max voltage 128 EU/p, 128,000 EU internal buffer"
             ],
             [
               "Power and duration",
