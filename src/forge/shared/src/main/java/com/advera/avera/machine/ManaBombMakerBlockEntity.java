@@ -25,9 +25,9 @@ import net.minecraftforge.fluids.capability.templates.FluidTank;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Mana Bomb Maker ({@code avera:mana_bomb_maker}) BlockEntity: LV 32 EU/pkt, 16k EU buffer, 8B tank
- * accepting any fluid registered in {@link BombMakerRecipeRegistry} (default: {@code 2 EU/t * 100t
- * + 10 mB avera:unstable_mana -> 1x avera:unstable_mana_bomb}).
+ * Mana Bomb Maker ({@code avera:mana_bomb_maker}) BlockEntity: 64k FE buffer, 8B tank accepting any
+ * fluid registered in {@link BombMakerRecipeRegistry} (default: {@code 8 FE/t * 100t + 10 mB
+ * avera:unstable_mana -> 1x avera:unstable_mana_bomb}).
  */
 public class ManaBombMakerBlockEntity extends AveraBaseMachineBlockEntity {
 
@@ -55,15 +55,15 @@ public class ManaBombMakerBlockEntity extends AveraBaseMachineBlockEntity {
             new ContainerData() {
                 @Override
                 public int get(int index) {
-                    int eu = (int) Math.min(Integer.MAX_VALUE, Math.floor(storedEu));
-                    int cap = (int) Math.min(Integer.MAX_VALUE, Math.floor(euCapacity()));
+                    int fe = (int) Math.min(Integer.MAX_VALUE, Math.floor(storedFe));
+                    int cap = (int) Math.min(Integer.MAX_VALUE, Math.floor(feCapacity()));
                     return switch (index) {
                         case 0 -> engine.getProgressTicks();
                         case 1 -> Math.max(1, currentDuration);
-                        case 2 -> AveraBaseMachineMenu.packLo(eu);
+                        case 2 -> AveraBaseMachineMenu.packLo(fe);
                         case 3 -> AveraBaseMachineMenu.packLo(cap);
                         case 4 -> unstableTank.getFluidAmount();
-                        case 5 -> AveraBaseMachineMenu.packHi(eu);
+                        case 5 -> AveraBaseMachineMenu.packHi(fe);
                         case 6 -> AveraBaseMachineMenu.packHi(cap);
                         case 7 ->
                                 AveraBridgePlatform.fluidRegistryId(
@@ -103,13 +103,13 @@ public class ManaBombMakerBlockEntity extends AveraBaseMachineBlockEntity {
     }
 
     @Override
-    protected int baseTier() {
-        return AveraConstants.BOMB_MAKER_TIER;
+    protected int baseRate() {
+        return AveraConstants.BOMB_MAKER_FE_RATE;
     }
 
     @Override
-    protected int baseEuCapacity() {
-        return AveraConstants.BOMB_MAKER_EU_BUFFER;
+    protected int baseFeCapacity() {
+        return AveraConstants.BOMB_MAKER_FE_BUFFER;
     }
 
     @Override
@@ -191,12 +191,12 @@ public class ManaBombMakerBlockEntity extends AveraBaseMachineBlockEntity {
                 engine.tickRecipe(
                         recipe,
                         unstableTank.getFluidAmount(),
-                        (int) Math.floor(storedEu),
+                        (int) Math.floor(storedFe),
                         canAcceptOutput,
                         overclockers);
 
-        if (result.euConsumed() > 0) {
-            consumeEu(result.euConsumed());
+        if (result.feConsumed() > 0) {
+            consumeFe(result.feConsumed());
         }
         if (result.completed() && outItem != null) {
             if (result.consumedFluidMb() > 0) {

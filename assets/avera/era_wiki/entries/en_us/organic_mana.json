@@ -75,7 +75,7 @@
           "items": [
             "Convert Rotten Flesh, Spider Eyes, Slime Balls, Ghast Tears, Turtle Scutes, Naga Scales, Fiery Blood, Dragon Scales, Dragon Blood, or Dragon Hearts in the §<link;avera:solar_mana_converter#overview;Solar Mana Converter> or §<link;avera:thermal_mana_converter#overview;Thermal Mana Converter>.",
             "Kill `#avera:organic_mobs` (creepers, spiders, slimes, piglins, Hydras) or `#avera:hybrid_mobs` in Fluid Mode on the §<link;avera:high_voltage_executioner#overview;High-Voltage Executioner>.",
-            "Generates 100 EU/t at 1 mB/t (100,000 EU per cell) in the §<link;avera:mana_fluid_generator#overview;Mana Fluid Generator> or 360 EU/t alongside inorganic mana, while supplying the §<link;avera:mana_caster#overview;Mana Caster>, §<link;avera:mana_assembler#overview;Mana Assembler>, §<link;avera:mana_quencher#overview;Mana Quencher>, and §<link;mhera:chemical_reaction_pool#overview;Chemical Reaction Pool>."
+            "Generates 400 FE/t at 1 mB/t (400,000 FE per cell) in the §<link;avera:mana_fluid_generator#overview;Mana Fluid Generator> or 1,440 FE/t alongside inorganic mana, while supplying the §<link;avera:mana_caster#overview;Mana Caster>, §<link;avera:mana_assembler#overview;Mana Assembler>, §<link;avera:mana_quencher#overview;Mana Quencher>, and §<link;mhera:chemical_reaction_pool#overview;Chemical Reaction Pool>."
           ]
         }
       ]

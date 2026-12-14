@@ -64,8 +64,8 @@ import net.minecraftforge.items.ItemHandlerHelper;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * High-Voltage Executioner ({@code avera:high_voltage_executioner}) BlockEntity: HV 512 EU/pkt,
- * 200k EU buffer, 3x3x2 zone above, FakePlayer standard damage pipeline respecting BOSS shields &
+ * High-Voltage Executioner ({@code avera:high_voltage_executioner}) with a 16,384 FE/t input limit,
+ * 800k FE buffer, 3x3x2 zone above, FakePlayer standard damage pipeline respecting BOSS shields &
  * caps, Loot Drop mode (looting 0..3) and Fluid Harvest mode (kill-time nonlinear yield, custom
  * creature fluid outputs, and {@link ExecutionerHook} callbacks).
  */
@@ -108,16 +108,16 @@ public class HighVoltageExecutionerBlockEntity extends AveraBaseMachineBlockEnti
             new ContainerData() {
                 @Override
                 public int get(int index) {
-                    int eu = (int) Math.min(Integer.MAX_VALUE, Math.floor(storedEu));
-                    int cap = (int) Math.min(Integer.MAX_VALUE, Math.floor(euCapacity()));
+                    int fe = (int) Math.min(Integer.MAX_VALUE, Math.floor(storedFe));
+                    int cap = (int) Math.min(Integer.MAX_VALUE, Math.floor(feCapacity()));
                     return switch (index) {
-                        case 0 -> AveraBaseMachineMenu.packLo(eu);
+                        case 0 -> AveraBaseMachineMenu.packLo(fe);
                         case 1 -> AveraBaseMachineMenu.packLo(cap);
                         case 2 -> inorganicTank.getFluidAmount();
                         case 3 -> organicTank.getFluidAmount();
                         case 4 -> mode.ordinal();
                         case 5 -> lootingLevel;
-                        case 6 -> AveraBaseMachineMenu.packHi(eu);
+                        case 6 -> AveraBaseMachineMenu.packHi(fe);
                         case 7 -> AveraBaseMachineMenu.packHi(cap);
                         case 8 ->
                                 AveraBridgePlatform.fluidRegistryId(
@@ -218,13 +218,13 @@ public class HighVoltageExecutionerBlockEntity extends AveraBaseMachineBlockEnti
     }
 
     @Override
-    protected int baseTier() {
-        return AveraConstants.EXECUTIONER_TIER;
+    protected int baseRate() {
+        return AveraConstants.EXECUTIONER_FE_RATE;
     }
 
     @Override
-    protected int baseEuCapacity() {
-        return AveraConstants.EXECUTIONER_EU_BUFFER;
+    protected int baseFeCapacity() {
+        return AveraConstants.EXECUTIONER_FE_BUFFER;
     }
 
     @Override
@@ -313,8 +313,8 @@ public class HighVoltageExecutionerBlockEntity extends AveraBaseMachineBlockEnti
             return;
         }
 
-        int minStrikeEu = ExecutionerEngine.strikeEnergyPerTarget(mode, lootingLevel);
-        if (storedEu < minStrikeEu) {
+        int minStrikeFe = ExecutionerEngine.strikeEnergyPerTarget(mode, lootingLevel);
+        if (storedFe < minStrikeFe) {
             activeTargetIds.clear();
             activeHoldTicks = 0;
         } else if (activeHoldTicks > 0 && !activeTargetIds.isEmpty()) {
@@ -385,7 +385,7 @@ public class HighVoltageExecutionerBlockEntity extends AveraBaseMachineBlockEnti
                         blacklist,
                         mode,
                         lootingLevel,
-                        (int) Math.floor(storedEu),
+                        (int) Math.floor(storedFe),
                         AveraConfig.executionerBaseDamage());
 
         if (plan.selectedTargets().isEmpty()) {
@@ -396,7 +396,7 @@ public class HighVoltageExecutionerBlockEntity extends AveraBaseMachineBlockEnti
             return;
         }
 
-        consumeEu(plan.totalEuRequired());
+        consumeFe(plan.totalFeRequired());
         activeTargetIds.clear();
         activeHoldTicks = Math.max(interval + 2, 12);
         FakePlayer fakePlayer = FakePlayerFactory.get(server, EXECUTIONER_PROFILE);

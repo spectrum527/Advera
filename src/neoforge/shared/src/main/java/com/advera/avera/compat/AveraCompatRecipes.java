@@ -48,7 +48,7 @@ public final class AveraCompatRecipes {
             int rateA,
             Fluid fluidB,
             int rateB,
-            int euPerTick,
+            int fePerTick,
             String displayKey) {
         public boolean isDual() {
             return fluidB != null && fluidB != Fluids.EMPTY && rateB > 0;
@@ -66,7 +66,7 @@ public final class AveraCompatRecipes {
             int inorganicMb,
             int organicMb,
             List<FluidRequirement> fluidInputs,
-            int euPerTick,
+            int fePerTick,
             int durationTicks,
             ItemStack output) {}
 
@@ -74,7 +74,7 @@ public final class AveraCompatRecipes {
             String id,
             Fluid fluid,
             int fluidMb,
-            int euPerTick,
+            int fePerTick,
             int durationTicks,
             ItemStack output) {}
 
@@ -86,7 +86,7 @@ public final class AveraCompatRecipes {
             List<ItemStack> eligibleWeapons,
             int inorganicMb,
             int organicMb,
-            int totalEu,
+            int totalFe,
             int durationTicks) {}
 
     public static List<ConversionEntry> conversionEntries() {
@@ -145,7 +145,7 @@ public final class AveraCompatRecipes {
                             fuel.rateA(),
                             fB,
                             fuel.rateB(),
-                            fuel.euPerTick(),
+                            fuel.fePerTick(),
                             fuel.displayKey()));
         }
         return result;
@@ -236,7 +236,7 @@ public final class AveraCompatRecipes {
                             recipe.id(),
                             fluid,
                             recipe.fluidMb(),
-                            recipe.euPerTick(),
+                            recipe.fePerTick(),
                             recipe.durationTicks(),
                             out));
         }
@@ -268,7 +268,7 @@ public final class AveraCompatRecipes {
                                 weapons,
                                 cost.inorganicMb(),
                                 cost.organicMb(),
-                                cost.totalEu(),
+                                cost.totalFe(),
                                 cost.durationTicks()));
             }
         }

@@ -170,7 +170,8 @@ public final class AveraRecipeProvider implements EraRecipeProvider {
                 conv.baseTicks(),
                 "",
                 outFluid,
-                WikiBlock.ProgressStyle.EXTRACT);
+                WikiBlock.ProgressStyle.EXTRACT,
+                "HU");
     }
 
     private static WikiMachineRecipe toGeneratorFuelWikiRecipe(ManaGeneratorFuel fuel) {
@@ -189,11 +190,12 @@ public final class AveraRecipeProvider implements EraRecipeProvider {
                 "Mana Fluid Generator",
                 List.of(),
                 List.of(),
-                fuel.euPerTick(),
+                fuel.fePerTick(),
                 1,
                 inFluid,
-                fuel.euPerTick() + " EU/t",
-                WikiBlock.ProgressStyle.ARROW);
+                fuel.fePerTick() + " FE/t",
+                WikiBlock.ProgressStyle.ARROW,
+                "FE");
     }
 
     private static WikiMachineRecipe toMoldWikiRecipe(MoldRule rule) {
@@ -205,11 +207,12 @@ public final class AveraRecipeProvider implements EraRecipeProvider {
                         WikiItemStack.of(rule.effectiveConsumableItemId(), consumableCount),
                         WikiItemStack.of(rule.targetItemId(), 1)),
                 List.of(WikiItemStack.of(rule.toBlueprint().moldItemId(), 1)),
-                rule.effectiveEuPerTick(),
+                rule.effectiveFePerTick(),
                 rule.effectiveDurationTicks(),
                 "",
                 "",
-                WikiBlock.ProgressStyle.COMPRESS);
+                WikiBlock.ProgressStyle.COMPRESS,
+                "FE");
     }
 
     private static WikiMachineRecipe toFabricatorWikiRecipe(FabricatorRecipe recipe) {
@@ -227,7 +230,8 @@ public final class AveraRecipeProvider implements EraRecipeProvider {
                 recipe.durationTicks(),
                 formatFluidList(recipe.effectiveFluidInputs()),
                 "",
-                caster ? WikiBlock.ProgressStyle.SMELT : WikiBlock.ProgressStyle.ARROW);
+                caster ? WikiBlock.ProgressStyle.SMELT : WikiBlock.ProgressStyle.ARROW,
+                "FE");
     }
 
     private static WikiMachineRecipe toBombMakerWikiRecipe(BombMakerRecipe recipe) {
@@ -236,11 +240,12 @@ public final class AveraRecipeProvider implements EraRecipeProvider {
                 "Mana Bomb Maker",
                 List.of(),
                 List.of(WikiItemStack.of(recipe.outputItemId(), recipe.outputCount())),
-                recipe.euPerTick(),
+                recipe.fePerTick(),
                 recipe.durationTicks(),
                 recipe.fluidMb() + " mB " + friendlyFluidName(recipe.fluidId()),
                 "",
-                WikiBlock.ProgressStyle.COMPRESS);
+                WikiBlock.ProgressStyle.COMPRESS,
+                "FE");
     }
 
     private static void appendQuenchRecipes(
@@ -258,18 +263,19 @@ public final class AveraRecipeProvider implements EraRecipeProvider {
             if (cost.organicMb() > 0) {
                 fluids.add(new FluidAmount(AveraConstants.ORGANIC_MANA_ID, cost.organicMb()));
             }
-            int euPerTick = cost.totalEu() / Math.max(1, cost.durationTicks());
+            int fePerTick = cost.totalFe() / Math.max(1, cost.durationTicks());
             out.add(
                     new WikiMachineRecipe(
                             AveraConstants.MANA_QUENCHER_ID,
                             "Mana Quencher",
                             List.of(WikiItemStack.of(weaponItemId, 1)),
                             List.of(WikiItemStack.of(weaponItemId, 1)),
-                            euPerTick,
+                            fePerTick,
                             cost.durationTicks(),
                             formatFluidList(fluids),
                             recipe.enchantmentId() + " Lv." + lvl,
-                            WikiBlock.ProgressStyle.ARROW));
+                            WikiBlock.ProgressStyle.ARROW,
+                            "FE"));
         }
     }
 
@@ -297,11 +303,12 @@ public final class AveraRecipeProvider implements EraRecipeProvider {
                 "Machinera " + inj.machine(),
                 List.of(WikiItemStack.of(inj.inputItemId(), inj.inputCount())),
                 outputs,
-                2,
-                300,
+                inj.machine().equals("centrifuge") ? 192 : 8,
+                inj.machine().equals("centrifuge") ? 500 : 300,
                 "",
                 "",
-                style);
+                style,
+                "FE");
     }
 
     private static String formatFluidList(List<FluidAmount> fluids) {

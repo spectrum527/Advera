@@ -46,9 +46,9 @@ public final class ManaFluidGeneratorScreen extends AveraScreenBase<ManaFluidGen
                 208,
                 32);
 
-        // Horizontal EU bar [64, 58, 44, 10]
+        // Horizontal FE bar [64, 58, 44, 10]
         AveraGuiHelper.drawHorizontalBar(
-                canvas, TEX, menu.storedEu(), menu.euCapacity(), 64, 58, 44, 10, 178, 0);
+                canvas, TEX, menu.storedFe(), menu.feCapacity(), 64, 58, 44, 10, 178, 0);
 
         // Resonance mode icon [79, 28, 14, 14]
         int modeU =
@@ -61,7 +61,7 @@ public final class ManaFluidGeneratorScreen extends AveraScreenBase<ManaFluidGen
         canvas.blit(TEX, 79, 28, modeU, 14, 14, 14);
 
         // Charge bolt indicator [120, 22, 14, 14]
-        if (menu.storedEu() > 0) {
+        if (menu.storedFe() > 0) {
             canvas.blit(TEX, 120, 22, 178, 32, 14, 14);
         }
     }
@@ -92,7 +92,7 @@ public final class ManaFluidGeneratorScreen extends AveraScreenBase<ManaFluidGen
                     screenY);
         } else if (AveraGuiHelper.hitBox(relMouseX, relMouseY, 62, 56, 48, 14)) {
             canvas.renderTooltip(
-                    AveraGuiHelper.energyTooltip(menu.storedEu(), menu.euCapacity()),
+                    AveraGuiHelper.energyTooltip(menu.storedFe(), menu.feCapacity()),
                     screenX,
                     screenY);
         } else if (AveraGuiHelper.hitBox(relMouseX, relMouseY, 62, 20, 48, 30)) {

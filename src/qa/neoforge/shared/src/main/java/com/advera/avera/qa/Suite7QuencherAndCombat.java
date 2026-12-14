@@ -57,8 +57,8 @@ final class Suite7QuencherAndCombat {
                                     + quencher.inorganicMb()
                                     + ", org="
                                     + quencher.organicMb()
-                                    + ", eu="
-                                    + quencher.storedEu());
+                                    + ", fe="
+                                    + quencher.storedFe());
                 }
                 return false;
             }

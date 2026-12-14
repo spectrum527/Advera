@@ -38,7 +38,7 @@ import org.slf4j.LoggerFactory;
 /**
  * Main NeoForge entry point for Advera ({@code avera}).
  *
- * <p>Requires only Machinera ({@code mhera >= 3.0.0}); all adventure mods ({@code twilightforest},
+ * <p>Requires only Machinera ({@code mhera >= 4.0.0}); all adventure mods ({@code twilightforest},
  * {@code aether}, {@code cataclysm}, {@code iceandfire}) and optional utility mods (JEI, EMI, Jade,
  * WTHIT, TOP, Wikiera) are strictly optional soft integrations.
  */

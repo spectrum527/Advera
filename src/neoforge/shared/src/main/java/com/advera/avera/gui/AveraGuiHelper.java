@@ -136,7 +136,7 @@ public final class AveraGuiHelper {
         canvas.blit(texture, x, y, overlayU, overlayV, w, h);
     }
 
-    /** Renders a bottom-up vertical bar (EU or HU). */
+    /** Renders a bottom-up vertical bar (FE or HU). */
     public static void drawVerticalBar(
             AveraCanvas canvas,
             String texture,
@@ -157,7 +157,7 @@ public final class AveraGuiHelper {
         canvas.blit(texture, x, y + offset, spriteU, spriteV + offset, w, fillH);
     }
 
-    /** Renders a left-to-right horizontal bar (EU or progress arrow). */
+    /** Renders a left-to-right horizontal bar (FE or progress arrow). */
     public static void drawHorizontalBar(
             AveraCanvas canvas,
             String texture,
@@ -189,10 +189,10 @@ public final class AveraGuiHelper {
                         formatInt(capacityMb)));
     }
 
-    public static List<Component> energyTooltip(int storedEu, int capacityEu) {
+    public static List<Component> energyTooltip(int storedFe, int capacityFe) {
         return List.of(
                 Component.translatable(
-                        "gui.avera.energy", formatInt(storedEu), formatInt(capacityEu)));
+                        "gui.avera.energy", formatInt(storedFe), formatInt(capacityFe)));
     }
 
     /** Slot backed by a machine Container honoring {@link Container#canPlaceItem}. */

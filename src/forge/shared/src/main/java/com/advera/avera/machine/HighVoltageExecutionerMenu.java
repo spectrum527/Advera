@@ -52,11 +52,11 @@ public final class HighVoltageExecutionerMenu
         addSlot(new SlotItemHandler(inv, 12, 145, 62));
     }
 
-    public int storedEu() {
+    public int storedFe() {
         return unpackInt(data, 0, 6);
     }
 
-    public int maxEu() {
+    public int maxFe() {
         return Math.max(1, unpackInt(data, 1, 7));
     }
 

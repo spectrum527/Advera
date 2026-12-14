@@ -58,7 +58,7 @@ final class Suite5MoldAndFabricators {
         ManaCasterBlockEntity casterWafer =
                 (ManaCasterBlockEntity) level.getBlockEntity(CASTER_WAFER_POS);
 
-        // Keep phase-1 machines topped up with EU
+        // Keep phase-1 machines topped up with FE
         pressChest.receive(1_000.0);
         pressFragile.receive(1_000.0);
         pressElytra.receive(1_000.0);

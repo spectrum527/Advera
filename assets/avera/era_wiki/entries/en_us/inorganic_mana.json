@@ -75,7 +75,7 @@
           "items": [
             "Process Blaze Powder, Blaze Rods, Magma Cream, Prismarine, Shulker Shells, Heavy Cores, or mixed drops such as Bones, Ender Pearls, and Nether Stars in the §<link;avera:solar_mana_converter#overview;Solar Mana Converter> or §<link;avera:thermal_mana_converter#overview;Thermal Mana Converter>.",
             "Kill `#avera:inorganic_mobs` (Blazes, Iron Golems, Shulkers, Slider) or `#avera:hybrid_mobs` using Fluid Mode on the §<link;avera:high_voltage_executioner#overview;High-Voltage Executioner>.",
-            "Generates 160 EU/t at 2 mB/t in the §<link;avera:mana_fluid_generator#overview;Mana Fluid Generator> (or 360 EU/t in Dual Resonance with organic mana), supplies the §<link;avera:mana_caster#overview;Mana Caster>, §<link;avera:mana_assembler#overview;Mana Assembler>, and §<link;avera:mana_quencher#overview;Mana Quencher>, and reacts with organic mana and lava in the §<link;mhera:chemical_reaction_pool#overview;Chemical Reaction Pool> to form §<link;avera:unstable_mana#overview;Unstable Mana Fluid>."
+            "Generates 640 FE/t at 2 mB/t in the §<link;avera:mana_fluid_generator#overview;Mana Fluid Generator> (or 1,440 FE/t in Dual Resonance with organic mana), supplies the §<link;avera:mana_caster#overview;Mana Caster>, §<link;avera:mana_assembler#overview;Mana Assembler>, and §<link;avera:mana_quencher#overview;Mana Quencher>, and reacts with organic mana and lava in the §<link;mhera:chemical_reaction_pool#overview;Chemical Reaction Pool> to form §<link;avera:unstable_mana#overview;Unstable Mana Fluid>."
           ]
         }
       ]

@@ -65,7 +65,7 @@ public final class AveraJeiPlugin implements IModPlugin {
     public static final RecipeType<QuenchRecipeEntry> QUENCH_TYPE =
             RecipeType.create(AveraConstants.MOD_ID, "mana_quencher", QuenchRecipeEntry.class);
 
-    public record BombRecipeEntry(FluidStack inputFluid, ItemStack output, int totalEu) {}
+    public record BombRecipeEntry(FluidStack inputFluid, ItemStack output, int totalFe) {}
 
     public record QuenchRecipeEntry(
             String enchantmentId,
@@ -74,7 +74,7 @@ public final class AveraJeiPlugin implements IModPlugin {
             List<ItemStack> weapons,
             int inorganicMb,
             int organicMb,
-            int totalEu,
+            int totalFe,
             int durationTicks) {}
 
     @Override
@@ -123,7 +123,7 @@ public final class AveraJeiPlugin implements IModPlugin {
                         new BombRecipeEntry(
                                 fluid,
                                 new ItemStack(outItem, recipe.outputCount()),
-                                recipe.totalEu()));
+                                recipe.totalFe()));
             }
         }
         registration.addRecipes(BOMB_MAKER_TYPE, bombEntries);
@@ -152,7 +152,7 @@ public final class AveraJeiPlugin implements IModPlugin {
                                 quenchWeapons,
                                 cost.inorganicMb(),
                                 cost.organicMb(),
-                                cost.totalEu(),
+                                cost.totalFe(),
                                 cost.durationTicks()));
             }
         }
@@ -302,7 +302,7 @@ public final class AveraJeiPlugin implements IModPlugin {
                 double mouseX,
                 double mouseY) {
             var font = Minecraft.getInstance().font;
-            guiGraphics.drawString(font, fuel.euPerTick() + " EU/t", 60, 18, 0xFF334455, false);
+            guiGraphics.drawString(font, fuel.fePerTick() + " FE/t", 60, 18, 0xFF334455, false);
         }
     }
 
@@ -428,7 +428,7 @@ public final class AveraJeiPlugin implements IModPlugin {
                 double mouseX,
                 double mouseY) {
             var font = Minecraft.getInstance().font;
-            guiGraphics.drawString(font, recipe.totalEu() + " EU", 32, 4, 0xFF334455, false);
+            guiGraphics.drawString(font, recipe.totalFe() + " FE", 32, 4, 0xFF334455, false);
         }
     }
 
@@ -481,7 +481,7 @@ public final class AveraJeiPlugin implements IModPlugin {
                 double mouseX,
                 double mouseY) {
             var font = Minecraft.getInstance().font;
-            guiGraphics.drawString(font, recipe.totalEu() + " EU", 44, 16, 0xFF334455, false);
+            guiGraphics.drawString(font, recipe.totalFe() + " FE", 44, 16, 0xFF334455, false);
         }
     }
 
@@ -560,7 +560,7 @@ public final class AveraJeiPlugin implements IModPlugin {
                                     Component.translatable(
                                             "jei.avera.quench.level", recipe.level()));
             guiGraphics.drawString(font, label, 8, 28, 0xFF3A1E7A, false);
-            String info = recipe.totalEu() + " EU | " + recipe.durationTicks() + "t";
+            String info = recipe.totalFe() + " FE | " + recipe.durationTicks() + "t";
             guiGraphics.drawString(font, info, 8, 40, 0xFF334455, false);
         }
     }

@@ -79,11 +79,12 @@
               "count": 1
             }
           ],
-          "energy_per_tick": 128,
+          "energy_per_tick": 512,
           "duration_ticks": 400,
           "fluid_input": "4,000 mB 治愈温泉水 + 2,000 mB 无机魔力流体",
           "fluid_output": "",
-          "progress_style": "smelt"
+          "progress_style": "smelt",
+          "energy_unit": "FE"
         }
       ]
     }

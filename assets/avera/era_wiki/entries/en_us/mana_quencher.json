@@ -3,14 +3,13 @@
   "category": "combat_machines",
   "order": 20,
   "title": "Mana Quencher",
-  "summary": "Weapon enhancement machine that consumes both mana fluids and EU to apply Levels 1 to 3 of Arcane Strike and Decay. Voltage tier 4, max voltage 2048 EU/p.",
+  "summary": "Weapon enhancement machine that consumes both mana fluids and FE to apply Levels 1 to 3 of Arcane Strike and Decay.",
   "icon": "avera:mana_quencher",
   "tags": [
     "mana quencher",
     "arcane strike",
     "decay",
-    "weapon quenching",
-    "Voltage tier 4"
+    "weapon quenching"
   ],
   "item_bindings": [
     "avera:mana_quencher"
@@ -22,7 +21,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;avera:mana_quencher> is a tier 4 weapon enhancement machine with a 1,000,000 EU internal buffer and two 16,000 mB mana tanks. Use the top toggle button to select either §<link;avera:arcane_strike#overview;Arcane Strike> or §<link;avera:decay#overview;Decay> and temper a melee weapon step by step from Level 0 to Level 3."
+          "text": "The §<item;avera:mana_quencher> is a weapon enhancement machine with a 4,000,000 FE internal buffer and two 16,000 mB mana tanks. Use the top toggle button to select either §<link;avera:arcane_strike#overview;Arcane Strike> or §<link;avera:decay#overview;Decay> and temper a melee weapon step by step from Level 0 to Level 3."
         },
         {
           "type": "table",
@@ -32,8 +31,8 @@
           ],
           "rows": [
             [
-              "Voltage and buffer",
-              "Voltage tier 4, max voltage 2048 EU/p, 1,000,000 EU internal buffer"
+              "Power and storage",
+              "FE, 4,000,000 FE internal buffer"
             ],
             [
               "Input tanks",
@@ -69,7 +68,7 @@
           "headers": [
             "Upgrade step",
             "Power and time",
-            "Total EU",
+            "Total FE",
             "Inorganic + organic mana",
             "Arcane Strike",
             "Decay"
@@ -77,24 +76,24 @@
           "rows": [
             [
               "0 to Lv.1",
-              "256 EU/t, 200t",
-              "51,200 EU",
+              "1,024 FE/t, 200t",
+              "204,800 FE",
               "2,000 + 2,000 mB",
               "+20% armor-bypassing magic damage",
               "4s Wither I (amp=0)"
             ],
             [
               "1 to Lv.2",
-              "512 EU/t, 400t",
-              "204,800 EU",
+              "2,048 FE/t, 400t",
+              "819,200 FE",
               "4,000 + 4,000 mB",
               "+50% armor-bypassing magic damage",
               "4s Wither II (amp=1)"
             ],
             [
               "2 to Lv.3",
-              "1,024 EU/t, 600t",
-              "614,400 EU",
+              "4,096 FE/t, 600t",
+              "2,457,600 FE",
               "8,000 + 8,000 mB",
               "+100% armor-bypassing magic damage",
               "4s Wither IV (amp=3)"

@@ -20,17 +20,12 @@ public final class AveraConstants {
     public static final int FLUID_UNIT_MB = 1_000;
 
     // -------------------------------------------------------------------------
-    // Voltage tiers (matching Machinera EU tier ladder)
+    // Compatibility values for ProcessingUpgrades.stats; never restrict FE transport
     // -------------------------------------------------------------------------
     public static final int TIER_LV = 1;
     public static final int TIER_MV = 2;
     public static final int TIER_HV = 3;
     public static final int TIER_EV = 4;
-
-    public static final int VOLTAGE_LV = 32;
-    public static final int VOLTAGE_MV = 128;
-    public static final int VOLTAGE_HV = 512;
-    public static final int VOLTAGE_EV = 2_048;
 
     // -------------------------------------------------------------------------
     // Machine IDs (10 machines)
@@ -250,7 +245,7 @@ public final class AveraConstants {
     public static final int HEALING_SPRING_REGEN_AMPLIFIER = 1;
 
     public static final int HEALING_BOMB_FLUID_COST_MB = 100;
-    public static final int HEALING_BOMB_EU_PER_TICK = 4;
+    public static final int HEALING_BOMB_FE_PER_TICK = 16;
     public static final int HEALING_BOMB_DURATION_TICKS = 100;
     public static final double HEALING_BOMB_RADIUS = 4.0;
     public static final float HEALING_BOMB_INSTANT_HEAL = 4.0f;
@@ -364,42 +359,53 @@ public final class AveraConstants {
     public static final int THERMAL_MAX_HEAT_PULL_PER_TICK = 100;
     public static final int THERMAL_HEAT_PER_OPERATION = 1_200;
 
-    public static final int GENERATOR_EU_BUFFER = 500_000;
+    public static final int GENERATOR_FE_BUFFER = 2_000_000;
     public static final int GENERATOR_TANK_CAPACITY = 16_000;
-    public static final int GENERATOR_VOLTAGE = VOLTAGE_HV;
+    public static final int GENERATOR_FE_RATE = 2_048;
     public static final int GENERATOR_TIER = TIER_HV;
 
-    public static final int MOLD_PRESS_EU_BUFFER = 16_000;
-    public static final int MOLD_PRESS_VOLTAGE = VOLTAGE_LV;
+    public static final int MOLD_PRESS_FE_BUFFER = 64_000;
+    public static final int MOLD_PRESS_FE_RATE = 4_096;
     public static final int MOLD_PRESS_TIER = TIER_LV;
-    public static final int MOLD_PRESS_EU_PER_TICK = 16;
+    public static final int MOLD_PRESS_FE_PER_TICK = 64;
     public static final int MOLD_PRESS_DURATION_TICKS = 200;
 
-    public static final int FABRICATOR_EU_BUFFER = 128_000;
-    public static final int FABRICATOR_VOLTAGE = VOLTAGE_MV;
+    public static final int FABRICATOR_FE_BUFFER = 512_000;
+    public static final int FABRICATOR_FE_RATE = 32_768;
     public static final int FABRICATOR_TIER = TIER_MV;
     public static final int FABRICATOR_TANK_CAPACITY = 16_000;
 
-    public static final int EXECUTIONER_EU_BUFFER = 200_000;
-    public static final int EXECUTIONER_VOLTAGE = VOLTAGE_HV;
+    public static final int EXECUTIONER_FE_BUFFER = 800_000;
+    public static final int EXECUTIONER_FE_RATE = 16_384;
     public static final int EXECUTIONER_TIER = TIER_HV;
     public static final int EXECUTIONER_TANK_CAPACITY = 16_000;
     public static final int EXECUTIONER_LOOT_SLOTS = 9;
 
-    public static final int QUENCHER_EU_BUFFER = 1_000_000;
-    public static final int QUENCHER_VOLTAGE = VOLTAGE_EV;
+    public static final int QUENCHER_FE_BUFFER = 4_000_000;
+    public static final int QUENCHER_FE_RATE = 262_144;
     public static final int QUENCHER_TIER = TIER_EV;
     public static final int QUENCHER_TANK_CAPACITY = 16_000;
 
-    public static final int BOMB_MAKER_EU_BUFFER = 16_000;
-    public static final int BOMB_MAKER_VOLTAGE = VOLTAGE_LV;
+    public static final int BOMB_MAKER_FE_BUFFER = 64_000;
+    public static final int BOMB_MAKER_FE_RATE = 4_096;
     public static final int BOMB_MAKER_TIER = TIER_LV;
     public static final int BOMB_MAKER_TANK_CAPACITY = 8_000;
 
-    public static final int UPGRADER_EU_BUFFER = 500_000;
-    public static final int UPGRADER_VOLTAGE = VOLTAGE_HV;
+    public static final int UPGRADER_FE_BUFFER = 2_000_000;
+    public static final int UPGRADER_FE_RATE = 65_536;
     public static final int UPGRADER_TIER = TIER_HV;
     public static final int UPGRADER_TANK_CAPACITY = 16_000;
+
+    /** Only the first four I/O upgrades affect the shared FE throughput. */
+    public static long transferRate(long base, int upgrades) {
+        if (base < 0) throw new IllegalArgumentException("Negative FE transfer rate");
+        return Math.multiplyExact(base, 1L << (2 * Math.max(0, Math.min(4, upgrades))));
+    }
+
+    /** Use the recipe's unmodified demand. Overclocking changes consumption, not input rate. */
+    public static long inputRate(long baseDemand, int upgrades) {
+        return transferRate(Math.max(4096L, Math.multiplyExact(64L, baseDemand)), upgrades);
+    }
 
     private AveraConstants() {}
 

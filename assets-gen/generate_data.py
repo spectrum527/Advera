@@ -397,7 +397,7 @@ def build_lang_tables() -> Tuple[Dict[str, str], Dict[str, str]]:
         ("death.attack.avera.unstable_mana_explosion.player", "%1$s 被 %2$s 投掷的不稳定魔力炸弹震碎", "%1$s was shattered by %2$s's Unstable Mana Bomb"),
 
         # GUI & Status Strings
-        ("gui.avera.energy", "能量：%1$s / %2$s EU", "Energy: %1$s / %2$s EU"),
+        ("gui.avera.energy", "能量：%1$s / %2$s FE", "Energy: %1$s / %2$s FE"),
         ("gui.avera.heat", "热量：%1$s / %2$s HU", "Heat: %1$s / %2$s HU"),
         ("gui.avera.heat_rate", "吸热速率：%1$s HU/t", "Heat Intake: %1$s HU/t"),
         ("gui.avera.fluid", "%1$s：%2$s / %3$s mB", "%1$s: %2$s / %3$s mB"),
@@ -431,32 +431,32 @@ def build_lang_tables() -> Tuple[Dict[str, str], Dict[str, str]]:
         ("gui.avera.routing.hint_cycle", "左键/右键：切换该面流体输出", "Left/Right-click: Cycle face fluid output"),
         ("gui.avera.routing.reset", "重置六面流体输出", "Reset 6-Face Fluid Output"),
         ("gui.avera.routing.reset_hint", "恢复默认：六面均输出双流体", "Restore defaults: All faces output both fluids"),
-        ("gui.avera.generator.idle", "待机（0 EU/t）", "Idle (0 EU/t)"),
-        ("gui.avera.generator.inorganic", "无机模式（160 EU/t）", "Inorganic Mode (160 EU/t)"),
-        ("gui.avera.generator.organic", "有机模式（100 EU/t）", "Organic Mode (100 EU/t)"),
-        ("gui.avera.generator.resonance", "双流共振（360 EU/t）", "Dual Resonance (360 EU/t)"),
-        ("gui.avera.generator.mode.inorganic_burst", "无机模式（160 EU/t）", "Inorganic Mode (160 EU/t)"),
-        ("gui.avera.generator.mode.organic_endurance", "有机模式（100 EU/t）", "Organic Mode (100 EU/t)"),
-        ("gui.avera.generator.mode.dual_resonance", "双流共振（360 EU/t）", "Dual Resonance (360 EU/t)"),
-        ("gui.avera.generator.mode.organic_natural_gas_resonance", "有机—天然气混燃（200 EU/t）", "Organic-Natural Gas Resonance (200 EU/t)"),
-        ("gui.avera.generator.mode.inorganic_natural_gas_resonance", "无机—天然气混燃（280 EU/t）", "Inorganic-Natural Gas Resonance (280 EU/t)"),
-        ("gui.avera.generator.custom_fuel", "%1$s（%2$s EU/t）", "%1$s (%2$s EU/t)"),
+        ("gui.avera.generator.idle", "待机（0 FE/t）", "Idle (0 FE/t)"),
+        ("gui.avera.generator.inorganic", "无机模式（640 FE/t）", "Inorganic Mode (640 FE/t)"),
+        ("gui.avera.generator.organic", "有机模式（400 FE/t）", "Organic Mode (400 FE/t)"),
+        ("gui.avera.generator.resonance", "双流共振（1,440 FE/t）", "Dual Resonance (1,440 FE/t)"),
+        ("gui.avera.generator.mode.inorganic_burst", "无机模式（640 FE/t）", "Inorganic Mode (640 FE/t)"),
+        ("gui.avera.generator.mode.organic_endurance", "有机模式（400 FE/t）", "Organic Mode (400 FE/t)"),
+        ("gui.avera.generator.mode.dual_resonance", "双流共振（1,440 FE/t）", "Dual Resonance (1,440 FE/t)"),
+        ("gui.avera.generator.mode.organic_natural_gas_resonance", "有机—天然气混燃（800 FE/t）", "Organic-Natural Gas Resonance (800 FE/t)"),
+        ("gui.avera.generator.mode.inorganic_natural_gas_resonance", "无机—天然气混燃（1,120 FE/t）", "Inorganic-Natural Gas Resonance (1,120 FE/t)"),
+        ("gui.avera.generator.custom_fuel", "%1$s（%2$s FE/t）", "%1$s (%2$s FE/t)"),
         ("gui.avera.executioner.mode.loot", "掉落物模式", "Loot Mode"),
         ("gui.avera.executioner.mode.fluid", "流体模式", "Fluid Mode"),
-        ("gui.avera.executioner.looting", "抢夺 %1$s（%2$s EU/目标）", "Looting %1$s (%2$s EU/target)"),
+        ("gui.avera.executioner.looting", "抢夺 %1$s（%2$s FE/目标）", "Looting %1$s (%2$s FE/target)"),
         ("gui.avera.quencher.target", "目标：%1$s", "Target: %1$s"),
         ("gui.avera.quencher.target.arcane_strike", "目标：附术", "Target: Arcane Strike"),
         ("gui.avera.quencher.target.decay", "目标：衰变", "Target: Decay"),
         ("gui.avera.upgrader.confirm", "开始升级", "Upgrade"),
         ("gui.avera.upgrader.no_enchants", "放入已附魔物品或附魔书", "Insert enchanted item or book"),
-        ("gui.avera.upgrader.cost", "消耗：%1$s mB + %2$s 青金石粉 + %3$s EU", "Cost: %1$s mB + %2$s Lapis Dust + %3$s EU"),
+        ("gui.avera.upgrader.cost", "消耗：%1$s mB + %2$s 青金石粉 + %3$s FE", "Cost: %1$s mB + %2$s Lapis Dust + %3$s FE"),
         ("gui.avera.upgrader.deny.forbidden", "该附魔不可在此机器升级", "Cannot upgrade this enchantment"),
         ("gui.avera.upgrader.deny.single_level", "单级附魔不可升级", "Single-level enchantment cannot be upgraded"),
         ("gui.avera.upgrader.deny.cap_reached", "已达等级上限", "Level limit reached"),
-        ("gui.avera.upgrader.deny.insufficient", "流体、青金石粉或能量不足", "Insufficient fluid, lapis dust, or EU"),
+        ("gui.avera.upgrader.deny.insufficient", "流体、青金石粉或能量不足", "Insufficient fluid, lapis dust, or FE"),
 
         # Tooltips
-        ("tooltip.avera.electrical.machine", "电压等级%1$s  最大电压%2$s EU/p", "Voltage Tier %1$s  Max Voltage %2$s EU/p"),
+        ("tooltip.avera.electrical.machine", "储能 %1$s FE  基础传输 %2$s FE/t", "Storage %1$s FE  Base transfer %2$s FE/t"),
         ("tooltip.avera.mold.blank", "空白模具，放入模具机压印蓝图", "Blank mold; imprint a blueprint in the Mold Press"),
         ("tooltip.avera.mold.target", "目标：%1$s", "Target: %1$s"),
         ("tooltip.avera.mold.infinite", "可重复使用（产物不含附魔与耐久损耗）", "Reusable (produces an unenchanted item at full durability)"),
@@ -1167,7 +1167,7 @@ def generate_avera_data(out_root: Path, cfg: TargetConfig) -> int:
         inputs: List[Tuple[str, int]],
         inorg_mb: int,
         org_mb: int,
-        eu_t: int,
+        fe_t: int,
         ticks: int,
         req_mod: Optional[str] = None,
         out_count: int = 1,
@@ -1195,7 +1195,7 @@ def generate_avera_data(out_root: Path, cfg: TargetConfig) -> int:
             "inputs": [{"item": i, "count": c} for i, c in inputs],
             "inorganic_mb": inorg_mb,
             "organic_mb": org_mb,
-            "energy_per_tick": eu_t,
+            "fe_per_tick": fe_t,
             "duration_ticks": ticks,
             "output": {"item": target, "count": out_count},
         }
@@ -1211,7 +1211,7 @@ def generate_avera_data(out_root: Path, cfg: TargetConfig) -> int:
         inputs: List[Tuple[str, int]],
         inorg_mb: int,
         org_mb: int,
-        eu_t: int,
+        fe_t: int,
         ticks: int,
         output_id: str,
         out_count: int = 1,
@@ -1226,7 +1226,7 @@ def generate_avera_data(out_root: Path, cfg: TargetConfig) -> int:
             "inputs": [{"item": i, "count": c} for i, c in inputs],
             "inorganic_mb": inorg_mb,
             "organic_mb": org_mb,
-            "energy_per_tick": eu_t,
+            "fe_per_tick": fe_t,
             "duration_ticks": ticks,
             "output": {"item": output_id, "count": out_count},
         }
@@ -1244,22 +1244,22 @@ def generate_avera_data(out_root: Path, cfg: TargetConfig) -> int:
         add_mold_line(
             f"minecraft:diamond_{piece}", "casting", "infinite", 0,
             [("mhera:industrial_diamond", plates), ("mhera:steel_plate", 2)],
-            800, 400, 64, 400,
+            800, 400, 256, 400,
         )
         add_mold_line(
             f"minecraft:netherite_{piece}", "casting", "infinite", 0,
             [("minecraft:netherite_ingot", 1), ("mhera:dense_steel_plate", 2), ("mhera:obsidian_plate", 2)],
-            1600, 800, 128, 600,
+            1600, 800, 512, 600,
         )
-    add_mold_line("minecraft:turtle_helmet", "casting", "infinite", 0, [(scute_id, 3), ("mhera:bronze_plate", 2)], 400, 800, 64, 300)
+    add_mold_line("minecraft:turtle_helmet", "casting", "infinite", 0, [(scute_id, 3), ("mhera:bronze_plate", 2)], 400, 800, 256, 300)
     if cfg.has_121_items:
-        add_mold_line("minecraft:wolf_armor", "casting", "infinite", 0, [("minecraft:armadillo_scute", 4), ("mhera:iron_plate", 2)], 300, 600, 64, 300)
+        add_mold_line("minecraft:wolf_armor", "casting", "infinite", 0, [("minecraft:armadillo_scute", 4), ("mhera:iron_plate", 2)], 300, 600, 256, 300)
     if cfg.has_120_items:
-        add_mold_line("minecraft:netherite_upgrade_smithing_template", "casting", "infinite", 0, [("mhera:industrial_diamond", 4), ("mhera:obsidian_plate", 2)], 1200, 400, 96, 400)
+        add_mold_line("minecraft:netherite_upgrade_smithing_template", "casting", "infinite", 0, [("mhera:industrial_diamond", 4), ("mhera:obsidian_plate", 2)], 1200, 400, 384, 400)
 
     # Twilight Forest Casting
     for piece in ("chestplate", "leggings"):
-        add_mold_line(f"twilightforest:naga_{piece}", "casting", "infinite", 0, [("twilightforest:naga_scale", 4), ("mhera:iron_plate", 2)], 400, 800, 64, 400, "twilightforest")
+        add_mold_line(f"twilightforest:naga_{piece}", "casting", "infinite", 0, [("twilightforest:naga_scale", 4), ("mhera:iron_plate", 2)], 400, 800, 256, 400, "twilightforest")
     for mat, mat_item in [
         ("ironwood", "twilightforest:ironwood_ingot"),
         ("steeleaf", "twilightforest:steeleaf_ingot"),
@@ -1272,13 +1272,13 @@ def generate_avera_data(out_root: Path, cfg: TargetConfig) -> int:
             add_mold_line(
                 f"twilightforest:{mat}_{piece}", "casting", "infinite", 0,
                 [(mat_item, 4), ("mhera:steel_plate", 2)],
-                800, 800, 96, 500, "twilightforest",
+                800, 800, 384, 500, "twilightforest",
             )
-    add_mold_line("twilightforest:knightmetal_shield", "casting", "infinite", 0, [("twilightforest:knightmetal_ingot", 4), ("mhera:steel_plate", 2)], 800, 400, 96, 400, "twilightforest")
-    add_mold_line("twilightforest:phantom_helmet", "casting", "infinite", 0, [("twilightforest:knightmetal_ingot", 4), ("mhera:carbon_plate", 2)], 1200, 1200, 128, 600, "twilightforest")
-    add_mold_line("twilightforest:phantom_chestplate", "casting", "infinite", 0, [("twilightforest:knightmetal_ingot", 6), ("mhera:carbon_plate", 3)], 1600, 1600, 128, 700, "twilightforest")
-    add_mold_line("twilightforest:charm_of_life_1", "casting", "infinite", 0, [("mhera:gold_plate", 4), ("mhera:circuit", 1)], 1000, 1000, 96, 400, "twilightforest")
-    add_mold_line("twilightforest:charm_of_keeping_1", "casting", "infinite", 0, [("mhera:gold_plate", 4), ("mhera:lapis_plate", 2)], 1000, 1000, 96, 400, "twilightforest")
+    add_mold_line("twilightforest:knightmetal_shield", "casting", "infinite", 0, [("twilightforest:knightmetal_ingot", 4), ("mhera:steel_plate", 2)], 800, 400, 384, 400, "twilightforest")
+    add_mold_line("twilightforest:phantom_helmet", "casting", "infinite", 0, [("twilightforest:knightmetal_ingot", 4), ("mhera:carbon_plate", 2)], 1200, 1200, 512, 600, "twilightforest")
+    add_mold_line("twilightforest:phantom_chestplate", "casting", "infinite", 0, [("twilightforest:knightmetal_ingot", 6), ("mhera:carbon_plate", 3)], 1600, 1600, 512, 700, "twilightforest")
+    add_mold_line("twilightforest:charm_of_life_1", "casting", "infinite", 0, [("mhera:gold_plate", 4), ("mhera:circuit", 1)], 1000, 1000, 384, 400, "twilightforest")
+    add_mold_line("twilightforest:charm_of_keeping_1", "casting", "infinite", 0, [("mhera:gold_plate", 4), ("mhera:lapis_plate", 2)], 1000, 1000, 384, 400, "twilightforest")
 
     # Aether Casting
     for mat, mat_item in [
@@ -1293,29 +1293,29 @@ def generate_avera_data(out_root: Path, cfg: TargetConfig) -> int:
             add_mold_line(
                 f"aether:{mat}_{piece}", "casting", "infinite", 0,
                 [(mat_item, 3), ("mhera:steel_plate", 2)],
-                1000, 600, 96, 500, "aether",
+                1000, 600, 384, 500, "aether",
             )
-    add_mold_line("aether:sentry_boots", "casting", "infinite", 0, [("mhera:steel_plate", 4), ("mhera:rubber", 4)], 1000, 400, 96, 400, "aether")
-    add_mold_line("aether:shield_of_repulsion", "casting", "infinite", 0, [("mhera:alloy", 4), ("mhera:energy_crystal", 1)], 1600, 800, 128, 600, "aether")
-    add_mold_line("aether:regeneration_stone", "casting", "infinite", 0, [("aether:healing_stone", 2), ("mhera:lapis_plate", 2)], 600, 1600, 96, 500, "aether")
-    add_mold_line("aether:iron_bubble", "casting", "infinite", 0, [("mhera:iron_tank", 1), ("mhera:tin_plate", 4)], 1000, 600, 96, 400, "aether")
-    add_mold_line("aether:invisibility_cloak", "casting", "infinite", 0, [("mhera:carbon_mesh", 4), ("mhera:advanced_circuit", 1)], 1200, 1200, 128, 600, "aether")
-    add_mold_line("aether:golden_feather", "casting", "infinite", 0, [("mhera:gold_plate", 4), ("minecraft:feather", 4)], 800, 1000, 96, 400, "aether")
-    add_mold_line("aether:valkyrie_cape", "casting", "infinite", 0, [("mhera:carbon_plate", 4), ("mhera:gold_plate", 2)], 1200, 1200, 128, 600, "aether")
+    add_mold_line("aether:sentry_boots", "casting", "infinite", 0, [("mhera:steel_plate", 4), ("mhera:rubber", 4)], 1000, 400, 384, 400, "aether")
+    add_mold_line("aether:shield_of_repulsion", "casting", "infinite", 0, [("mhera:alloy", 4), ("mhera:energy_crystal", 1)], 1600, 800, 512, 600, "aether")
+    add_mold_line("aether:regeneration_stone", "casting", "infinite", 0, [("aether:healing_stone", 2), ("mhera:lapis_plate", 2)], 600, 1600, 384, 500, "aether")
+    add_mold_line("aether:iron_bubble", "casting", "infinite", 0, [("mhera:iron_tank", 1), ("mhera:tin_plate", 4)], 1000, 600, 384, 400, "aether")
+    add_mold_line("aether:invisibility_cloak", "casting", "infinite", 0, [("mhera:carbon_mesh", 4), ("mhera:advanced_circuit", 1)], 1200, 1200, 512, 600, "aether")
+    add_mold_line("aether:golden_feather", "casting", "infinite", 0, [("mhera:gold_plate", 4), ("minecraft:feather", 4)], 800, 1000, 384, 400, "aether")
+    add_mold_line("aether:valkyrie_cape", "casting", "infinite", 0, [("mhera:carbon_plate", 4), ("mhera:gold_plate", 2)], 1200, 1200, 512, 600, "aether")
 
     # Cataclysm Casting
     for piece in ("helmet", "chestplate", "leggings", "boots"):
-        add_mold_line(f"cataclysm:ignitium_{piece}", "casting", "infinite", 0, [("cataclysm:ignitium_ingot", 2), ("mhera:alloy", 4)], 2000, 1000, 128, 800, "cataclysm")
-        add_mold_line(f"cataclysm:cursium_{piece}", "casting", "infinite", 0, [("cataclysm:cursium_ingot", 2), ("mhera:alloy", 4)], 2000, 1200, 128, 800, "cataclysm")
-        add_mold_line(f"cataclysm:bone_reptile_{piece}", "casting", "infinite", 0, [("cataclysm:ancient_metal_ingot", 3), ("mhera:steel_plate", 2)], 1200, 1200, 128, 600, "cataclysm")
-    add_mold_line("cataclysm:the_incinerator", "casting", "infinite", 0, [("cataclysm:ignitium_ingot", 3), ("mhera:heat_conductor", 4), ("mhera:steel_shaft", 2)], 2400, 1200, 128, 900, "cataclysm")
-    add_mold_line("cataclysm:soul_render", "casting", "infinite", 0, [("cataclysm:cursium_ingot", 3), ("mhera:dense_steel_plate", 2), ("mhera:steel_shaft", 2)], 2400, 1600, 128, 900, "cataclysm")
-    add_mold_line("cataclysm:the_annihilator", "casting", "infinite", 0, [("cataclysm:cursium_ingot", 3), ("mhera:alloy", 4)], 2400, 1600, 128, 900, "cataclysm")
-    add_mold_line("cataclysm:infernal_forge", "casting", "infinite", 0, [("cataclysm:monstrous_horn", 2), ("mhera:dense_steel_plate", 4)], 2000, 800, 128, 700, "cataclysm")
-    add_mold_line("cataclysm:void_forge", "casting", "infinite", 0, [("cataclysm:void_core", 2), ("mhera:dense_obsidian_plate", 4)], 2000, 800, 128, 700, "cataclysm")
-    add_mold_line("cataclysm:monstrous_helm", "casting", "infinite", 0, [("cataclysm:monstrous_horn", 2), ("mhera:dense_steel_plate", 3)], 1600, 800, 128, 600, "cataclysm")
-    add_mold_line("cataclysm:tidal_claws", "casting", "infinite", 0, [("cataclysm:abyssal_egg", 1), ("mhera:alloy", 4)], 1600, 2000, 128, 800, "cataclysm")
-    add_mold_line("cataclysm:ceraunus", "casting", "infinite", 0, [("cataclysm:essence_of_the_storm", 2), ("mhera:alloy", 4), ("mhera:steel_shaft", 2)], 2400, 2000, 128, 900, "cataclysm")
+        add_mold_line(f"cataclysm:ignitium_{piece}", "casting", "infinite", 0, [("cataclysm:ignitium_ingot", 2), ("mhera:alloy", 4)], 2000, 1000, 512, 800, "cataclysm")
+        add_mold_line(f"cataclysm:cursium_{piece}", "casting", "infinite", 0, [("cataclysm:cursium_ingot", 2), ("mhera:alloy", 4)], 2000, 1200, 512, 800, "cataclysm")
+        add_mold_line(f"cataclysm:bone_reptile_{piece}", "casting", "infinite", 0, [("cataclysm:ancient_metal_ingot", 3), ("mhera:steel_plate", 2)], 1200, 1200, 512, 600, "cataclysm")
+    add_mold_line("cataclysm:the_incinerator", "casting", "infinite", 0, [("cataclysm:ignitium_ingot", 3), ("mhera:heat_conductor", 4), ("mhera:steel_shaft", 2)], 2400, 1200, 512, 900, "cataclysm")
+    add_mold_line("cataclysm:soul_render", "casting", "infinite", 0, [("cataclysm:cursium_ingot", 3), ("mhera:dense_steel_plate", 2), ("mhera:steel_shaft", 2)], 2400, 1600, 512, 900, "cataclysm")
+    add_mold_line("cataclysm:the_annihilator", "casting", "infinite", 0, [("cataclysm:cursium_ingot", 3), ("mhera:alloy", 4)], 2400, 1600, 512, 900, "cataclysm")
+    add_mold_line("cataclysm:infernal_forge", "casting", "infinite", 0, [("cataclysm:monstrous_horn", 2), ("mhera:dense_steel_plate", 4)], 2000, 800, 512, 700, "cataclysm")
+    add_mold_line("cataclysm:void_forge", "casting", "infinite", 0, [("cataclysm:void_core", 2), ("mhera:dense_obsidian_plate", 4)], 2000, 800, 512, 700, "cataclysm")
+    add_mold_line("cataclysm:monstrous_helm", "casting", "infinite", 0, [("cataclysm:monstrous_horn", 2), ("mhera:dense_steel_plate", 3)], 1600, 800, 512, 600, "cataclysm")
+    add_mold_line("cataclysm:tidal_claws", "casting", "infinite", 0, [("cataclysm:abyssal_egg", 1), ("mhera:alloy", 4)], 1600, 2000, 512, 800, "cataclysm")
+    add_mold_line("cataclysm:ceraunus", "casting", "infinite", 0, [("cataclysm:essence_of_the_storm", 2), ("mhera:alloy", 4), ("mhera:steel_shaft", 2)], 2400, 2000, 512, 900, "cataclysm")
 
     # Ice and Fire Casting
     for elem in ("fire", "ice", "lightning"):
@@ -1323,89 +1323,89 @@ def generate_avera_data(out_root: Path, cfg: TargetConfig) -> int:
             add_mold_line(
                 f"iceandfire:dragonsteel_{elem}_{piece}", "casting", "infinite", 0,
                 [(f"iceandfire:dragonsteel_{elem}_ingot", 3), ("mhera:alloy", 2)],
-                1800, 1200, 128, 700, "iceandfire",
+                1800, 1200, 512, 700, "iceandfire",
             )
         for tool in ("sword", "pickaxe", "axe"):
             add_mold_line(
                 f"iceandfire:dragonsteel_{elem}_{tool}", "casting", "infinite", 0,
                 [(f"iceandfire:dragonsteel_{elem}_ingot", 2), ("mhera:steel_shaft", 1)],
-                1400, 1000, 128, 600, "iceandfire",
+                1400, 1000, 512, 600, "iceandfire",
             )
-    add_mold_line("iceandfire:ghost_sword", "casting", "infinite", 0, [("iceandfire:ghost_ingot", 3), ("mhera:steel_shaft", 1)], 1200, 1200, 128, 500, "iceandfire")
-    add_mold_line("iceandfire:tide_trident", "casting", "infinite", 0, [("iceandfire:dragonbone", 3), ("mhera:alloy", 2)], 1200, 1600, 128, 600, "iceandfire")
-    add_mold_line("iceandfire:dragonbone_sword", "casting", "infinite", 0, [("iceandfire:dragonbone", 3), ("mhera:steel_plate", 2)], 800, 1000, 96, 400, "iceandfire")
+    add_mold_line("iceandfire:ghost_sword", "casting", "infinite", 0, [("iceandfire:ghost_ingot", 3), ("mhera:steel_shaft", 1)], 1200, 1200, 512, 500, "iceandfire")
+    add_mold_line("iceandfire:tide_trident", "casting", "infinite", 0, [("iceandfire:dragonbone", 3), ("mhera:alloy", 2)], 1200, 1600, 512, 600, "iceandfire")
+    add_mold_line("iceandfire:dragonbone_sword", "casting", "infinite", 0, [("iceandfire:dragonbone", 3), ("mhera:steel_plate", 2)], 800, 1000, 384, 400, "iceandfire")
 
     # --- B. Infinite Assembly Molds (100% Machinera Parts Reuse) ---
-    add_mold_line("minecraft:trident", "assembling", "infinite", 0, [("mhera:alloy", 3), ("mhera:steel_shaft", 1), ("minecraft:prismarine_shard", 4)], 1200, 800, 96, 500)
-    add_mold_line("minecraft:elytra", "assembling", "infinite", 0, [("mhera:carbon_plate", 4), ("minecraft:phantom_membrane", 4), ("mhera:electric_motor", 1)], 1200, 1600, 128, 600)
+    add_mold_line("minecraft:trident", "assembling", "infinite", 0, [("mhera:alloy", 3), ("mhera:steel_shaft", 1), ("minecraft:prismarine_shard", 4)], 1200, 800, 384, 500)
+    add_mold_line("minecraft:elytra", "assembling", "infinite", 0, [("mhera:carbon_plate", 4), ("minecraft:phantom_membrane", 4), ("mhera:electric_motor", 1)], 1200, 1600, 512, 600)
     if cfg.has_121_items:
-        add_mold_line("minecraft:mace", "assembling", "infinite", 0, [("minecraft:heavy_core", 1), ("minecraft:breeze_rod", 2), ("mhera:dense_steel_plate", 2)], 1600, 800, 128, 600)
+        add_mold_line("minecraft:mace", "assembling", "infinite", 0, [("minecraft:heavy_core", 1), ("minecraft:breeze_rod", 2), ("mhera:dense_steel_plate", 2)], 1600, 800, 512, 600)
 
     # Twilight Forest Assembling
-    add_mold_line("twilightforest:minotaur_axe", "assembling", "infinite", 0, [("mhera:industrial_diamond", 2), ("mhera:steel_shaft", 2), ("mhera:alloy", 2)], 1000, 1000, 96, 500, "twilightforest")
-    add_mold_line("twilightforest:mazebreaker_pickaxe", "assembling", "infinite", 0, [("mhera:industrial_diamond", 3), ("mhera:advanced_circuit", 1), ("mhera:steel_shaft", 1)], 1600, 800, 128, 600, "twilightforest")
-    add_mold_line("twilightforest:giant_sword", "assembling", "infinite", 0, [("mhera:dense_steel_plate", 4), ("mhera:steel_shaft", 2)], 1600, 800, 128, 600, "twilightforest")
-    add_mold_line("twilightforest:giant_pickaxe", "assembling", "infinite", 0, [("mhera:dense_steel_plate", 4), ("mhera:steel_shaft", 2)], 1600, 800, 128, 600, "twilightforest")
-    add_mold_line("twilightforest:ice_sword", "assembling", "infinite", 0, [("mhera:alloy", 2), ("mhera:steel_shaft", 1), ("minecraft:blue_ice", 4)], 1200, 800, 96, 500, "twilightforest")
-    add_mold_line("twilightforest:block_and_chain", "assembling", "infinite", 0, [("twilightforest:knightmetal_ingot", 4), ("mhera:steel_casing", 2), ("mhera:coil", 2)], 1200, 800, 96, 500, "twilightforest")
+    add_mold_line("twilightforest:minotaur_axe", "assembling", "infinite", 0, [("mhera:industrial_diamond", 2), ("mhera:steel_shaft", 2), ("mhera:alloy", 2)], 1000, 1000, 384, 500, "twilightforest")
+    add_mold_line("twilightforest:mazebreaker_pickaxe", "assembling", "infinite", 0, [("mhera:industrial_diamond", 3), ("mhera:advanced_circuit", 1), ("mhera:steel_shaft", 1)], 1600, 800, 512, 600, "twilightforest")
+    add_mold_line("twilightforest:giant_sword", "assembling", "infinite", 0, [("mhera:dense_steel_plate", 4), ("mhera:steel_shaft", 2)], 1600, 800, 512, 600, "twilightforest")
+    add_mold_line("twilightforest:giant_pickaxe", "assembling", "infinite", 0, [("mhera:dense_steel_plate", 4), ("mhera:steel_shaft", 2)], 1600, 800, 512, 600, "twilightforest")
+    add_mold_line("twilightforest:ice_sword", "assembling", "infinite", 0, [("mhera:alloy", 2), ("mhera:steel_shaft", 1), ("minecraft:blue_ice", 4)], 1200, 800, 384, 500, "twilightforest")
+    add_mold_line("twilightforest:block_and_chain", "assembling", "infinite", 0, [("twilightforest:knightmetal_ingot", 4), ("mhera:steel_casing", 2), ("mhera:coil", 2)], 1200, 800, 384, 500, "twilightforest")
     for bow in ("triple_bow", "seeker_bow", "ice_bow", "ender_bow"):
-        add_mold_line(f"twilightforest:{bow}", "assembling", "infinite", 0, [("mhera:carbon_plate", 2), ("mhera:coil", 2), ("minecraft:string", 4)], 1000, 1000, 96, 500, "twilightforest")
+        add_mold_line(f"twilightforest:{bow}", "assembling", "infinite", 0, [("mhera:carbon_plate", 2), ("mhera:coil", 2), ("minecraft:string", 4)], 1000, 1000, 384, 500, "twilightforest")
     for scepter in ("twilight_scepter", "lifedrain_scepter", "zombie_scepter", "fortification_scepter"):
-        add_mold_line(f"twilightforest:{scepter}", "assembling", "infinite", 0, [("mhera:energy_crystal", 1), ("mhera:gold_casing", 2), ("mhera:steel_shaft", 1)], 1400, 1400, 128, 600, "twilightforest")
-    add_mold_line("twilightforest:lamp_of_cinders", "assembling", "infinite", 0, [("mhera:heat_conductor", 2), ("mhera:gold_casing", 2), ("mhera:energy_crystal", 1)], 1600, 800, 128, 600, "twilightforest")
+        add_mold_line(f"twilightforest:{scepter}", "assembling", "infinite", 0, [("mhera:energy_crystal", 1), ("mhera:gold_casing", 2), ("mhera:steel_shaft", 1)], 1400, 1400, 512, 600, "twilightforest")
+    add_mold_line("twilightforest:lamp_of_cinders", "assembling", "infinite", 0, [("mhera:heat_conductor", 2), ("mhera:gold_casing", 2), ("mhera:energy_crystal", 1)], 1600, 800, 512, 600, "twilightforest")
 
     # Aether Assembling
-    add_mold_line("aether:valkyrie_lance", "assembling", "infinite", 0, [("mhera:alloy", 3), ("mhera:steel_shaft", 2), ("mhera:gold_plate", 2)], 1400, 1000, 128, 600, "aether")
+    add_mold_line("aether:valkyrie_lance", "assembling", "infinite", 0, [("mhera:alloy", 3), ("mhera:steel_shaft", 2), ("mhera:gold_plate", 2)], 1400, 1000, 512, 600, "aether")
     for sword in ("flaming_sword", "lightning_sword", "holy_sword", "vampire_blade", "pig_slayer", "candy_cane_sword"):
-        add_mold_line(f"aether:{sword}", "assembling", "infinite", 0, [("mhera:alloy", 2), ("mhera:steel_shaft", 1), ("mhera:gold_plate", 2)], 1200, 1000, 96, 500, "aether")
-    add_mold_line("aether:hammer_of_kingbdogz", "assembling", "infinite", 0, [("mhera:dense_steel_plate", 2), ("mhera:steel_shaft", 2), ("mhera:energy_crystal", 1)], 1600, 800, 128, 600, "aether")
-    add_mold_line("aether:phoenix_bow", "assembling", "infinite", 0, [("mhera:heat_conductor", 2), ("mhera:carbon_plate", 2), ("minecraft:string", 4)], 1200, 1000, 96, 500, "aether")
-    add_mold_line("aether:cloud_staff", "assembling", "infinite", 0, [("mhera:steel_shaft", 1), ("mhera:coil", 2), ("aether:cold_aercloud", 4)], 1000, 1000, 96, 500, "aether")
-    add_mold_line("aether:nature_staff", "assembling", "infinite", 0, [("mhera:steel_shaft", 1), ("mhera:bronze_casing", 2)], 600, 1200, 96, 500, "aether")
-    add_mold_line("aether:lightning_knife", "assembling", "infinite", 0, [("mhera:steel_plate", 2), ("mhera:coil", 2)], 800, 400, 96, 400, "aether", out_count=4)
+        add_mold_line(f"aether:{sword}", "assembling", "infinite", 0, [("mhera:alloy", 2), ("mhera:steel_shaft", 1), ("mhera:gold_plate", 2)], 1200, 1000, 384, 500, "aether")
+    add_mold_line("aether:hammer_of_kingbdogz", "assembling", "infinite", 0, [("mhera:dense_steel_plate", 2), ("mhera:steel_shaft", 2), ("mhera:energy_crystal", 1)], 1600, 800, 512, 600, "aether")
+    add_mold_line("aether:phoenix_bow", "assembling", "infinite", 0, [("mhera:heat_conductor", 2), ("mhera:carbon_plate", 2), ("minecraft:string", 4)], 1200, 1000, 384, 500, "aether")
+    add_mold_line("aether:cloud_staff", "assembling", "infinite", 0, [("mhera:steel_shaft", 1), ("mhera:coil", 2), ("aether:cold_aercloud", 4)], 1000, 1000, 384, 500, "aether")
+    add_mold_line("aether:nature_staff", "assembling", "infinite", 0, [("mhera:steel_shaft", 1), ("mhera:bronze_casing", 2)], 600, 1200, 384, 500, "aether")
+    add_mold_line("aether:lightning_knife", "assembling", "infinite", 0, [("mhera:steel_plate", 2), ("mhera:coil", 2)], 800, 400, 384, 400, "aether", out_count=4)
 
     # Cataclysm Assembling
-    add_mold_line("cataclysm:wither_assault_shoulder_weapon", "assembling", "infinite", 0, [("cataclysm:witherite_ingot", 2), ("mhera:advanced_circuit", 2), ("mhera:electric_motor", 2), ("mhera:steel_casing", 2)], 2400, 1200, 128, 800, "cataclysm")
-    add_mold_line("cataclysm:void_assault_shoulder_weapon", "assembling", "infinite", 0, [("cataclysm:void_core", 2), ("mhera:advanced_circuit", 2), ("mhera:electric_motor", 2), ("mhera:steel_casing", 2)], 2400, 1200, 128, 800, "cataclysm")
-    add_mold_line("cataclysm:laser_gatling", "assembling", "infinite", 0, [("cataclysm:witherite_ingot", 2), ("mhera:energy_crystal", 2), ("mhera:electric_motor", 2), ("mhera:coil", 4)], 2800, 800, 128, 900, "cataclysm")
-    add_mold_line("cataclysm:meat_shredder", "assembling", "infinite", 0, [("cataclysm:witherite_ingot", 2), ("mhera:electric_motor", 2), ("mhera:steel_shaft", 2), ("mhera:dense_steel_plate", 2)], 2000, 1200, 128, 800, "cataclysm")
+    add_mold_line("cataclysm:wither_assault_shoulder_weapon", "assembling", "infinite", 0, [("cataclysm:witherite_ingot", 2), ("mhera:advanced_circuit", 2), ("mhera:electric_motor", 2), ("mhera:steel_casing", 2)], 2400, 1200, 512, 800, "cataclysm")
+    add_mold_line("cataclysm:void_assault_shoulder_weapon", "assembling", "infinite", 0, [("cataclysm:void_core", 2), ("mhera:advanced_circuit", 2), ("mhera:electric_motor", 2), ("mhera:steel_casing", 2)], 2400, 1200, 512, 800, "cataclysm")
+    add_mold_line("cataclysm:laser_gatling", "assembling", "infinite", 0, [("cataclysm:witherite_ingot", 2), ("mhera:energy_crystal", 2), ("mhera:electric_motor", 2), ("mhera:coil", 4)], 2800, 800, 512, 900, "cataclysm")
+    add_mold_line("cataclysm:meat_shredder", "assembling", "infinite", 0, [("cataclysm:witherite_ingot", 2), ("mhera:electric_motor", 2), ("mhera:steel_shaft", 2), ("mhera:dense_steel_plate", 2)], 2000, 1200, 512, 800, "cataclysm")
     for gauntlet in ("gauntlet_of_guard", "gauntlet_of_bulwark", "gauntlet_of_maelstrom"):
-        add_mold_line(f"cataclysm:{gauntlet}", "assembling", "infinite", 0, [("mhera:dense_steel_plate", 3), ("mhera:power_unit", 1), ("mhera:advanced_circuit", 1), ("mhera:coil", 2)], 2000, 1200, 128, 800, "cataclysm")
-    add_mold_line("cataclysm:astrape", "assembling", "infinite", 0, [("cataclysm:essence_of_the_storm", 2), ("mhera:coil", 4), ("mhera:steel_shaft", 2), ("mhera:advanced_circuit", 1)], 2400, 1600, 128, 900, "cataclysm")
-    add_mold_line("cataclysm:wrath_of_the_desert", "assembling", "infinite", 0, [("cataclysm:ancient_metal_ingot", 3), ("mhera:carbon_plate", 2), ("mhera:coil", 2), ("minecraft:string", 4)], 1800, 1200, 128, 700, "cataclysm")
-    add_mold_line("cataclysm:mechanical_fusion_anvil", "assembling", "infinite", 0, [("mhera:dense_steel_plate", 4), ("mhera:advanced_machine", 1), ("mhera:electric_motor", 2), ("mhera:advanced_circuit", 2)], 2400, 800, 128, 800, "cataclysm")
+        add_mold_line(f"cataclysm:{gauntlet}", "assembling", "infinite", 0, [("mhera:dense_steel_plate", 3), ("mhera:power_unit", 1), ("mhera:advanced_circuit", 1), ("mhera:coil", 2)], 2000, 1200, 512, 800, "cataclysm")
+    add_mold_line("cataclysm:astrape", "assembling", "infinite", 0, [("cataclysm:essence_of_the_storm", 2), ("mhera:coil", 4), ("mhera:steel_shaft", 2), ("mhera:advanced_circuit", 1)], 2400, 1600, 512, 900, "cataclysm")
+    add_mold_line("cataclysm:wrath_of_the_desert", "assembling", "infinite", 0, [("cataclysm:ancient_metal_ingot", 3), ("mhera:carbon_plate", 2), ("mhera:coil", 2), ("minecraft:string", 4)], 1800, 1200, 512, 700, "cataclysm")
+    add_mold_line("cataclysm:mechanical_fusion_anvil", "assembling", "infinite", 0, [("mhera:dense_steel_plate", 4), ("mhera:advanced_machine", 1), ("mhera:electric_motor", 2), ("mhera:advanced_circuit", 2)], 2400, 800, 512, 800, "cataclysm")
 
     # Ice and Fire Assembling (clean stripped components!)
-    add_mold_line("iceandfire:deathworm_gauntlet_yellow", "assembling", "infinite", 0, [("iceandfire:deathworm_chitin_yellow", 4), ("mhera:electric_motor", 1), ("mhera:bronze_casing", 2)], 800, 1200, 96, 500, "iceandfire")
-    add_mold_line("iceandfire:pixie_wand", "assembling", "infinite", 0, [("iceandfire:pixie_dust", 4), ("mhera:steel_shaft", 1), ("mhera:energy_crystal", 1)], 1200, 1600, 128, 600, "iceandfire")
-    add_mold_line("iceandfire:siren_flute", "assembling", "infinite", 0, [("iceandfire:siren_tear", 2), ("mhera:bronze_casing", 2), ("mhera:frequency_transmitter", 1)], 1000, 1400, 96, 500, "iceandfire")
-    add_mold_line("iceandfire:lich_staff", "assembling", "infinite", 0, [("iceandfire:dread_shard", 4), ("mhera:steel_shaft", 1), ("mhera:energy_crystal", 1)], 1600, 1600, 128, 600, "iceandfire")
-    add_mold_line("iceandfire:dragonbone_bow", "assembling", "infinite", 0, [("iceandfire:dragonbone", 4), ("mhera:carbon_plate", 2), ("minecraft:string", 4)], 800, 1200, 96, 500, "iceandfire")
-    add_mold_line("iceandfire:dragon_horn", "assembling", "infinite", 0, [("iceandfire:dragonbone", 4), ("mhera:bronze_casing", 2), ("mhera:frequency_transmitter", 1)], 800, 1200, 96, 500, "iceandfire")
+    add_mold_line("iceandfire:deathworm_gauntlet_yellow", "assembling", "infinite", 0, [("iceandfire:deathworm_chitin_yellow", 4), ("mhera:electric_motor", 1), ("mhera:bronze_casing", 2)], 800, 1200, 384, 500, "iceandfire")
+    add_mold_line("iceandfire:pixie_wand", "assembling", "infinite", 0, [("iceandfire:pixie_dust", 4), ("mhera:steel_shaft", 1), ("mhera:energy_crystal", 1)], 1200, 1600, 512, 600, "iceandfire")
+    add_mold_line("iceandfire:siren_flute", "assembling", "infinite", 0, [("iceandfire:siren_tear", 2), ("mhera:bronze_casing", 2), ("mhera:frequency_transmitter", 1)], 1000, 1400, 384, 500, "iceandfire")
+    add_mold_line("iceandfire:lich_staff", "assembling", "infinite", 0, [("iceandfire:dread_shard", 4), ("mhera:steel_shaft", 1), ("mhera:energy_crystal", 1)], 1600, 1600, 512, 600, "iceandfire")
+    add_mold_line("iceandfire:dragonbone_bow", "assembling", "infinite", 0, [("iceandfire:dragonbone", 4), ("mhera:carbon_plate", 2), ("minecraft:string", 4)], 800, 1200, 384, 500, "iceandfire")
+    add_mold_line("iceandfire:dragon_horn", "assembling", "infinite", 0, [("iceandfire:dragonbone", 4), ("mhera:bronze_casing", 2), ("mhera:frequency_transmitter", 1)], 800, 1200, 384, 500, "iceandfire")
     for elem in ("fire", "ice", "lightning"):
-        add_mold_line(f"iceandfire:summoning_crystal_{elem}", "assembling", "infinite", 0, [("mhera:energy_crystal", 1), ("mhera:frequency_transmitter", 1), (f"iceandfire:{elem}_dragon_blood", 1)], 1200, 1200, 128, 600, "iceandfire")
+        add_mold_line(f"iceandfire:summoning_crystal_{elem}", "assembling", "infinite", 0, [("mhera:energy_crystal", 1), ("mhera:frequency_transmitter", 1), (f"iceandfire:{elem}_dragon_blood", 1)], 1200, 1200, 512, 600, "iceandfire")
 
     # --- C. Fragile Artifact Molds (DESIGN.md 5.2 C exact table!) ---
-    add_mold_line("minecraft:totem_of_undying", "casting", "fragile_artifact", 4, [("mhera:gold_plate", 4), ("mhera:emerald_dust", 4), ("mhera:advanced_circuit", 1)], 2500, 2500, 128, 1200)
-    add_mold_line("minecraft:enchanted_golden_apple", "casting", "fragile_artifact", 3, [("mhera:dense_gold_plate", 2), ("mhera:iridium_shard", 2), ("minecraft:apple", 1)], 2000, 4000, 128, 1200)
+    add_mold_line("minecraft:totem_of_undying", "casting", "fragile_artifact", 4, [("mhera:gold_plate", 4), ("mhera:emerald_dust", 4), ("mhera:advanced_circuit", 1)], 2500, 2500, 512, 1200)
+    add_mold_line("minecraft:enchanted_golden_apple", "casting", "fragile_artifact", 3, [("mhera:dense_gold_plate", 2), ("mhera:iridium_shard", 2), ("minecraft:apple", 1)], 2000, 4000, 512, 1200)
     if cfg.has_121_items:
-        add_mold_line("minecraft:heavy_core", "casting", "fragile_artifact", 3, [("mhera:dense_steel_plate", 4), ("mhera:dense_obsidian_plate", 2), ("mhera:iridium_shard", 3)], 4000, 0, 128, 1400)
-    add_mold_line("twilightforest:glass_sword", "assembling", "fragile_artifact", 6, [("mhera:silicon_dioxide_dust", 6), ("mhera:industrial_diamond", 2), ("mhera:steel_shaft", 1)], 2400, 1200, 128, 1200, "twilightforest")
-    add_mold_line("twilightforest:ore_magnet", "assembling", "fragile_artifact", 5, [("mhera:coil", 4), ("mhera:power_unit", 1), ("mhera:advanced_circuit", 1), ("mhera:steel_casing", 2)], 2800, 0, 128, 1200, "twilightforest")
-    add_mold_line("twilightforest:peacock_feather_fan", "assembling", "fragile_artifact", 5, [("mhera:carbon_plate", 2), ("mhera:electric_motor", 1), ("mhera:gold_casing", 2)], 1200, 1800, 128, 1000, "twilightforest")
-    add_mold_line("twilightforest:crumble_horn", "assembling", "fragile_artifact", 4, [("mhera:bronze_casing", 3), ("mhera:frequency_transmitter", 1), ("mhera:coil", 2)], 1500, 2000, 128, 1000, "twilightforest")
-    add_mold_line("twilightforest:moonworm_queen", "assembling", "fragile_artifact", 6, [("mhera:small_power_unit", 1), ("mhera:rubber", 4), ("minecraft:glowstone_dust", 4)], 0, 2200, 128, 1000, "twilightforest")
-    add_mold_line("twilightforest:charm_of_life_2", "casting", "fragile_artifact", 4, [("mhera:dense_gold_plate", 1), ("mhera:energy_crystal", 1), ("mhera:advanced_circuit", 1)], 3000, 3000, 128, 1200, "twilightforest")
-    add_mold_line("twilightforest:charm_of_keeping_3", "casting", "fragile_artifact", 4, [("mhera:dense_gold_plate", 1), ("mhera:energy_crystal", 1), ("mhera:advanced_circuit", 1)], 3000, 3000, 128, 1200, "twilightforest")
-    add_mold_line("aether:life_shard", "casting", "fragile_artifact", 5, [("mhera:iridium_shard", 2), ("mhera:lapis_plate", 4), ("mhera:energy_crystal", 1)], 1500, 4500, 128, 1400, "aether")
-    add_mold_line("iceandfire:gorgon_head", "assembling", "fragile_artifact", 3, [("mhera:iridium", 1), ("mhera:advanced_circuit", 2), ("mhera:dense_obsidian_plate", 2)], 4000, 6000, 128, 1600, "iceandfire")
-    add_mold_line("iceandfire:hydra_heart", "casting", "fragile_artifact", 4, [("mhera:lapotron_crystal", 1), ("mhera:alloy", 4), ("mhera:steel_plate", 4)], 0, 6000, 128, 1400, "iceandfire")
-    add_mold_line("iceandfire:cyclops_eye", "casting", "fragile_artifact", 4, [("mhera:energy_crystal", 1), ("mhera:alloy", 2), ("mhera:steel_plate", 4)], 0, 4000, 128, 1200, "iceandfire")
+        add_mold_line("minecraft:heavy_core", "casting", "fragile_artifact", 3, [("mhera:dense_steel_plate", 4), ("mhera:dense_obsidian_plate", 2), ("mhera:iridium_shard", 3)], 4000, 0, 512, 1400)
+    add_mold_line("twilightforest:glass_sword", "assembling", "fragile_artifact", 6, [("mhera:silicon_dioxide_dust", 6), ("mhera:industrial_diamond", 2), ("mhera:steel_shaft", 1)], 2400, 1200, 512, 1200, "twilightforest")
+    add_mold_line("twilightforest:ore_magnet", "assembling", "fragile_artifact", 5, [("mhera:coil", 4), ("mhera:power_unit", 1), ("mhera:advanced_circuit", 1), ("mhera:steel_casing", 2)], 2800, 0, 512, 1200, "twilightforest")
+    add_mold_line("twilightforest:peacock_feather_fan", "assembling", "fragile_artifact", 5, [("mhera:carbon_plate", 2), ("mhera:electric_motor", 1), ("mhera:gold_casing", 2)], 1200, 1800, 512, 1000, "twilightforest")
+    add_mold_line("twilightforest:crumble_horn", "assembling", "fragile_artifact", 4, [("mhera:bronze_casing", 3), ("mhera:frequency_transmitter", 1), ("mhera:coil", 2)], 1500, 2000, 512, 1000, "twilightforest")
+    add_mold_line("twilightforest:moonworm_queen", "assembling", "fragile_artifact", 6, [("mhera:small_power_unit", 1), ("mhera:rubber", 4), ("minecraft:glowstone_dust", 4)], 0, 2200, 512, 1000, "twilightforest")
+    add_mold_line("twilightforest:charm_of_life_2", "casting", "fragile_artifact", 4, [("mhera:dense_gold_plate", 1), ("mhera:energy_crystal", 1), ("mhera:advanced_circuit", 1)], 3000, 3000, 512, 1200, "twilightforest")
+    add_mold_line("twilightforest:charm_of_keeping_3", "casting", "fragile_artifact", 4, [("mhera:dense_gold_plate", 1), ("mhera:energy_crystal", 1), ("mhera:advanced_circuit", 1)], 3000, 3000, 512, 1200, "twilightforest")
+    add_mold_line("aether:life_shard", "casting", "fragile_artifact", 5, [("mhera:iridium_shard", 2), ("mhera:lapis_plate", 4), ("mhera:energy_crystal", 1)], 1500, 4500, 512, 1400, "aether")
+    add_mold_line("iceandfire:gorgon_head", "assembling", "fragile_artifact", 3, [("mhera:iridium", 1), ("mhera:advanced_circuit", 2), ("mhera:dense_obsidian_plate", 2)], 4000, 6000, 512, 1600, "iceandfire")
+    add_mold_line("iceandfire:hydra_heart", "casting", "fragile_artifact", 4, [("mhera:lapotron_crystal", 1), ("mhera:alloy", 4), ("mhera:steel_plate", 4)], 0, 6000, 512, 1400, "iceandfire")
+    add_mold_line("iceandfire:cyclops_eye", "casting", "fragile_artifact", 4, [("mhera:energy_crystal", 1), ("mhera:alloy", 2), ("mhera:steel_plate", 4)], 0, 4000, 512, 1200, "iceandfire")
     for egg_color in ("red", "blue", "electric"):
         add_mold_line(
             f"iceandfire:dragonegg_{egg_color}", "casting", "fragile_artifact", 2,
             [("mhera:iridium", 2), ("mhera:lapotron_crystal", 2), ("mhera:heat_conductor", 4)],
-            4000, 8000, 128, 2000, "iceandfire", config_flag="enableDragonEggReplication",
+            4000, 8000, 512, 2000, "iceandfire", config_flag="enableDragonEggReplication",
         )
 
     # --- D. Moldless Recipes (Ambrosium Shard Dust fallback, 11 BOSS Seals, Aether/Cataclysm/IaF Relief, Supplies) ---
@@ -1413,20 +1413,20 @@ def generate_avera_data(out_root: Path, cfg: TargetConfig) -> int:
     add_moldless(
         "divine_crystal_dust", "mana_caster",
         [("mhera:energy_crystal", 1), ("mhera:silicon_dioxide_dust", 2), ("mhera:gold_plate", 2)],
-        500, 500, 64, 300, f"{MOD_ID}:divine_crystal_dust", out_count=4,
+        500, 500, 256, 300, f"{MOD_ID}:divine_crystal_dust", out_count=4,
     )
 
     # Era Ecosystem industrial fabrication synergies (L0-11, L2-2, L2-3; 100% vanilla + mhera / optional ecera)
     add_moldless(
         "mana_coolant_cell_60k", "mana_caster",
         [("mhera:tin_plate", 6), ("mhera:copper_plate", 2), ("mhera:heat_conductor", 2)],
-        0, 0, 128, 400, f"{MOD_ID}:mana_coolant_cell_60k", out_count=1,
+        0, 0, 512, 400, f"{MOD_ID}:mana_coolant_cell_60k", out_count=1,
         fluid_inputs=[(f"{MOD_ID}:healing_hot_spring", 4000), (f"{MOD_ID}:inorganic_mana", 2000)],
     )
     add_moldless(
         "carbon_rotor", "mana_assembler",
         [("mhera:carbon_plate", 4), ("mhera:steel_shaft", 1), ("minecraft:phantom_membrane", 4)],
-        600, 600, 96, 400, "mhera:carbon_rotor", out_count=1,
+        600, 600, 384, 400, "mhera:carbon_rotor", out_count=1,
     )
     add_moldless(
         "ecera_irradiant_reinforced_plate", "mana_assembler",
@@ -1436,7 +1436,7 @@ def generate_avera_data(out_root: Path, cfg: TargetConfig) -> int:
             (f"{MOD_ID}:divine_crystal_dust", 1),
             ("minecraft:redstone", 2),
         ],
-        800, 400, 128, 300, "ecera:irradiant_reinforced_plate", out_count=1, req_mod="ecera",
+        800, 400, 512, 300, "ecera:irradiant_reinforced_plate", out_count=1, req_mod="ecera",
     )
     add_moldless(
         "ecera_iridium_rotor", "mana_assembler",
@@ -1446,7 +1446,7 @@ def generate_avera_data(out_root: Path, cfg: TargetConfig) -> int:
             ("mhera:carbon_rotor", 1),
             ("minecraft:shulker_shell", 4),
         ],
-        1200, 800, 128, 400, "ecera:iridium_rotor", out_count=1, req_mod="ecera",
+        1200, 800, 512, 400, "ecera:iridium_rotor", out_count=1, req_mod="ecera",
     )
 
     # Twilight Forest 8 BOSS Rematch Seals (progression-gated!)
@@ -1461,13 +1461,13 @@ def generate_avera_data(out_root: Path, cfg: TargetConfig) -> int:
         ("tf_snow_queen_seal", [("twilightforest:alpha_yeti_fur", 2), ("twilightforest:ice_bomb", 4), ("mhera:energy_crystal", 1), ("mhera:advanced_circuit", 1)], 2400, 2000),
     ]
     for seal_id, inp, inorg, org in tf_seal_specs:
-        add_moldless(seal_id, "mana_assembler", inp, inorg, org, 128, 600, f"{MOD_ID}:{seal_id}", 1, "twilightforest")
+        add_moldless(seal_id, "mana_assembler", inp, inorg, org, 512, 600, f"{MOD_ID}:{seal_id}", 1, "twilightforest")
 
     # Aether Victory Medal, 3 Dungeon Boss Seals, and 3 Configurable Dungeon Keys
-    add_moldless("aether_victory_medal", "mana_caster", [("aether:zanite_gemstone", 2), ("mhera:gold_plate", 2), ("mhera:silver_dust", 2)], 600, 600, 96, 400, "aether:victory_medal", 1, "aether")
-    add_moldless("aether_slider_seal", "mana_assembler", [("aether:zanite_gemstone", 4), ("mhera:steel_plate", 2), ("mhera:circuit", 1)], 1600, 600, 128, 600, f"{MOD_ID}:aether_slider_seal", 1, "aether")
-    add_moldless("aether_valkyrie_queen_seal", "mana_assembler", [("aether:victory_medal", 2), ("mhera:gold_plate", 4), ("mhera:advanced_circuit", 1)], 1800, 1400, 128, 600, f"{MOD_ID}:aether_valkyrie_queen_seal", 1, "aether")
-    add_moldless("aether_sun_spirit_seal", "mana_assembler", [("aether:enchanted_gravitite", 2), ("mhera:heat_conductor", 4), ("mhera:energy_crystal", 1)], 2400, 1200, 128, 800, f"{MOD_ID}:aether_sun_spirit_seal", 1, "aether")
+    add_moldless("aether_victory_medal", "mana_caster", [("aether:zanite_gemstone", 2), ("mhera:gold_plate", 2), ("mhera:silver_dust", 2)], 600, 600, 384, 400, "aether:victory_medal", 1, "aether")
+    add_moldless("aether_slider_seal", "mana_assembler", [("aether:zanite_gemstone", 4), ("mhera:steel_plate", 2), ("mhera:circuit", 1)], 1600, 600, 512, 600, f"{MOD_ID}:aether_slider_seal", 1, "aether")
+    add_moldless("aether_valkyrie_queen_seal", "mana_assembler", [("aether:victory_medal", 2), ("mhera:gold_plate", 4), ("mhera:advanced_circuit", 1)], 1800, 1400, 512, 600, f"{MOD_ID}:aether_valkyrie_queen_seal", 1, "aether")
+    add_moldless("aether_sun_spirit_seal", "mana_assembler", [("aether:enchanted_gravitite", 2), ("mhera:heat_conductor", 4), ("mhera:energy_crystal", 1)], 2400, 1200, 512, 800, f"{MOD_ID}:aether_sun_spirit_seal", 1, "aether")
     for k_color, k_mat, inorg in [
         ("bronze", "mhera:bronze_plate", 1200),
         ("silver", "mhera:silver_dust", 1800),
@@ -1476,7 +1476,7 @@ def generate_avera_data(out_root: Path, cfg: TargetConfig) -> int:
         add_moldless(
             f"aether_{k_color}_dungeon_key", "mana_caster",
             [(k_mat, 4), ("aether:enchanted_gravitite", 1), ("mhera:advanced_circuit", 1)],
-            inorg, 600, 128, 800, f"aether:{k_color}_dungeon_key", 1, "aether", config_flag="enableAetherKeyRecasting",
+            inorg, 600, 512, 800, f"aether:{k_color}_dungeon_key", 1, "aether", config_flag="enableAetherKeyRecasting",
         )
 
     # Cataclysm 8 Locator Eyes + 4 Altar Summon Catalysts
@@ -1494,12 +1494,12 @@ def generate_avera_data(out_root: Path, cfg: TargetConfig) -> int:
         add_moldless(
             f"cataclysm_{eye_id}", "mana_assembler",
             [("minecraft:ender_eye", 1), (cat_mat, 4), ("mhera:gold_plate", 2)],
-            800, 800, 96, 400, f"cataclysm:{eye_id}", 1, "cataclysm",
+            800, 800, 384, 400, f"cataclysm:{eye_id}", 1, "cataclysm",
         )
-    add_moldless("cataclysm_burning_ashes", "mana_assembler", [("minecraft:blaze_powder", 4), ("mhera:sulfur_dust", 4), ("mhera:coal_dust", 4)], 1000, 600, 96, 400, "cataclysm:burning_ashes", 1, "cataclysm")
-    add_moldless("cataclysm_abyssal_sacrifice", "mana_assembler", [("minecraft:heart_of_the_sea", 1), ("cataclysm:crystallized_coral_fragments", 4), ("mhera:alloy", 2)], 1200, 1800, 128, 600, "cataclysm:abyssal_sacrifice", 1, "cataclysm")
-    add_moldless("cataclysm_necklace_of_the_desert", "mana_assembler", [("cataclysm:ancient_metal_ingot", 2), ("mhera:gold_plate", 4), ("mhera:energy_crystal", 1)], 1600, 1200, 128, 600, "cataclysm:necklace_of_the_desert", 1, "cataclysm")
-    add_moldless("cataclysm_strange_key", "mana_assembler", [("cataclysm:black_steel_ingot", 2), ("mhera:lapis_plate", 2), ("mhera:advanced_circuit", 1)], 1600, 1200, 128, 600, "cataclysm:strange_key", 1, "cataclysm")
+    add_moldless("cataclysm_burning_ashes", "mana_assembler", [("minecraft:blaze_powder", 4), ("mhera:sulfur_dust", 4), ("mhera:coal_dust", 4)], 1000, 600, 384, 400, "cataclysm:burning_ashes", 1, "cataclysm")
+    add_moldless("cataclysm_abyssal_sacrifice", "mana_assembler", [("minecraft:heart_of_the_sea", 1), ("cataclysm:crystallized_coral_fragments", 4), ("mhera:alloy", 2)], 1200, 1800, 512, 600, "cataclysm:abyssal_sacrifice", 1, "cataclysm")
+    add_moldless("cataclysm_necklace_of_the_desert", "mana_assembler", [("cataclysm:ancient_metal_ingot", 2), ("mhera:gold_plate", 4), ("mhera:energy_crystal", 1)], 1600, 1200, 512, 600, "cataclysm:necklace_of_the_desert", 1, "cataclysm")
+    add_moldless("cataclysm_strange_key", "mana_assembler", [("cataclysm:black_steel_ingot", 2), ("mhera:lapis_plate", 2), ("mhera:advanced_circuit", 1)], 1600, 1200, 512, 600, "cataclysm:strange_key", 1, "cataclysm")
 
     # Ice and Fire: Moldless Dragonsteel Smelting & Dragon Blood Synthesis
     for elem, catalyst in [
@@ -1510,31 +1510,31 @@ def generate_avera_data(out_root: Path, cfg: TargetConfig) -> int:
         add_moldless(
             f"iaf_dragonsteel_{elem}_ingot", "mana_caster",
             [("mhera:steel_ingot", 1), (f"iceandfire:{elem}_dragon_blood", 1), (catalyst, 1)],
-            800, 600, 128, 400, f"iceandfire:dragonsteel_{elem}_ingot", 1, "iceandfire",
+            800, 600, 512, 400, f"iceandfire:dragonsteel_{elem}_ingot", 1, "iceandfire",
         )
         add_moldless(
             f"iaf_{elem}_dragon_blood", "mana_assembler",
             [("minecraft:glass_bottle", 1), ("#avera:iaf_dragon_scales", 2), (catalyst, 1)],
-            0, 800, 96, 300, f"iceandfire:{elem}_dragon_blood", 1, "iceandfire",
+            0, 800, 384, 300, f"iceandfire:{elem}_dragon_blood", 1, "iceandfire",
         )
 
     # Specialty Adventure Supplies & Foods (Moldless)
-    add_moldless("supply_golden_carrot", "mana_assembler", [("minecraft:carrot", 4), ("mhera:small_gold_dust", 4)], 100, 200, 64, 200, "minecraft:golden_carrot", 4)
-    add_moldless("supply_golden_apple", "mana_assembler", [("minecraft:apple", 1), ("mhera:gold_plate", 2)], 200, 300, 64, 240, "minecraft:golden_apple", 1)
-    add_moldless("supply_experience_bottle", "mana_assembler", [("minecraft:glass_bottle", 2), ("mhera:lapis_dust", 2)], 250, 250, 64, 200, "minecraft:experience_bottle", 2)
+    add_moldless("supply_golden_carrot", "mana_assembler", [("minecraft:carrot", 4), ("mhera:small_gold_dust", 4)], 100, 200, 256, 200, "minecraft:golden_carrot", 4)
+    add_moldless("supply_golden_apple", "mana_assembler", [("minecraft:apple", 1), ("mhera:gold_plate", 2)], 200, 300, 256, 240, "minecraft:golden_apple", 1)
+    add_moldless("supply_experience_bottle", "mana_assembler", [("minecraft:glass_bottle", 2), ("mhera:lapis_dust", 2)], 250, 250, 256, 200, "minecraft:experience_bottle", 2)
     if cfg.has_121_items:
-        add_moldless("supply_trial_key", "mana_assembler", [("mhera:copper_boiler", 1), ("mhera:bronze_plate", 2), ("mhera:circuit", 1)], 800, 400, 96, 400, "minecraft:trial_key", 1)
-    add_moldless("supply_tf_meef_stroganoff", "mana_assembler", [("twilightforest:raw_meef", 2), ("minecraft:bowl", 1), ("minecraft:brown_mushroom", 2)], 0, 300, 64, 200, "twilightforest:meef_stroganoff", 1, "twilightforest")
-    add_moldless("supply_tf_hydra_chop", "mana_assembler", [("twilightforest:fiery_blood", 1), ("minecraft:cooked_beef", 2)], 0, 500, 64, 240, "twilightforest:hydra_chop", 2, "twilightforest")
-    add_moldless("supply_tf_experiment_115", "mana_assembler", [("minecraft:redstone", 4), ("minecraft:sugar", 2), ("mhera:bio_chaff", 2)], 150, 250, 64, 200, "twilightforest:experiment_115", 2, "twilightforest")
-    add_moldless("supply_tf_transformation_powder", "mana_assembler", [("twilightforest:borer_essence", 1), ("mhera:energium_dust", 1)], 300, 300, 64, 240, "twilightforest:transformation_powder", 2, "twilightforest")
-    add_moldless("supply_aether_white_apple", "mana_assembler", [("minecraft:apple", 1), ("aether:ambrosium_shard", 2)], 150, 250, 64, 200, "aether:white_apple", 2, "aether")
-    add_moldless("supply_aether_enchanted_berry", "mana_assembler", [("aether:blue_berry", 4), ("aether:ambrosium_shard", 1)], 200, 200, 64, 200, "aether:enchanted_berry", 4, "aether")
-    add_moldless("supply_aether_healing_stone", "mana_assembler", [("aether:ambrosium_shard", 2), ("mhera:lapis_dust", 2)], 300, 300, 64, 240, "aether:healing_stone", 2, "aether")
-    add_moldless("supply_cataclysm_blessed_crab_meat", "mana_assembler", [("cataclysm:amethyst_crab_meat", 2), ("mhera:gold_plate", 1)], 200, 400, 64, 240, "cataclysm:blessed_amethyst_crab_meat", 2, "cataclysm")
-    add_moldless("supply_iaf_ambrosia", "mana_assembler", [("iceandfire:pixie_dust", 2), ("minecraft:bowl", 1), ("minecraft:sugar", 2)], 200, 600, 96, 300, "iceandfire:ambrosia", 1, "iceandfire")
-    add_moldless("supply_iaf_dragon_meal", "mana_assembler", [("minecraft:bone", 4), ("minecraft:beef", 4)], 0, 300, 64, 200, "iceandfire:dragon_meal", 4, "iceandfire")
-    add_moldless("supply_iaf_sickly_dragon_meal", "mana_assembler", [("iceandfire:dragon_meal", 1), ("minecraft:spider_eye", 2)], 100, 300, 64, 200, "iceandfire:sickly_dragon_meal", 2, "iceandfire")
+        add_moldless("supply_trial_key", "mana_assembler", [("mhera:copper_boiler", 1), ("mhera:bronze_plate", 2), ("mhera:circuit", 1)], 800, 400, 384, 400, "minecraft:trial_key", 1)
+    add_moldless("supply_tf_meef_stroganoff", "mana_assembler", [("twilightforest:raw_meef", 2), ("minecraft:bowl", 1), ("minecraft:brown_mushroom", 2)], 0, 300, 256, 200, "twilightforest:meef_stroganoff", 1, "twilightforest")
+    add_moldless("supply_tf_hydra_chop", "mana_assembler", [("twilightforest:fiery_blood", 1), ("minecraft:cooked_beef", 2)], 0, 500, 256, 240, "twilightforest:hydra_chop", 2, "twilightforest")
+    add_moldless("supply_tf_experiment_115", "mana_assembler", [("minecraft:redstone", 4), ("minecraft:sugar", 2), ("mhera:bio_chaff", 2)], 150, 250, 256, 200, "twilightforest:experiment_115", 2, "twilightforest")
+    add_moldless("supply_tf_transformation_powder", "mana_assembler", [("twilightforest:borer_essence", 1), ("mhera:energium_dust", 1)], 300, 300, 256, 240, "twilightforest:transformation_powder", 2, "twilightforest")
+    add_moldless("supply_aether_white_apple", "mana_assembler", [("minecraft:apple", 1), ("aether:ambrosium_shard", 2)], 150, 250, 256, 200, "aether:white_apple", 2, "aether")
+    add_moldless("supply_aether_enchanted_berry", "mana_assembler", [("aether:blue_berry", 4), ("aether:ambrosium_shard", 1)], 200, 200, 256, 200, "aether:enchanted_berry", 4, "aether")
+    add_moldless("supply_aether_healing_stone", "mana_assembler", [("aether:ambrosium_shard", 2), ("mhera:lapis_dust", 2)], 300, 300, 256, 240, "aether:healing_stone", 2, "aether")
+    add_moldless("supply_cataclysm_blessed_crab_meat", "mana_assembler", [("cataclysm:amethyst_crab_meat", 2), ("mhera:gold_plate", 1)], 200, 400, 256, 240, "cataclysm:blessed_amethyst_crab_meat", 2, "cataclysm")
+    add_moldless("supply_iaf_ambrosia", "mana_assembler", [("iceandfire:pixie_dust", 2), ("minecraft:bowl", 1), ("minecraft:sugar", 2)], 200, 600, 384, 300, "iceandfire:ambrosia", 1, "iceandfire")
+    add_moldless("supply_iaf_dragon_meal", "mana_assembler", [("minecraft:bone", 4), ("minecraft:beef", 4)], 0, 300, 256, 200, "iceandfire:dragon_meal", 4, "iceandfire")
+    add_moldless("supply_iaf_sickly_dragon_meal", "mana_assembler", [("iceandfire:dragon_meal", 1), ("minecraft:spider_eye", 2)], 100, 300, 256, 200, "iceandfire:sickly_dragon_meal", 2, "iceandfire")
 
     # 4.5 mhera_injections/*.json (DESIGN.md 4.5 complete table!)
     injections: List[Tuple[str, str, Tuple[str, int], List[Tuple[str, int]], Dict[str, Any], Optional[str]]] = [
@@ -1606,7 +1606,7 @@ def generate_avera_data(out_root: Path, cfg: TargetConfig) -> int:
             "rate_a": 1,
             "fluid_b": "ecera:natural_gas",
             "rate_b": 4,
-            "eu_per_tick": 200,
+            "fe_per_tick": 800,
             "display_key": "gui.avera.generator.mode.organic_natural_gas_resonance",
             "required_mod": "ecera",
         },
@@ -1620,7 +1620,7 @@ def generate_avera_data(out_root: Path, cfg: TargetConfig) -> int:
             "rate_a": 2,
             "fluid_b": "ecera:natural_gas",
             "rate_b": 4,
-            "eu_per_tick": 280,
+            "fe_per_tick": 1_120,
             "display_key": "gui.avera.generator.mode.inorganic_natural_gas_resonance",
             "required_mod": "ecera",
         },
@@ -1640,7 +1640,7 @@ def generate_avera_data(out_root: Path, cfg: TargetConfig) -> int:
             "item_inputs": [],
             "fluid_outputs": [{"fluid": f"{MOD_ID}:unstable_mana", "amount": 1000}],
             "item_outputs": [],
-            "energy_per_tick": 16,
+            "fe_per_tick": 64,
             "duration_ticks": 160,
         },
     )
@@ -1656,7 +1656,7 @@ def generate_avera_data(out_root: Path, cfg: TargetConfig) -> int:
             ],
             "fluid_outputs": [{"fluid": f"{MOD_ID}:healing_hot_spring", "amount": 1000}],
             "item_outputs": [],
-            "energy_per_tick": 12,
+            "fe_per_tick": 48,
             "duration": 160,
             "duration_ticks": 160,
             "heat_tier": "low",

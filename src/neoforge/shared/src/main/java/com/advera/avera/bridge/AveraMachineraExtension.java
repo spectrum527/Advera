@@ -7,7 +7,7 @@ import com.machinera.mhera.reactor.ReactorComponent;
 import com.machinera.mhera.reactor.ReactorComponentRegistry;
 
 /**
- * {@link MachineraExtensionProvider} SPI implementation discovered by Machinera &gt;= 3.0.0 via
+ * {@link MachineraExtensionProvider} SPI implementation discovered by Machinera &gt;= 4.0.0 via
  * {@code META-INF/services/com.machinera.mhera.api.MachineraExtensionProvider}. Registers all four
  * Advera named fluid cells on {@link CellFamily#UNIVERSAL} before capability attachment so
  * Machinera automatically binds item fluid capabilities and universal cell retyping with zero

@@ -22,7 +22,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;avera:solar_mana_converter> 是冒险纪元的入门级材料转化设备，无需接入 EU 电网或热源。机器正上方无遮挡且处于白昼晴天时（判定条件与机电纪元§<item;mhera:solar_generator> 一致），会自动消耗输入槽内的怪物材料，按 1.0 倍基础产率向内部流体槽注入§<link;avera:inorganic_mana#overview;无机魔力流体>或§<link;avera:organic_mana#overview;有机魔力流体>。"
+          "text": "§<item;avera:solar_mana_converter> 是冒险纪元的入门级材料转化设备，无需接入 FE 电网或热源。机器正上方无遮挡且处于白昼晴天时（判定条件与机电纪元§<item;mhera:solar_generator> 一致），会自动消耗输入槽内的怪物材料，按 1.0 倍基础产率向内部流体槽注入§<link;avera:inorganic_mana#overview;无机魔力流体>或§<link;avera:organic_mana#overview;有机魔力流体>。"
         },
         {
           "type": "table",
@@ -33,7 +33,7 @@
           "rows": [
             [
               "供电需求",
-              "无需 EU，依赖白昼无遮挡日照（雨雪或夜晚暂停）"
+              "无需 FE，依赖白昼无遮挡日照（雨雪或夜晚暂停）"
             ],
             [
               "单次耗时",

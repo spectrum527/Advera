@@ -19,9 +19,9 @@ public final class QuencherEngine {
     public static final int MAX_LEVEL = 3;
     public static final int DECAY_DURATION_TICKS = 80;
 
-    public static final QuenchCost COST_LV1 = new QuenchCost(1, 2_000, 2_000, 51_200, 200);
-    public static final QuenchCost COST_LV2 = new QuenchCost(2, 4_000, 4_000, 204_800, 400);
-    public static final QuenchCost COST_LV3 = new QuenchCost(3, 8_000, 8_000, 614_400, 600);
+    public static final QuenchCost COST_LV1 = new QuenchCost(1, 2_000, 2_000, 204_800, 200);
+    public static final QuenchCost COST_LV2 = new QuenchCost(2, 4_000, 4_000, 819_200, 400);
+    public static final QuenchCost COST_LV3 = new QuenchCost(3, 8_000, 8_000, 2_457_600, 600);
 
     /** Operational status on a given tick. */
     public enum Status {
@@ -37,7 +37,7 @@ public final class QuencherEngine {
             boolean completed,
             QuenchEnchantmentKind enchantment,
             int newLevel,
-            int euConsumed,
+            int feConsumed,
             int inorganicConsumedMb,
             int organicConsumedMb) {
 
@@ -53,18 +53,18 @@ public final class QuencherEngine {
             return new TickResult(Status.NO_POWER, false, kind, 0, 0, 0, 0);
         }
 
-        public static TickResult running(QuenchEnchantmentKind kind, int euConsumed) {
-            return new TickResult(Status.RUNNING, false, kind, 0, euConsumed, 0, 0);
+        public static TickResult running(QuenchEnchantmentKind kind, int feConsumed) {
+            return new TickResult(Status.RUNNING, false, kind, 0, feConsumed, 0, 0);
         }
 
         public static TickResult completed(
                 QuenchEnchantmentKind kind,
                 int newLevel,
-                int euConsumed,
+                int feConsumed,
                 int inorganicMb,
                 int organicMb) {
             return new TickResult(
-                    Status.RUNNING, true, kind, newLevel, euConsumed, inorganicMb, organicMb);
+                    Status.RUNNING, true, kind, newLevel, feConsumed, inorganicMb, organicMb);
         }
     }
 
@@ -74,7 +74,7 @@ public final class QuencherEngine {
             boolean completed,
             String enchantmentId,
             int newLevel,
-            int euConsumed,
+            int feConsumed,
             int inorganicConsumedMb,
             int organicConsumedMb) {
 
@@ -91,14 +91,14 @@ public final class QuencherEngine {
             return new RecipeTickResult(Status.NO_POWER, false, enchantmentId, 0, 0, 0, 0);
         }
 
-        public static RecipeTickResult running(String enchantmentId, int euConsumed) {
-            return new RecipeTickResult(Status.RUNNING, false, enchantmentId, 0, euConsumed, 0, 0);
+        public static RecipeTickResult running(String enchantmentId, int feConsumed) {
+            return new RecipeTickResult(Status.RUNNING, false, enchantmentId, 0, feConsumed, 0, 0);
         }
 
         public static RecipeTickResult completed(
                 String enchantmentId,
                 int newLevel,
-                int euConsumed,
+                int feConsumed,
                 int inorganicMb,
                 int organicMb) {
             return new RecipeTickResult(
@@ -106,7 +106,7 @@ public final class QuencherEngine {
                     true,
                     enchantmentId,
                     newLevel,
-                    euConsumed,
+                    feConsumed,
                     inorganicMb,
                     organicMb);
         }
@@ -228,8 +228,8 @@ public final class QuencherEngine {
             Collection<String> existingEnchantmentIds,
             int availableInorganicMb,
             int availableOrganicMb,
-            int availableEu,
-            int euPerTickOverride,
+            int availableFe,
+            int fePerTickOverride,
             int durationTicksOverride) {
         if (recipe == null
                 || !canQuench(isEligibleWeapon, recipe, currentLevel, existingEnchantmentIds)) {
@@ -256,10 +256,10 @@ public final class QuencherEngine {
             return RecipeTickResult.insufficientFluid(recipe.enchantmentId());
         }
 
-        int effectiveEuPerTick = euPerTickOverride > 0 ? euPerTickOverride : cost.euPerTick();
+        int effectiveFePerTick = fePerTickOverride > 0 ? fePerTickOverride : cost.fePerTick();
         int effectiveDuration =
                 durationTicksOverride > 0 ? durationTicksOverride : cost.durationTicks();
-        if (availableEu < effectiveEuPerTick) {
+        if (availableFe < effectiveFePerTick) {
             return RecipeTickResult.noPower(recipe.enchantmentId());
         }
 
@@ -269,14 +269,14 @@ public final class QuencherEngine {
             return RecipeTickResult.completed(
                     recipe.enchantmentId(),
                     cost.targetLevel(),
-                    effectiveEuPerTick,
+                    effectiveFePerTick,
                     cost.inorganicMb(),
                     cost.organicMb());
         }
-        return RecipeTickResult.running(recipe.enchantmentId(), effectiveEuPerTick);
+        return RecipeTickResult.running(recipe.enchantmentId(), effectiveFePerTick);
     }
 
-    /** Convenience overload using recipe default EU/t and duration. */
+    /** Convenience overload using recipe default FE/t and duration. */
     public RecipeTickResult tickRecipe(
             boolean isEligibleWeapon,
             QuenchRecipe recipe,
@@ -284,7 +284,7 @@ public final class QuencherEngine {
             Collection<String> existingEnchantmentIds,
             int availableInorganicMb,
             int availableOrganicMb,
-            int availableEu) {
+            int availableFe) {
         return tickRecipe(
                 isEligibleWeapon,
                 recipe,
@@ -292,7 +292,7 @@ public final class QuencherEngine {
                 existingEnchantmentIds,
                 availableInorganicMb,
                 availableOrganicMb,
-                availableEu,
+                availableFe,
                 0,
                 0);
     }
@@ -305,8 +305,8 @@ public final class QuencherEngine {
             int currentOtherLevel,
             int availableInorganicMb,
             int availableOrganicMb,
-            int availableEu,
-            int euPerTickOverride,
+            int availableFe,
+            int fePerTickOverride,
             int durationTicksOverride) {
         if (selectedKind == null
                 || !canQuench(isEligibleWeapon, currentSelectedLevel, currentOtherLevel)) {
@@ -334,10 +334,10 @@ public final class QuencherEngine {
             return TickResult.insufficientFluid(selectedKind);
         }
 
-        int effectiveEuPerTick = euPerTickOverride > 0 ? euPerTickOverride : cost.euPerTick();
+        int effectiveFePerTick = fePerTickOverride > 0 ? fePerTickOverride : cost.fePerTick();
         int effectiveDuration =
                 durationTicksOverride > 0 ? durationTicksOverride : cost.durationTicks();
-        if (availableEu < effectiveEuPerTick) {
+        if (availableFe < effectiveFePerTick) {
             return TickResult.noPower(selectedKind);
         }
 
@@ -347,11 +347,11 @@ public final class QuencherEngine {
             return TickResult.completed(
                     selectedKind,
                     cost.targetLevel(),
-                    effectiveEuPerTick,
+                    effectiveFePerTick,
                     cost.inorganicMb(),
                     cost.organicMb());
         }
-        return TickResult.running(selectedKind, effectiveEuPerTick);
+        return TickResult.running(selectedKind, effectiveFePerTick);
     }
 
     /** Convenience tick overload using base EV tier cost parameters. */
@@ -362,7 +362,7 @@ public final class QuencherEngine {
             int currentOtherLevel,
             int availableInorganicMb,
             int availableOrganicMb,
-            int availableEu) {
+            int availableFe) {
         return tick(
                 isEligibleWeapon,
                 selectedKind,
@@ -370,7 +370,7 @@ public final class QuencherEngine {
                 currentOtherLevel,
                 availableInorganicMb,
                 availableOrganicMb,
-                availableEu,
+                availableFe,
                 0,
                 0);
     }

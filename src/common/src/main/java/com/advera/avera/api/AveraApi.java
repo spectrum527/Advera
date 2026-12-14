@@ -41,6 +41,8 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * <p>Safe to call from pure Java (zero Minecraft or mod-loader dependencies).
  */
 public final class AveraApi {
+    /** Semantic version of the public Advera API. Electric costs use FE in version 4. */
+    public static final String API_VERSION = "4.0.0";
 
     private static final Object LOCK = new Object();
     private static final Set<String> REGISTERED_PROVIDER_IDS = new LinkedHashSet<>();

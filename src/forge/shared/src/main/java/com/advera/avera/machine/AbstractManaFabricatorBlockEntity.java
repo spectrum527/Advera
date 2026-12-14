@@ -71,16 +71,16 @@ public abstract class AbstractManaFabricatorBlockEntity extends AveraBaseMachine
             new ContainerData() {
                 @Override
                 public int get(int index) {
-                    int eu = (int) Math.min(Integer.MAX_VALUE, Math.floor(storedEu));
-                    int cap = (int) Math.min(Integer.MAX_VALUE, Math.floor(euCapacity()));
+                    int fe = (int) Math.min(Integer.MAX_VALUE, Math.floor(storedFe));
+                    int cap = (int) Math.min(Integer.MAX_VALUE, Math.floor(feCapacity()));
                     return switch (index) {
                         case 0 -> engine.getProgressTicks();
                         case 1 -> Math.max(1, currentDuration);
-                        case 2 -> AveraBaseMachineMenu.packLo(eu);
+                        case 2 -> AveraBaseMachineMenu.packLo(fe);
                         case 3 -> AveraBaseMachineMenu.packLo(cap);
                         case 4 -> inorganicTank.getFluidAmount();
                         case 5 -> organicTank.getFluidAmount();
-                        case 6 -> AveraBaseMachineMenu.packHi(eu);
+                        case 6 -> AveraBaseMachineMenu.packHi(fe);
                         case 7 -> AveraBaseMachineMenu.packHi(cap);
                         case 8 ->
                                 AveraBridgePlatform.fluidRegistryId(
@@ -158,13 +158,13 @@ public abstract class AbstractManaFabricatorBlockEntity extends AveraBaseMachine
     }
 
     @Override
-    protected int baseTier() {
-        return AveraConstants.FABRICATOR_TIER;
+    protected int baseRate() {
+        return AveraConstants.FABRICATOR_FE_RATE;
     }
 
     @Override
-    protected int baseEuCapacity() {
-        return AveraConstants.FABRICATOR_EU_BUFFER;
+    protected int baseFeCapacity() {
+        return AveraConstants.FABRICATOR_FE_BUFFER;
     }
 
     @Override
@@ -322,7 +322,7 @@ public abstract class AbstractManaFabricatorBlockEntity extends AveraBaseMachine
 
         ItemStack outStack = inventory.getStackInSlot(outputSlot);
         boolean outputCompatible = false;
-        int effectiveEu = 0;
+        int effectiveFe = 0;
         int effectiveDuration = 200;
         if (matched != null) {
             Item outItem = AveraBridgePlatform.findItem(matched.outputItemId());
@@ -335,9 +335,11 @@ public abstract class AbstractManaFabricatorBlockEntity extends AveraBaseMachine
                                     maxStack,
                                     matched);
             var installed = installedUpgrades();
-            effectiveEu =
-                    AveraEnergyHelper.upgradedEuPerTick(
+            effectiveFe =
+                    AveraEnergyHelper.upgradedFePerTick(
                             matched.energyPerTick(), installed.overclockers());
+            demand = matched.energyPerTick();
+            workCost = effectiveFe;
             effectiveDuration =
                     AveraEnergyHelper.upgradedDuration(
                             matched.durationTicks(), installed.overclockers());
@@ -349,12 +351,12 @@ public abstract class AbstractManaFabricatorBlockEntity extends AveraBaseMachine
                         matched,
                         insertedMold,
                         outputCompatible,
-                        (int) Math.floor(storedEu),
-                        effectiveEu,
+                        (int) Math.floor(storedFe),
+                        effectiveFe,
                         effectiveDuration);
 
-        if (result.euConsumed() > 0) {
-            consumeEu(result.euConsumed());
+        if (result.feConsumed() > 0) {
+            consumeFe(result.feConsumed());
         }
         if (result.completed()) {
             if (!result.consumedFluids().isEmpty()) {

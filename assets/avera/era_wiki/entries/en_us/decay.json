@@ -37,26 +37,26 @@
             "Level",
             "Applied effect and duration",
             "Effect amplifier",
-            "Quencher EU and fluid cost"
+            "Quencher FE and fluid cost"
           ],
           "rows": [
             [
               "Decay I",
               "Wither I for 80 ticks (4s)",
               "0",
-              "51,200 EU (256 EU/t, 200t), 2,000 mB each mana fluid"
+              "204,800 FE (1,024 FE/t, 200t), 2,000 mB each mana fluid"
             ],
             [
               "Decay II",
               "Wither II for 80 ticks (4s)",
               "1",
-              "204,800 EU (512 EU/t, 400t), 4,000 mB each mana fluid"
+              "819,200 FE (2,048 FE/t, 400t), 4,000 mB each mana fluid"
             ],
             [
               "Decay III",
               "Wither IV for 80 ticks (4s)",
               "3 (skips Wither III)",
-              "614,400 EU (1,024 EU/t, 600t), 8,000 mB each mana fluid"
+              "2,457,600 FE (4,096 FE/t, 600t), 8,000 mB each mana fluid"
             ]
           ]
         }

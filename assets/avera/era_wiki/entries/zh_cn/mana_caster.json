@@ -3,14 +3,13 @@
   "category": "fabrication_machines",
   "order": 20,
   "title": "熔铸机",
-  "summary": "整体魔力铸造设备，制造全套盔甲与重型大剑、护符与奖章，以及无需模具的神能晶片粉和龙钢锭。电压等级2，最大电压128 EU/p。",
+  "summary": "整体魔力铸造设备，制造全套盔甲与重型大剑、护符与奖章，以及无需模具的神能晶片粉和龙钢锭。",
   "icon": "avera:mana_caster",
   "tags": [
     "熔铸机",
     "铸造",
     "神能晶片粉",
-    "龙钢锭",
-    "电压等级2"
+    "龙钢锭"
   ],
   "item_bindings": [
     "avera:mana_caster"
@@ -32,12 +31,12 @@
           ],
           "rows": [
             [
-              "电压与缓存",
-              "电压等级2，最大电压128 EU/p，内置 128,000 EU 缓存"
+              "供电与缓存",
+              "FE，内置 512,000 FE 缓存"
             ],
             [
               "配方功率与耗时",
-              "64 至 128 EU/t，耗时 300 至 2,000 tick（依配方而定）"
+              "256 至 512 FE/t，耗时 300 至 2,000 tick（依配方而定）"
             ],
             [
               "流体输入槽",
@@ -110,11 +109,12 @@
               "count": 4
             }
           ],
-          "energy_per_tick": 64,
+          "energy_per_tick": 256,
           "duration_ticks": 300,
           "fluid_input": "500+500 mB",
           "fluid_output": "",
-          "progress_style": "smelt"
+          "progress_style": "smelt",
+          "energy_unit": "FE"
         }
       ]
     }

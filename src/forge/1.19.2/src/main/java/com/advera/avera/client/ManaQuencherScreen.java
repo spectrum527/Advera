@@ -25,7 +25,7 @@ public final class ManaQuencherScreen extends AveraMachineScreen<ManaQuencherMen
     @Override
     protected void renderBg(PoseStack ps, float partialTick, int mouseX, int mouseY) {
         drawBasePanel(ps);
-        drawVerticalBar(ps, 10, 22, 8, 50, 178, 18, menu.storedEu(), menu.maxEu());
+        drawVerticalBar(ps, 10, 22, 8, 50, 178, 18, menu.storedFe(), menu.maxFe());
         drawFluidTank(
                 ps,
                 26,
@@ -79,7 +79,7 @@ public final class ManaQuencherScreen extends AveraMachineScreen<ManaQuencherMen
 
     @Override
     protected void renderCustomTooltips(PoseStack ps, int mouseX, int mouseY) {
-        renderEnergyTooltip(ps, mouseX, mouseY, 8, 20, 12, 54, menu.storedEu(), menu.maxEu());
+        renderEnergyTooltip(ps, mouseX, mouseY, 8, 20, 12, 54, menu.storedFe(), menu.maxFe());
         renderTankTooltip(
                 ps,
                 mouseX,

@@ -3,14 +3,13 @@
   "category": "combat_machines",
   "order": 10,
   "title": "High-Voltage Executioner",
-  "summary": "Area harvester that strikes targets in a 3x3x2 zone above the block, switching between Looting 0 to 3 item collection and nonlinear mana fluid harvesting. Voltage tier 3, max voltage 512 EU/p.",
+  "summary": "Area harvester that strikes targets in a 3x3x2 zone above the block, switching between Looting 0 to 3 item collection and nonlinear mana fluid harvesting.",
   "icon": "avera:high_voltage_executioner",
   "tags": [
     "high-voltage executioner",
     "mob grinder",
     "looting",
-    "fluid mode",
-    "Voltage tier 3"
+    "fluid mode"
   ],
   "item_bindings": [
     "avera:high_voltage_executioner"
@@ -22,7 +21,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;avera:high_voltage_executioner> is a tier 3 mob harvester. Every 10 ticks at base speed, it shocks up to 8 valid targets inside the `3x3x2` space directly above the block for 8.0 base damage (16 DPS) with no knockback. While powered, it holds targeted mobs in place and releases them as soon as power stops, redstone disables the machine, or they leave the zone. Switch between Loot Mode and Fluid Mode at the top of the GUI."
+          "text": "The §<item;avera:high_voltage_executioner> is a mob harvester. Every 10 ticks at base speed, it shocks up to 8 valid targets inside the `3x3x2` space directly above the block for 8.0 base damage (16 DPS) with no knockback. While powered, it holds targeted mobs in place and releases them as soon as power stops, redstone disables the machine, or they leave the zone. Switch between Loot Mode and Fluid Mode at the top of the GUI."
         },
         {
           "type": "table",
@@ -32,8 +31,8 @@
           ],
           "rows": [
             [
-              "Voltage and buffer",
-              "Voltage tier 3, max voltage 512 EU/p, 200,000 EU internal buffer"
+              "Power and storage",
+              "FE, 800,000 FE internal buffer"
             ],
             [
               "Strike zone and cadence",
@@ -66,7 +65,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Loot Mode provides Looting buttons from 0 to 3, costing `64 * 2^L` EU per target per strike (64, 128, 256, or 512 EU) and routing drops into the 9 internal slots. Fluid Mode charges the base 64 EU per target per strike, suppresses item drops, XP orbs, and Ice and Fire corpse blood extraction, and awards mana fluid once on kill using `V(mB) = min(2500, max(40, round(25 * min(maxHealth, 600)^0.72)))`."
+          "text": "Loot Mode provides Looting buttons from 0 to 3, costing `256 * 2^L` FE per target per strike (256, 512, 1,024, or 2,048 FE) and routing drops into the 9 internal slots. Fluid Mode charges the base 256 FE per target per strike, suppresses item drops, XP orbs, and Ice and Fire corpse blood extraction, and awards mana fluid once on kill using `V(mB) = min(2500, max(40, round(25 * min(maxHealth, 600)^0.72)))`."
         },
         {
           "type": "table",

@@ -35,17 +35,17 @@ public final class ManaFluidGeneratorMenu extends AveraMenuBase {
                 new ContainerData() {
                     @Override
                     public int get(int i) {
-                        int eu = (int) Math.floor(be.storedEu());
-                        int cap = be.euCapacity();
+                        int fe = (int) Math.floor(be.storedFe());
+                        int cap = Math.toIntExact(be.feCapacity());
                         return switch (i) {
                             case 0 -> be.inorganicMb();
                             case 1 -> be.organicMb();
-                            case 2 -> AveraGuiHelper.getLo(eu);
-                            case 3 -> AveraGuiHelper.getHi(eu);
+                            case 2 -> AveraGuiHelper.getLo(fe);
+                            case 3 -> AveraGuiHelper.getHi(fe);
                             case 4 -> AveraGuiHelper.getLo(cap);
                             case 5 -> AveraGuiHelper.getHi(cap);
                             case 6 -> be.activeMode().ordinal();
-                            case 7 -> be.lastOutputEuPerTick();
+                            case 7 -> be.lastOutputFePerTick();
                             case 8 -> AveraPlatform.fluidRegistryId(be.tank0FluidId());
                             case 9 -> AveraPlatform.fluidRegistryId(be.tank1FluidId());
                             case 10 -> be.activeFuelIndex() + 1;
@@ -121,11 +121,11 @@ public final class ManaFluidGeneratorMenu extends AveraMenuBase {
         return resolved.isEmpty() ? AveraConstants.ORGANIC_MANA_ID : resolved;
     }
 
-    public int storedEu() {
+    public int storedFe() {
         return AveraGuiHelper.unpackInt(data, 2, 3);
     }
 
-    public int euCapacity() {
+    public int feCapacity() {
         return Math.max(1, AveraGuiHelper.unpackInt(data, 4, 5));
     }
 
@@ -140,7 +140,7 @@ public final class ManaFluidGeneratorMenu extends AveraMenuBase {
         return raw <= 0 ? Optional.empty() : ManaFuelRegistry.byIndex(raw - 1);
     }
 
-    public int outputEuPerTick() {
+    public int outputFePerTick() {
         return data.get(7);
     }
 }

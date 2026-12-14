@@ -105,7 +105,7 @@ import net.minecraftforge.registries.ForgeRegistries;
  *   <li>Registries, all 8 Forge Mixins, and Chemical Reaction Pool public API
  *   <li>4 fluids world behavior (no 2x2 infinite source, unstable burn, healing hot spring)
  *   <li>Solar &amp; Thermal converters + Machinera HU pull via {@code WorldHeat.pull}
- *   <li>Dual-resonance Mana Fluid Generator (360 EU/t) + EU grid transfer + fluid rejection
+ *   <li>Dual-resonance Mana Fluid Generator (1,440 FE/t) + FE grid transfer + fluid rejection
  *   <li>Mold Press NBT stripping &amp; non-consumption + Caster + Assembler + fragile mold wear
  *   <li>High-Voltage Executioner in Fluid Harvest and Loot Drop modes + tamed/villager safety
  *   <li>Mana Quencher + Arcane Strike &amp; Decay coexistence + combat hooks &amp; recursion guard
@@ -181,7 +181,7 @@ final class AveraQaRunner {
     private final BlockPos s3HeaterPos = new BlockPos(5, SURFACE_Y, 20);
     private int s3MaxObservedHeatRate = 0;
 
-    // Scenario 4 generator + EU grid coordinates
+    // Scenario 4 generator + FE grid coordinates
     private final BlockPos s4GenPos = new BlockPos(0, SURFACE_Y, 32);
     private final BlockPos s4CablePos = new BlockPos(1, SURFACE_Y, 32);
     private final BlockPos s4ConsumerPos = new BlockPos(2, SURFACE_Y, 32);
@@ -556,7 +556,7 @@ final class AveraQaRunner {
                     "retyped=" + filledKey + ", remainder=" + remKey);
         }
 
-        // Native Machinera 3.0.0 empty-cell protection: named cell reports containsFluid == true
+        // Native Machinera 4.0.0 empty-cell protection: named cell reports containsFluid == true
         ItemStack filledNamedCell = new ItemStack(AveraRegistries.INORGANIC_MANA_CELL.get(), 1);
         qa.check(
                 "s1.api_filled_cell_protected",
@@ -932,12 +932,12 @@ final class AveraQaRunner {
     }
 
     // -------------------------------------------------------------------------
-    // SCENARIO 4: Dual-Resonance Mana Fluid Generator + EU Grid
+    // SCENARIO 4: Dual-Resonance Mana Fluid Generator + FE Grid
     // -------------------------------------------------------------------------
 
     private void setupScenario4(ServerLevel level) {
         AveraQaMod.LOGGER.info(
-                "[avera-qa] === Scenario 4: Dual-Resonance Mana Fluid Generator + EU Grid ===");
+                "[avera-qa] === Scenario 4: Dual-Resonance Mana Fluid Generator + FE Grid ===");
 
         level.setBlock(
                 s4GenPos,
@@ -969,7 +969,7 @@ final class AveraQaRunner {
         qa.checkEquals("s4.reject_unstable_mana", 0, rejUnstable);
         qa.checkEquals("s4.reject_healing_hot_spring", 0, rejHealing);
 
-        // Fill inorganic + organic mana for DUAL_RESONANCE (360 EU/t)
+        // Fill inorganic + organic mana for DUAL_RESONANCE (1,440 FE/t)
         int filledInorg =
                 fh.fill(
                         new FluidStack(AveraRegistries.INORGANIC_MANA.get(), 2000),
@@ -989,19 +989,19 @@ final class AveraQaRunner {
                 (HighVoltageExecutionerBlockEntity) level.getBlockEntity(s4ConsumerPos);
         if (gen != null
                 && gen.engine().getActiveMode() == ManaGeneratorMode.DUAL_RESONANCE
-                && gen.lastOutputEu() == 360) {
+                && gen.lastOutputFe() == 1440) {
             s4SawDualResonance360 = true;
         }
         if (stageTicks < 25) {
             return;
         }
         qa.check(
-                "s4.dual_resonance_360_eu_per_tick",
+                "s4.dual_resonance_1440_fe_per_tick",
                 s4SawDualResonance360,
                 "activeMode="
                         + gen.engine().getActiveMode()
-                        + ", lastOutputEu="
-                        + gen.lastOutputEu());
+                        + ", lastOutputFe="
+                        + gen.lastOutputFe());
         qa.check(
                 "s4.both_fluids_consumed",
                 gen.inorganicTank().getFluidAmount() < 2000
@@ -1011,9 +1011,9 @@ final class AveraQaRunner {
                         + ", org="
                         + gen.organicTank().getFluidAmount());
         qa.check(
-                "s4.eu_delivered_over_mhera_grid",
-                consumer != null && consumer.storedEu() > 1000.0,
-                "consumerStoredEu=" + (consumer != null ? consumer.storedEu() : -1));
+                "s4.fe_delivered_over_mhera_grid",
+                consumer != null && consumer.storedFe() > 1000.0,
+                "consumerStoredFe=" + (consumer != null ? consumer.storedFe() : -1));
 
         advance(Stage.S5_FABRICATION_SETUP);
     }
@@ -1033,7 +1033,7 @@ final class AveraQaRunner {
                 Block.UPDATE_ALL);
         MoldPressBlockEntity pressHelmet =
                 (MoldPressBlockEntity) level.getBlockEntity(s5PressHelmetPos);
-        pressHelmet.receive(AveraConstants.MOLD_PRESS_EU_BUFFER);
+        pressHelmet.receive(AveraConstants.MOLD_PRESS_FE_BUFFER);
         pressHelmet
                 .inventory()
                 .setStackInSlot(MoldPressBlockEntity.SLOT_CLAY, new ItemStack(Items.CLAY_BALL, 16));
@@ -1050,7 +1050,7 @@ final class AveraQaRunner {
                 Block.UPDATE_ALL);
         MoldPressBlockEntity pressTotem =
                 (MoldPressBlockEntity) level.getBlockEntity(s5PressTotemPos);
-        pressTotem.receive(AveraConstants.MOLD_PRESS_EU_BUFFER);
+        pressTotem.receive(AveraConstants.MOLD_PRESS_FE_BUFFER);
         pressTotem
                 .inventory()
                 .setStackInSlot(MoldPressBlockEntity.SLOT_CLAY, new ItemStack(Items.CLAY_BALL, 16));
@@ -1067,7 +1067,7 @@ final class AveraQaRunner {
                 Block.UPDATE_ALL);
         ManaCasterBlockEntity casterMoldless =
                 (ManaCasterBlockEntity) level.getBlockEntity(s5CasterMoldlessPos);
-        casterMoldless.receive(AveraConstants.FABRICATOR_EU_BUFFER);
+        casterMoldless.receive(AveraConstants.FABRICATOR_FE_BUFFER);
         casterMoldless
                 .inorganicTank()
                 .fill(
@@ -1089,7 +1089,7 @@ final class AveraQaRunner {
                 Block.UPDATE_ALL);
         ManaAssemblerBlockEntity assembler =
                 (ManaAssemblerBlockEntity) level.getBlockEntity(s5AssemblerPos);
-        assembler.receive(AveraConstants.FABRICATOR_EU_BUFFER);
+        assembler.receive(AveraConstants.FABRICATOR_FE_BUFFER);
         assembler
                 .inorganicTank()
                 .fill(
@@ -1111,7 +1111,7 @@ final class AveraQaRunner {
                 Block.UPDATE_ALL);
         ManaCasterBlockEntity casterHopper =
                 (ManaCasterBlockEntity) level.getBlockEntity(s5CasterHopperPos);
-        casterHopper.receive(AveraConstants.FABRICATOR_EU_BUFFER);
+        casterHopper.receive(AveraConstants.FABRICATOR_FE_BUFFER);
         casterHopper
                 .inorganicTank()
                 .fill(
@@ -1197,7 +1197,7 @@ final class AveraQaRunner {
                 Block.UPDATE_ALL);
         ManaCasterBlockEntity casterFragile =
                 (ManaCasterBlockEntity) level.getBlockEntity(s5CasterFragilePos);
-        casterFragile.receive(AveraConstants.FABRICATOR_EU_BUFFER);
+        casterFragile.receive(AveraConstants.FABRICATOR_FE_BUFFER);
         casterFragile
                 .inorganicTank()
                 .fill(
@@ -1399,7 +1399,7 @@ final class AveraQaRunner {
                 Block.UPDATE_ALL);
         HighVoltageExecutionerBlockEntity exec =
                 (HighVoltageExecutionerBlockEntity) level.getBlockEntity(s6ExecPos);
-        exec.receive(AveraConstants.EXECUTIONER_EU_BUFFER);
+        exec.receive(AveraConstants.EXECUTIONER_FE_BUFFER);
         exec.toggleMode(); // LOOT_DROP -> FLUID_HARVEST
         qa.checkEquals("s6.exec_mode_fluid_harvest", ExecutionMode.FLUID_HARVEST, exec.mode());
 
@@ -1538,7 +1538,7 @@ final class AveraQaRunner {
                 Block.UPDATE_ALL);
         ManaQuencherBlockEntity quencher =
                 (ManaQuencherBlockEntity) level.getBlockEntity(s7QuencherPos);
-        quencher.receive(AveraConstants.QUENCHER_EU_BUFFER);
+        quencher.receive(AveraConstants.QUENCHER_FE_BUFFER);
         quencher
                 .inorganicTank()
                 .fill(
@@ -1685,7 +1685,7 @@ final class AveraQaRunner {
                 Block.UPDATE_ALL);
         ManaBombMakerBlockEntity bombMaker =
                 (ManaBombMakerBlockEntity) level.getBlockEntity(s8BombMakerPos);
-        bombMaker.receive(AveraConstants.BOMB_MAKER_EU_BUFFER);
+        bombMaker.receive(AveraConstants.BOMB_MAKER_FE_BUFFER);
         bombMaker
                 .unstableTank()
                 .fill(
@@ -1800,7 +1800,7 @@ final class AveraQaRunner {
                 Block.UPDATE_ALL);
         ManaEnchantmentUpgraderBlockEntity upgrader =
                 (ManaEnchantmentUpgraderBlockEntity) level.getBlockEntity(s8UpgraderPos);
-        upgrader.receive(AveraConstants.UPGRADER_EU_BUFFER);
+        upgrader.receive(AveraConstants.UPGRADER_FE_BUFFER);
         upgrader
                 .unstableTank()
                 .fill(
@@ -2048,7 +2048,7 @@ final class AveraQaRunner {
         pThermal.setFaceFluidOutput(ConverterFluidRouting.FACE_RIGHT, OutputMode.INORGANIC);
         pThermal.setFaceFluidOutput(ConverterFluidRouting.FACE_UP, OutputMode.NONE);
 
-        // 3) Mana Fluid Generator (redstone-suppressed so exact fluid & EU persist)
+        // 3) Mana Fluid Generator (redstone-suppressed so exact fluid & FE persist)
         level.setBlock(pGenRedstonePos, Blocks.REDSTONE_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
         level.setBlock(
                 pGenPos,
@@ -2065,7 +2065,7 @@ final class AveraQaRunner {
                         new FluidStack(AveraRegistries.ORGANIC_MANA.get(), 789),
                         IFluidHandler.FluidAction.EXECUTE);
 
-        // 4) High-Voltage Executioner (redstone-suppressed, mode=FLUID_HARVEST, looting=2, tanks+EU+loot)
+        // 4) High-Voltage Executioner (redstone-suppressed, mode=FLUID_HARVEST, looting=2, tanks+FE+loot)
         level.setBlock(
                 pExecRedstonePos, Blocks.REDSTONE_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
         level.setBlock(
@@ -2087,7 +2087,7 @@ final class AveraQaRunner {
                         IFluidHandler.FluidAction.EXECUTE);
         pExec.insertLootDrop(new ItemStack(Items.ROTTEN_FLESH, 5));
 
-        // 5) Mana Quencher (redstone-suppressed, targetKind=DECAY, quenched sword, tanks+EU)
+        // 5) Mana Quencher (redstone-suppressed, targetKind=DECAY, quenched sword, tanks+FE)
         level.setBlock(
                 pQuencherRedstonePos, Blocks.REDSTONE_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
         level.setBlock(
@@ -2115,7 +2115,7 @@ final class AveraQaRunner {
                         .copy();
         pQuencher.inventory().setStackInSlot(ManaQuencherBlockEntity.SLOT_WEAPON, quenchedSword);
 
-        // 6) Mana Bomb Maker (redstone-suppressed, unstable tank, bombs in output, EU)
+        // 6) Mana Bomb Maker (redstone-suppressed, unstable tank, bombs in output, FE)
         level.setBlock(
                 pBombMakerRedstonePos, Blocks.REDSTONE_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
         level.setBlock(
@@ -2134,7 +2134,7 @@ final class AveraQaRunner {
                         ManaBombMakerBlockEntity.SLOT_OUTPUT,
                         new ItemStack(AveraRegistries.UNSTABLE_MANA_BOMB.get(), 3));
 
-        // 7) Mana Enchantment Upgrader (redstone-suppressed, Sharpness VI sword, lapis, unstable tank, EU)
+        // 7) Mana Enchantment Upgrader (redstone-suppressed, Sharpness VI sword, lapis, unstable tank, FE)
         level.setBlock(
                 pUpgraderRedstonePos, Blocks.REDSTONE_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
         level.setBlock(
@@ -2163,7 +2163,7 @@ final class AveraQaRunner {
                         ManaEnchantmentUpgraderBlockEntity.SLOT_LAPIS, mheraItem("lapis_dust", 12));
         pUpgrader.selectEnchantment("minecraft:sharpness");
 
-        // 8) Mana Caster with fragile totem mold (remainingUses=3), tanks+EU
+        // 8) Mana Caster with fragile totem mold (remainingUses=3), tanks+FE
         level.setBlock(
                 pCasterRedstonePos, Blocks.REDSTONE_BLOCK.defaultBlockState(), Block.UPDATE_ALL);
         level.setBlock(
@@ -2194,11 +2194,11 @@ final class AveraQaRunner {
         extra.put("persist.thermal.org", "678");
         extra.put("persist.gen.inorg", "3456");
         extra.put("persist.gen.org", "789");
-        extra.put("persist.exec.eu", "54321");
-        extra.put("persist.quencher.eu", "123456");
-        extra.put("persist.bomb.eu", "8765");
-        extra.put("persist.upgrader.eu", "234567");
-        extra.put("persist.caster.eu", "45678");
+        extra.put("persist.exec.fe", "54321");
+        extra.put("persist.quencher.fe", "123456");
+        extra.put("persist.bomb.fe", "8765");
+        extra.put("persist.upgrader.fe", "234567");
+        extra.put("persist.caster.fe", "45678");
         extra.put("persist.caster.fragileUses", "3");
 
         server.saveEverything(false, true, true);
@@ -2274,7 +2274,7 @@ final class AveraQaRunner {
         HighVoltageExecutionerBlockEntity pExec =
                 (HighVoltageExecutionerBlockEntity) level.getBlockEntity(pExecPos);
         qa.check("read.executioner_be_reloaded", pExec != null, "pExec at " + pExecPos);
-        qa.checkClose("read.executioner_eu", 54321.0, pExec.storedEu(), 1e-3);
+        qa.checkClose("read.executioner_fe", 54321.0, pExec.storedFe(), 1e-3);
         qa.checkEquals("read.executioner_mode", ExecutionMode.FLUID_HARVEST, pExec.mode());
         qa.checkEquals("read.executioner_looting", 2, pExec.lootingLevel());
         qa.checkEquals("read.executioner_inorg_mb", 456, pExec.inorganicTank().getFluidAmount());
@@ -2285,7 +2285,7 @@ final class AveraQaRunner {
         ManaQuencherBlockEntity pQuencher =
                 (ManaQuencherBlockEntity) level.getBlockEntity(pQuencherPos);
         qa.check("read.quencher_be_reloaded", pQuencher != null, "pQuencher at " + pQuencherPos);
-        qa.checkClose("read.quencher_eu", 123456.0, pQuencher.storedEu(), 1e-3);
+        qa.checkClose("read.quencher_fe", 123456.0, pQuencher.storedFe(), 1e-3);
         qa.checkEquals("read.quencher_target_kind", QuenchEnchantmentKind.DECAY, pQuencher.targetKind());
         qa.checkEquals("read.quencher_inorg_mb", 4000, pQuencher.inorganicTank().getFluidAmount());
         qa.checkEquals("read.quencher_org_mb", 3500, pQuencher.organicTank().getFluidAmount());
@@ -2305,7 +2305,7 @@ final class AveraQaRunner {
         ManaBombMakerBlockEntity pBomb =
                 (ManaBombMakerBlockEntity) level.getBlockEntity(pBombMakerPos);
         qa.check("read.bomb_maker_be_reloaded", pBomb != null, "pBomb at " + pBombMakerPos);
-        qa.checkClose("read.bomb_maker_eu", 8765.0, pBomb.storedEu(), 1e-3);
+        qa.checkClose("read.bomb_maker_fe", 8765.0, pBomb.storedFe(), 1e-3);
         qa.checkEquals("read.bomb_maker_tank_mb", 990, pBomb.unstableTank().getFluidAmount());
         ItemStack reloadedBombs =
                 pBomb.inventory().getStackInSlot(ManaBombMakerBlockEntity.SLOT_OUTPUT);
@@ -2319,7 +2319,7 @@ final class AveraQaRunner {
         ManaEnchantmentUpgraderBlockEntity pUpgrader =
                 (ManaEnchantmentUpgraderBlockEntity) level.getBlockEntity(pUpgraderPos);
         qa.check("read.upgrader_be_reloaded", pUpgrader != null, "pUpgrader at " + pUpgraderPos);
-        qa.checkClose("read.upgrader_eu", 234567.0, pUpgrader.storedEu(), 1e-3);
+        qa.checkClose("read.upgrader_fe", 234567.0, pUpgrader.storedFe(), 1e-3);
         qa.checkEquals("read.upgrader_tank_mb", 3000, pUpgrader.unstableTank().getFluidAmount());
         qa.checkEquals("read.upgrader_selected_enchant", "minecraft:sharpness", pUpgrader.selectedEnchantId());
         ItemStack reloadedUpgraded =
@@ -2339,7 +2339,7 @@ final class AveraQaRunner {
         // 8) Mana Caster with worn fragile mold (remainingUses=3)
         ManaCasterBlockEntity pCaster = (ManaCasterBlockEntity) level.getBlockEntity(pCasterPos);
         qa.check("read.caster_be_reloaded", pCaster != null, "pCaster at " + pCasterPos);
-        qa.checkClose("read.caster_eu", 45678.0, pCaster.storedEu(), 1e-3);
+        qa.checkClose("read.caster_fe", 45678.0, pCaster.storedFe(), 1e-3);
         qa.checkEquals("read.caster_inorg_mb", 1500, pCaster.inorganicTank().getFluidAmount());
         qa.checkEquals("read.caster_org_mb", 1500, pCaster.organicTank().getFluidAmount());
         ItemStack reloadedMold = pCaster.inventory().getStackInSlot(ManaCasterBlockEntity.SLOT_MOLD);

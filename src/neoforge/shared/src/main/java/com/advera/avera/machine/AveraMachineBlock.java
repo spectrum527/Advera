@@ -32,7 +32,7 @@ import net.minecraft.world.phys.shapes.VoxelShape;
 
 /**
  * Shared block class for all 10 Advera machines: horizontal {@code facing}, {@code lit}, {@link
- * WrenchTarget}, optional EU cable connectivity ({@link AveraPowerConnectable}), and optional 12px
+ * WrenchTarget}, optional FE cable connectivity ({@link AveraPowerConnectable}), and optional 12px
  * pedestal shape for {@code avera:mana_enchantment_upgrader}.
  */
 public class AveraMachineBlock extends AveraBlockBase

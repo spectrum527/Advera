@@ -19,7 +19,7 @@ public final class ManaBombMakerScreen extends AveraScreenBase<ManaBombMakerMenu
     protected void drawBackground(AveraCanvas canvas, int relMouseX, int relMouseY) {
         canvas.blit(TEX, 0, 0, 0, 0, 176, 166);
         AveraGuiHelper.drawVerticalBar(
-                canvas, TEX, menu.storedEu(), menu.euCapacity(), 12, 22, 10, 50, 178, 18);
+                canvas, TEX, menu.storedFe(), menu.feCapacity(), 12, 22, 10, 50, 178, 18);
         AveraGuiHelper.drawFluidTank(
                 canvas,
                 TEX,
@@ -46,7 +46,7 @@ public final class ManaBombMakerScreen extends AveraScreenBase<ManaBombMakerMenu
             AveraCanvas canvas, int relMouseX, int relMouseY, int screenX, int screenY) {
         if (AveraGuiHelper.hitBox(relMouseX, relMouseY, 10, 20, 14, 54)) {
             canvas.renderTooltip(
-                    AveraGuiHelper.energyTooltip(menu.storedEu(), menu.euCapacity()),
+                    AveraGuiHelper.energyTooltip(menu.storedFe(), menu.feCapacity()),
                     screenX,
                     screenY);
         } else if (AveraGuiHelper.hitBox(relMouseX, relMouseY, 32, 20, 20, 54)) {

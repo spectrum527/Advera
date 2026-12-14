@@ -72,7 +72,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Combining 500 mB Inorganic Mana Fluid, 500 mB Organic Mana Fluid, and 500 mB Lava produces 1,000 mB Unstable Mana Fluid at 16 EU/t over 160 ticks (2,560 EU). Because the reaction takes 3 fluid inputs, the §<link;mhera:chemical_reaction_pool#overview;Chemical Reaction Pool> requires a §<link;mhera:fluid_tank_expansion_upgrade#overview;Fluid Tank Expansion Upgrade>."
+          "text": "Combining 500 mB Inorganic Mana Fluid, 500 mB Organic Mana Fluid, and 500 mB Lava produces 1,000 mB Unstable Mana Fluid at 64 FE/t over 160 ticks (10,240 FE). Because the reaction takes 3 fluid inputs, the §<link;mhera:chemical_reaction_pool#overview;Chemical Reaction Pool> requires a §<link;mhera:fluid_tank_expansion_upgrade#overview;Fluid Tank Expansion Upgrade>."
         },
         {
           "type": "machine_recipe",
@@ -98,11 +98,12 @@
               "count": 2
             }
           ],
-          "energy_per_tick": 16,
+          "energy_per_tick": 64,
           "duration_ticks": 160,
           "fluid_input": "500x3 mB",
           "fluid_output": "1,000 mB",
-          "progress_style": "arrow"
+          "progress_style": "arrow",
+          "energy_unit": "FE"
         }
       ]
     },
@@ -114,7 +115,7 @@
           "type": "bullets",
           "items": [
             "Entities standing in Unstable Mana Fluid take 2.0 armor-bypassing magic damage (`avera:unstable_mana_burn`, with no knockback) every 20 ticks. Wearing a complete Hazmat or Nano suit halves this burn (1.0 per 20 ticks), and a complete Quantum suit (including compatible solar helmets) grants full immunity.",
-            "The §<link;avera:mana_fluid_generator#overview;Mana Fluid Generator> rejects Unstable Mana Fluid and cannot burn it for EU.",
+            "The §<link;avera:mana_fluid_generator#overview;Mana Fluid Generator> rejects Unstable Mana Fluid and cannot burn it for FE.",
             "Supplies the §<link;avera:mana_bomb_maker#overview;Mana Bomb Maker> (10 mB per bomb), the §<link;avera:mana_enchantment_upgrader#overview;Mana Enchantment Upgrader>, and Machinera's §<link;mhera:chemical_sprayer#overview;Chemical Sprayer>."
           ]
         }

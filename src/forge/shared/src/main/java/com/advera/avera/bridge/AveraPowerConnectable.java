@@ -6,7 +6,7 @@ import net.minecraft.world.level.block.state.BlockState;
 
 /**
  * Marker interface for Advera blocks that visually and electrically connect to Machinera cables via
- * Machinera &gt;= 3.0.0's public {@link CableConnectable} contract.
+ * Machinera &gt;= 4.0.0's public {@link CableConnectable} contract.
  */
 public interface AveraPowerConnectable extends CableConnectable {
 

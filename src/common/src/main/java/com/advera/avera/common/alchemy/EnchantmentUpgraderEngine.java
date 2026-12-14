@@ -28,12 +28,12 @@ public final class EnchantmentUpgraderEngine {
 
     public static final int IN_CAP_UNSTABLE_MANA_MB = 500;
     public static final int IN_CAP_LAPIS_DUST = 4;
-    public static final int IN_CAP_EU_PER_TICK = 128;
+    public static final int IN_CAP_FE_PER_TICK = 512;
     public static final int IN_CAP_DURATION_TICKS = 250;
 
     public static final int OVERCAP_BASE_MANA_MB = 1_000;
     public static final int OVERCAP_BASE_LAPIS_DUST = 4;
-    public static final int OVERCAP_EU_PER_TICK = 256;
+    public static final int OVERCAP_FE_PER_TICK = 1_024;
     public static final int OVERCAP_BASE_DURATION_TICKS = 250;
 
     /**
@@ -44,7 +44,7 @@ public final class EnchantmentUpgraderEngine {
      * @param targetLevel proposed next level ({@code currentLevel + 1} when allowed)
      * @param unstableManaMb required {@code avera:unstable_mana} in mB
      * @param lapisDust required catalyst count (lapis dust or custom {@code catalystTag})
-     * @param energyPerTick base EU/t draw
+     * @param energyPerTick base FE/t draw
      * @param durationTicks base processing time in ticks
      * @param allowed whether this upgrade is permitted
      * @param denyReason machine-readable reason code when {@code allowed == false}, empty otherwise
@@ -93,8 +93,8 @@ public final class EnchantmentUpgraderEngine {
                     null);
         }
 
-        /** Returns total EU cost ({@code energyPerTick * durationTicks}). */
-        public int totalEu() {
+        /** Returns total FE cost ({@code energyPerTick * durationTicks}). */
+        public int totalFe() {
             return energyPerTick * durationTicks;
         }
 
@@ -118,7 +118,7 @@ public final class EnchantmentUpgraderEngine {
             boolean completed,
             String enchantId,
             int newLevel,
-            int euConsumed,
+            int feConsumed,
             int unstableManaConsumedMb,
             int lapisDustConsumed) {
 
@@ -134,18 +134,18 @@ public final class EnchantmentUpgraderEngine {
             return new TickResult(Status.NO_POWER, false, enchantId, 0, 0, 0, 0);
         }
 
-        public static TickResult running(String enchantId, int euConsumed) {
-            return new TickResult(Status.RUNNING, false, enchantId, 0, euConsumed, 0, 0);
+        public static TickResult running(String enchantId, int feConsumed) {
+            return new TickResult(Status.RUNNING, false, enchantId, 0, feConsumed, 0, 0);
         }
 
         public static TickResult completed(
-                String enchantId, int newLevel, int euConsumed, int unstableManaMb, int lapisDust) {
+                String enchantId, int newLevel, int feConsumed, int unstableManaMb, int lapisDust) {
             return new TickResult(
                     Status.RUNNING,
                     true,
                     enchantId,
                     newLevel,
-                    euConsumed,
+                    feConsumed,
                     unstableManaMb,
                     lapisDust);
         }
@@ -231,19 +231,19 @@ public final class EnchantmentUpgraderEngine {
         int k = Math.max(0, targetLevel - vanillaMaxLevel);
         int baseMana;
         int baseCatalyst;
-        int euPerTick;
+        int fePerTick;
         int baseDuration;
         if (k == 0) {
             baseMana = IN_CAP_UNSTABLE_MANA_MB;
             baseCatalyst = IN_CAP_LAPIS_DUST;
-            euPerTick = IN_CAP_EU_PER_TICK;
+            fePerTick = IN_CAP_FE_PER_TICK;
             baseDuration = IN_CAP_DURATION_TICKS;
         } else {
             int shift = Math.min(k - 1, 20);
             int factor = 1 << shift;
             baseMana = OVERCAP_BASE_MANA_MB * factor;
             baseCatalyst = OVERCAP_BASE_LAPIS_DUST * factor;
-            euPerTick = OVERCAP_EU_PER_TICK;
+            fePerTick = OVERCAP_FE_PER_TICK;
             baseDuration = OVERCAP_BASE_DURATION_TICKS * factor;
         }
 
@@ -257,7 +257,7 @@ public final class EnchantmentUpgraderEngine {
                 targetLevel,
                 finalMana,
                 finalCatalyst,
-                euPerTick,
+                fePerTick,
                 finalDuration,
                 true,
                 "",
@@ -316,8 +316,8 @@ public final class EnchantmentUpgraderEngine {
             UpgradeQuote quote,
             int availableUnstableManaMb,
             int availableLapisDust,
-            int availableEu,
-            int euPerTickOverride,
+            int availableFe,
+            int fePerTickOverride,
             int durationTicksOverride) {
         if (quote == null || !quote.allowed()) {
             resetProgress();
@@ -335,10 +335,10 @@ public final class EnchantmentUpgraderEngine {
             return TickResult.insufficientResources(quote.enchantId());
         }
 
-        int effectiveEu = euPerTickOverride > 0 ? euPerTickOverride : quote.energyPerTick();
+        int effectiveFe = fePerTickOverride > 0 ? fePerTickOverride : quote.energyPerTick();
         int effectiveDuration =
                 durationTicksOverride > 0 ? durationTicksOverride : quote.durationTicks();
-        if (availableEu < effectiveEu) {
+        if (availableFe < effectiveFe) {
             return TickResult.noPower(quote.enchantId());
         }
 
@@ -348,20 +348,20 @@ public final class EnchantmentUpgraderEngine {
             return TickResult.completed(
                     quote.enchantId(),
                     quote.targetLevel(),
-                    effectiveEu,
+                    effectiveFe,
                     quote.unstableManaMb(),
                     quote.lapisDust());
         }
-        return TickResult.running(quote.enchantId(), effectiveEu);
+        return TickResult.running(quote.enchantId(), effectiveFe);
     }
 
-    /** Convenience tick overload using quote default EU/t and duration. */
+    /** Convenience tick overload using quote default FE/t and duration. */
     public TickResult tick(
             UpgradeQuote quote,
             int availableUnstableManaMb,
             int availableLapisDust,
-            int availableEu) {
-        return tick(quote, availableUnstableManaMb, availableLapisDust, availableEu, 0, 0);
+            int availableFe) {
+        return tick(quote, availableUnstableManaMb, availableLapisDust, availableFe, 0, 0);
     }
 
     public void resetProgress() {

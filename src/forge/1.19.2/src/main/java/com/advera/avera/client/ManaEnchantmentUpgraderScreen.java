@@ -85,7 +85,7 @@ public final class ManaEnchantmentUpgraderScreen
     @Override
     protected void renderBg(PoseStack ps, float partialTick, int mouseX, int mouseY) {
         drawBasePanel(ps);
-        drawVerticalBar(ps, 10, 22, 8, 50, 178, 16, menu.storedEu(), menu.maxEu());
+        drawVerticalBar(ps, 10, 22, 8, 50, 178, 16, menu.storedFe(), menu.maxFe());
         drawFluidTank(
                 ps,
                 24,
@@ -228,7 +228,7 @@ public final class ManaEnchantmentUpgraderScreen
 
     @Override
     protected void renderCustomTooltips(PoseStack ps, int mouseX, int mouseY) {
-        renderEnergyTooltip(ps, mouseX, mouseY, 8, 20, 12, 54, menu.storedEu(), menu.maxEu());
+        renderEnergyTooltip(ps, mouseX, mouseY, 8, 20, 12, 54, menu.storedFe(), menu.maxFe());
         renderTankTooltip(
                 ps,
                 mouseX,
@@ -257,7 +257,7 @@ public final class ManaEnchantmentUpgraderScreen
                                             "gui.avera.upgrader.cost",
                                             q.unstableManaMb(),
                                             q.lapisDust(),
-                                            q.totalEu())
+                                            q.totalFe())
                                     .withStyle(ChatFormatting.GRAY));
                 } else {
                     String denyKey =

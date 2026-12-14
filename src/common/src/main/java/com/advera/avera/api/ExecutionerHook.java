@@ -74,7 +74,7 @@ public interface ExecutionerHook {
 
     /**
      * Determines whether the Executioner is permitted to strike the given target. Returning {@code
-     * false} from any hook vetoes striking that entity without consuming EU.
+     * false} from any hook vetoes striking that entity without consuming FE.
      *
      * @param context execution target context
      * @return {@code true} to allow striking, {@code false} to veto

@@ -423,12 +423,12 @@ public final class AveraJeiPlugin implements IModPlugin {
             arrowEmpty.draw(graphics, 102, 18);
             arrowFill.draw(graphics, 102, 18);
             Font font = Minecraft.getInstance().font;
-            long totalEu = (long) recipe.euPerTick() * recipe.durationTicks();
+            long totalFe = (long) recipe.fePerTick() * recipe.durationTicks();
             String info =
-                    AveraGuiHelper.formatInt(totalEu)
-                            + " EU ("
-                            + recipe.euPerTick()
-                            + " EU/t, "
+                    AveraGuiHelper.formatInt(totalFe)
+                            + " FE ("
+                            + recipe.fePerTick()
+                            + " FE/t, "
                             + recipe.durationTicks()
                             + "t)";
             graphics.text(font, info, 6, 55, 0xFF283240, false);
@@ -509,8 +509,8 @@ public final class AveraJeiPlugin implements IModPlugin {
             String info =
                     recipe.fluidMb()
                             + " mB | "
-                            + recipe.euPerTick()
-                            + " EU/t ("
+                            + recipe.fePerTick()
+                            + " FE/t ("
                             + recipe.durationTicks()
                             + "t)";
             graphics.text(font, info, 8, 34, 0xFF283240, false);
@@ -591,7 +591,7 @@ public final class AveraJeiPlugin implements IModPlugin {
                     recipe.isDual()
                             ? recipe.rateA() + "+" + recipe.rateB() + " mB/t"
                             : recipe.rateA() + " mB/t";
-            graphics.text(font, recipe.euPerTick() + " EU/t", 92, 12, 0xFF1A5A2A, false);
+            graphics.text(font, recipe.fePerTick() + " FE/t", 92, 12, 0xFF1A5A2A, false);
             graphics.text(font, rate, 8, 34, 0xFF283240, false);
         }
     }
@@ -691,8 +691,8 @@ public final class AveraJeiPlugin implements IModPlugin {
                                             "jei.avera.quench.level", recipe.level()));
             graphics.text(font, label, 8, 32, 0xFF3A1E7A, false);
             String costLine =
-                    AveraGuiHelper.formatInt(recipe.totalEu())
-                            + " EU | "
+                    AveraGuiHelper.formatInt(recipe.totalFe())
+                            + " FE | "
                             + recipe.durationTicks()
                             + "t | "
                             + AveraCompatRecipes.formatFluidPair(

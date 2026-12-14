@@ -434,15 +434,15 @@ final class Suite8AlchemyAndPersistence {
         pSolar.setFaceFluidOutput(ConverterFluidRouting.FACE_BACK, OutputMode.NONE);
         pSolar.setChanged();
 
-        // 2. Generator with buffered EU (no fluids -> idle)
+        // 2. Generator with buffered FE (no fluids -> idle)
         QaChecks.placeBlock(
                 level, PERSIST_GEN, AveraConstants.MANA_FLUID_GENERATOR_ID, Direction.SOUTH);
         ManaFluidGeneratorBlockEntity pGen =
                 (ManaFluidGeneratorBlockEntity) level.getBlockEntity(PERSIST_GEN);
-        setDoubleField(pGen, "storedEu", 123_456.0);
+        setDoubleField(pGen, "storedFe", 123_456.0);
         pGen.setChanged();
 
-        // 3. Mold Press with EU + template + imprinted mold in output (output occupied -> idle)
+        // 3. Mold Press with FE + template + imprinted mold in output (output occupied -> idle)
         QaChecks.placeBlock(level, PERSIST_PRESS, AveraConstants.MOLD_PRESS_ID, Direction.SOUTH);
         MoldPressBlockEntity pPress = (MoldPressBlockEntity) level.getBlockEntity(PERSIST_PRESS);
         pPress.receive(9_876.0);
@@ -452,7 +452,7 @@ final class Suite8AlchemyAndPersistence {
                 MoldItem.createMoldStack(
                         MoldBlueprint.infinite("minecraft:diamond_helmet", MoldCategory.CASTING)));
 
-        // 4. Mana Caster with fluids, EU, fragile mold (2/3 uses), wafer output (no inputs -> idle)
+        // 4. Mana Caster with fluids, FE, fragile mold (2/3 uses), wafer output (no inputs -> idle)
         QaChecks.placeBlock(level, PERSIST_CASTER, AveraConstants.MANA_CASTER_ID, Direction.SOUTH);
         ManaCasterBlockEntity pCaster =
                 (ManaCasterBlockEntity) level.getBlockEntity(PERSIST_CASTER);
@@ -472,7 +472,7 @@ final class Suite8AlchemyAndPersistence {
                 AbstractFabricatorBlockEntity.SLOT_MOLD, MoldItem.createMoldStack(fragile2of3));
         pCaster.setItem(4, new ItemStack(AveraRegistries.DIVINE_CRYSTAL_DUST.get(), 4));
 
-        // 5. Executioner with FLUID_HARVEST mode, looting=3, EU, organic tank (no mobs -> idle)
+        // 5. Executioner with FLUID_HARVEST mode, looting=3, FE, organic tank (no mobs -> idle)
         QaChecks.placeBlock(
                 level, PERSIST_EXEC, AveraConstants.HIGH_VOLTAGE_EXECUTIONER_ID, Direction.SOUTH);
         HighVoltageExecutionerBlockEntity pExec =
@@ -483,7 +483,7 @@ final class Suite8AlchemyAndPersistence {
         prefillTank(pExec, "organicTank", AveraConstants.ORGANIC_MANA_ID, 648);
         pExec.setChanged();
 
-        // 6. Quencher with DECAY mode, fluids, EU, and quenched sword (0 EU progress -> idle? Wait:
+        // 6. Quencher with DECAY mode, fluids, FE, and quenched sword (0 FE progress -> idle? Wait:
         // sword already Lv1 & both fluids < Lv2 cost 4000 mB -> stays IDLE!)
         QaChecks.placeBlock(
                 level, PERSIST_QUENCH, AveraConstants.MANA_QUENCHER_ID, Direction.SOUTH);
@@ -501,7 +501,7 @@ final class Suite8AlchemyAndPersistence {
         AveraPlatform.setEnchantmentLevel(level, quenchedSword, AveraConstants.DECAY_ID, 1);
         pQuench.setItem(ManaQuencherBlockEntity.SLOT_WEAPON, quenchedSword);
 
-        // 7. Bomb Maker with full output stack (16 bombs -> stays IDLE) + unstable tank + EU
+        // 7. Bomb Maker with full output stack (16 bombs -> stays IDLE) + unstable tank + FE
         QaChecks.placeBlock(
                 level, PERSIST_BOMB, AveraConstants.MANA_BOMB_MAKER_ID, Direction.SOUTH);
         ManaBombMakerBlockEntity pBomb =
@@ -513,7 +513,7 @@ final class Suite8AlchemyAndPersistence {
                 ManaBombMakerBlockEntity.SLOT_OUTPUT,
                 new ItemStack(AveraRegistries.UNSTABLE_MANA_BOMB.get(), 16));
 
-        // 8. Enchantment Upgrader with Sharpness VI sword, lapis dust, unstable fluid, EU (idle)
+        // 8. Enchantment Upgrader with Sharpness VI sword, lapis dust, unstable fluid, FE (idle)
         QaChecks.placeBlock(
                 level, PERSIST_UPGRADER, AveraConstants.MANA_ENCHANTMENT_UPGRADER_ID, Direction.SOUTH);
         ManaEnchantmentUpgraderBlockEntity pUpg =
@@ -531,24 +531,24 @@ final class Suite8AlchemyAndPersistence {
         Properties snap = new Properties();
         snap.setProperty("solar.inorg", "1234");
         snap.setProperty("solar.org", "2345");
-        snap.setProperty("gen.eu", "123456");
-        snap.setProperty("press.eu", "9876");
+        snap.setProperty("gen.fe", "123456");
+        snap.setProperty("press.fe", "9876");
         snap.setProperty("caster.inorg", "3210");
         snap.setProperty("caster.org", "4321");
-        snap.setProperty("caster.eu", "54321");
+        snap.setProperty("caster.fe", "54321");
         snap.setProperty("caster.fragileUses", "2");
-        snap.setProperty("exec.eu", "77777");
+        snap.setProperty("exec.fe", "77777");
         snap.setProperty("exec.org", "648");
         snap.setProperty("exec.mode", ExecutionMode.FLUID_HARVEST.name());
         snap.setProperty("exec.looting", "3");
         snap.setProperty("quench.inorg", "1500");
         snap.setProperty("quench.org", "1600");
-        snap.setProperty("quench.eu", "88888");
+        snap.setProperty("quench.fe", "88888");
         snap.setProperty("quench.kind", QuenchEnchantmentKind.DECAY.name());
         snap.setProperty("bomb.unstable", "2222");
-        snap.setProperty("bomb.eu", "4444");
+        snap.setProperty("bomb.fe", "4444");
         snap.setProperty("upgrader.unstable", "3333");
-        snap.setProperty("upgrader.eu", "99999");
+        snap.setProperty("upgrader.fe", "99999");
         snap.setProperty("upgrader.sharpLv", "6");
 
         try (var writer = Files.newBufferedWriter(SNAPSHOT_FILE)) {
@@ -665,9 +665,9 @@ final class Suite8AlchemyAndPersistence {
         checks.check(
                 "s8.read.generator_persisted",
                 pGen != null
-                        && Math.round(pGen.storedEu())
-                                == Long.parseLong(snap.getProperty("gen.eu")),
-                pGen == null ? "null" : "eu=" + pGen.storedEu());
+                        && Math.round(pGen.storedFe())
+                                == Long.parseLong(snap.getProperty("gen.fe")),
+                pGen == null ? "null" : "fe=" + pGen.storedFe());
 
         // 3. Mold Press
         MoldPressBlockEntity pPress = (MoldPressBlockEntity) level.getBlockEntity(PERSIST_PRESS);
@@ -678,13 +678,13 @@ final class Suite8AlchemyAndPersistence {
         checks.check(
                 "s8.read.mold_press_persisted",
                 pPress != null
-                        && Math.round(pPress.storedEu())
-                                == Long.parseLong(snap.getProperty("press.eu"))
+                        && Math.round(pPress.storedFe())
+                                == Long.parseLong(snap.getProperty("press.fe"))
                         && pPress.getItem(MoldPressBlockEntity.SLOT_TEMPLATE)
                                 .is(Items.DIAMOND_HELMET)
                         && pressMoldBp != null
                         && "minecraft:diamond_helmet".equals(pressMoldBp.targetItemId()),
-                pPress == null ? "null" : "eu=" + pPress.storedEu() + ", bp=" + pressMoldBp);
+                pPress == null ? "null" : "fe=" + pPress.storedFe() + ", bp=" + pressMoldBp);
 
         // 4. Mana Caster + fragile mold uses
         ManaCasterBlockEntity pCaster =
@@ -700,8 +700,8 @@ final class Suite8AlchemyAndPersistence {
                         && pCaster.inorganicMb()
                                 == Integer.parseInt(snap.getProperty("caster.inorg"))
                         && pCaster.organicMb() == Integer.parseInt(snap.getProperty("caster.org"))
-                        && Math.round(pCaster.storedEu())
-                                == Long.parseLong(snap.getProperty("caster.eu"))
+                        && Math.round(pCaster.storedFe())
+                                == Long.parseLong(snap.getProperty("caster.fe"))
                         && casterMoldBp != null
                         && casterMoldBp.isFragile()
                         && casterMoldBp.remainingUses()
@@ -726,8 +726,8 @@ final class Suite8AlchemyAndPersistence {
                         && pExec.lootingLevel()
                                 == Integer.parseInt(snap.getProperty("exec.looting"))
                         && pExec.organicMb() == Integer.parseInt(snap.getProperty("exec.org"))
-                        && Math.round(pExec.storedEu())
-                                == Long.parseLong(snap.getProperty("exec.eu")),
+                        && Math.round(pExec.storedFe())
+                                == Long.parseLong(snap.getProperty("exec.fe")),
                 pExec == null
                         ? "null"
                         : "mode="
@@ -749,8 +749,8 @@ final class Suite8AlchemyAndPersistence {
                         && pQuench.inorganicMb()
                                 == Integer.parseInt(snap.getProperty("quench.inorg"))
                         && pQuench.organicMb() == Integer.parseInt(snap.getProperty("quench.org"))
-                        && Math.round(pQuench.storedEu())
-                                == Long.parseLong(snap.getProperty("quench.eu"))
+                        && Math.round(pQuench.storedFe())
+                                == Long.parseLong(snap.getProperty("quench.fe"))
                         && AveraPlatform.enchantmentLevel(
                                         level, qSword, AveraConstants.ARCANE_STRIKE_ID)
                                 == 1
@@ -758,7 +758,7 @@ final class Suite8AlchemyAndPersistence {
                                 == 1,
                 pQuench == null
                         ? "null"
-                        : "kind=" + pQuench.targetKind() + ", eu=" + pQuench.storedEu());
+                        : "kind=" + pQuench.targetKind() + ", fe=" + pQuench.storedFe());
 
         // 7. Bomb Maker
         ManaBombMakerBlockEntity pBomb =
@@ -768,10 +768,10 @@ final class Suite8AlchemyAndPersistence {
                 pBomb != null
                         && pBomb.unstableMb()
                                 == Integer.parseInt(snap.getProperty("bomb.unstable"))
-                        && Math.round(pBomb.storedEu())
-                                == Long.parseLong(snap.getProperty("bomb.eu"))
+                        && Math.round(pBomb.storedFe())
+                                == Long.parseLong(snap.getProperty("bomb.fe"))
                         && pBomb.getItem(ManaBombMakerBlockEntity.SLOT_OUTPUT).getCount() == 16,
-                pBomb == null ? "null" : "unstable=" + pBomb.unstableMb() + ", eu=" + pBomb.storedEu());
+                pBomb == null ? "null" : "unstable=" + pBomb.unstableMb() + ", fe=" + pBomb.storedFe());
 
         // 8. Enchantment Upgrader + Sharpness VI
         ManaEnchantmentUpgraderBlockEntity pUpg =
@@ -785,8 +785,8 @@ final class Suite8AlchemyAndPersistence {
                 pUpg != null
                         && pUpg.unstableMb()
                                 == Integer.parseInt(snap.getProperty("upgrader.unstable"))
-                        && Math.round(pUpg.storedEu())
-                                == Long.parseLong(snap.getProperty("upgrader.eu"))
+                        && Math.round(pUpg.storedFe())
+                                == Long.parseLong(snap.getProperty("upgrader.fe"))
                         && pUpg.getItem(ManaEnchantmentUpgraderBlockEntity.SLOT_LAPIS).getCount()
                                 == 12
                         && AveraPlatform.enchantmentLevel(level, upgSword, "minecraft:sharpness")

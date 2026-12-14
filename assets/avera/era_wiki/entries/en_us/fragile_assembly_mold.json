@@ -45,42 +45,42 @@
               "6",
               "6 Silicon Dioxide + 2 Industrial Diamond + 1 Steel Shaft",
               "2,400 + 1,200 mB",
-              "128 EU/t, 1,200t"
+              "512 FE/t, 1,200t"
             ],
             [
               "Twilight Ore Magnet",
               "5",
               "4 Coil + 1 Power Unit + 1 Advanced Circuit + 2 Steel Casing",
               "2,800 + 0 mB",
-              "128 EU/t, 1,200t"
+              "512 FE/t, 1,200t"
             ],
             [
               "Peacock Feather Fan",
               "5",
               "2 Carbon Plate + 1 Electric Motor + 2 Gold Casing",
               "1,200 + 1,800 mB",
-              "128 EU/t, 1,000t"
+              "512 FE/t, 1,000t"
             ],
             [
               "Crumble Horn",
               "4",
               "3 Bronze Casing + 1 Frequency Transmitter + 2 Coil",
               "1,500 + 2,000 mB",
-              "128 EU/t, 1,000t"
+              "512 FE/t, 1,000t"
             ],
             [
               "Moonworm Queen",
               "6",
               "1 Small Power Unit + 4 Rubber + 4 Glowstone Dust",
               "0 + 2,200 mB",
-              "128 EU/t, 1,000t"
+              "512 FE/t, 1,000t"
             ],
             [
               "Ice and Fire Gorgon Head",
               "3",
               "1 Iridium Plate + 2 Advanced Circuit + 2 Dense Obsidian Plate",
               "4,000 + 6,000 mB",
-              "128 EU/t, 1,600t"
+              "512 FE/t, 1,600t"
             ]
           ]
         }

@@ -3,14 +3,13 @@
   "category": "fabrication_machines",
   "order": 30,
   "title": "组装机",
-  "summary": "精密魔力组装设备，使用机电纪元工业零件制造分体武器与法杖，同时生产机械肩炮、补给品及 11 枚首领重战印记。电压等级2，最大电压128 EU/p。",
+  "summary": "精密魔力组装设备，使用机电纪元工业零件制造分体武器与法杖，同时生产机械肩炮、补给品及 11 枚首领重战印记。",
   "icon": "avera:mana_assembler",
   "tags": [
     "组装机",
     "组装",
     "重战印记",
-    "法杖",
-    "电压等级2"
+    "法杖"
   ],
   "item_bindings": [
     "avera:mana_assembler"
@@ -32,12 +31,12 @@
           ],
           "rows": [
             [
-              "电压与缓存",
-              "电压等级2，最大电压128 EU/p，内置 128,000 EU 缓存"
+              "供电与缓存",
+              "FE，内置 512,000 FE 缓存"
             ],
             [
               "配方功率与耗时",
-              "64 至 128 EU/t，耗时 200 至 1,600 tick（依配方而定）"
+              "256 至 512 FE/t，耗时 200 至 1,600 tick（依配方而定）"
             ],
             [
               "流体输入槽",
@@ -100,11 +99,12 @@
               "count": 1
             }
           ],
-          "energy_per_tick": 128,
+          "energy_per_tick": 512,
           "duration_ticks": 600,
           "fluid_input": "1200+1600mB",
           "fluid_output": "",
-          "progress_style": "arrow"
+          "progress_style": "arrow",
+          "energy_unit": "FE"
         }
       ]
     },

@@ -35,7 +35,7 @@ import net.minecraft.world.level.block.Blocks;
 
 /**
  * Suite 1: Verifies all Advera registries, data-driven enchantments/damage types, zero-Mixin
- * Machinera 3.0.0 public API integrations ({@link ChemicalReactionRecipes}, {@link
+ * Machinera 4.0.0 public API integrations ({@link ChemicalReactionRecipes}, {@link
  * ProcessingMachine}, {@link WorkshopRecipeRegistry}, {@link CellFamily}, {@link CellPlatform},
  * {@link CableConnectable}), and universal cell retype for all 4 fluids.
  */

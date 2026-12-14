@@ -3,12 +3,11 @@
   "category": "converters_generators",
   "order": 30,
   "title": "Mana Fluid Generator",
-  "summary": "Generator outputting 160 EU/t on inorganic mana, 100 EU/t on organic mana, or 360 EU/t when supplied with both fluids. Voltage tier 3, max voltage 512 EU/p.",
+  "summary": "Generator outputting 640 FE/t on inorganic mana, 400 FE/t on organic mana, or 1,440 FE/t when supplied with both fluids.",
   "icon": "avera:mana_fluid_generator",
   "tags": [
     "mana fluid generator",
     "generator",
-    "Voltage tier 3",
     "360 eu/t",
     "resonance"
   ],
@@ -22,7 +21,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;avera:mana_fluid_generator> is a tier 3 generator with two 16,000 mB input tanks and a 500,000 EU internal buffer. It switches modes automatically based on available fluid reserves and stops draining fuel whenever the internal EU buffer is full."
+          "text": "The §<item;avera:mana_fluid_generator> is a generator with two 16,000 mB input tanks and a 2,000,000 FE internal buffer. It switches modes automatically based on available fluid reserves and stops draining fuel whenever the internal FE buffer is full."
         },
         {
           "type": "table",
@@ -32,12 +31,12 @@
           ],
           "rows": [
             [
-              "Output voltage",
-              "Voltage tier 3, max voltage 512 EU/p, adjustable with Transformer Upgrades"
+              "FE connection",
+              "2,048 FE/t, adjustable with I/O Upgrades"
             ],
             [
-              "Internal EU buffer",
-              "500,000 EU"
+              "Internal FE buffer",
+              "2,000,000 FE"
             ],
             [
               "Input tanks",
@@ -82,35 +81,35 @@
               "Inorganic Mode",
               "Only inorganic tank has fluid",
               "2 mB/t inorganic",
-              "160 EU/t",
-              "80,000 EU per 1,000 mB (80 EU/mB)"
+              "640 FE/t",
+              "320,000 FE per 1,000 mB (320 FE/mB)"
             ],
             [
               "Organic Mode",
               "Only organic tank has fluid",
               "1 mB/t organic",
-              "100 EU/t",
-              "100,000 EU per 1,000 mB (100 EU/mB)"
+              "400 FE/t",
+              "400,000 FE per 1,000 mB (400 FE/mB)"
             ],
             [
               "Dual Resonance",
               "Both tanks have fluid",
               "2 mB/t inorganic + 1 mB/t organic",
-              "360 EU/t",
-              "360,000 EU per 3,000 mB total (120 EU/mB)"
+              "1,440 FE/t",
+              "1,440,000 FE per 3,000 mB total (480 FE/mB)"
             ],
             [
               "Organic-Natural Gas (with Ecolera)",
               "Organic mana and Natural Gas supplied",
               "1 mB/t organic + 4 mB/t natural gas",
-              "200 EU/t",
+              "800 FE/t",
               "Dual-fuel only; natural gas alone stays idle"
             ],
             [
               "Inorganic-Natural Gas (with Ecolera)",
               "Inorganic mana and Natural Gas supplied",
               "2 mB/t inorganic + 4 mB/t natural gas",
-              "280 EU/t",
+              "1,120 FE/t",
               "Dual-fuel only; natural gas alone stays idle"
             ]
           ]
@@ -119,7 +118,7 @@
           "type": "callout",
           "style": "warning",
           "title": "Fuel restrictions and wiring",
-          "text": "§<link;avera:unstable_mana#overview;Unstable Mana Fluid> and §<link;avera:healing_hot_spring#overview;Healing Hot Spring Water> are rejected by this generator. The default output is voltage tier 3, max voltage 512 EU/p. To supply tier 1 or 2 machines, step it down through Machinera transformers or install Transformer Upgrades."
+          "text": "Unstable Mana Fluid and Healing Hot Spring Water cannot fuel this generator. Charging and grid output share 2,048 FE/t. Up to four I/O Upgrades each multiply the limit by four."
         }
       ]
     },
@@ -130,7 +129,7 @@
         {
           "type": "bullets",
           "items": [
-            "The internal charging slot charges batteries, Energy Crystals, Lapotron Crystals, and electric tools before exporting surplus packets to connected cables.",
+            "The internal charging slot charges batteries, Energy Crystals, Lapotron Crystals, and electric tools before exporting surplus power to connected cables.",
             "Install §<item;mhera:fluid_pulling_upgrade> to pull mana fluids from adjacent converters or tanks, and §<item;mhera:redstone_inverter_upgrade> to run the generator only while receiving a redstone signal."
           ]
         }

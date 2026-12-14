@@ -4,6 +4,6 @@ package com.advera.avera.common.execution;
 public enum ExecutionMode {
     /** Drops loot into internal inventory with configurable looting level 0..3. */
     LOOT_DROP,
-    /** Suppresses drops/XP and harvests mana fluid once at the moment of kill (fixed L=0 EU). */
+    /** Suppresses drops/XP and harvests mana fluid once at the moment of kill (fixed L=0 FE). */
     FLUID_HARVEST
 }

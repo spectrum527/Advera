@@ -28,9 +28,9 @@ import net.minecraftforge.fluids.capability.templates.FluidTank;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Mana Fluid Generator ({@code avera:mana_fluid_generator}) BlockEntity: HV 512 EU/pkt, 500k EU
- * buffer, dual 16B fuel tanks accepting any registered {@link ManaGeneratorFuel} fluid via {@link
- * ManaFuelRegistry} (built-in 160/100/360 EU/t modes plus custom datapack/API fuels).
+ * Mana Fluid Generator ({@code avera:mana_fluid_generator}) BlockEntity: 2M FE buffer, dual 16B
+ * fuel tanks accepting any registered {@link ManaGeneratorFuel} fluid via {@link ManaFuelRegistry}
+ * (built-in 160/100/1,440 FE/t modes plus custom datapack/API fuels).
  */
 public class ManaFluidGeneratorBlockEntity extends AveraBaseMachineBlockEntity {
 
@@ -62,22 +62,22 @@ public class ManaFluidGeneratorBlockEntity extends AveraBaseMachineBlockEntity {
     private final AveraDualTankHandler fluidHandler =
             new AveraDualTankHandler(inorganicTank, organicTank, true, false);
 
-    private int lastOutputEu;
+    private int lastOutputFe;
 
     private final ContainerData syncData =
             new ContainerData() {
                 @Override
                 public int get(int index) {
-                    int eu = (int) Math.min(Integer.MAX_VALUE, Math.floor(storedEu));
-                    int cap = (int) Math.min(Integer.MAX_VALUE, Math.floor(euCapacity()));
+                    int fe = (int) Math.min(Integer.MAX_VALUE, Math.floor(storedFe));
+                    int cap = (int) Math.min(Integer.MAX_VALUE, Math.floor(feCapacity()));
                     return switch (index) {
-                        case 0 -> AveraBaseMachineMenu.packLo(eu);
+                        case 0 -> AveraBaseMachineMenu.packLo(fe);
                         case 1 -> AveraBaseMachineMenu.packLo(cap);
                         case 2 -> inorganicTank.getFluidAmount();
                         case 3 -> organicTank.getFluidAmount();
                         case 4 -> engine.getActiveMode().ordinal();
-                        case 5 -> lastOutputEu;
-                        case 6 -> AveraBaseMachineMenu.packHi(eu);
+                        case 5 -> lastOutputFe;
+                        case 6 -> AveraBaseMachineMenu.packHi(fe);
                         case 7 -> AveraBaseMachineMenu.packHi(cap);
                         case 8 ->
                                 AveraBridgePlatform.fluidRegistryId(
@@ -134,8 +134,8 @@ public class ManaFluidGeneratorBlockEntity extends AveraBaseMachineBlockEntity {
         return organicTank;
     }
 
-    public int lastOutputEu() {
-        return lastOutputEu;
+    public int lastOutputFe() {
+        return lastOutputFe;
     }
 
     public ManaGeneratorMode activeMode() {
@@ -157,13 +157,13 @@ public class ManaFluidGeneratorBlockEntity extends AveraBaseMachineBlockEntity {
     }
 
     @Override
-    protected int baseTier() {
-        return AveraConstants.GENERATOR_TIER;
+    protected int baseRate() {
+        return AveraConstants.GENERATOR_FE_RATE;
     }
 
     @Override
-    protected int baseEuCapacity() {
-        return AveraConstants.GENERATOR_EU_BUFFER;
+    protected int baseFeCapacity() {
+        return AveraConstants.GENERATOR_FE_BUFFER;
     }
 
     @Override
@@ -179,7 +179,7 @@ public class ManaFluidGeneratorBlockEntity extends AveraBaseMachineBlockEntity {
     @Override
     protected boolean isSlotValid(int slot, ItemStack stack) {
         if (slot == SLOT_CHARGE) {
-            return AveraEnergyHelper.acceptsCharge(stack, effectiveTier());
+            return AveraEnergyHelper.acceptsCharge(stack, Integer.MAX_VALUE);
         }
         return super.isSlotValid(slot, stack);
     }
@@ -191,7 +191,7 @@ public class ManaFluidGeneratorBlockEntity extends AveraBaseMachineBlockEntity {
 
     @Override
     protected boolean canAutomateInsert(int slot, ItemStack stack, @Nullable Direction side) {
-        int tier = effectiveTier();
+        int tier = Integer.MAX_VALUE;
         return slot == SLOT_CHARGE
                 && AveraEnergyHelper.acceptsCharge(stack, tier)
                 && !AveraEnergyHelper.chargeComplete(stack, tier);
@@ -199,7 +199,7 @@ public class ManaFluidGeneratorBlockEntity extends AveraBaseMachineBlockEntity {
 
     @Override
     protected boolean canAutomateExtract(int slot, ItemStack stack, @Nullable Direction side) {
-        return slot == SLOT_CHARGE && AveraEnergyHelper.chargeComplete(stack, effectiveTier());
+        return slot == SLOT_CHARGE && AveraEnergyHelper.chargeComplete(stack, Integer.MAX_VALUE);
     }
 
     @Override
@@ -222,7 +222,7 @@ public class ManaFluidGeneratorBlockEntity extends AveraBaseMachineBlockEntity {
         }
 
         if (isRedstoneSuppressed()) {
-            lastOutputEu = 0;
+            lastOutputFe = 0;
             engine.setActiveMode(ManaGeneratorMode.IDLE);
             engine.setActiveFuelId("");
             setLit(false);
@@ -231,7 +231,7 @@ public class ManaFluidGeneratorBlockEntity extends AveraBaseMachineBlockEntity {
                     (int)
                             Math.min(
                                     Integer.MAX_VALUE,
-                                    Math.max(0.0, Math.floor(euCapacity() - storedEu)));
+                                    Math.max(0.0, Math.floor(feCapacity() - storedFe)));
             ManaGeneratorEngine.FuelTickResult res =
                     engine.tickFluids(
                             AveraBridgePlatform.fluidId(inorganicTank.getFluid()),
@@ -247,20 +247,16 @@ public class ManaFluidGeneratorBlockEntity extends AveraBaseMachineBlockEntity {
                         consumed.amountMb(),
                         IFluidHandler.FluidAction.EXECUTE);
             }
-            if (res.euGenerated() > 0) {
-                addEu(res.euGenerated());
+            if (res.feGenerated() > 0) {
+                addFe(res.feGenerated());
             }
-            lastOutputEu = res.euGenerated();
-            setLit(res.euGenerated() > 0 || res.mode() != ManaGeneratorMode.IDLE);
+            lastOutputFe = res.feGenerated();
+            setLit(res.feGenerated() > 0 || res.mode() != ManaGeneratorMode.IDLE);
         }
 
         ItemStack chargeStack = inventory.getStackInSlot(SLOT_CHARGE);
-        if (!chargeStack.isEmpty() && storedEu > 0.0) {
-            double offer = Math.min(storedEu, AveraEnergyHelper.tierPacketLimit(effectiveTier()));
-            double charged = AveraEnergyHelper.chargeStack(chargeStack, offer, effectiveTier());
-            if (charged > 0.0) {
-                consumeEu(charged);
-            }
+        if (!chargeStack.isEmpty() && storedFe > 0.0) {
+            com.machinera.mhera.power.FeTransfer.charge(this, chargeStack, maxExtract());
         }
     }
 
@@ -271,7 +267,7 @@ public class ManaFluidGeneratorBlockEntity extends AveraBaseMachineBlockEntity {
             var fuelOpt = ManaFuelRegistry.findById(fuelId);
             if (fuelOpt.isPresent()) {
                 collector.statusLine(
-                        fuelOpt.get().displayKey(), String.valueOf(fuelOpt.get().euPerTick()));
+                        fuelOpt.get().displayKey(), String.valueOf(fuelOpt.get().fePerTick()));
                 return;
             }
         }
@@ -289,12 +285,12 @@ public class ManaFluidGeneratorBlockEntity extends AveraBaseMachineBlockEntity {
     protected void saveMachineData(CompoundTag tag) {
         tag.put("InorganicTank", inorganicTank.writeToNBT(new CompoundTag()));
         tag.put("OrganicTank", organicTank.writeToNBT(new CompoundTag()));
-        tag.putInt("PendingEu", engine.getPendingEu());
+        tag.putLong("pending_fe", engine.getPendingFe());
         tag.putInt("OrgHalfReserve", engine.getOrganicHalfMbReserve());
         tag.putInt("PendingMode", engine.getPendingMode().ordinal());
         tag.putInt("ActiveMode", engine.getActiveMode().ordinal());
         tag.putString("PendingFuelId", engine.getPendingFuelId());
-        tag.putInt("PendingFuelMaxEu", engine.getPendingFuelMaxEuPerTick());
+        tag.putLong("pending_max_fe_per_tick", engine.getPendingFuelMaxFePerTick());
         tag.putString("ActiveFuelId", engine.getActiveFuelId());
     }
 
@@ -306,7 +302,7 @@ public class ManaFluidGeneratorBlockEntity extends AveraBaseMachineBlockEntity {
         if (tag.contains("OrganicTank")) {
             organicTank.readFromNBT(tag.getCompound("OrganicTank"));
         }
-        engine.setPendingEu(tag.getInt("PendingEu"));
+        engine.setPendingFe(tag.getLong("pending_fe"));
         engine.setOrganicHalfMbReserve(tag.getInt("OrgHalfReserve"));
         ManaGeneratorMode[] modes = ManaGeneratorMode.values();
         int pm = tag.getInt("PendingMode");
@@ -316,8 +312,10 @@ public class ManaFluidGeneratorBlockEntity extends AveraBaseMachineBlockEntity {
         if (tag.contains("PendingFuelId")) {
             engine.setPendingFuelId(tag.getString("PendingFuelId"));
         }
-        if (tag.contains("PendingFuelMaxEu")) {
-            engine.setPendingFuelMaxEuPerTick(tag.getInt("PendingFuelMaxEu"));
+        if (tag.contains("pending_max_fe_per_tick")) {
+            engine.setPendingFuelMaxFePerTick(
+                    Math.toIntExact(
+                            Math.min(Integer.MAX_VALUE, tag.getLong("pending_max_fe_per_tick"))));
         }
         if (tag.contains("ActiveFuelId")) {
             engine.setActiveFuelId(tag.getString("ActiveFuelId"));

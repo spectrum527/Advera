@@ -4,10 +4,12 @@
 
 ## 1. 项目与生态定位
 
-- **冒险纪元 / Advera（`avera`）** 是 **纪元（Era）科技模组生态** 面向探索与战斗模组的工业联动扩展模组（硬前置 **机电纪元 `Machinera` / `mhera >= 3.0.0`**）。
+`main` 仅维护 4.x，3.9.9 保存在 `Legacy`。4.x 的能量与功率均使用 FE 和 FE/t，机电纪元的依赖范围为 `[4.0.0,5.0.0)`。I/O升级仅提升吞吐量，每片乘 4，最多生效 4 片。HU、KU、流体量与加工时长各自计量。
+
+- **冒险纪元 / Advera（`avera`）** 是 **纪元（Era）科技模组生态** 面向探索与战斗模组的工业联动扩展模组（硬前置 **机电纪元 `Machinera` / `mhera 4.x`**）。
 - **核心玩法定位**：以 **无机魔力流体（`avera:inorganic_mana`）**、**有机魔力流体（`avera:organic_mana`）** 及经 `Machinera` 化学反应池合成的 **不稳定魔力流体（`avera:unstable_mana`）** 与 **治愈温泉水（`avera:healing_hot_spring`）** 为核心，将原版及四大冒险模组（暮色森林、天境、灾变、冰与火）的怪物生态、掉落物、神器装备与 BOSS 重战流程无缝纳入机电纪元工业体系——涵盖太阳能/热能怪物材料转化、双流体混合共振发电、模具压印/熔铸/组装量产、高压处决台、淬火机专属武器附魔（附术/衰变）、魔力炸药机（不破方块法伤魔力炸弹）及魔力升级台（常规附魔突破上限）。
 - **严禁事项**：
-  1. **零修改宿主**：严禁修改 `Machinera` 本体源码或将外部 JAR 复制进本仓；外部 `mhera` 五端 JAR 仅存放在仓外只读目录 `../.mhera-libs/`，完全通过 `Machinera >= 3.0.0` 公开 API 与 `MachineraExtensionProvider` SPI 对接（**全五端零 Mixin**）。
+  1. **零修改宿主**：严禁修改 `Machinera` 本体源码或将外部 JAR 复制进本仓；外部 `mhera` 五端 JAR 仅存放在仓外只读目录 `../.mhera-libs/`，完全通过 `Machinera 4.x` 公开 API 与 `MachineraExtensionProvider` SPI 对接（**全五端零 Mixin**）。
   2. **外部冒险模组严禁设为前置（纯可选联动）**：全模组唯一必需模组前置仅为 `mhera`；严禁在 `mods.toml` / `neoforge.mods.toml` 中将 `twilightforest`、`aether`、`cataclysm`、`iceandfire` 设为必需前置（`mandatory = true` / `type = "required"`），亦严禁引入其编译期依赖；所有联动必须通过条件配方与运行时注册表存在性静默裁剪实现，未装任何冒险模组时纯靠原版怪物即可正常启动与完整游玩，且默认屏蔽未实装 WIP 物品（如湮灭立方、恐惧女王、黑霜龙等）。
   3. **开源许可与洁净红线**：代码采用 **`LGPL-3.0-only`**（`LICENSE` + `COPYING` + `NOTICE.md`），原创及基于 `Machinera` 模板改绘的游戏美术采用 **`CC BY-SA 4.0`**（`LICENSE-ASSETS` + `assets/SOURCES.md`）；严禁搬运反编译代码、使用 `System.out` 或在仓内残留个人本机路径。
 
@@ -29,9 +31,9 @@
 
 - **五端统一构建架构**：
   - **根目录统一多模块工程**（Gradle `9.2.1` + ModDevGradle `2.0.148`）：统一管理 `:common`（纯 **Java 17** 领域模型/状态机/公式，**严禁导入 Minecraft、加载器、Machinera 或 Wikiera 类**，由 `checkCommonImports` 强门禁）、`:test`（JUnit 5 领域单测）、`:forge:1.19.2`（`net.neoforged.moddev.legacyforge` / Forge `43.5.0` / Java 17）、`:forge:1.20.1`（`net.neoforged.moddev.legacyforge` / Forge `47.4.28` / Java 17）及 `:neoforge:1.21.1`（Java 21）、`:neoforge:26.1.2` / `:neoforge:26.2`（Java 25）。
-  - **分层代码共享**：Forge 共享代码置于 `src/forge/shared/`（`1.19.2` 与 `1.20.1` 各仅保留薄适配层，通过 `src/forge/platform.gradle` 以只读本地 Ivy 仓库 + `modCompileOnly`/`modLocalRuntime` 消费 `mhera-forge-*-3.0.0.jar` 并由 `reobfJar` 输出 SRG 发行包，全五端零 Mixin）；NeoForge 共享代码分层置于 `src/neoforge/{shared,26.x}/`。
+  - **分层代码共享**：Forge 共享代码置于 `src/forge/shared/`（`1.19.2` 与 `1.20.1` 各仅保留薄适配层，通过 `src/forge/platform.gradle` 以只读本地 Ivy 仓库 + `modCompileOnly`/`modLocalRuntime` 消费 `mhera-forge-*-4.0.0.jar` 并由 `reobfJar` 输出 SRG 发行包，全五端零 Mixin）；NeoForge 共享代码分层置于 `src/neoforge/{shared,26.x}/`。
 - **跨版本与机制铁律**：
-  - 化学反应池配方（不稳定魔力流体、治愈温泉水）必须直接调用 `Machinera >= 3.0.0` 公开 API `ChemicalReactionRecipes.registerAddon(...)` 注册，**严禁用 Mixin 侵入化学反应池**；4 种流体均须禁用 2×2 无限水生成，治愈温泉水严禁治疗敌对生物。
+  - 化学反应池配方（不稳定魔力流体、治愈温泉水）必须直接调用 `Machinera 4.x` 公开 API `ChemicalReactionRecipes.registerAddon(...)` 注册，**严禁用 Mixin 侵入化学反应池**；4 种流体均须禁用 2×2 无限水生成，治愈温泉水严禁治疗敌对生物。
   - **五端数据驱动目录边界**：
     - Forge 1.19.2：复数目录（`recipes/`、`loot_tables/`、`tags/{items,blocks,fluids,entity_types,enchantments}/`、`data/forge/`），Java `DamageSource` + Java `Enchantment` 子类，**严禁泄漏 `damage_type/`、`enchantment/`、单数目录或 `data/c/`**。
     - Forge 1.20.1（混合契约）：保留复数目录与 `data/forge/`、`conditions`（`forge:mod_loaded`/`forge:item_exists`），**启用数据驱动 `data/avera/damage_type/*.json` 与 `data/minecraft/tags/damage_type/*.json`**（对应 `AveraDamageSources` 使用 `DamageTypeTags`），附魔仍使用 Java `AveraQuenchEnchantment` 子类（**严禁泄漏 1.21+ `data/avera/enchantment/` 或单数目录**），`pack_format=15`。

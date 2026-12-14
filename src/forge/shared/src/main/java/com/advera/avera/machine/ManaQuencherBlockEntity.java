@@ -34,9 +34,9 @@ import net.minecraftforge.fluids.capability.templates.FluidTank;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Mana Quencher ({@code avera:mana_quencher}) BlockEntity: EV 2048 EU/pkt, 1M EU buffer, dual 16B
- * tanks, extensible sequential quenching backed by {@link QuenchRecipeRegistry} (built-in Arcane
- * Strike &amp; Decay plus any datapack/API recipes).
+ * Mana Quencher ({@code avera:mana_quencher}) BlockEntity: 4M FE buffer, dual 16B tanks, extensible
+ * sequential quenching backed by {@link QuenchRecipeRegistry} (built-in Arcane Strike &amp; Decay
+ * plus any datapack/API recipes).
  */
 public class ManaQuencherBlockEntity extends AveraBaseMachineBlockEntity {
 
@@ -77,17 +77,17 @@ public class ManaQuencherBlockEntity extends AveraBaseMachineBlockEntity {
             new ContainerData() {
                 @Override
                 public int get(int index) {
-                    int eu = (int) Math.min(Integer.MAX_VALUE, Math.floor(storedEu));
-                    int cap = (int) Math.min(Integer.MAX_VALUE, Math.floor(euCapacity()));
+                    int fe = (int) Math.min(Integer.MAX_VALUE, Math.floor(storedFe));
+                    int cap = (int) Math.min(Integer.MAX_VALUE, Math.floor(feCapacity()));
                     return switch (index) {
                         case 0 -> engine.getProgressTicks();
                         case 1 -> Math.max(1, currentDuration);
-                        case 2 -> AveraBaseMachineMenu.packLo(eu);
+                        case 2 -> AveraBaseMachineMenu.packLo(fe);
                         case 3 -> AveraBaseMachineMenu.packLo(cap);
                         case 4 -> inorganicTank.getFluidAmount();
                         case 5 -> organicTank.getFluidAmount();
                         case 6 -> targetKind().ordinal();
-                        case 7 -> AveraBaseMachineMenu.packHi(eu);
+                        case 7 -> AveraBaseMachineMenu.packHi(fe);
                         case 8 -> AveraBaseMachineMenu.packHi(cap);
                         case 9 -> targetRecipeIndex();
                         default -> 0;
@@ -191,13 +191,13 @@ public class ManaQuencherBlockEntity extends AveraBaseMachineBlockEntity {
     }
 
     @Override
-    protected int baseTier() {
-        return AveraConstants.QUENCHER_TIER;
+    protected int baseRate() {
+        return AveraConstants.QUENCHER_FE_RATE;
     }
 
     @Override
-    protected int baseEuCapacity() {
-        return AveraConstants.QUENCHER_EU_BUFFER;
+    protected int baseFeCapacity() {
+        return AveraConstants.QUENCHER_FE_BUFFER;
     }
 
     @Override
@@ -278,13 +278,15 @@ public class ManaQuencherBlockEntity extends AveraBaseMachineBlockEntity {
                         : List.of();
 
         Optional<QuenchCost> costOpt = recipe.costForCurrentLevel(currentSelected);
-        int effectiveEu = 0;
+        int effectiveFe = 0;
         int effectiveDuration = QuencherEngine.COST_LV1.durationTicks();
         if (costOpt.isPresent()) {
             QuenchCost cost = costOpt.get();
             var installed = installedUpgrades();
-            effectiveEu =
-                    AveraEnergyHelper.upgradedEuPerTick(cost.euPerTick(), installed.overclockers());
+            effectiveFe =
+                    AveraEnergyHelper.upgradedFePerTick(cost.fePerTick(), installed.overclockers());
+            demand = cost.fePerTick();
+            workCost = effectiveFe;
             effectiveDuration =
                     AveraEnergyHelper.upgradedDuration(
                             cost.durationTicks(), installed.overclockers());
@@ -299,12 +301,12 @@ public class ManaQuencherBlockEntity extends AveraBaseMachineBlockEntity {
                         existingEnchants,
                         inorganicTank.getFluidAmount(),
                         organicTank.getFluidAmount(),
-                        (int) Math.floor(storedEu),
-                        effectiveEu,
+                        (int) Math.floor(storedFe),
+                        effectiveFe,
                         effectiveDuration);
 
-        if (result.euConsumed() > 0) {
-            consumeEu(result.euConsumed());
+        if (result.feConsumed() > 0) {
+            consumeFe(result.feConsumed());
         }
         if (result.completed() && eligible && targetEnchant != null) {
             if (result.inorganicConsumedMb() > 0) {

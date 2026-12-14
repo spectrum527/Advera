@@ -56,7 +56,7 @@ def read_mhera_version() -> str:
             line = raw.strip()
             if line.startswith("mhera_version="):
                 return line.split("=", 1)[1].strip()
-    return "3.1.0"
+    return "4.0.0"
 
 
 MHERA_VERSION = read_mhera_version()

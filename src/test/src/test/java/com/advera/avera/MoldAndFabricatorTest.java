@@ -60,7 +60,7 @@ class MoldAndFabricatorTest {
         assertEquals(MoldPressEngine.DENY_INSUFFICIENT_CLAY, shortClay.denyReason());
         assertEquals(16, shortClay.requiredClayBalls());
 
-        // Valid imprint completes in 200 ticks at 16 EU/t and NEVER consumes original item
+        // Valid imprint completes in 200 ticks at 64 FE/t and NEVER consumes original item
         MoldPressEngine.ValidationResult valid =
                 MoldPressEngine.validate("twilightforest:glass_sword", 16, rules, Set.of());
         assertTrue(valid.allowed());

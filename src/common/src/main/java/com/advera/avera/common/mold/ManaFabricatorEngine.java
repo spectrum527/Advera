@@ -70,7 +70,7 @@ public final class ManaFabricatorEngine {
             Status status,
             boolean completed,
             String recipeId,
-            int euConsumed,
+            int feConsumed,
             int inorganicConsumedMb,
             int organicConsumedMb,
             boolean moldConsumed,
@@ -92,7 +92,7 @@ public final class ManaFabricatorEngine {
                 Status status,
                 boolean completed,
                 String recipeId,
-                int euConsumed,
+                int feConsumed,
                 int inorganicConsumedMb,
                 int organicConsumedMb,
                 boolean moldConsumed,
@@ -105,7 +105,7 @@ public final class ManaFabricatorEngine {
                     status,
                     completed,
                     recipeId,
-                    euConsumed,
+                    feConsumed,
                     inorganicConsumedMb,
                     organicConsumedMb,
                     moldConsumed,
@@ -168,12 +168,12 @@ public final class ManaFabricatorEngine {
                     List.of());
         }
 
-        public static TickResult running(String recipeId, int euConsumed) {
+        public static TickResult running(String recipeId, int feConsumed) {
             return new TickResult(
                     Status.RUNNING,
                     false,
                     recipeId,
-                    euConsumed,
+                    feConsumed,
                     0,
                     0,
                     false,
@@ -306,8 +306,8 @@ public final class ManaFabricatorEngine {
             FabricatorRecipe matchedRecipe,
             MoldBlueprint insertedMold,
             boolean outputCompatible,
-            int availableEu,
-            int euPerTick,
+            int availableFe,
+            int fePerTick,
             int durationTicks) {
         if (matchedRecipe == null || !matchedRecipe.matchesMold(insertedMold)) {
             resetProgress();
@@ -321,9 +321,9 @@ public final class ManaFabricatorEngine {
             return TickResult.outputBlocked(matchedRecipe.id());
         }
 
-        int effectiveEu = euPerTick > 0 ? euPerTick : matchedRecipe.energyPerTick();
+        int effectiveFe = fePerTick > 0 ? fePerTick : matchedRecipe.energyPerTick();
         int effectiveDuration = durationTicks > 0 ? durationTicks : matchedRecipe.durationTicks();
-        if (availableEu < effectiveEu) {
+        if (availableFe < effectiveFe) {
             return TickResult.noPower(matchedRecipe.id());
         }
 
@@ -339,7 +339,7 @@ public final class ManaFabricatorEngine {
                     Status.RUNNING,
                     true,
                     matchedRecipe.id(),
-                    effectiveEu,
+                    effectiveFe,
                     matchedRecipe.inorganicMb(),
                     matchedRecipe.organicMb(),
                     moldUsed,
@@ -350,16 +350,16 @@ public final class ManaFabricatorEngine {
                     matchedRecipe.inputs(),
                     matchedRecipe.effectiveFluidInputs());
         }
-        return TickResult.running(matchedRecipe.id(), effectiveEu);
+        return TickResult.running(matchedRecipe.id(), effectiveFe);
     }
 
-    /** Convenience tick overload using the recipe's base EU/t and duration. */
+    /** Convenience tick overload using the recipe's base FE/t and duration. */
     public TickResult tick(
             FabricatorRecipe matchedRecipe,
             MoldBlueprint insertedMold,
             boolean outputCompatible,
-            int availableEu) {
-        return tick(matchedRecipe, insertedMold, outputCompatible, availableEu, 0, 0);
+            int availableFe) {
+        return tick(matchedRecipe, insertedMold, outputCompatible, availableFe, 0, 0);
     }
 
     public void resetProgress() {

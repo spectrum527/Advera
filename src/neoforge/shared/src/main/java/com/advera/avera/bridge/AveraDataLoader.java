@@ -273,7 +273,8 @@ public final class AveraDataLoader implements ResourceManagerReloadListener {
         int maxUses = getInt(obj, "max_uses", 0);
         int consumableCount = getInt(obj, "consumable_count", getInt(obj, "clay_balls", 0));
         String consumableItem = getNullableString(obj, "consumable_item");
-        int euTick = getInt(obj, "energy_per_tick", getInt(obj, "eu_per_tick", 0));
+        rejectLegacyEnergy(obj);
+        int feTick = getInt(obj, "fe_per_tick", 0);
         int durationTicks = getInt(obj, "duration_ticks", 0);
         String reqMod = getNullableString(obj, "required_mod");
         return new MoldRule(
@@ -285,7 +286,7 @@ public final class AveraDataLoader implements ResourceManagerReloadListener {
                 reqMod,
                 typeRaw,
                 consumableItem,
-                euTick,
+                feTick,
                 durationTicks);
     }
 
@@ -298,7 +299,8 @@ public final class AveraDataLoader implements ResourceManagerReloadListener {
         String moldTarget = getNullableString(obj, "mold_target");
         int inorg = getInt(obj, "inorganic_mb", 0);
         int org = getInt(obj, "organic_mb", 0);
-        int euTick = getInt(obj, "energy_per_tick", 64);
+        rejectLegacyEnergy(obj);
+        int feTick = getInt(obj, "fe_per_tick", 256);
         int ticks = getInt(obj, "duration_ticks", 200);
         String reqMod = getNullableString(obj, "required_mod");
 
@@ -333,7 +335,7 @@ public final class AveraDataLoader implements ResourceManagerReloadListener {
                 inputs,
                 inorg,
                 org,
-                euTick,
+                feTick,
                 ticks,
                 outItem,
                 outCount,
@@ -381,14 +383,15 @@ public final class AveraDataLoader implements ResourceManagerReloadListener {
         int rateA = getInt(obj, "rate_a", 0);
         String fluidB = getNullableString(obj, "fluid_b");
         int rateB = getInt(obj, "rate_b", 0);
-        int euPerTick = getInt(obj, "eu_per_tick", 0);
+        rejectLegacyEnergy(obj);
+        int fePerTick = getInt(obj, "fe_per_tick", 0);
         String displayKey = getNullableString(obj, "display_key");
         String reqMod = getNullableString(obj, "required_mod");
-        if (fuelId.isBlank() || fluidA.isBlank() || rateA < 1 || euPerTick < 1) {
+        if (fuelId.isBlank() || fluidA.isBlank() || rateA < 1 || fePerTick < 1) {
             return null;
         }
         return new ManaGeneratorFuel(
-                fuelId, fluidA, rateA, fluidB, rateB, euPerTick, displayKey, reqMod);
+                fuelId, fluidA, rateA, fluidB, rateB, fePerTick, displayKey, reqMod);
     }
 
     public static QuenchRecipe parseQuenchRecipe(String fallbackId, String json) {
@@ -413,9 +416,10 @@ public final class AveraDataLoader implements ResourceManagerReloadListener {
                 }
             }
         }
-        List<Integer> euCosts = parseIntList(obj, "per_level_eu_costs");
+        rejectLegacyEnergy(obj);
+        List<Integer> feCosts = parseIntList(obj, "per_level_fe_costs");
         List<Integer> ticks = parseIntList(obj, "per_level_ticks");
-        if (manaCosts.size() < maxLevel || euCosts.size() < maxLevel || ticks.size() < maxLevel) {
+        if (manaCosts.size() < maxLevel || feCosts.size() < maxLevel || ticks.size() < maxLevel) {
             return null;
         }
         Set<String> incompat = new LinkedHashSet<>();
@@ -431,7 +435,7 @@ public final class AveraDataLoader implements ResourceManagerReloadListener {
         String displayNameKey = getNullableString(obj, "display_name_key");
         String reqMod = getNullableString(obj, "required_mod");
         return new QuenchRecipe(
-                enchantId, maxLevel, manaCosts, euCosts, ticks, incompat, displayNameKey, reqMod);
+                enchantId, maxLevel, manaCosts, feCosts, ticks, incompat, displayNameKey, reqMod);
     }
 
     public static BombMakerRecipe parseBombMakerRecipe(String fallbackId, String json) {
@@ -440,7 +444,8 @@ public final class AveraDataLoader implements ResourceManagerReloadListener {
         String recipeId = getString(obj, "id", fallbackId);
         String fluidId = getString(obj, "fluid_id", getString(obj, "fluid", ""));
         int fluidMb = getInt(obj, "fluid_mb", getInt(obj, "amount", 0));
-        int euPerTick = getInt(obj, "eu_per_tick", getInt(obj, "energy_per_tick", 2));
+        rejectLegacyEnergy(obj);
+        int fePerTick = getInt(obj, "fe_per_tick", 8);
         int durationTicks = getInt(obj, "duration_ticks", 100);
         String outItem = getString(obj, "output_item", "");
         int outCount = getInt(obj, "output_count", 1);
@@ -454,7 +459,7 @@ public final class AveraDataLoader implements ResourceManagerReloadListener {
             return null;
         }
         return new BombMakerRecipe(
-                recipeId, fluidId, fluidMb, euPerTick, durationTicks, outItem, outCount, reqMod);
+                recipeId, fluidId, fluidMb, fePerTick, durationTicks, outItem, outCount, reqMod);
     }
 
     public static UpgraderOverride parseUpgraderOverride(String fallbackId, String json) {
@@ -558,5 +563,12 @@ public final class AveraDataLoader implements ResourceManagerReloadListener {
 
     private static boolean getBoolean(JsonObject obj, String key, boolean fallback) {
         return obj.has(key) && !obj.get(key).isJsonNull() ? obj.get(key).getAsBoolean() : fallback;
+    }
+
+    private static void rejectLegacyEnergy(JsonObject obj) {
+        if (obj.has("eu_per_tick") || obj.has("energy_per_tick") || obj.has("per_level_eu_costs")) {
+            throw new IllegalArgumentException(
+                    "Convert the 3.x recipe to fe_per_tick or per_level_fe_costs before reloading");
+        }
     }
 }

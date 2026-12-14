@@ -11,7 +11,7 @@ import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.level.block.entity.BlockEntity;
 
 /**
- * Suite 4: Verifies Dual-Resonance Mana Fluid Generator (360 EU/t output, EU export over Machinera
+ * Suite 4: Verifies Dual-Resonance Mana Fluid Generator (1,440 FE/t output, FE export over Machinera
  * cable into Machinera MFE storage, and strict rejection of {@code unstable_mana} and {@code
  * healing_hot_spring}).
  */
@@ -37,7 +37,7 @@ final class Suite4GeneratorAndGrid {
         ManaFluidGeneratorBlockEntity gen =
                 (ManaFluidGeneratorBlockEntity) level.getBlockEntity(GEN_POS);
         if (gen.activeMode() == ManaGeneratorMode.DUAL_RESONANCE
-                && gen.lastOutputEuPerTick() == 360) {
+                && gen.lastOutputFePerTick() == 1440) {
             sawDualResonance360 = true;
         }
 
@@ -51,15 +51,15 @@ final class Suite4GeneratorAndGrid {
         checks.check(
                 "s4.gen.dual_resonance_360_eu_t",
                 sawDualResonance360,
-                "mode=" + gen.activeMode() + ", lastEu/t=" + gen.lastOutputEuPerTick());
+                "mode=" + gen.activeMode() + ", lastFe/t=" + gen.lastOutputFePerTick());
         checks.check(
                 "s4.gen.consumed_both_mana_fluids",
                 gen.inorganicMb() < 2_000 && gen.organicMb() < 2_000,
                 "inorg=" + gen.inorganicMb() + ", org=" + gen.organicMb());
         checks.check(
-                "s4.gen.exported_eu_over_mhera_grid",
+                "s4.gen.exported_fe_over_mhera_grid",
                 mfeStored > 0.0,
-                "mfeStoredEu=" + mfeStored + ", genBufferedEu=" + gen.storedEu());
+                "mfeStoredFe=" + mfeStored + ", genBufferedFe=" + gen.storedFe());
 
         return true;
     }

@@ -17,7 +17,7 @@ import java.util.Set;
  * Thread-safe layered registry of {@link BombMakerRecipe} entries for the Mana Bomb Maker.
  *
  * <p>Pre-populated with the built-in {@code avera:unstable_mana_bomb} recipe ({@code 10 mB
- * avera:unstable_mana + 2 EU/t * 100t -> 1x avera:unstable_mana_bomb}). Supports programmatic
+ * avera:unstable_mana + 8 FE/t * 100t -> 1x avera:unstable_mana_bomb}). Supports programmatic
  * registrations (persisted across reloads) and datapack overrides ({@code
  * data/*\/avera_data/bomb_maker_recipes/*.json}).
  */
@@ -32,7 +32,7 @@ public final class BombMakerRecipeRegistry {
                     UNSTABLE_MANA_BOMB_RECIPE_ID,
                     AveraConstants.UNSTABLE_MANA_ID,
                     ManaBombMakerEngine.FLUID_COST_MB,
-                    ManaBombMakerEngine.BASE_EU_PER_TICK,
+                    ManaBombMakerEngine.BASE_FE_PER_TICK,
                     ManaBombMakerEngine.BASE_DURATION_TICKS,
                     AveraConstants.UNSTABLE_MANA_BOMB_ID,
                     1,
@@ -43,7 +43,7 @@ public final class BombMakerRecipeRegistry {
                     HEALING_SPRING_BOMB_RECIPE_ID,
                     AveraConstants.HEALING_HOT_SPRING_ID,
                     AveraConstants.HEALING_BOMB_FLUID_COST_MB,
-                    AveraConstants.HEALING_BOMB_EU_PER_TICK,
+                    AveraConstants.HEALING_BOMB_FE_PER_TICK,
                     AveraConstants.HEALING_BOMB_DURATION_TICKS,
                     AveraConstants.HEALING_SPRING_BOMB_ID,
                     1,

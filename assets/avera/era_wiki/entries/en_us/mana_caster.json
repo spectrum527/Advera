@@ -3,14 +3,13 @@
   "category": "fabrication_machines",
   "order": 20,
   "title": "Mana Caster",
-  "summary": "Casting machine that produces armor sets, shields, heavy blades, charms, Ambrosium Shard Dust, and moldless Dragonsteel Ingots. Voltage tier 2, max voltage 128 EU/p.",
+  "summary": "Casting machine that produces armor sets, shields, heavy blades, charms, Ambrosium Shard Dust, and moldless Dragonsteel Ingots.",
   "icon": "avera:mana_caster",
   "tags": [
     "mana caster",
     "casting",
     "ambrosium shard dust",
-    "dragonsteel",
-    "Voltage tier 2"
+    "dragonsteel"
   ],
   "item_bindings": [
     "avera:mana_caster"
@@ -22,7 +21,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;avera:mana_caster> is a tier 2 casting machine with 1 mold slot, 3 solid ingredient slots, and two 16,000 mB mana tanks for armor, blades, baubles, and ingots."
+          "text": "The §<item;avera:mana_caster> is a casting machine with 1 mold slot, 3 solid ingredient slots, and two 16,000 mB mana tanks for armor, blades, baubles, and ingots."
         },
         {
           "type": "table",
@@ -32,12 +31,12 @@
           ],
           "rows": [
             [
-              "Voltage and buffer",
-              "Voltage tier 2, max voltage 128 EU/p, 128,000 EU internal buffer"
+              "Power and storage",
+              "FE, 512,000 FE internal buffer"
             ],
             [
               "Power and duration",
-              "64 to 128 EU/t for 300 to 2,000 ticks (recipe-dependent)"
+              "256 to 512 FE/t for 300 to 2,000 ticks (recipe-dependent)"
             ],
             [
               "Input tanks",
@@ -110,11 +109,12 @@
               "count": 4
             }
           ],
-          "energy_per_tick": 64,
+          "energy_per_tick": 256,
           "duration_ticks": 300,
           "fluid_input": "500+500 mB",
           "fluid_output": "",
-          "progress_style": "smelt"
+          "progress_style": "smelt",
+          "energy_unit": "FE"
         }
       ]
     }

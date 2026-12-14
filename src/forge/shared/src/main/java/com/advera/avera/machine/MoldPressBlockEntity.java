@@ -26,9 +26,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Mold Press ({@code avera:mold_press}) BlockEntity: LV 32 EU/pkt, 16k EU, consumable + template ->
- * sanitized {@code MoldBlueprint} stripping ALL enchantments/NBT while NEVER consuming the original
- * template item. Supports custom consumables, EU/t, and durations per {@link MoldRule}.
+ * Mold Press ({@code avera:mold_press}) BlockEntity: 64k FE, consumable + template -> sanitized
+ * {@code MoldBlueprint} stripping ALL enchantments/NBT while NEVER consuming the original template
+ * item. Supports custom consumables, FE/t, and durations per {@link MoldRule}.
  */
 public class MoldPressBlockEntity extends AveraBaseMachineBlockEntity {
 
@@ -47,14 +47,14 @@ public class MoldPressBlockEntity extends AveraBaseMachineBlockEntity {
             new ContainerData() {
                 @Override
                 public int get(int index) {
-                    int eu = (int) Math.min(Integer.MAX_VALUE, Math.floor(storedEu));
-                    int cap = (int) Math.min(Integer.MAX_VALUE, Math.floor(euCapacity()));
+                    int fe = (int) Math.min(Integer.MAX_VALUE, Math.floor(storedFe));
+                    int cap = (int) Math.min(Integer.MAX_VALUE, Math.floor(feCapacity()));
                     return switch (index) {
                         case 0 -> engine.getProgressTicks();
                         case 1 -> Math.max(1, currentDuration);
-                        case 2 -> AveraBaseMachineMenu.packLo(eu);
+                        case 2 -> AveraBaseMachineMenu.packLo(fe);
                         case 3 -> AveraBaseMachineMenu.packLo(cap);
-                        case 4 -> AveraBaseMachineMenu.packHi(eu);
+                        case 4 -> AveraBaseMachineMenu.packHi(fe);
                         case 5 -> AveraBaseMachineMenu.packHi(cap);
                         default -> 0;
                     };
@@ -87,13 +87,13 @@ public class MoldPressBlockEntity extends AveraBaseMachineBlockEntity {
     }
 
     @Override
-    protected int baseTier() {
-        return AveraConstants.MOLD_PRESS_TIER;
+    protected int baseRate() {
+        return AveraConstants.MOLD_PRESS_FE_RATE;
     }
 
     @Override
-    protected int baseEuCapacity() {
-        return AveraConstants.MOLD_PRESS_EU_BUFFER;
+    protected int baseFeCapacity() {
+        return AveraConstants.MOLD_PRESS_FE_BUFFER;
     }
 
     @Override
@@ -194,17 +194,19 @@ public class MoldPressBlockEntity extends AveraBaseMachineBlockEntity {
                         AveraConfig.enableDragonEggReplication());
 
         MoldRule rule = validation.rule();
-        int baseEu =
-                rule != null && rule.euPerTick() > 0
-                        ? rule.euPerTick()
-                        : MoldPressEngine.DEFAULT_EU_PER_TICK;
+        int baseFe =
+                rule != null && rule.fePerTick() > 0
+                        ? rule.fePerTick()
+                        : MoldPressEngine.DEFAULT_FE_PER_TICK;
         int baseDuration =
                 rule != null && rule.durationTicks() > 0
                         ? rule.durationTicks()
                         : MoldPressEngine.DEFAULT_DURATION_TICKS;
 
         var installed = installedUpgrades();
-        int effectiveEu = AveraEnergyHelper.upgradedEuPerTick(baseEu, installed.overclockers());
+        int effectiveFe = AveraEnergyHelper.upgradedFePerTick(baseFe, installed.overclockers());
+        demand = baseFe;
+        workCost = effectiveFe;
         int effectiveDuration =
                 AveraEnergyHelper.upgradedDuration(baseDuration, installed.overclockers());
         currentDuration = effectiveDuration;
@@ -213,12 +215,12 @@ public class MoldPressBlockEntity extends AveraBaseMachineBlockEntity {
                 engine.tick(
                         validation,
                         outputStack.isEmpty(),
-                        (int) Math.floor(storedEu),
-                        effectiveEu,
+                        (int) Math.floor(storedFe),
+                        effectiveFe,
                         effectiveDuration);
 
-        if (result.euConsumed() > 0) {
-            consumeEu(result.euConsumed());
+        if (result.feConsumed() > 0) {
+            consumeFe(result.feConsumed());
         }
         if (result.completed() && result.producedBlueprint() != null) {
             // Strictly consume ONLY consumable items; NEVER consume templateStack!

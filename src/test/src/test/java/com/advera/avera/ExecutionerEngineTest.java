@@ -56,16 +56,16 @@ class ExecutionerEngineTest {
         assertEquals(2, ExecutionerEngine.pulseIntervalTicks(10));
 
         // LOOT_DROP: 64 * 2^L
-        assertEquals(64, ExecutionerEngine.strikeEnergyPerTarget(ExecutionMode.LOOT_DROP, 0));
-        assertEquals(128, ExecutionerEngine.strikeEnergyPerTarget(ExecutionMode.LOOT_DROP, 1));
-        assertEquals(256, ExecutionerEngine.strikeEnergyPerTarget(ExecutionMode.LOOT_DROP, 2));
-        assertEquals(512, ExecutionerEngine.strikeEnergyPerTarget(ExecutionMode.LOOT_DROP, 3));
-        assertEquals(512, ExecutionerEngine.strikeEnergyPerTarget(ExecutionMode.LOOT_DROP, 99));
+        assertEquals(256, ExecutionerEngine.strikeEnergyPerTarget(ExecutionMode.LOOT_DROP, 0));
+        assertEquals(512, ExecutionerEngine.strikeEnergyPerTarget(ExecutionMode.LOOT_DROP, 1));
+        assertEquals(1_024, ExecutionerEngine.strikeEnergyPerTarget(ExecutionMode.LOOT_DROP, 2));
+        assertEquals(2_048, ExecutionerEngine.strikeEnergyPerTarget(ExecutionMode.LOOT_DROP, 3));
+        assertEquals(2_048, ExecutionerEngine.strikeEnergyPerTarget(ExecutionMode.LOOT_DROP, 99));
 
-        // FLUID_HARVEST: always 64 EU regardless of looting slider
+        // FLUID_HARVEST: always 256 FE regardless of looting slider
         for (int looting = 0; looting <= 3; looting++) {
             assertEquals(
-                    64,
+                    256,
                     ExecutionerEngine.strikeEnergyPerTarget(ExecutionMode.FLUID_HARVEST, looting));
         }
     }
@@ -119,8 +119,8 @@ class ExecutionerEngineTest {
                 ExecutionerEngine.planPulse(
                         candidates, Set.of(), ExecutionMode.LOOT_DROP, 2, 10_000, 8.0);
         assertEquals(8, plan.selectedTargets().size());
-        assertEquals(256, plan.euPerTarget());
-        assertEquals(8 * 256, plan.totalEuRequired());
+        assertEquals(1_024, plan.fePerTarget());
+        assertEquals(8 * 1_024, plan.totalFeRequired());
         assertEquals(8.0, plan.damagePerTarget(), 1e-9);
         assertFalse(plan.selectedTargets().stream().anyMatch(ExecutionTarget::isPlayer));
     }

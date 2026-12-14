@@ -7,7 +7,7 @@ import java.util.Objects;
  * Data-driven imprinting rule defining whether and how an item can be imprinted in the Mold Press.
  *
  * <p>Supports optional overrides for custom {@link MoldType} IDs, press consumable item/count,
- * EU/t, and base imprinting duration while keeping 100% compatibility with default clay ball and LV
+ * FE/t, and base imprinting duration while keeping 100% compatibility with default clay ball and LV
  * parameters.
  *
  * @param targetItemId target item registry ID
@@ -20,8 +20,8 @@ import java.util.Objects;
  * @param moldTypeId extensible mold type ID (defaults to {@code category.serializedName()})
  * @param consumableItemId optional press consumable item ID override (defaults to {@code
  *     minecraft:clay_ball} or the {@link MoldType}'s default)
- * @param euPerTick optional EU/t override ({@code <= 0} uses {@link
- *     MoldPressEngine#DEFAULT_EU_PER_TICK})
+ * @param fePerTick optional FE/t override ({@code <= 0} uses {@link
+ *     MoldPressEngine#DEFAULT_FE_PER_TICK})
  * @param durationTicks optional duration override in ticks ({@code <= 0} uses {@link
  *     MoldPressEngine#DEFAULT_DURATION_TICKS})
  */
@@ -34,7 +34,7 @@ public record MoldRule(
         String requiredMod,
         String moldTypeId,
         String consumableItemId,
-        int euPerTick,
+        int fePerTick,
         int durationTicks) {
 
     public MoldRule {
@@ -73,8 +73,8 @@ public record MoldRule(
         if (requiredMod != null && requiredMod.isBlank()) {
             requiredMod = null;
         }
-        if (euPerTick < 0) {
-            euPerTick = 0;
+        if (fePerTick < 0) {
+            fePerTick = 0;
         }
         if (durationTicks < 0) {
             durationTicks = 0;
@@ -118,10 +118,10 @@ public record MoldRule(
     }
 
     /**
-     * Returns effective EU/t draw (falling back to {@link MoldPressEngine#DEFAULT_EU_PER_TICK}).
+     * Returns effective FE/t draw (falling back to {@link MoldPressEngine#DEFAULT_FE_PER_TICK}).
      */
-    public int effectiveEuPerTick() {
-        return euPerTick > 0 ? euPerTick : MoldPressEngine.DEFAULT_EU_PER_TICK;
+    public int effectiveFePerTick() {
+        return fePerTick > 0 ? fePerTick : MoldPressEngine.DEFAULT_FE_PER_TICK;
     }
 
     /**

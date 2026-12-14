@@ -28,26 +28,26 @@
             "Level",
             "Bonus magic damage",
             "Required step",
-            "Quencher EU and fluid cost"
+            "Quencher FE and fluid cost"
           ],
           "rows": [
             [
               "Arcane Strike I",
               "20% of hit damage",
               "0 to Lv.1",
-              "51,200 EU (256 EU/t, 200t), 2,000 mB each mana fluid"
+              "204,800 FE (1,024 FE/t, 200t), 2,000 mB each mana fluid"
             ],
             [
               "Arcane Strike II",
               "50% of hit damage",
               "1 to Lv.2",
-              "204,800 EU (512 EU/t, 400t), 4,000 mB each mana fluid"
+              "819,200 FE (2,048 FE/t, 400t), 4,000 mB each mana fluid"
             ],
             [
               "Arcane Strike III",
               "100% of hit damage",
               "2 to Lv.3",
-              "614,400 EU (1,024 EU/t, 600t), 8,000 mB each mana fluid"
+              "2,457,600 FE (4,096 FE/t, 600t), 8,000 mB each mana fluid"
             ]
           ]
         }

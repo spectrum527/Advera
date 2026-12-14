@@ -75,7 +75,7 @@
           "items": [
             "材料转化：在§<link;avera:solar_mana_converter#overview;太阳能怪物材料转化机>或§<link;avera:thermal_mana_converter#overview;热能怪物材料转化机>中投入腐肉、蜘蛛眼、黏液球、恶魂之泪、鳞甲，或娜迦鳞片、炽热血液、龙鳞、龙血与龙心等有机战利品。",
             "处决收割：通过§<link;avera:high_voltage_executioner#overview;高压处决台>的流体模式击杀 `#avera:organic_mobs`（如苦力怕、蜘蛛、史莱姆、猪灵、九头蛇）或 `#avera:hybrid_mobs`。",
-            "主要用途：在§<link;avera:mana_fluid_generator#overview;魔力流体发电机>内以 1 mB/t 平稳输出 100 EU/t（单桶 100,000 EU），或与无机魔力配对输出 360 EU/t；供给§<link;avera:mana_caster#overview;熔铸机>、§<link;avera:mana_assembler#overview;组装机>、§<link;avera:mana_quencher#overview;淬火机>及§<link;mhera:chemical_reaction_pool#overview;化学反应池>。"
+            "主要用途：在§<link;avera:mana_fluid_generator#overview;魔力流体发电机>内以 1 mB/t 平稳输出 400 FE/t（单桶 400,000 FE），或与无机魔力配对输出 1,440 FE/t；供给§<link;avera:mana_caster#overview;熔铸机>、§<link;avera:mana_assembler#overview;组装机>、§<link;avera:mana_quencher#overview;淬火机>及§<link;mhera:chemical_reaction_pool#overview;化学反应池>。"
           ]
         }
       ]

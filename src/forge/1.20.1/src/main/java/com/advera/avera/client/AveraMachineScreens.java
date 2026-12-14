@@ -297,7 +297,7 @@ public final class AveraMachineScreens {
                     AveraConstants.ORGANIC_MANA_PROPS,
                     menu.organicMb(),
                     AveraConstants.GENERATOR_TANK_CAPACITY);
-            drawHorizontalBar(gg, 64, 58, 44, 10, 178, 0, menu.storedEu(), menu.maxEu());
+            drawHorizontalBar(gg, 64, 58, 44, 10, 178, 0, menu.storedFe(), menu.maxFe());
             int iconU =
                     switch (menu.mode()) {
                         case IDLE -> 178;
@@ -306,7 +306,7 @@ public final class AveraMachineScreens {
                         case DUAL_RESONANCE -> 226;
                     };
             gg.blit(texture, leftPos + 79, topPos + 28, iconU, 14, 14, 14);
-            if (menu.storedEu() > 0) {
+            if (menu.storedFe() > 0) {
                 gg.blit(texture, leftPos + 120, topPos + 22, 178, 32, 14, 14);
             }
         }
@@ -337,14 +337,14 @@ public final class AveraMachineScreens {
                     AveraConstants.ORGANIC_MANA_PROPS,
                     menu.organicMb(),
                     AveraConstants.GENERATOR_TANK_CAPACITY);
-            renderEnergyTooltip(gg, mouseX, mouseY, 62, 56, 48, 14, menu.storedEu(), menu.maxEu());
+            renderEnergyTooltip(gg, mouseX, mouseY, 62, 56, 48, 14, menu.storedFe(), menu.maxFe());
             if (isHoveringBox(62, 20, 48, 30, mouseX, mouseY)) {
                 var activeFuel = menu.activeFuel();
                 Component tip;
                 if (activeFuel.isPresent()) {
                     tip =
                             Component.translatable(
-                                    activeFuel.get().displayKey(), activeFuel.get().euPerTick());
+                                    activeFuel.get().displayKey(), activeFuel.get().fePerTick());
                 } else {
                     String modeKey =
                             switch (menu.mode()) {
@@ -369,13 +369,13 @@ public final class AveraMachineScreens {
         @Override
         protected void renderBg(GuiGraphics gg, float partialTick, int mouseX, int mouseY) {
             drawBasePanel(gg);
-            drawVerticalBar(gg, 12, 22, 10, 50, 178, 18, menu.storedEu(), menu.maxEu());
+            drawVerticalBar(gg, 12, 22, 10, 50, 178, 18, menu.storedFe(), menu.maxFe());
             drawHorizontalBar(gg, 62, 38, 24, 15, 178, 0, menu.progress(), menu.maxProgress());
         }
 
         @Override
         protected void renderCustomTooltips(GuiGraphics gg, int mouseX, int mouseY) {
-            renderEnergyTooltip(gg, mouseX, mouseY, 10, 20, 14, 54, menu.storedEu(), menu.maxEu());
+            renderEnergyTooltip(gg, mouseX, mouseY, 10, 20, 14, 54, menu.storedFe(), menu.maxFe());
         }
     }
 
@@ -388,7 +388,7 @@ public final class AveraMachineScreens {
         @Override
         protected void renderBg(GuiGraphics gg, float partialTick, int mouseX, int mouseY) {
             drawBasePanel(gg);
-            drawVerticalBar(gg, 10, 22, 8, 50, 178, 18, menu.storedEu(), menu.maxEu());
+            drawVerticalBar(gg, 10, 22, 8, 50, 178, 18, menu.storedFe(), menu.maxFe());
             drawDynamicFluidTank(
                     gg,
                     24,
@@ -418,7 +418,7 @@ public final class AveraMachineScreens {
 
         @Override
         protected void renderCustomTooltips(GuiGraphics gg, int mouseX, int mouseY) {
-            renderEnergyTooltip(gg, mouseX, mouseY, 8, 20, 12, 54, menu.storedEu(), menu.maxEu());
+            renderEnergyTooltip(gg, mouseX, mouseY, 8, 20, 12, 54, menu.storedFe(), menu.maxFe());
             renderDynamicTankTooltip(
                     gg,
                     mouseX,
@@ -455,7 +455,7 @@ public final class AveraMachineScreens {
         @Override
         protected void renderBg(GuiGraphics gg, float partialTick, int mouseX, int mouseY) {
             drawBasePanel(gg);
-            drawVerticalBar(gg, 10, 22, 8, 50, 178, 18, menu.storedEu(), menu.maxEu());
+            drawVerticalBar(gg, 10, 22, 8, 50, 178, 18, menu.storedFe(), menu.maxFe());
             drawDynamicFluidTank(
                     gg,
                     24,
@@ -485,7 +485,7 @@ public final class AveraMachineScreens {
 
         @Override
         protected void renderCustomTooltips(GuiGraphics gg, int mouseX, int mouseY) {
-            renderEnergyTooltip(gg, mouseX, mouseY, 8, 20, 12, 54, menu.storedEu(), menu.maxEu());
+            renderEnergyTooltip(gg, mouseX, mouseY, 8, 20, 12, 54, menu.storedFe(), menu.maxFe());
             renderDynamicTankTooltip(
                     gg,
                     mouseX,
@@ -522,7 +522,7 @@ public final class AveraMachineScreens {
         @Override
         protected void renderBg(GuiGraphics gg, float partialTick, int mouseX, int mouseY) {
             drawBasePanel(gg);
-            drawVerticalBar(gg, 12, 22, 10, 50, 178, 18, menu.storedEu(), menu.maxEu());
+            drawVerticalBar(gg, 12, 22, 10, 50, 178, 18, menu.storedFe(), menu.maxFe());
             drawDynamicFluidTank(
                     gg,
                     34,
@@ -540,7 +540,7 @@ public final class AveraMachineScreens {
 
         @Override
         protected void renderCustomTooltips(GuiGraphics gg, int mouseX, int mouseY) {
-            renderEnergyTooltip(gg, mouseX, mouseY, 10, 20, 14, 54, menu.storedEu(), menu.maxEu());
+            renderEnergyTooltip(gg, mouseX, mouseY, 10, 20, 14, 54, menu.storedFe(), menu.maxFe());
             renderDynamicTankTooltip(
                     gg,
                     mouseX,

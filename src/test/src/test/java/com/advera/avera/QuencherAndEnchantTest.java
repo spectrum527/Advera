@@ -20,25 +20,25 @@ class QuencherAndEnchantTest {
         assertEquals(1, lv1.targetLevel());
         assertEquals(2_000, lv1.inorganicMb());
         assertEquals(2_000, lv1.organicMb());
-        assertEquals(51_200, lv1.totalEu());
+        assertEquals(204_800, lv1.totalFe());
         assertEquals(200, lv1.durationTicks());
-        assertEquals(256, lv1.euPerTick());
+        assertEquals(1_024, lv1.fePerTick());
 
         QuenchCost lv2 = QuencherEngine.costForCurrentLevel(1).orElseThrow();
         assertEquals(2, lv2.targetLevel());
         assertEquals(4_000, lv2.inorganicMb());
         assertEquals(4_000, lv2.organicMb());
-        assertEquals(204_800, lv2.totalEu());
+        assertEquals(819_200, lv2.totalFe());
         assertEquals(400, lv2.durationTicks());
-        assertEquals(512, lv2.euPerTick());
+        assertEquals(2_048, lv2.fePerTick());
 
         QuenchCost lv3 = QuencherEngine.costForCurrentLevel(2).orElseThrow();
         assertEquals(3, lv3.targetLevel());
         assertEquals(8_000, lv3.inorganicMb());
         assertEquals(8_000, lv3.organicMb());
-        assertEquals(614_400, lv3.totalEu());
+        assertEquals(2_457_600, lv3.totalFe());
         assertEquals(600, lv3.durationTicks());
-        assertEquals(1_024, lv3.euPerTick());
+        assertEquals(4_096, lv3.fePerTick());
 
         assertTrue(QuencherEngine.costForCurrentLevel(3).isEmpty());
         assertTrue(QuencherEngine.canAdvanceSequentially(0, 1));
@@ -73,7 +73,7 @@ class QuencherAndEnchantTest {
     void quencherEngineCompletesSequentialLevelsAndConsumesExactResources() {
         QuencherEngine engine = new QuencherEngine();
         QuencherEngine.TickResult last = null;
-        int totalEu = 0;
+        int totalFe = 0;
 
         for (int t = 0; t < 200; t++) {
             last =
@@ -85,12 +85,12 @@ class QuencherAndEnchantTest {
                             2_000,
                             2_000,
                             1_000_000);
-            totalEu += last.euConsumed();
+            totalFe += last.feConsumed();
         }
         assertTrue(last.completed());
         assertEquals(QuenchEnchantmentKind.ARCANE_STRIKE, last.enchantment());
         assertEquals(1, last.newLevel());
-        assertEquals(51_200, totalEu);
+        assertEquals(204_800, totalFe);
         assertEquals(2_000, last.inorganicConsumedMb());
         assertEquals(2_000, last.organicConsumedMb());
     }

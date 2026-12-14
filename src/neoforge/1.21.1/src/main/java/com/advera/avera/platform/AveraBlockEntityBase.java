@@ -36,8 +36,8 @@ public abstract class AveraBlockEntityBase extends BlockEntity {
                     }
 
                     @Override
-                    public void putDouble(String key, double value) {
-                        tag.putDouble(key, value);
+                    public void putLong(String key, long value) {
+                        tag.putLong(key, value);
                     }
 
                     @Override
@@ -75,8 +75,8 @@ public abstract class AveraBlockEntityBase extends BlockEntity {
                     }
 
                     @Override
-                    public double getDouble(String key, double defaultValue) {
-                        return tag.contains(key) ? tag.getDouble(key) : defaultValue;
+                    public long getLong(String key, long defaultValue) {
+                        return tag.contains(key) ? tag.getLong(key) : defaultValue;
                     }
 
                     @Override

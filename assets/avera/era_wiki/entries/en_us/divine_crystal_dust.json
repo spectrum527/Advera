@@ -59,11 +59,12 @@
               "count": 4
             }
           ],
-          "energy_per_tick": 64,
+          "energy_per_tick": 256,
           "duration_ticks": 300,
           "fluid_input": "500+500 mB",
           "fluid_output": "",
-          "progress_style": "smelt"
+          "progress_style": "smelt",
+          "energy_unit": "FE"
         },
         {
           "type": "paragraph",

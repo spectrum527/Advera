@@ -73,7 +73,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "In a §<link;mhera:heated_chemical_reaction_pool#overview;Heated Chemical Reaction Pool> (Low heat, no tank expansion required), combine 1,000 mB Machinera Hot Water (`mhera:hot_water`), 2 §<item;mhera:sulfur_dust> (`#c:dusts/sulfur`), and 1 §<link;avera:divine_crystal_dust#overview;Ambrosium Shard Dust> at 28 EU/t (12 EU/t base + 16 EU/t low heat) for 160 ticks (4,480 EU) to produce 1,000 mB of Healing Hot Spring Water."
+          "text": "In a §<link;mhera:heated_chemical_reaction_pool#overview;Heated Chemical Reaction Pool> (Low heat, no tank expansion required), combine 1,000 mB Machinera Hot Water (`mhera:hot_water`), 2 §<item;mhera:sulfur_dust> (`#c:dusts/sulfur`), and 1 §<link;avera:divine_crystal_dust#overview;Ambrosium Shard Dust> at 112 FE/t (48 FE/t base + 64 FE/t low heat) for 160 ticks (17,920 FE) to produce 1,000 mB of Healing Hot Spring Water."
         },
         {
           "type": "machine_recipe",
@@ -95,11 +95,12 @@
               "count": 1
             }
           ],
-          "energy_per_tick": 28,
+          "energy_per_tick": 112,
           "duration_ticks": 160,
           "fluid_input": "1,000 mB",
           "fluid_output": "1,000 mB",
-          "progress_style": "arrow"
+          "progress_style": "arrow",
+          "energy_unit": "FE"
         }
       ]
     },

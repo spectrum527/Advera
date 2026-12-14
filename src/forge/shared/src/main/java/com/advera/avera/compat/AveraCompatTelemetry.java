@@ -33,8 +33,8 @@ public final class AveraCompatTelemetry {
         AveraTelemetryProvider.TelemetryData data = provider.snapshotAveraTelemetry();
         tag.putBoolean("avera_machine", true);
         if (data.hasEnergy() && !handledByMachineraEnergy(be)) {
-            tag.putLong("avera_eu", data.storedEu());
-            tag.putLong("avera_eu_cap", data.capacityEu());
+            tag.putLong("avera_fe", data.storedFe());
+            tag.putLong("avera_fe_cap", data.capacityFe());
         }
         if (data.hasHeat()) {
             tag.putInt("avera_hu", data.heatBuffer());
@@ -69,12 +69,12 @@ public final class AveraCompatTelemetry {
         if (tag == null || !tag.getBoolean("avera_machine")) {
             return;
         }
-        if (tag.contains("avera_eu_cap")) {
+        if (tag.contains("avera_fe_cap")) {
             sink.accept(
                     Component.translatable(
                             "gui.avera.energy",
-                            tag.getLong("avera_eu"),
-                            tag.getLong("avera_eu_cap")));
+                            tag.getLong("avera_fe"),
+                            tag.getLong("avera_fe_cap")));
         }
         if (tag.contains("avera_hu")) {
             int maxHu =
@@ -126,7 +126,7 @@ public final class AveraCompatTelemetry {
         AveraTelemetryProvider.TelemetryData data = provider.snapshotAveraTelemetry();
         if (data.hasEnergy() && !handledByMachineraEnergy(be)) {
             sink.accept(
-                    Component.translatable("gui.avera.energy", data.storedEu(), data.capacityEu()));
+                    Component.translatable("gui.avera.energy", data.storedFe(), data.capacityFe()));
         }
         if (data.hasHeat()) {
             sink.accept(

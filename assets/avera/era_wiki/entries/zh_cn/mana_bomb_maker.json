@@ -3,13 +3,12 @@
   "category": "combat_machines",
   "order": 30,
   "title": "魔力炸药机",
-  "summary": "炸弹凝结设备，仅消耗不稳定魔力流体与低功率电能即可批量产出不稳定魔力炸弹。电压等级1，最大电压32 EU/p。",
+  "summary": "炸弹凝结设备，仅消耗不稳定魔力流体与低功率电能即可批量产出不稳定魔力炸弹。",
   "icon": "avera:mana_bomb_maker",
   "tags": [
     "魔力炸药机",
     "不稳定魔力炸弹",
-    "不稳定魔力流体",
-    "电压等级1"
+    "不稳定魔力流体"
   ],
   "item_bindings": [
     "avera:mana_bomb_maker"
@@ -31,8 +30,8 @@
           ],
           "rows": [
             [
-              "电压与缓存",
-              "电压等级1，最大电压32 EU/p，内置 16,000 EU 缓存"
+              "供电与缓存",
+              "FE，内置 64,000 FE 缓存"
             ],
             [
               "流体输入槽",
@@ -40,7 +39,7 @@
             ],
             [
               "单颗成型消耗",
-              "不稳定魔力炸弹：10 mB + 2 EU/t × 100 tick；温泉净愈弹：100 mB + 4 EU/t × 100 tick"
+              "不稳定魔力炸弹：10 mB + 8 FE/t × 100 tick；温泉净愈弹：100 mB + 16 FE/t × 100 tick"
             ],
             [
               "槽位配置",
@@ -68,11 +67,12 @@
               "count": 1
             }
           ],
-          "energy_per_tick": 2,
+          "energy_per_tick": 8,
           "duration_ticks": 100,
           "fluid_input": "10 mB",
           "fluid_output": "",
-          "progress_style": "compress"
+          "progress_style": "compress",
+          "energy_unit": "FE"
         },
         {
           "type": "machine_recipe",
@@ -85,11 +85,12 @@
               "count": 1
             }
           ],
-          "energy_per_tick": 4,
+          "energy_per_tick": 16,
           "duration_ticks": 100,
           "fluid_input": "100 mB 治愈温泉水",
           "fluid_output": "",
-          "progress_style": "compress"
+          "progress_style": "compress",
+          "energy_unit": "FE"
         }
       ]
     },

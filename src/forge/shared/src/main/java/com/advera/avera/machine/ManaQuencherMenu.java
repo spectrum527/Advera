@@ -48,11 +48,11 @@ public class ManaQuencherMenu extends AveraBaseMachineMenu<ManaQuencherBlockEnti
         return Math.max(1, data.get(1));
     }
 
-    public int storedEu() {
+    public int storedFe() {
         return unpackInt(data, 2, 7);
     }
 
-    public int maxEu() {
+    public int maxFe() {
         return Math.max(1, unpackInt(data, 3, 8));
     }
 

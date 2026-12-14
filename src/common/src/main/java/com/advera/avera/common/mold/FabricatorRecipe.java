@@ -21,7 +21,7 @@ import java.util.Objects;
  * @param inputs ordered list of item/tag ingredients
  * @param inorganicMb required {@code avera:inorganic_mana} in mB
  * @param organicMb required {@code avera:organic_mana} in mB
- * @param energyPerTick EU consumed per tick
+ * @param energyPerTick FE consumed per tick
  * @param durationTicks base processing time in ticks
  * @param outputItemId output item registry ID
  * @param outputCount output stack count
@@ -180,8 +180,8 @@ public record FabricatorRecipe(
         return new ManaAmount(inorganicMb, organicMb);
     }
 
-    /** Returns total EU required for a complete operation. */
-    public int totalEu() {
+    /** Returns total FE required for a complete operation. */
+    public int totalFe() {
         return energyPerTick * durationTicks;
     }
 

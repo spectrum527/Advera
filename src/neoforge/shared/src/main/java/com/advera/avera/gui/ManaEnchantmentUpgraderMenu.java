@@ -31,12 +31,12 @@ public final class ManaEnchantmentUpgraderMenu extends AveraMenuBase {
                 new ContainerData() {
                     @Override
                     public int get(int i) {
-                        int eu = (int) Math.floor(be.storedEu());
-                        int cap = be.euCapacity();
+                        int fe = (int) Math.floor(be.storedFe());
+                        int cap = Math.toIntExact(be.feCapacity());
                         return switch (i) {
                             case 0 -> be.unstableMb();
-                            case 1 -> AveraGuiHelper.getLo(eu);
-                            case 2 -> AveraGuiHelper.getHi(eu);
+                            case 1 -> AveraGuiHelper.getLo(fe);
+                            case 2 -> AveraGuiHelper.getHi(fe);
                             case 3 -> AveraGuiHelper.getLo(cap);
                             case 4 -> AveraGuiHelper.getHi(cap);
                             case 5 -> be.progressTicks();
@@ -127,11 +127,11 @@ public final class ManaEnchantmentUpgraderMenu extends AveraMenuBase {
         return data.get(0);
     }
 
-    public int storedEu() {
+    public int storedFe() {
         return AveraGuiHelper.unpackInt(data, 1, 2);
     }
 
-    public int euCapacity() {
+    public int feCapacity() {
         return Math.max(1, AveraGuiHelper.unpackInt(data, 3, 4));
     }
 

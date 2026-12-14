@@ -49,11 +49,11 @@ public class ManaFluidGeneratorMenu extends AveraBaseMachineMenu<ManaFluidGenera
         addSlot(new SlotItemHandler(inv, 2, 147, 45));
     }
 
-    public int storedEu() {
+    public int storedFe() {
         return unpackInt(data, 0, 6);
     }
 
-    public int maxEu() {
+    public int maxFe() {
         return Math.max(1, unpackInt(data, 1, 7));
     }
 
@@ -88,7 +88,7 @@ public class ManaFluidGeneratorMenu extends AveraBaseMachineMenu<ManaFluidGenera
         return Optional.empty();
     }
 
-    public int outputEu() {
+    public int outputFe() {
         return data.get(5);
     }
 }

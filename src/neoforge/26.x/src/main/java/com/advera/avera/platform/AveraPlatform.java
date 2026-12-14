@@ -105,7 +105,7 @@ import net.neoforged.neoforge.transfer.transaction.TransactionContext;
 /** NeoForge 26.x platform bindings for Advera. */
 public final class AveraPlatform {
 
-    private static final String NETWORK_VERSION = "1";
+    private static final String NETWORK_VERSION = "4";
     private static final GameProfile EXECUTIONER_PROFILE =
             new GameProfile(
                     UUID.nameUUIDFromBytes(
@@ -261,6 +261,13 @@ public final class AveraPlatform {
                 event -> {
                     for (var supplier : beTypes) {
                         BlockEntityType type = supplier.get();
+                        event.registerBlockEntity(
+                                Capabilities.Energy.BLOCK,
+                                type,
+                                (be, side) ->
+                                        be instanceof com.machinera.mhera.power.WorldPowerPort
+                                                ? MachinePorts.energy(be, side)
+                                                : null);
                         event.registerBlockEntity(
                                 Capabilities.Item.BLOCK,
                                 type,

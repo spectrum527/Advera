@@ -22,7 +22,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;avera:healing_spring_bomb> 是便携式范围净愈投掷物，在§<link;avera:mana_bomb_maker#overview;魔力炸药机>中消耗 100 mB §<link;avera:healing_hot_spring#overview;治愈温泉水>凝结而成（4 EU/t × 100 tick，总计 400 EU）。单格堆叠上限为 16，每次右键投掷后附带 15 tick（0.75 秒）冷却，也支持放入原版发射器发射。"
+          "text": "§<item;avera:healing_spring_bomb> 是便携式范围净愈投掷物，在§<link;avera:mana_bomb_maker#overview;魔力炸药机>中消耗 100 mB §<link;avera:healing_hot_spring#overview;治愈温泉水>凝结而成（16 FE/t × 100 tick，总计 1,600 FE）。单格堆叠上限为 16，每次右键投掷后附带 15 tick（0.75 秒）冷却，也支持放入原版发射器发射。"
         },
         {
           "type": "table",

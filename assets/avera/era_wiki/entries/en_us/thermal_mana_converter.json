@@ -22,7 +22,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;avera:thermal_mana_converter> runs on Heat Units (HU) pulled from adjacent Machinera heat sources with no EU connection required. Each operation consumes 1,200 HU, completing in 12 ticks (0.6 seconds) at the maximum 100 HU/t intake while multiplying T2 to T5 yields up to 2.0x."
+          "text": "The §<item;avera:thermal_mana_converter> runs on Heat Units (HU) pulled from adjacent Machinera heat sources with no FE connection required. Each operation consumes 1,200 HU, completing in 12 ticks (0.6 seconds) at the maximum 100 HU/t intake while multiplying T2 to T5 yields up to 2.0x."
         },
         {
           "type": "table",

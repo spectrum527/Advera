@@ -48,7 +48,7 @@
             ],
             [
               "Power and duration",
-              "128 EU/t for 600 ticks (76,800 EU)"
+              "512 FE/t for 600 ticks (307,200 FE)"
             ],
             [
               "Executioner category",
@@ -66,7 +66,7 @@
           "type": "bullets",
           "items": [
             "Right-clicking a block verifies a clear 3-block vertical column (`dy = 0..2`) before consuming 1 seal (unconsumed in Creative mode) and spawning the boss.",
-            "If Silver Temple Valkyrie spawns fall short, cast extra Victory Medals without a mold in the §<link;avera:mana_caster#overview;Mana Caster> (2 Zanite Gemstone + 2 Gold Plate + 2 Silver Dust, 600 mB each mana fluid, 96 EU/t for 400 ticks)."
+            "If Silver Temple Valkyrie spawns fall short, cast extra Victory Medals without a mold in the §<link;avera:mana_caster#overview;Mana Caster> (2 Zanite Gemstone + 2 Gold Plate + 2 Silver Dust, 600 mB each mana fluid, 384 FE/t for 400 ticks)."
           ]
         }
       ]

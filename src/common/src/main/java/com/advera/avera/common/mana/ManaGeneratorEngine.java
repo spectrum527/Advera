@@ -9,30 +9,30 @@ import java.util.Optional;
 /**
  * Pure Java state machine for the Mana Fluid Generator ({@code avera:mana_fluid_generator}).
  *
- * <p>Operates at HV ({@value #VOLTAGE} EU/pkt, {@value #DEFAULT_EU_BUFFER} EU buffer, {@value
+ * <p>Provides up to {@value #OUTPUT_RATE} FE/t ( {@value #DEFAULT_FE_BUFFER} FE buffer, {@value
  * #TANK_CAPACITY_MB} mB per tank). Supports built-in inorganic/organic/dual-resonance combustion
- * with exact integer fractional accounting ({@code pendingEu} and {@code organicHalfMbReserve}) as
+ * with exact integer fractional accounting ({@code pendingFe} and {@code organicHalfMbReserve}) as
  * well as any data-driven or programmatically registered {@link ManaGeneratorFuel} in {@link
  * ManaFuelRegistry}.
  */
 public final class ManaGeneratorEngine {
 
-    public static final int VOLTAGE = AveraConstants.GENERATOR_VOLTAGE;
-    public static final int DEFAULT_EU_BUFFER = AveraConstants.GENERATOR_EU_BUFFER;
+    public static final int OUTPUT_RATE = AveraConstants.GENERATOR_FE_RATE;
+    public static final int DEFAULT_FE_BUFFER = AveraConstants.GENERATOR_FE_BUFFER;
     public static final int TANK_CAPACITY_MB = AveraConstants.GENERATOR_TANK_CAPACITY;
 
     public static final int INORGANIC_RATE_MB = 2;
-    public static final int INORGANIC_EU_PER_MB = 80;
-    public static final int INORGANIC_EU_PER_TICK = 160;
+    public static final int INORGANIC_FE_PER_MB = 320;
+    public static final int INORGANIC_FE_PER_TICK = 640;
 
     public static final int ORGANIC_RATE_MB = 1;
-    public static final int ORGANIC_EU_PER_MB = 100;
-    public static final int ORGANIC_EU_PER_TICK = 100;
+    public static final int ORGANIC_FE_PER_MB = 400;
+    public static final int ORGANIC_FE_PER_TICK = 400;
 
     public static final int DUAL_INORGANIC_RATE_MB = 2;
     public static final int DUAL_ORGANIC_RATE_MB = 1;
-    public static final int DUAL_EU_PER_TICK = 360;
-    public static final int DUAL_HALF_BATCH_EU = 180;
+    public static final int DUAL_FE_PER_TICK = 1_440;
+    public static final int DUAL_HALF_BATCH_FE = 720;
 
     /**
      * Generalized tick outcome for {@link #tickFluids}, supporting arbitrary registered single- and
@@ -41,13 +41,13 @@ public final class ManaGeneratorEngine {
      * @param activeFuel active fuel recipe for this tick (nullable when idle)
      * @param mode legacy mode projection
      * @param consumedFluids fluids drained on this tick
-     * @param euGenerated EU generated and ready to insert into the internal buffer
+     * @param feGenerated FE generated and ready to insert into the internal buffer
      */
     public record FuelTickResult(
             ManaGeneratorFuel activeFuel,
             ManaGeneratorMode mode,
             List<FluidAmount> consumedFluids,
-            int euGenerated) {
+            int feGenerated) {
 
         public FuelTickResult {
             mode = mode == null ? ManaGeneratorMode.IDLE : mode;
@@ -72,12 +72,12 @@ public final class ManaGeneratorEngine {
         }
     }
 
-    private int pendingEu;
+    private long pendingFe;
     private int organicHalfMbReserve;
     private ManaGeneratorMode pendingMode = ManaGeneratorMode.IDLE;
     private ManaGeneratorMode activeMode = ManaGeneratorMode.IDLE;
     private String pendingFuelId = "";
-    private int pendingFuelMaxEuPerTick;
+    private int pendingFuelMaxFePerTick;
     private String activeFuelId = "";
 
     /**
@@ -119,11 +119,11 @@ public final class ManaGeneratorEngine {
      *
      * @param inorganicTankMb current volume of {@code avera:inorganic_mana} in mB
      * @param organicTankMb current volume of {@code avera:organic_mana} in mB
-     * @param freeEuSpace remaining free space in the internal EU buffer
-     * @return tick result specifying mode, fluid consumed, and exact EU emitted
+     * @param freeFeSpace remaining free space in the internal FE buffer
+     * @return tick result specifying mode, fluid consumed, and exact FE emitted
      */
-    public ManaGeneratorTickResult tick(int inorganicTankMb, int organicTankMb, int freeEuSpace) {
-        if (freeEuSpace <= 0) {
+    public ManaGeneratorTickResult tick(int inorganicTankMb, int organicTankMb, int freeFeSpace) {
+        if (freeFeSpace <= 0) {
             activeMode = ManaGeneratorMode.IDLE;
             activeFuelId = "";
             return ManaGeneratorTickResult.idle();
@@ -135,14 +135,14 @@ public final class ManaGeneratorEngine {
         int inorgPulled = 0;
         int orgPulled = 0;
         ManaGeneratorMode tickMode =
-                pendingEu > 0
+                pendingFe > 0
                         ? (pendingMode != ManaGeneratorMode.IDLE
                                 ? pendingMode
                                 : ManaGeneratorMode.ORGANIC_ENDURANCE)
                         : ManaGeneratorMode.IDLE;
 
         boolean needFuel =
-                pendingEu == 0 || (pendingEu < tickMode.maxEuPerTick() && freeEuSpace > pendingEu);
+                pendingFe == 0 || (pendingFe < tickMode.maxFePerTick() && freeFeSpace > pendingFe);
 
         if (needFuel) {
             int totalOrgHalf = availOrg * 2 + organicHalfMbReserve;
@@ -151,50 +151,50 @@ public final class ManaGeneratorEngine {
             if (availInorg >= DUAL_INORGANIC_RATE_MB && totalOrgHalf >= 2) {
                 inorgPulled = DUAL_INORGANIC_RATE_MB;
                 orgPulled = consumeOrganicHalfUnits(2);
-                pendingEu += DUAL_EU_PER_TICK;
+                pendingFe += DUAL_FE_PER_TICK;
                 drawnMode = ManaGeneratorMode.DUAL_RESONANCE;
             } else if (availInorg >= 1 && totalOrgHalf >= 1) {
                 inorgPulled = 1;
                 orgPulled = consumeOrganicHalfUnits(1);
-                pendingEu += DUAL_HALF_BATCH_EU;
+                pendingFe += DUAL_HALF_BATCH_FE;
                 drawnMode = ManaGeneratorMode.DUAL_RESONANCE;
             } else if (availInorg >= 1) {
                 inorgPulled = Math.min(INORGANIC_RATE_MB, availInorg);
-                pendingEu += inorgPulled * INORGANIC_EU_PER_MB;
+                pendingFe += inorgPulled * INORGANIC_FE_PER_MB;
                 drawnMode = ManaGeneratorMode.INORGANIC_BURST;
             } else if (totalOrgHalf >= 2) {
                 orgPulled = consumeOrganicHalfUnits(2);
-                pendingEu += ORGANIC_EU_PER_TICK;
+                pendingFe += ORGANIC_FE_PER_TICK;
                 drawnMode = ManaGeneratorMode.ORGANIC_ENDURANCE;
             } else if (totalOrgHalf == 1) {
                 orgPulled = consumeOrganicHalfUnits(1);
-                pendingEu += ORGANIC_EU_PER_MB / 2;
+                pendingFe += ORGANIC_FE_PER_MB / 2;
                 drawnMode = ManaGeneratorMode.ORGANIC_ENDURANCE;
             }
 
             if (drawnMode != ManaGeneratorMode.IDLE) {
                 if (tickMode == ManaGeneratorMode.IDLE
-                        || drawnMode.maxEuPerTick() > tickMode.maxEuPerTick()) {
+                        || drawnMode.maxFePerTick() > tickMode.maxFePerTick()) {
                     tickMode = drawnMode;
                 }
             }
         }
 
-        if (pendingEu <= 0 || tickMode == ManaGeneratorMode.IDLE) {
+        if (pendingFe <= 0 || tickMode == ManaGeneratorMode.IDLE) {
             pendingMode = ManaGeneratorMode.IDLE;
             pendingFuelId = "";
-            pendingFuelMaxEuPerTick = 0;
+            pendingFuelMaxFePerTick = 0;
             activeMode = ManaGeneratorMode.IDLE;
             activeFuelId = "";
             return ManaGeneratorTickResult.idle();
         }
 
-        int emit = Math.min(freeEuSpace, Math.min(pendingEu, tickMode.maxEuPerTick()));
-        pendingEu -= emit;
+        int emit = (int) Math.min(freeFeSpace, Math.min(pendingFe, tickMode.maxFePerTick()));
+        pendingFe -= emit;
         String resolvedId = builtInFuelIdFor(tickMode);
-        pendingMode = pendingEu > 0 ? tickMode : ManaGeneratorMode.IDLE;
-        pendingFuelId = pendingEu > 0 ? resolvedId : "";
-        pendingFuelMaxEuPerTick = pendingEu > 0 ? tickMode.maxEuPerTick() : 0;
+        pendingMode = pendingFe > 0 ? tickMode : ManaGeneratorMode.IDLE;
+        pendingFuelId = pendingFe > 0 ? resolvedId : "";
+        pendingFuelMaxFePerTick = pendingFe > 0 ? tickMode.maxFePerTick() : 0;
         activeMode = tickMode;
         activeFuelId = resolvedId;
         return new ManaGeneratorTickResult(tickMode, inorgPulled, orgPulled, emit);
@@ -205,7 +205,7 @@ public final class ManaGeneratorEngine {
      * ManaFuelRegistry}.
      */
     public FuelTickResult tickFluids(
-            String tank0FluidId, int tank0Mb, String tank1FluidId, int tank1Mb, int freeEuSpace) {
+            String tank0FluidId, int tank0Mb, String tank1FluidId, int tank1Mb, int freeFeSpace) {
         Map<String, Integer> available = new LinkedHashMap<>();
         if (tank0FluidId != null && !tank0FluidId.isBlank() && tank0Mb > 0) {
             available.merge(tank0FluidId, tank0Mb, Integer::sum);
@@ -213,7 +213,7 @@ public final class ManaGeneratorEngine {
         if (tank1FluidId != null && !tank1FluidId.isBlank() && tank1Mb > 0) {
             available.merge(tank1FluidId, tank1Mb, Integer::sum);
         }
-        return tickFluids(available, freeEuSpace, ManaFuelRegistry.all());
+        return tickFluids(available, freeFeSpace, ManaFuelRegistry.all());
     }
 
     /**
@@ -225,9 +225,9 @@ public final class ManaGeneratorEngine {
      */
     public FuelTickResult tickFluids(
             Map<String, Integer> availableFluids,
-            int freeEuSpace,
+            int freeFeSpace,
             List<ManaGeneratorFuel> registeredFuels) {
-        if (freeEuSpace <= 0) {
+        if (freeFeSpace <= 0) {
             activeMode = ManaGeneratorMode.IDLE;
             activeFuelId = "";
             return FuelTickResult.idle();
@@ -242,8 +242,8 @@ public final class ManaGeneratorEngine {
                     availableFluids == null
                             ? 0
                             : availableFluids.getOrDefault(AveraConstants.ORGANIC_MANA_ID, 0);
-            ManaGeneratorTickResult legacy = tick(inorg, org, freeEuSpace);
-            if (legacy.mode() == ManaGeneratorMode.IDLE && legacy.euGenerated() <= 0) {
+            ManaGeneratorTickResult legacy = tick(inorg, org, freeFeSpace);
+            if (legacy.mode() == ManaGeneratorMode.IDLE && legacy.feGenerated() <= 0) {
                 return FuelTickResult.idle();
             }
             List<FluidAmount> consumed = new java.util.ArrayList<>(2);
@@ -259,27 +259,27 @@ public final class ManaGeneratorEngine {
             }
             ManaGeneratorFuel matchedFuel =
                     ManaFuelRegistry.findById(builtInFuelIdFor(legacy.mode())).orElse(null);
-            return new FuelTickResult(matchedFuel, legacy.mode(), consumed, legacy.euGenerated());
+            return new FuelTickResult(matchedFuel, legacy.mode(), consumed, legacy.feGenerated());
         }
 
         ManaGeneratorFuel tickFuel =
-                pendingEu > 0 && pendingFuelId != null && !pendingFuelId.isBlank()
+                pendingFe > 0 && pendingFuelId != null && !pendingFuelId.isBlank()
                         ? findFuelInList(pendingFuelId, registeredFuels).orElse(null)
                         : null;
-        int tickMaxEu =
+        int tickMaxFe =
                 tickFuel != null
-                        ? tickFuel.euPerTick()
-                        : (pendingEu > 0
+                        ? tickFuel.fePerTick()
+                        : (pendingFe > 0
                                 ? Math.max(
                                         1,
-                                        pendingFuelMaxEuPerTick > 0
-                                                ? pendingFuelMaxEuPerTick
-                                                : pendingMode.maxEuPerTick())
+                                        pendingFuelMaxFePerTick > 0
+                                                ? pendingFuelMaxFePerTick
+                                                : pendingMode.maxFePerTick())
                                 : 0);
 
         boolean needFuel =
-                pendingEu == 0
-                        || (tickMaxEu > 0 && pendingEu < tickMaxEu && freeEuSpace > pendingEu);
+                pendingFe == 0
+                        || (tickMaxFe > 0 && pendingFe < tickMaxFe && freeFeSpace > pendingFe);
 
         List<FluidAmount> consumed = List.of();
         if (needFuel) {
@@ -287,7 +287,7 @@ public final class ManaGeneratorEngine {
                     ManaFuelRegistry.findBestMatch(availableFluids, registeredFuels);
             if (maybeFuel.isPresent()) {
                 ManaGeneratorFuel drawn = maybeFuel.get();
-                pendingEu += drawn.euPerTick();
+                pendingFe = Math.addExact(pendingFe, drawn.fePerTick());
                 if (drawn.isDualFluid()) {
                     consumed =
                             List.of(
@@ -296,24 +296,24 @@ public final class ManaGeneratorEngine {
                 } else {
                     consumed = List.of(new FluidAmount(drawn.fluidA(), drawn.rateA()));
                 }
-                if (tickFuel == null || drawn.euPerTick() >= tickMaxEu) {
+                if (tickFuel == null || drawn.fePerTick() >= tickMaxFe) {
                     tickFuel = drawn;
-                    tickMaxEu = drawn.euPerTick();
+                    tickMaxFe = drawn.fePerTick();
                 }
             }
         }
 
-        if (pendingEu <= 0 || tickMaxEu <= 0) {
+        if (pendingFe <= 0 || tickMaxFe <= 0) {
             pendingMode = ManaGeneratorMode.IDLE;
             pendingFuelId = "";
-            pendingFuelMaxEuPerTick = 0;
+            pendingFuelMaxFePerTick = 0;
             activeMode = ManaGeneratorMode.IDLE;
             activeFuelId = "";
             return FuelTickResult.idle();
         }
 
-        int emit = Math.min(freeEuSpace, Math.min(pendingEu, tickMaxEu));
-        pendingEu -= emit;
+        int emit = (int) Math.min(freeFeSpace, Math.min(pendingFe, tickMaxFe));
+        pendingFe -= emit;
         ManaGeneratorMode mode =
                 tickFuel != null
                         ? tickFuel.toLegacyMode()
@@ -321,9 +321,9 @@ public final class ManaGeneratorEngine {
                                 ? pendingMode
                                 : ManaGeneratorMode.INORGANIC_BURST);
         String resolvedFuelId = tickFuel != null ? tickFuel.id() : pendingFuelId;
-        pendingMode = pendingEu > 0 ? mode : ManaGeneratorMode.IDLE;
-        pendingFuelId = pendingEu > 0 ? resolvedFuelId : "";
-        pendingFuelMaxEuPerTick = pendingEu > 0 ? tickMaxEu : 0;
+        pendingMode = pendingFe > 0 ? mode : ManaGeneratorMode.IDLE;
+        pendingFuelId = pendingFe > 0 ? resolvedFuelId : "";
+        pendingFuelMaxFePerTick = pendingFe > 0 ? tickMaxFe : 0;
         activeMode = mode;
         activeFuelId = resolvedFuelId != null ? resolvedFuelId : "";
         return new FuelTickResult(tickFuel, mode, consumed, emit);
@@ -331,7 +331,7 @@ public final class ManaGeneratorEngine {
 
     private boolean canDelegateToBuiltInLedger(
             Map<String, Integer> availableFluids, List<ManaGeneratorFuel> registeredFuels) {
-        if (pendingEu > 0
+        if (pendingFe > 0
                 && pendingFuelId != null
                 && !pendingFuelId.isBlank()
                 && !isBuiltInFuelId(pendingFuelId)) {
@@ -410,12 +410,12 @@ public final class ManaGeneratorEngine {
         return wholeToPull;
     }
 
-    public int getPendingEu() {
-        return pendingEu;
+    public long getPendingFe() {
+        return pendingFe;
     }
 
-    public void setPendingEu(int pendingEu) {
-        this.pendingEu = Math.max(0, pendingEu);
+    public void setPendingFe(long pendingFe) {
+        this.pendingFe = Math.max(0, pendingFe);
     }
 
     public int getOrganicHalfMbReserve() {
@@ -432,7 +432,7 @@ public final class ManaGeneratorEngine {
 
     public void setActiveMode(ManaGeneratorMode activeMode) {
         this.activeMode = activeMode != null ? activeMode : ManaGeneratorMode.IDLE;
-        if (this.pendingEu > 0 && this.pendingMode == ManaGeneratorMode.IDLE) {
+        if (this.pendingFe > 0 && this.pendingMode == ManaGeneratorMode.IDLE) {
             this.pendingMode = this.activeMode;
         }
     }
@@ -461,11 +461,11 @@ public final class ManaGeneratorEngine {
         this.pendingFuelId = pendingFuelId == null ? "" : pendingFuelId;
     }
 
-    public int getPendingFuelMaxEuPerTick() {
-        return pendingFuelMaxEuPerTick;
+    public int getPendingFuelMaxFePerTick() {
+        return pendingFuelMaxFePerTick;
     }
 
-    public void setPendingFuelMaxEuPerTick(int pendingFuelMaxEuPerTick) {
-        this.pendingFuelMaxEuPerTick = Math.max(0, pendingFuelMaxEuPerTick);
+    public void setPendingFuelMaxFePerTick(int pendingFuelMaxFePerTick) {
+        this.pendingFuelMaxFePerTick = Math.max(0, pendingFuelMaxFePerTick);
     }
 }

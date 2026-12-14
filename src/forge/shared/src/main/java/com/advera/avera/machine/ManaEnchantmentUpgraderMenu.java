@@ -62,11 +62,11 @@ public final class ManaEnchantmentUpgraderMenu
         return Math.max(1, data.get(1));
     }
 
-    public int storedEu() {
+    public int storedFe() {
         return unpackInt(data, 2, 6);
     }
 
-    public int maxEu() {
+    public int maxFe() {
         return Math.max(1, unpackInt(data, 3, 7));
     }
 

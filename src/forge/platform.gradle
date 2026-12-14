@@ -10,7 +10,7 @@ sourceSets {
 
 def mcVer = minecraftVersion
 def fgVer = forgeVersion
-def mheraVersion = providers.gradleProperty('mhera_version').getOrElse('3.0.0')
+def mheraVersion = providers.gradleProperty('mhera_version').getOrElse('4.0.0')
 def mheraJarName = "mhera-forge-${mcVer}-${mheraVersion}.jar"
 def explicitMheraDir = providers.gradleProperty('mhera_libs_dir').orNull
 def envMheraDir = providers.environmentVariable('AVERA_MHERA_LIBS_DIR').orNull

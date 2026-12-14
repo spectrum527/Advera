@@ -173,9 +173,9 @@ def _audit_mods_toml(jar_name: str, meta_path: str, meta_text: str, is_forge: bo
         )
         if dep_mod == "mhera" and is_req:
             mhera_required = True
-            if not re.search(r'versionRange\s*=\s*"\[3\.\d+\.', block):
+            if not re.search(r'versionRange\s*=\s*"\[4\.0\.0,5\.0\.0\)"', block):
                 errors.append(
-                    f"Required dependency 'mhera' must target >= 3.0.0 in {meta_path} of {jar_name}"
+                    f"Required dependency 'mhera' must target [4.0.0,5.0.0) in {meta_path} of {jar_name}"
                 )
         if dep_mod in OPTIONAL_ADVENTURE_MODS and is_req:
             errors.append(
@@ -402,7 +402,7 @@ def read_mod_version(props_path: Path) -> str:
         for line in props_path.read_text(encoding="utf-8").splitlines():
             if line.startswith("mod_version="):
                 return line.split("=", 1)[1].strip()
-    return "3.0.0"
+    return "4.0.0"
 
 
 def default_release_jars() -> list[tuple[str, Path]]:

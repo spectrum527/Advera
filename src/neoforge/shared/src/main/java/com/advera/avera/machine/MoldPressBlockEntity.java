@@ -29,10 +29,9 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Mold Press ({@code avera:mold_press}): LV Tier 1 (32 EU/pkt), 16,000 EU buffer, 4 upgrades.
- * Imprints consumable (default clay ball, overridable per {@link MoldRule}) + template item into a
- * pure {@link MoldItem} stripping ALL enchantments, damage, and NBT/Data Components, NEVER
- * consuming the template item.
+ * Mold Press ({@code avera:mold_press}): 64,000 FE buffer, 4 upgrades. Imprints consumable (default
+ * clay ball, overridable per {@link MoldRule}) + template item into a pure {@link MoldItem}
+ * stripping ALL enchantments, damage, and NBT/Data Components, NEVER consuming the template item.
  */
 public class MoldPressBlockEntity extends AveraMachineBlockEntityBase
         implements WorldPowerPort, EuBuffer {
@@ -47,7 +46,20 @@ public class MoldPressBlockEntity extends AveraMachineBlockEntityBase
     private static final int[] AUTOMATED_SLOTS = {SLOT_CLAY, SLOT_OUTPUT};
 
     private final MoldPressEngine engine = new MoldPressEngine();
-    private double storedEu;
+    private long storedFe;
+    private int workCost;
+    private int demand;
+
+    @Override
+    public long feStored() {
+        return storedFe;
+    }
+
+    @Override
+    public long feCapacity() {
+        return Math.max(storedFe, Math.max(workCost, bufferSize()));
+    }
+
     private int lastTotalTicks = MoldPressEngine.DEFAULT_DURATION_TICKS;
 
     public MoldPressBlockEntity(BlockPos pos, BlockState state) {
@@ -77,6 +89,8 @@ public class MoldPressBlockEntity extends AveraMachineBlockEntityBase
     @Override
     public void serverTick(ServerLevel level, BlockState state) {
         lastTick = level.getServer().getTickCount();
+        demand = 0;
+        workCost = 0;
         boolean changed = false;
 
         changed |=
@@ -111,20 +125,14 @@ public class MoldPressBlockEntity extends AveraMachineBlockEntityBase
                 validation.rule() != null
                         ? validation.rule().effectiveDurationTicks()
                         : MoldPressEngine.DEFAULT_DURATION_TICKS;
-        int baseEu =
+        int baseFe =
                 validation.rule() != null
-                        ? validation.rule().effectiveEuPerTick()
-                        : MoldPressEngine.DEFAULT_EU_PER_TICK;
-        var stats =
-                up.stats(
-                        baseDuration,
-                        baseEu,
-                        AveraConstants.MOLD_PRESS_EU_BUFFER,
-                        AveraConstants.MOLD_PRESS_TIER);
+                        ? validation.rule().effectiveFePerTick()
+                        : MoldPressEngine.DEFAULT_FE_PER_TICK;
+        var stats = up.stats(baseDuration, baseFe, AveraConstants.MOLD_PRESS_FE_BUFFER, 1);
+        demand = baseFe;
+        workCost = stats.energyPerTick();
         lastTotalTicks = stats.duration();
-        if (storedEu > stats.capacity()) {
-            storedEu = stats.capacity();
-        }
 
         if (isDisabledByRedstone(level, SLOT_UPGRADE_START, UPGRADE_COUNT)) {
             syncLitState(level, state, false);
@@ -136,12 +144,12 @@ public class MoldPressBlockEntity extends AveraMachineBlockEntityBase
                 engine.tick(
                         validation,
                         items.get(SLOT_OUTPUT).isEmpty(),
-                        (int) Math.floor(storedEu),
+                        (int) Math.floor(storedFe),
                         stats.energyPerTick(),
                         stats.duration());
 
-        if (result.euConsumed() > 0) {
-            storedEu = Math.max(0.0, storedEu - result.euConsumed());
+        if (result.feConsumed() > 0) {
+            storedFe = Math.max(0L, storedFe - result.feConsumed());
             changed = true;
         }
         if (result.completed() && result.producedBlueprint() != null) {
@@ -157,14 +165,9 @@ public class MoldPressBlockEntity extends AveraMachineBlockEntityBase
         }
     }
 
-    public int euCapacity() {
+    private int bufferSize() {
         var up = installedUpgrades(SLOT_UPGRADE_START, UPGRADE_COUNT);
-        return up.stats(
-                        MoldPressEngine.DEFAULT_DURATION_TICKS,
-                        MoldPressEngine.DEFAULT_EU_PER_TICK,
-                        AveraConstants.MOLD_PRESS_EU_BUFFER,
-                        AveraConstants.MOLD_PRESS_TIER)
-                .capacity();
+        return AveraConstants.MOLD_PRESS_FE_BUFFER + 40_000 * up.storage();
     }
 
     @Override
@@ -179,25 +182,33 @@ public class MoldPressBlockEntity extends AveraMachineBlockEntityBase
 
     @Override
     public double receive(double offered) {
-        int cap = euCapacity();
-        double free = Math.max(0.0, cap - storedEu);
-        double accepted = Math.min(free, offered);
+        long cap = feCapacity();
+        double free = Math.max(0.0, cap - storedFe);
+        long accepted =
+                Double.isFinite(offered) && offered > 0 ? (long) Math.min(free, offered) : 0;
         if (accepted > 0.0) {
-            storedEu += accepted;
+            storedFe += accepted;
             setChanged();
         }
         return accepted;
     }
 
     @Override
-    public double packetLimit() {
+    public long maxExtract() {
+        return 0;
+    }
+
+    @Override
+    public long maxReceive() {
         var up = installedUpgrades(SLOT_UPGRADE_START, UPGRADE_COUNT);
-        return tierVoltage(AveraConstants.MOLD_PRESS_TIER + up.transformers());
+        return demand > 0
+                ? AveraConstants.inputRate(demand, up.transformers())
+                : AveraConstants.transferRate(AveraConstants.MOLD_PRESS_FE_RATE, up.transformers());
     }
 
     @Override
     public EuBuffer.Reading bufferedEu() {
-        return new EuBuffer.Reading(storedEu, euCapacity());
+        return new EuBuffer.Reading(storedFe, feCapacity());
     }
 
     @Override
@@ -240,7 +251,7 @@ public class MoldPressBlockEntity extends AveraMachineBlockEntityBase
     @Override
     protected void saveState(AveraDataWriter out) {
         out.putItems("avera_items", items);
-        out.putDouble("avera_eu", storedEu);
+        out.putLong("fe", storedFe);
         out.putInt("avera_progress", engine.getProgressTicks());
         out.putString(
                 "avera_active_target",
@@ -250,14 +261,14 @@ public class MoldPressBlockEntity extends AveraMachineBlockEntityBase
     @Override
     protected void loadState(AveraDataReader in) {
         in.loadItems("avera_items", items);
-        storedEu = Math.max(0.0, in.getDouble("avera_eu", 0.0));
+        storedFe = Math.max(0L, in.getLong("fe", 0));
         engine.setProgressTicks(in.getInt("avera_progress", 0));
         String active = in.getString("avera_active_target", "");
         engine.setActiveTargetItemId(active.isEmpty() ? null : active);
     }
 
-    public double storedEu() {
-        return storedEu;
+    public long storedFe() {
+        return storedFe;
     }
 
     public int progressTicks() {

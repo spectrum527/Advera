@@ -8,7 +8,7 @@ import java.util.Objects;
  * @param id unique recipe ID (e.g. {@code "avera:unstable_mana_bomb"})
  * @param fluidId required input fluid registry ID (default {@code "avera:unstable_mana"})
  * @param fluidMb fluid consumed per craft in mB ({@code >= 1})
- * @param euPerTick base EU/t draw before overclocker scaling ({@code >= 1})
+ * @param fePerTick base FE/t draw before overclocker scaling ({@code >= 1})
  * @param durationTicks base processing time in ticks before overclocker scaling ({@code >= 1})
  * @param outputItemId produced item registry ID (default {@code "avera:unstable_mana_bomb"})
  * @param outputCount items produced per craft ({@code >= 1})
@@ -18,7 +18,7 @@ public record BombMakerRecipe(
         String id,
         String fluidId,
         int fluidMb,
-        int euPerTick,
+        int fePerTick,
         int durationTicks,
         String outputItemId,
         int outputCount,
@@ -37,8 +37,8 @@ public record BombMakerRecipe(
         if (fluidMb < 1) {
             throw new IllegalArgumentException("fluidMb must be >= 1: " + id);
         }
-        if (euPerTick < 1) {
-            throw new IllegalArgumentException("euPerTick must be >= 1: " + id);
+        if (fePerTick < 1) {
+            throw new IllegalArgumentException("fePerTick must be >= 1: " + id);
         }
         if (durationTicks < 1) {
             throw new IllegalArgumentException("durationTicks must be >= 1: " + id);
@@ -51,8 +51,8 @@ public record BombMakerRecipe(
         }
     }
 
-    /** Returns base total EU cost ({@code euPerTick * durationTicks}). */
-    public int totalEu() {
-        return euPerTick * durationTicks;
+    /** Returns base total FE cost ({@code fePerTick * durationTicks}). */
+    public int totalFe() {
+        return fePerTick * durationTicks;
     }
 }

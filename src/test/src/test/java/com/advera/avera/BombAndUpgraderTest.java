@@ -32,8 +32,8 @@ class BombAndUpgraderTest {
         assertEquals(3, unstable.fluidInputs().size());
         assertTrue(unstable.requiresFluidExpansion());
         assertEquals(160, unstable.durationTicks());
-        assertEquals(16, unstable.energyPerTick());
-        assertEquals(2_560, unstable.totalEu());
+        assertEquals(64, unstable.energyPerTick());
+        assertEquals(10_240, unstable.totalFe());
         assertEquals(AveraConstants.UNSTABLE_MANA_ID, unstable.fluidOutputs().get(0).fluidId());
         assertEquals(1_000, unstable.fluidOutputs().get(0).amountMb());
         assertFalse(unstable.isHeated());
@@ -45,8 +45,8 @@ class BombAndUpgraderTest {
         assertTrue(springNeo.isHeated());
         assertEquals("low", springNeo.heatTier());
         assertEquals(160, springNeo.durationTicks());
-        assertEquals(12, springNeo.energyPerTick());
-        assertEquals(1_920, springNeo.totalEu());
+        assertEquals(48, springNeo.energyPerTick());
+        assertEquals(17_920, springNeo.totalFe());
         assertEquals("#c:dusts/sulfur", springNeo.itemInputs().get(0).prefixedId());
         assertEquals(
                 AveraConstants.DIVINE_CRYSTAL_DUST_ID, springNeo.itemInputs().get(1).itemOrTagId());
@@ -57,19 +57,19 @@ class BombAndUpgraderTest {
     }
 
     @Test
-    void manaBombMakerConsumes10MbAnd200EuPerBombAndScalesWithOverclockers() {
+    void manaBombMakerConsumes10MbAnd800FePerBombAndScalesWithOverclockers() {
         assertTrue(ManaBombMakerEngine.isAcceptedFluid(AveraConstants.UNSTABLE_MANA_ID));
         assertFalse(ManaBombMakerEngine.isAcceptedFluid(AveraConstants.INORGANIC_MANA_ID));
 
         ManaBombMakerEngine maker = new ManaBombMakerEngine();
-        int totalEu = 0;
+        int totalFe = 0;
         ManaBombMakerEngine.TickResult last = null;
         for (int t = 0; t < 100; t++) {
             last = maker.tick(10, 16_000, 0, 0);
-            totalEu += last.euConsumed();
+            totalFe += last.feConsumed();
         }
         assertTrue(last.completed());
-        assertEquals(200, totalEu);
+        assertEquals(800, totalFe);
         assertEquals(10, last.unstableManaConsumedMb());
         assertEquals(1, last.bombsProduced());
 
@@ -77,12 +77,12 @@ class BombAndUpgraderTest {
         ManaBombMakerEngine.TickResult full = maker.tick(100, 16_000, 16, 0);
         assertEquals(ManaBombMakerEngine.Status.OUTPUT_FULL, full.status());
 
-        // Overclockers speed up duration and increase EU/t
+        // Overclockers speed up duration and increase FE/t
         assertTrue(
                 ManaBombMakerEngine.effectiveDurationTicks(3)
                         < ManaBombMakerEngine.BASE_DURATION_TICKS);
         assertTrue(
-                ManaBombMakerEngine.effectiveEuPerTick(3) > ManaBombMakerEngine.BASE_EU_PER_TICK);
+                ManaBombMakerEngine.effectiveFePerTick(3) > ManaBombMakerEngine.BASE_FE_PER_TICK);
     }
 
     @Test
@@ -122,29 +122,29 @@ class BombAndUpgraderTest {
         assertFalse(mending.allowed());
         assertEquals(EnchantmentUpgraderEngine.DENY_SINGLE_LEVEL, mending.denyReason());
 
-        // In-cap upgrade (Sharpness IV -> V, k = 0): 500 mB, 4 lapis, 128 EU/t * 250t = 32,000 EU
+        // In-cap upgrade (Sharpness IV -> V, k = 0): 500 mB, 4 lapis, 512 FE/t * 250t = 128,000 FE
         EnchantmentUpgraderEngine.UpgradeQuote k0 =
                 EnchantmentUpgraderEngine.quote("minecraft:sharpness", 4, 5, Set.of());
         assertTrue(k0.allowed());
         assertEquals(5, k0.targetLevel());
         assertEquals(500, k0.unstableManaMb());
         assertEquals(4, k0.lapisDust());
-        assertEquals(128, k0.energyPerTick());
+        assertEquals(512, k0.energyPerTick());
         assertEquals(250, k0.durationTicks());
-        assertEquals(32_000, k0.totalEu());
+        assertEquals(128_000, k0.totalFe());
 
-        // Overcap +1 (Sharpness V -> VI, k = 1): 1000 mB, 4 lapis, 256 EU/t * 250t = 64,000 EU
+        // Overcap +1 (Sharpness V -> VI, k = 1): 1000 mB, 4 lapis, 1,024 FE/t * 250t = 256,000 FE
         EnchantmentUpgraderEngine.UpgradeQuote k1 =
                 EnchantmentUpgraderEngine.quote("minecraft:sharpness", 5, 5, Set.of());
         assertTrue(k1.allowed());
         assertEquals(6, k1.targetLevel());
         assertEquals(1_000, k1.unstableManaMb());
         assertEquals(4, k1.lapisDust());
-        assertEquals(256, k1.energyPerTick());
+        assertEquals(1_024, k1.energyPerTick());
         assertEquals(250, k1.durationTicks());
-        assertEquals(64_000, k1.totalEu());
+        assertEquals(256_000, k1.totalFe());
 
-        // Overcap +2 (Sharpness VI -> VII, k = 2): 2000 mB, 8 lapis, 256 EU/t * 500t = 128,000 EU
+        // Overcap +2 (Sharpness VI -> VII, k = 2): 2000 mB, 8 lapis, 1,024 FE/t * 500t = 512,000 FE
         EnchantmentUpgraderEngine.UpgradeQuote k2 =
                 EnchantmentUpgraderEngine.quote("minecraft:sharpness", 6, 5, Set.of());
         assertTrue(k2.allowed());
@@ -152,10 +152,11 @@ class BombAndUpgraderTest {
         assertEquals(2_000, k2.unstableManaMb());
         assertEquals(8, k2.lapisDust());
         assertEquals(500, k2.durationTicks());
-        assertEquals(128_000, k2.totalEu());
+        assertEquals(512_000, k2.totalFe());
 
-        // Overcap +3 (Sharpness VII -> VIII, k = 3): 4000 mB, 16 lapis, 256 EU/t * 1000t = 256,000
-        // EU
+        // Overcap +3 (Sharpness VII -> VIII, k = 3): 4000 mB, 16 lapis, 1,024 FE/t * 1000t =
+        // 1,024,000
+        // FE
         EnchantmentUpgraderEngine.UpgradeQuote k3 =
                 EnchantmentUpgraderEngine.quote("minecraft:sharpness", 7, 5, Set.of());
         assertTrue(k3.allowed());
@@ -163,7 +164,7 @@ class BombAndUpgraderTest {
         assertEquals(4_000, k3.unstableManaMb());
         assertEquals(16, k3.lapisDust());
         assertEquals(1_000, k3.durationTicks());
-        assertEquals(256_000, k3.totalEu());
+        assertEquals(1_024_000, k3.totalFe());
 
         // Beyond soft cap (VIII -> IX denied when maxOvercap=3)
         EnchantmentUpgraderEngine.UpgradeQuote atCap =
@@ -181,14 +182,14 @@ class BombAndUpgraderTest {
         // Full tick execution of k1 upgrade
         EnchantmentUpgraderEngine upgrader = new EnchantmentUpgraderEngine();
         EnchantmentUpgraderEngine.TickResult last = null;
-        int totalEu = 0;
+        int totalFe = 0;
         for (int t = 0; t < k1.durationTicks(); t++) {
             last = upgrader.tick(k1, 1_000, 4, 500_000);
-            totalEu += last.euConsumed();
+            totalFe += last.feConsumed();
         }
         assertTrue(last.completed());
         assertEquals(6, last.newLevel());
-        assertEquals(64_000, totalEu);
+        assertEquals(256_000, totalFe);
         assertEquals(1_000, last.unstableManaConsumedMb());
         assertEquals(4, last.lapisDustConsumed());
     }
@@ -203,21 +204,21 @@ class BombAndUpgraderTest {
                         .orElseThrow();
         assertEquals(AveraConstants.HEALING_HOT_SPRING_ID, recipe.fluidId());
         assertEquals(100, recipe.fluidMb());
-        assertEquals(4, recipe.euPerTick());
+        assertEquals(16, recipe.fePerTick());
         assertEquals(100, recipe.durationTicks());
-        assertEquals(400, recipe.totalEu());
+        assertEquals(1_600, recipe.totalFe());
         assertEquals(AveraConstants.HEALING_SPRING_BOMB_ID, recipe.outputItemId());
         assertEquals(1, recipe.outputCount());
 
         ManaBombMakerEngine maker = new ManaBombMakerEngine();
-        int totalEu = 0;
+        int totalFe = 0;
         ManaBombMakerEngine.RecipeTickResult last = null;
         for (int t = 0; t < 100; t++) {
             last = maker.tickRecipe(recipe, 100, 16_000, true, 0);
-            totalEu += last.euConsumed();
+            totalFe += last.feConsumed();
         }
         assertTrue(last.completed());
-        assertEquals(400, totalEu);
+        assertEquals(1_600, totalFe);
         assertEquals(100, last.consumedFluidMb());
         assertEquals(AveraConstants.HEALING_SPRING_BOMB_ID, last.outputItemId());
 
@@ -268,7 +269,7 @@ class BombAndUpgraderTest {
                             1,
                             "ecera:natural_gas",
                             4,
-                            200,
+                            800,
                             "gui.avera.generator.mode.organic_natural_gas_resonance",
                             "ecera"));
             ManaFuelRegistry.registerProgrammatic(
@@ -278,24 +279,24 @@ class BombAndUpgraderTest {
                             2,
                             "ecera:natural_gas",
                             4,
-                            280,
+                            1120,
                             "gui.avera.generator.mode.inorganic_natural_gas_resonance",
                             "ecera"));
 
             ManaGeneratorEngine engine = new ManaGeneratorEngine();
             // Natural gas alone never burns in Mana Fluid Generator
             var gasOnly = engine.tickFluids("ecera:natural_gas", 1_000, "", 0, 10_000);
-            assertEquals(0, gasOnly.euGenerated());
+            assertEquals(0, gasOnly.feGenerated());
 
-            // Organic + Natural Gas = 200 EU/t
+            // Organic + Natural Gas = 800 FE/t
             var orgGas =
                     engine.tickFluids(
                             AveraConstants.ORGANIC_MANA_ID, 100, "ecera:natural_gas", 100, 10_000);
-            assertEquals(200, orgGas.euGenerated());
+            assertEquals(800, orgGas.feGenerated());
             assertEquals(1, orgGas.consumedAmountOf(AveraConstants.ORGANIC_MANA_ID));
             assertEquals(4, orgGas.consumedAmountOf("ecera:natural_gas"));
 
-            // Inorganic + Natural Gas = 280 EU/t
+            // Inorganic + Natural Gas = 1,120 FE/t
             var inorgGas =
                     engine.tickFluids(
                             AveraConstants.INORGANIC_MANA_ID,
@@ -303,11 +304,11 @@ class BombAndUpgraderTest {
                             "ecera:natural_gas",
                             100,
                             10_000);
-            assertEquals(280, inorgGas.euGenerated());
+            assertEquals(1_120, inorgGas.feGenerated());
             assertEquals(2, inorgGas.consumedAmountOf(AveraConstants.INORGANIC_MANA_ID));
             assertEquals(4, inorgGas.consumedAmountOf("ecera:natural_gas"));
 
-            // Pure dual-mana resonance still beats both hybrid fuels at 360 EU/t
+            // Pure dual-mana resonance still beats both hybrid fuels at 1,440 FE/t
             var pureDual =
                     engine.tickFluids(
                             AveraConstants.INORGANIC_MANA_ID,
@@ -315,7 +316,7 @@ class BombAndUpgraderTest {
                             AveraConstants.ORGANIC_MANA_ID,
                             100,
                             10_000);
-            assertEquals(360, pureDual.euGenerated());
+            assertEquals(1_440, pureDual.feGenerated());
         } finally {
             ManaFuelRegistry.resetToDefaults();
         }

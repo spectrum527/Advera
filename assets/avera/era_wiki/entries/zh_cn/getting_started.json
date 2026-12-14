@@ -26,7 +26,7 @@
         {
           "type": "bullets",
           "items": [
-            "基础源液与发电：§<link;avera:solar_mana_converter#overview;太阳能怪物材料转化机>与§<link;avera:thermal_mana_converter#overview;热能怪物材料转化机>将怪物材料转化为§<link;avera:inorganic_mana#overview;无机魔力流体>和§<link;avera:organic_mana#overview;有机魔力流体>，再送入§<link;avera:mana_fluid_generator#overview;魔力流体发电机>输出最高 360 EU/t 的电力。",
+            "基础源液与发电：§<link;avera:solar_mana_converter#overview;太阳能怪物材料转化机>与§<link;avera:thermal_mana_converter#overview;热能怪物材料转化机>将怪物材料转化为§<link;avera:inorganic_mana#overview;无机魔力流体>和§<link;avera:organic_mana#overview;有机魔力流体>，再送入§<link;avera:mana_fluid_generator#overview;魔力流体发电机>输出最高 1,440 FE/t 的电力。",
             "化工衍生流体：借助机电纪元§<link;mhera:chemical_reaction_pool#overview;化学反应池>的公开接口，可将源液进一步合成为§<link;avera:unstable_mana#overview;不稳定魔力流体>与§<link;avera:healing_hot_spring#overview;治愈温泉水>。",
             "装备复刻与重战：先在§<link;avera:mold_press#overview;模具机>压印蓝图，随后在§<link;avera:mana_caster#overview;熔铸机>和§<link;avera:mana_assembler#overview;组装机>中配合机电纪元工业零件批量制造装备与首领重战印记。",
             "收割与武器强化：§<link;avera:high_voltage_executioner#overview;高压处决台>负责区域电击收割，§<link;avera:mana_quencher#overview;淬火机>赋予§<link;avera:arcane_strike#overview;附术>与§<link;avera:decay#overview;衰变>，§<link;avera:mana_bomb_maker#overview;魔力炸药机>与§<link;avera:mana_enchantment_upgrader#overview;魔力升级台>消耗不稳定魔力流体制造法伤炸弹及提升常规附魔等级。"
@@ -130,8 +130,8 @@
           "type": "bullets",
           "items": [
             "暮色森林与天境：提供 8 枚暮色森林首领重战印记与 3 枚天境地牢首领重战印记，并在§<link;avera:mana_caster#overview;熔铸机>开放胜利奖章铸造与可配置的铜、银与金三种地牢钥匙重铸（`enableAetherKeyRecasting=true`）。",
-            "灾变（`cataclysm`）：§<link;avera:mana_assembler#overview;组装机>无需模具即可合成全部 8 种寻路之眼（烈焰、机械、巨兽、虚空、深渊、沙漠、诅咒、风暴，单次 96 EU/t × 400 tick，各耗 800 mB 无机与有机魔力），同时支持合成炽燃灰烬、深渊祭品、沙漠项链、奇异钥匙与圣佑紫水晶蟹肉。",
-            "冰与火（`iceandfire`）：§<link;avera:mana_caster#overview;熔铸机>无需模具或活体龙炉，消耗 1 个钢锭、1 瓶对应属性龙血（返还玻璃瓶）与 1 个催化零件（热传导器、青金石板或线圈），配合 800 mB 无机魔力和 600 mB 有机魔力（128 EU/t × 400 tick）即可冶炼炎、冰与雷三种龙钢锭；§<link;avera:mana_assembler#overview;组装机>可用 1 个玻璃瓶、2 片龙鳞（`#avera:iaf_dragon_scales`）、催化零件与 800 mB 有机魔力（96 EU/t × 300 tick）合成三种属性的龙血瓶，龙蛋模具复制默认关闭（`enableDragonEggReplication=false`）。"
+            "灾变（`cataclysm`）：§<link;avera:mana_assembler#overview;组装机>无需模具即可合成全部 8 种寻路之眼（烈焰、机械、巨兽、虚空、深渊、沙漠、诅咒、风暴，单次 384 FE/t × 400 tick，各耗 800 mB 无机与有机魔力），同时支持合成炽燃灰烬、深渊祭品、沙漠项链、奇异钥匙与圣佑紫水晶蟹肉。",
+            "冰与火（`iceandfire`）：§<link;avera:mana_caster#overview;熔铸机>无需模具或活体龙炉，消耗 1 个钢锭、1 瓶对应属性龙血（返还玻璃瓶）与 1 个催化零件（热传导器、青金石板或线圈），配合 800 mB 无机魔力和 600 mB 有机魔力（512 FE/t × 400 tick）即可冶炼炎、冰与雷三种龙钢锭；§<link;avera:mana_assembler#overview;组装机>可用 1 个玻璃瓶、2 片龙鳞（`#avera:iaf_dragon_scales`）、催化零件与 800 mB 有机魔力（384 FE/t × 300 tick）合成三种属性的龙血瓶，龙蛋模具复制默认关闭（`enableDragonEggReplication=false`）。"
           ]
         }
       ]

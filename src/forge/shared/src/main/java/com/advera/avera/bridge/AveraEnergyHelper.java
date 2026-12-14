@@ -4,7 +4,6 @@ import com.machinera.mhera.access.MachineAccess;
 import com.machinera.mhera.content.ProcessingUpgrades;
 import com.machinera.mhera.content.UpgradeIds;
 import com.machinera.mhera.energy.graph.EnergyGraph;
-import com.machinera.mhera.forge.equipment.ForgeGear;
 import com.machinera.mhera.platform.CapabilityFacade;
 import com.machinera.mhera.world.MachineAutomation;
 import java.util.EnumSet;
@@ -22,7 +21,7 @@ import net.minecraftforge.fluids.capability.IFluidHandler;
 import net.minecraftforge.items.IItemHandler;
 
 /**
- * Shared Machinera EU, upgrade, charging, and automation helpers for Advera Forge 1.19.2 machines.
+ * Shared Machinera FE, upgrade, charging, and automation helpers for Advera Forge 1.19.2 machines.
  */
 public final class AveraEnergyHelper {
 
@@ -51,36 +50,25 @@ public final class AveraEnergyHelper {
         };
     }
 
-    public static double tierPacketLimit(int tier) {
-        return MachineAutomation.tierVoltage(tier);
-    }
-
     public static boolean acceptsCharge(ItemStack stack, int tier) {
         if (stack == null || stack.isEmpty()) {
             return false;
         }
-        return ForgeGear.acceptsCharge(stack, tier);
+        return com.machinera.mhera.power.FeItems.canCharge(stack);
     }
 
     public static boolean chargeComplete(ItemStack stack, int tier) {
         if (stack == null || stack.isEmpty()) {
             return false;
         }
-        return ForgeGear.chargeComplete(stack, tier);
+        return com.machinera.mhera.power.FeItems.full(stack);
     }
 
     public static int powerSlotLimit(ItemStack stack) {
         if (stack == null || stack.isEmpty()) {
             return 1;
         }
-        return ForgeGear.powerSlotLimit(stack);
-    }
-
-    public static double chargeStack(ItemStack stack, double offer, int chargerTier) {
-        if (stack == null || stack.isEmpty() || stack.getCount() != 1 || offer <= 0.0) {
-            return 0.0;
-        }
-        return ForgeGear.charge(stack, offer, chargerTier);
+        return 1;
     }
 
     public static boolean isUpgradeItem(ItemStack stack) {
@@ -105,7 +93,7 @@ public final class AveraEnergyHelper {
     }
 
     public static int upgradedCapacity(int baseCapacity, ProcessingUpgrades upgrades) {
-        long cap = (long) baseCapacity + 10_000L * upgrades.storage();
+        long cap = (long) baseCapacity + 40_000L * upgrades.storage();
         return (int) Math.min(Integer.MAX_VALUE, cap);
     }
 
@@ -116,19 +104,19 @@ public final class AveraEnergyHelper {
         return Math.max(1, (int) Math.round(baseDuration * Math.pow(0.7, overclockers)));
     }
 
-    public static int upgradedEuPerTick(int baseEuPerTick, int overclockers) {
+    public static int upgradedFePerTick(int baseFePerTick, int overclockers) {
         if (overclockers <= 0) {
-            return Math.max(0, baseEuPerTick);
+            return Math.max(0, baseFePerTick);
         }
         return (int)
                 Math.min(
                         Integer.MAX_VALUE,
-                        Math.max(1L, Math.round(baseEuPerTick * Math.pow(1.6, overclockers))));
+                        Math.max(1L, Math.round(baseFePerTick * Math.pow(1.6, overclockers))));
     }
 
     /**
      * Executes Machinera fluid ejector and fluid pulling upgrades against adjacent fluid handlers
-     * via Machinera &gt;= 3.0.0's unified {@link MachineAutomation#transferFluids}.
+     * via Machinera &gt;= 4.0.0's unified {@link MachineAutomation#transferFluids}.
      */
     public static boolean runFluidUpgrades(
             ServerLevel level,

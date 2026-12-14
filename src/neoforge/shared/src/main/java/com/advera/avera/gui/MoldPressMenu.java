@@ -28,11 +28,11 @@ public final class MoldPressMenu extends AveraMenuBase {
                 new ContainerData() {
                     @Override
                     public int get(int i) {
-                        int eu = (int) Math.floor(be.storedEu());
-                        int cap = be.euCapacity();
+                        int fe = (int) Math.floor(be.storedFe());
+                        int cap = Math.toIntExact(be.feCapacity());
                         return switch (i) {
-                            case 0 -> AveraGuiHelper.getLo(eu);
-                            case 1 -> AveraGuiHelper.getHi(eu);
+                            case 0 -> AveraGuiHelper.getLo(fe);
+                            case 1 -> AveraGuiHelper.getHi(fe);
                             case 2 -> AveraGuiHelper.getLo(cap);
                             case 3 -> AveraGuiHelper.getHi(cap);
                             case 4 -> be.progressTicks();
@@ -94,11 +94,11 @@ public final class MoldPressMenu extends AveraMenuBase {
                 (stack, range) -> moveItemStackTo(stack, range[0], range[1], range[2] == 1));
     }
 
-    public int storedEu() {
+    public int storedFe() {
         return AveraGuiHelper.unpackInt(data, 0, 1);
     }
 
-    public int euCapacity() {
+    public int feCapacity() {
         return Math.max(1, AveraGuiHelper.unpackInt(data, 2, 3));
     }
 

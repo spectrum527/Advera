@@ -19,7 +19,7 @@ public final class ManaCasterScreen extends AveraScreenBase<ManaCasterMenu> {
     protected void drawBackground(AveraCanvas canvas, int relMouseX, int relMouseY) {
         canvas.blit(TEX, 0, 0, 0, 0, 176, 166);
         AveraGuiHelper.drawVerticalBar(
-                canvas, TEX, menu.storedEu(), menu.euCapacity(), 10, 22, 8, 50, 178, 18);
+                canvas, TEX, menu.storedFe(), menu.feCapacity(), 10, 22, 8, 50, 178, 18);
         AveraGuiHelper.drawFluidTank(
                 canvas,
                 TEX,
@@ -58,7 +58,7 @@ public final class ManaCasterScreen extends AveraScreenBase<ManaCasterMenu> {
             AveraCanvas canvas, int relMouseX, int relMouseY, int screenX, int screenY) {
         if (AveraGuiHelper.hitBox(relMouseX, relMouseY, 8, 20, 12, 54)) {
             canvas.renderTooltip(
-                    AveraGuiHelper.energyTooltip(menu.storedEu(), menu.euCapacity()),
+                    AveraGuiHelper.energyTooltip(menu.storedFe(), menu.feCapacity()),
                     screenX,
                     screenY);
         } else if (AveraGuiHelper.hitBox(relMouseX, relMouseY, 22, 20, 16, 54)) {

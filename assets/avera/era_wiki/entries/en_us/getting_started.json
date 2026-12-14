@@ -26,7 +26,7 @@
         {
           "type": "bullets",
           "items": [
-            "The §<link;avera:solar_mana_converter#overview;Solar Mana Converter> and §<link;avera:thermal_mana_converter#overview;Thermal Mana Converter> process mob materials into §<link;avera:inorganic_mana#overview;Inorganic Mana Fluid> and §<link;avera:organic_mana#overview;Organic Mana Fluid>, feeding the §<link;avera:mana_fluid_generator#overview;Mana Fluid Generator> for up to 360 EU/t.",
+            "The §<link;avera:solar_mana_converter#overview;Solar Mana Converter> and §<link;avera:thermal_mana_converter#overview;Thermal Mana Converter> process mob materials into §<link;avera:inorganic_mana#overview;Inorganic Mana Fluid> and §<link;avera:organic_mana#overview;Organic Mana Fluid>, feeding the §<link;avera:mana_fluid_generator#overview;Mana Fluid Generator> for up to 1,440 FE/t.",
             "Machinera's §<link;mhera:chemical_reaction_pool#overview;Chemical Reaction Pool> combines mana fluids with industrial reagents to produce §<link;avera:unstable_mana#overview;Unstable Mana Fluid> and §<link;avera:healing_hot_spring#overview;Healing Hot Spring Water>.",
             "The §<link;avera:mold_press#overview;Mold Press> imprints clean item blueprints so the §<link;avera:mana_caster#overview;Mana Caster> and §<link;avera:mana_assembler#overview;Mana Assembler> can manufacture gear copies and boss rematch seals from Machinera parts.",
             "The §<link;avera:high_voltage_executioner#overview;High-Voltage Executioner> harvests drops or mana fluids in a 3x3x2 zone, the §<link;avera:mana_quencher#overview;Mana Quencher> applies §<link;avera:arcane_strike#overview;Arcane Strike> and §<link;avera:decay#overview;Decay>, and the §<link;avera:mana_bomb_maker#overview;Mana Bomb Maker> and §<link;avera:mana_enchantment_upgrader#overview;Mana Enchantment Upgrader> consume Unstable Mana Fluid."
@@ -94,19 +94,19 @@
               "§<item;mhera:extractor>",
               "1 Slime Ball / 1 Phantom Membrane / 1 Ghast Tear",
               "2 Rubber / 2 Carbon Fibre / 4 Tiny Lithium Dust",
-              "Standard Extractor EU"
+              "Standard Extractor FE"
             ],
             [
               "§<item;mhera:macerator>",
               "1 Aether Ambrosium Shard / 1 Shulker Shell / 1 Echo Shard",
               "2 Ambrosium Shard Dust / 2 Obsidian Dust / 2 Ender Pearl Dust",
-              "Standard Macerator EU"
+              "Standard Macerator FE"
             ],
             [
               "§<item;mhera:compressor>",
               "8 Rotten Flesh / 4 Shulker Shell / 4 Arctic Fur",
               "1 Plant Ball / 1 Obsidian Plate / 1 Carbon Plate",
-              "Standard Compressor EU"
+              "Standard Compressor FE"
             ],
             [
               "§<item;mhera:centrifuge>",
@@ -130,8 +130,8 @@
           "type": "bullets",
           "items": [
             "Twilight Forest and The Aether add 8 Twilight Forest boss rematch seals and 3 Aether dungeon boss seals, along with moldless Victory Medal casting and configurable Bronze, Silver, and Gold Dungeon Key recasting (`enableAetherKeyRecasting=true`) in the §<link;avera:mana_caster#overview;Mana Caster>.",
-            "When Cataclysm (`cataclysm`) is installed, the §<link;avera:mana_assembler#overview;Mana Assembler> crafts all 8 locator eyes (`flame_eye`, `mech_eye`, `monstrous_eye`, `void_eye`, `abyss_eye`, `desert_eye`, `cursed_eye`, `storm_eye`) without a mold at 96 EU/t for 400 ticks using 800 mB each of inorganic and organic mana, plus Burning Ashes, Abyssal Sacrifice, Necklace of the Desert, Strange Key, and Blessed Amethyst Crab Meat.",
-            "For Ice and Fire (`iceandfire`), the §<link;avera:mana_caster#overview;Mana Caster> smelts Fire, Ice, and Lightning Dragonsteel Ingots without a mold or live dragon forge using 1 Steel Ingot, 1 matching Dragon Blood bottle (returning the empty bottle), 1 catalyst (`mhera:heat_conductor`, `mhera:lapis_plate`, or `mhera:coil`), 800 mB inorganic mana, and 600 mB organic mana at 128 EU/t for 400 ticks. The §<link;avera:mana_assembler#overview;Mana Assembler> also makes Dragon Blood bottles from 1 Glass Bottle, 2 `#avera:iaf_dragon_scales`, 1 catalyst, and 800 mB organic mana at 96 EU/t for 300 ticks; dragon egg replication defaults to disabled (`enableDragonEggReplication=false`)."
+            "When Cataclysm (`cataclysm`) is installed, the §<link;avera:mana_assembler#overview;Mana Assembler> crafts all 8 locator eyes (`flame_eye`, `mech_eye`, `monstrous_eye`, `void_eye`, `abyss_eye`, `desert_eye`, `cursed_eye`, `storm_eye`) without a mold at 384 FE/t for 400 ticks using 800 mB each of inorganic and organic mana, plus Burning Ashes, Abyssal Sacrifice, Necklace of the Desert, Strange Key, and Blessed Amethyst Crab Meat.",
+            "For Ice and Fire (`iceandfire`), the §<link;avera:mana_caster#overview;Mana Caster> smelts Fire, Ice, and Lightning Dragonsteel Ingots without a mold or live dragon forge using 1 Steel Ingot, 1 matching Dragon Blood bottle (returning the empty bottle), 1 catalyst (`mhera:heat_conductor`, `mhera:lapis_plate`, or `mhera:coil`), 800 mB inorganic mana, and 600 mB organic mana at 512 FE/t for 400 ticks. The §<link;avera:mana_assembler#overview;Mana Assembler> also makes Dragon Blood bottles from 1 Glass Bottle, 2 `#avera:iaf_dragon_scales`, 1 catalyst, and 800 mB organic mana at 384 FE/t for 300 ticks; dragon egg replication defaults to disabled (`enableDragonEggReplication=false`)."
           ]
         }
       ]

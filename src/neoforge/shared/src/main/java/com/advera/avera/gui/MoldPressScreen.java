@@ -18,7 +18,7 @@ public final class MoldPressScreen extends AveraScreenBase<MoldPressMenu> {
     protected void drawBackground(AveraCanvas canvas, int relMouseX, int relMouseY) {
         canvas.blit(TEX, 0, 0, 0, 0, 176, 166);
         AveraGuiHelper.drawVerticalBar(
-                canvas, TEX, menu.storedEu(), menu.euCapacity(), 12, 22, 10, 50, 178, 18);
+                canvas, TEX, menu.storedFe(), menu.feCapacity(), 12, 22, 10, 50, 178, 18);
         AveraGuiHelper.drawHorizontalBar(
                 canvas, TEX, menu.progressTicks(), menu.totalTicks(), 62, 38, 24, 15, 178, 0);
     }
@@ -33,7 +33,7 @@ public final class MoldPressScreen extends AveraScreenBase<MoldPressMenu> {
             AveraCanvas canvas, int relMouseX, int relMouseY, int screenX, int screenY) {
         if (AveraGuiHelper.hitBox(relMouseX, relMouseY, 10, 20, 14, 54)) {
             canvas.renderTooltip(
-                    AveraGuiHelper.energyTooltip(menu.storedEu(), menu.euCapacity()),
+                    AveraGuiHelper.energyTooltip(menu.storedFe(), menu.feCapacity()),
                     screenX,
                     screenY);
         }

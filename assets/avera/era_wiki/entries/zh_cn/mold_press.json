@@ -3,7 +3,7 @@
   "category": "fabrication_machines",
   "order": 10,
   "title": "模具机",
-  "summary": "蓝图压印设备，消耗黏土球将样本装备压印为纯净白板模具且不消耗样本本身。电压等级1，最大电压32 EU/p。",
+  "summary": "蓝图压印设备，消耗黏土球将样本装备压印为纯净白板模具且不消耗样本本身。",
   "icon": "avera:mold_press",
   "tags": [
     "模具机",
@@ -32,12 +32,12 @@
           ],
           "rows": [
             [
-              "电压与缓存",
-              "电压等级1，最大电压32 EU/p，内置 16,000 EU 缓存"
+              "供电与缓存",
+              "FE，内置 64,000 FE 缓存"
             ],
             [
               "加工能耗与耗时",
-              "16 EU/t × 200 tick（单次总计 3,200 EU）"
+              "64 FE/t × 200 tick（单次总计 12,800 FE）"
             ],
             [
               "槽位配置",
@@ -119,11 +119,12 @@
               "count": 1
             }
           ],
-          "energy_per_tick": 16,
+          "energy_per_tick": 64,
           "duration_ticks": 200,
           "fluid_input": "",
           "fluid_output": "",
-          "progress_style": "compress"
+          "progress_style": "compress",
+          "energy_unit": "FE"
         }
       ]
     },

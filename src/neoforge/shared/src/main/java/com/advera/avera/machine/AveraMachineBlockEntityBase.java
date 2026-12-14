@@ -420,12 +420,6 @@ public abstract class AveraMachineBlockEntityBase extends AveraBlockEntityBase
         return true;
     }
 
-    // ---- Voltage Tier Helper ----
-
-    protected static int tierVoltage(int tier) {
-        return MachineAutomation.tierVoltage(tier);
-    }
-
     // ---- Container ----
 
     @Override

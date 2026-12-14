@@ -10,7 +10,7 @@ import net.minecraft.server.level.ServerLevel;
 /**
  * Safely pulls heat units (HU) from adjacent Machinera or third-party {@code WorldHeatSource}
  * blocks connected to a converter's horizontal side heat-input ports (left, right, and back — never
- * front, top, or bottom) via Machinera &gt;= 3.0.0's public {@link WorldHeat#pull} API.
+ * front, top, or bottom) via Machinera &gt;= 4.0.0's public {@link WorldHeat#pull} API.
  */
 public final class AveraHeatPuller {
 

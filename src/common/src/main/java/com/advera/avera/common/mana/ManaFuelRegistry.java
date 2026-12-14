@@ -39,7 +39,7 @@ public final class ManaFuelRegistry {
                     ManaGeneratorEngine.DUAL_INORGANIC_RATE_MB,
                     AveraConstants.ORGANIC_MANA_ID,
                     ManaGeneratorEngine.DUAL_ORGANIC_RATE_MB,
-                    ManaGeneratorEngine.DUAL_EU_PER_TICK,
+                    ManaGeneratorEngine.DUAL_FE_PER_TICK,
                     "gui.avera.generator.mode.dual_resonance",
                     null);
 
@@ -48,7 +48,7 @@ public final class ManaFuelRegistry {
                     INORGANIC_BURST_ID,
                     AveraConstants.INORGANIC_MANA_ID,
                     ManaGeneratorEngine.INORGANIC_RATE_MB,
-                    ManaGeneratorEngine.INORGANIC_EU_PER_TICK,
+                    ManaGeneratorEngine.INORGANIC_FE_PER_TICK,
                     "gui.avera.generator.mode.inorganic_burst",
                     null);
 
@@ -57,19 +57,19 @@ public final class ManaFuelRegistry {
                     ORGANIC_ENDURANCE_ID,
                     AveraConstants.ORGANIC_MANA_ID,
                     ManaGeneratorEngine.ORGANIC_RATE_MB,
-                    ManaGeneratorEngine.ORGANIC_EU_PER_TICK,
+                    ManaGeneratorEngine.ORGANIC_FE_PER_TICK,
                     "gui.avera.generator.mode.organic_endurance",
                     null);
 
     private static final List<ManaGeneratorFuel> DEFAULTS =
             List.of(BUILTIN_DUAL_RESONANCE, BUILTIN_INORGANIC_BURST, BUILTIN_ORGANIC_ENDURANCE);
 
-    /** Priority ordering: dual-fluid fuels first, then highest EU/t first. */
+    /** Priority ordering: dual-fluid fuels first, then highest FE/t first. */
     private static final Comparator<ManaGeneratorFuel> PRIORITY_ORDER =
             Comparator.comparing(ManaGeneratorFuel::isDualFluid)
                     .reversed()
                     .thenComparing(
-                            Comparator.comparingInt(ManaGeneratorFuel::euPerTick).reversed());
+                            Comparator.comparingInt(ManaGeneratorFuel::fePerTick).reversed());
 
     private static final Object LOCK = new Object();
     private static final Map<String, ManaGeneratorFuel> PROGRAMMATIC = new LinkedHashMap<>();
@@ -144,7 +144,7 @@ public final class ManaFuelRegistry {
         }
     }
 
-    /** Returns all active fuels ordered by combustion priority (dual first, highest EU/t first). */
+    /** Returns all active fuels ordered by combustion priority (dual first, highest FE/t first). */
     public static List<ManaGeneratorFuel> all() {
         return snapshot.ordered();
     }

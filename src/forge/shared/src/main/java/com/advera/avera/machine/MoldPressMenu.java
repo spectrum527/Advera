@@ -45,11 +45,11 @@ public final class MoldPressMenu extends AveraBaseMachineMenu<MoldPressBlockEnti
         return Math.max(1, data.get(1));
     }
 
-    public int storedEu() {
+    public int storedFe() {
         return unpackInt(data, 2, 4);
     }
 
-    public int maxEu() {
+    public int maxFe() {
         return Math.max(1, unpackInt(data, 3, 5));
     }
 }

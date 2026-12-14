@@ -46,7 +46,7 @@ import org.slf4j.LoggerFactory;
 
 /**
  * Runtime registry bridging Advera's named fluid cells and pruned data-driven catalogs into
- * Machinera &gt;= 3.0.0's public {@link CellFamily}, {@link ProcessingMachine}, and {@link
+ * Machinera &gt;= 4.0.0's public {@link CellFamily}, {@link ProcessingMachine}, and {@link
  * WorkshopRecipeRegistry} APIs (zero Mixins).
  */
 public final class AveraExternalRecipes {

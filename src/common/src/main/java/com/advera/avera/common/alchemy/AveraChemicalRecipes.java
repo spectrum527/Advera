@@ -75,7 +75,7 @@ public final class AveraChemicalRecipes {
      * @param fluidOutputs produced fluid outputs
      * @param itemOutputs produced item outputs
      * @param durationTicks processing time in ticks
-     * @param energyPerTick EU consumed per tick
+     * @param energyPerTick FE consumed per tick
      */
     public record ChemicalRecipeSpec(
             String id,
@@ -142,9 +142,18 @@ public final class AveraChemicalRecipes {
             return fluidInputs.size() > 2 || fluidOutputs.size() > 2;
         }
 
-        /** Returns total EU cost ({@code durationTicks * energyPerTick}). */
-        public int totalEu() {
-            return durationTicks * energyPerTick;
+        /** Returns total FE cost including the heat surcharge. */
+        public int totalFe() {
+            return Math.multiplyExact(
+                    durationTicks,
+                    Math.addExact(
+                            energyPerTick,
+                            switch (heatTier) {
+                                case "low" -> 64;
+                                case "medium" -> 160;
+                                case "high" -> 352;
+                                default -> 0;
+                            }));
         }
     }
 
@@ -152,7 +161,7 @@ public final class AveraChemicalRecipes {
 
     /**
      * Unstable Mana Fluid recipe: {@code 500 mB inorganic_mana + 500 mB organic_mana + 500 mB lava
-     * -> 1000 mB unstable_mana} ({@code 160t @ 16 EU/t}, requires Fluid Tank Expansion).
+     * -> 1000 mB unstable_mana} ({@code 160t @ 64 FE/t}, requires Fluid Tank Expansion).
      *
      * @return unstable mana chemical reaction recipe DTO
      */
@@ -167,12 +176,12 @@ public final class AveraChemicalRecipes {
                 List.of(new FluidSpec(AveraConstants.UNSTABLE_MANA_ID, 1_000)),
                 List.of(),
                 160,
-                16);
+                64);
     }
 
     /**
      * Healing Hot Spring Water recipe: {@code 1000 mB mhera:hot_water + 2x sulfur dust tag + 1x
-     * avera:divine_crystal_dust -> 1000 mB healing_hot_spring} ({@code 160t @ 12 EU/t}).
+     * avera:divine_crystal_dust -> 1000 mB healing_hot_spring} ({@code 160t @ 48 FE/t}).
      *
      * @param forgeTags {@code true} for Forge 1.19.2 ({@code forge:dusts/sulfur}), {@code false}
      *     for NeoForge 1.21+/26.x ({@code c:dusts/sulfur})
@@ -189,7 +198,7 @@ public final class AveraChemicalRecipes {
                 List.of(new FluidSpec(AveraConstants.HEALING_HOT_SPRING_ID, 1_000)),
                 List.of(),
                 160,
-                12,
+                48,
                 "low");
     }
 

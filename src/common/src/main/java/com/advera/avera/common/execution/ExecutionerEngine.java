@@ -13,8 +13,8 @@ import java.util.Set;
  * avera:high_voltage_executioner}).
  *
  * <p>Enforces target safety exemptions (players, tamed/owned companions, armor stands, blacklisted
- * entities), pulse interval scaling, energy pricing for {@link ExecutionMode#LOOT_DROP} ({@code 64
- * * 2^L}) vs {@link ExecutionMode#FLUID_HARVEST} (fixed {@code 64 EU}), kill-time nonlinear fluid
+ * entities), pulse interval scaling, energy pricing for {@link ExecutionMode#LOOT_DROP} ({@code 256
+ * * 2^L}) vs {@link ExecutionMode#FLUID_HARVEST} (fixed {@code 256 FE}), kill-time nonlinear fluid
  * harvest bounded in {@code [40, 2500] mB}, and extensible per-creature custom fluid outputs and
  * yield multipliers.
  */
@@ -24,7 +24,7 @@ public final class ExecutionerEngine {
     public static final int MIN_PULSE_INTERVAL_TICKS = 2;
     public static final int MAX_TARGETS_PER_PULSE = 8;
     public static final double DEFAULT_BASE_DAMAGE = AveraConfigDefaults.EXECUTIONER_BASE_DAMAGE;
-    public static final int BASE_STRIKE_EU = 64;
+    public static final int BASE_STRIKE_FE = 256;
     public static final int MAX_LOOTING_LEVEL = 3;
 
     public static final int MIN_FLUID_YIELD_MB = 40;
@@ -36,8 +36,8 @@ public final class ExecutionerEngine {
     /** Planned strike batch for one pulse of the Executioner. */
     public record PulsePlan(
             List<ExecutionTarget> selectedTargets,
-            int totalEuRequired,
-            int euPerTarget,
+            int totalFeRequired,
+            int fePerTarget,
             double damagePerTarget) {}
 
     private ExecutionerEngine() {}
@@ -54,12 +54,12 @@ public final class ExecutionerEngine {
         return Math.max(0, Math.min(MAX_LOOTING_LEVEL, lootingLevel));
     }
 
-    /** Computes EU cost per target per pulse strike. */
+    /** Computes FE cost per target per pulse strike. */
     public static int strikeEnergyPerTarget(ExecutionMode mode, int lootingLevel) {
         if (mode == ExecutionMode.FLUID_HARVEST) {
-            return BASE_STRIKE_EU;
+            return BASE_STRIKE_FE;
         }
-        return BASE_STRIKE_EU * (1 << clampLootingLevel(lootingLevel));
+        return BASE_STRIKE_FE * (1 << clampLootingLevel(lootingLevel));
     }
 
     /** Evaluates the effective {@link CreatureCategory} of a target after safety exemptions. */
@@ -207,16 +207,16 @@ public final class ExecutionerEngine {
             Set<String> blacklist,
             ExecutionMode mode,
             int lootingLevel,
-            int availableEu,
+            int availableFe,
             double baseDamage) {
-        int euPerTarget = strikeEnergyPerTarget(mode, lootingLevel);
+        int fePerTarget = strikeEnergyPerTarget(mode, lootingLevel);
         double damage = Math.max(0.0, baseDamage);
-        if (candidates == null || candidates.isEmpty() || availableEu < euPerTarget) {
-            return new PulsePlan(List.of(), 0, euPerTarget, damage);
+        if (candidates == null || candidates.isEmpty() || availableFe < fePerTarget) {
+            return new PulsePlan(List.of(), 0, fePerTarget, damage);
         }
 
         List<ExecutionTarget> selected = new ArrayList<>(MAX_TARGETS_PER_PULSE);
-        int remainingEu = availableEu;
+        int remainingFe = availableFe;
         for (ExecutionTarget candidate : candidates) {
             if (selected.size() >= MAX_TARGETS_PER_PULSE) {
                 break;
@@ -224,13 +224,13 @@ public final class ExecutionerEngine {
             if (isExcluded(candidate, blacklist)) {
                 continue;
             }
-            if (remainingEu < euPerTarget) {
+            if (remainingFe < fePerTarget) {
                 break;
             }
             selected.add(candidate);
-            remainingEu -= euPerTarget;
+            remainingFe -= fePerTarget;
         }
         return new PulsePlan(
-                List.copyOf(selected), selected.size() * euPerTarget, euPerTarget, damage);
+                List.copyOf(selected), selected.size() * fePerTarget, fePerTarget, damage);
     }
 }

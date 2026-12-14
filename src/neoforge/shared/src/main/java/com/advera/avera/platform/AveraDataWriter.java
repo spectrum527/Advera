@@ -9,7 +9,7 @@ import net.minecraft.world.item.ItemStack;
 public interface AveraDataWriter {
     void putInt(String key, int value);
 
-    void putDouble(String key, double value);
+    void putLong(String key, long value);
 
     void putBoolean(String key, boolean value);
 

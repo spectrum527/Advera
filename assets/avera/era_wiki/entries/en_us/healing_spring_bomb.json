@@ -22,7 +22,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;avera:healing_spring_bomb> is a portable restorative throwable condensed in the §<link;avera:mana_bomb_maker#overview;Mana Bomb Maker> from 100 mB of §<link;avera:healing_hot_spring#overview;Healing Hot Spring Water> (4 EU/t for 100 ticks, 400 EU total). Stacks hold up to 16, throwing triggers a 15-tick (0.75-second) cooldown, and vanilla Dispensers can also launch them."
+          "text": "The §<item;avera:healing_spring_bomb> is a portable restorative throwable condensed in the §<link;avera:mana_bomb_maker#overview;Mana Bomb Maker> from 100 mB of §<link;avera:healing_hot_spring#overview;Healing Hot Spring Water> (16 FE/t for 100 ticks, 1,600 FE total). Stacks hold up to 16, throwing triggers a 15-tick (0.75-second) cooldown, and vanilla Dispensers can also launch them."
         },
         {
           "type": "table",

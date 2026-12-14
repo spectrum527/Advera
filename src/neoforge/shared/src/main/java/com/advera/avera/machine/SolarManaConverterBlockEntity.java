@@ -29,7 +29,7 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Solar Mana Converter ({@code avera:solar_mana_converter}): EU-free sunlight-driven mob material
+ * Solar Mana Converter ({@code avera:solar_mana_converter}): FE-free sunlight-driven mob material
  * converter with fixed 1.0x yield and dual 8,000 mB dynamic output tanks.
  */
 public class SolarManaConverterBlockEntity extends AveraMachineBlockEntityBase {

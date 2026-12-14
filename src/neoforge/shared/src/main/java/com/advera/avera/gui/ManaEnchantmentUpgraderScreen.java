@@ -58,7 +58,7 @@ public final class ManaEnchantmentUpgraderScreen
                 && quote.allowed()
                 && menu.unstableMb() >= quote.unstableManaMb()
                 && menu.catalystCount(quote.catalystTag()) >= quote.lapisDust()
-                && menu.storedEu() >= quote.energyPerTick();
+                && menu.storedFe() >= quote.energyPerTick();
     }
 
     @Override
@@ -66,7 +66,7 @@ public final class ManaEnchantmentUpgraderScreen
         canvas.blit(TEX, 0, 0, 0, 0, 176, 192);
 
         AveraGuiHelper.drawVerticalBar(
-                canvas, TEX, menu.storedEu(), menu.euCapacity(), 10, 22, 8, 50, 178, 16);
+                canvas, TEX, menu.storedFe(), menu.feCapacity(), 10, 22, 8, 50, 178, 16);
         AveraGuiHelper.drawFluidTank(
                 canvas,
                 TEX,
@@ -214,7 +214,7 @@ public final class ManaEnchantmentUpgraderScreen
             AveraCanvas canvas, int relMouseX, int relMouseY, int screenX, int screenY) {
         if (AveraGuiHelper.hitBox(relMouseX, relMouseY, 8, 20, 12, 54)) {
             canvas.renderTooltip(
-                    AveraGuiHelper.energyTooltip(menu.storedEu(), menu.euCapacity()),
+                    AveraGuiHelper.energyTooltip(menu.storedFe(), menu.feCapacity()),
                     screenX,
                     screenY);
             return;
@@ -250,7 +250,7 @@ public final class ManaEnchantmentUpgraderScreen
                                             "gui.avera.upgrader.cost",
                                             AveraGuiHelper.formatInt(quote.unstableManaMb()),
                                             quote.lapisDust(),
-                                            AveraGuiHelper.formatInt(quote.totalEu()))
+                                            AveraGuiHelper.formatInt(quote.totalFe()))
                                     .withStyle(ChatFormatting.GRAY));
                 } else {
                     lines.add(denyComponent(quote.denyReason()).withStyle(ChatFormatting.RED));
@@ -277,7 +277,7 @@ public final class ManaEnchantmentUpgraderScreen
                                             "gui.avera.upgrader.cost",
                                             AveraGuiHelper.formatInt(q.unstableManaMb()),
                                             q.lapisDust(),
-                                            AveraGuiHelper.formatInt(q.totalEu()))),
+                                            AveraGuiHelper.formatInt(q.totalFe()))),
                             screenX,
                             screenY);
                 } else {
@@ -287,7 +287,7 @@ public final class ManaEnchantmentUpgraderScreen
                                             "gui.avera.upgrader.cost",
                                             AveraGuiHelper.formatInt(q.unstableManaMb()),
                                             q.lapisDust(),
-                                            AveraGuiHelper.formatInt(q.totalEu()))),
+                                            AveraGuiHelper.formatInt(q.totalFe()))),
                             screenX,
                             screenY);
                 }

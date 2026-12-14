@@ -34,7 +34,7 @@ public final class HighVoltageExecutionerScreen
     @Override
     protected void renderBg(GuiGraphics gg, float partialTick, int mouseX, int mouseY) {
         drawBasePanel(gg);
-        drawVerticalBar(gg, 10, 22, 8, 50, 178, 0, menu.storedEu(), menu.maxEu());
+        drawVerticalBar(gg, 10, 22, 8, 50, 178, 0, menu.storedFe(), menu.maxFe());
         drawDynamicFluidTank(
                 gg,
                 24,
@@ -123,7 +123,7 @@ public final class HighVoltageExecutionerScreen
 
     @Override
     protected void renderCustomTooltips(GuiGraphics gg, int mouseX, int mouseY) {
-        renderEnergyTooltip(gg, mouseX, mouseY, 8, 20, 12, 54, menu.storedEu(), menu.maxEu());
+        renderEnergyTooltip(gg, mouseX, mouseY, 8, 20, 12, 54, menu.storedFe(), menu.maxFe());
         renderDynamicTankTooltip(
                 gg,
                 mouseX,
@@ -150,10 +150,10 @@ public final class HighVoltageExecutionerScreen
                 AveraConstants.EXECUTIONER_TANK_CAPACITY);
         for (int lv = 0; lv < 4; lv++) {
             if (isHoveringBox(LOOT_X[lv], LOOT_Y, LOOT_W, LOOT_H, mouseX, mouseY)) {
-                int eu = ExecutionerEngine.strikeEnergyPerTarget(ExecutionMode.LOOT_DROP, lv);
+                int fe = ExecutionerEngine.strikeEnergyPerTarget(ExecutionMode.LOOT_DROP, lv);
                 gg.renderTooltip(
                         font,
-                        Component.translatable("gui.avera.executioner.looting", lv, eu),
+                        Component.translatable("gui.avera.executioner.looting", lv, fe),
                         mouseX,
                         mouseY);
             }

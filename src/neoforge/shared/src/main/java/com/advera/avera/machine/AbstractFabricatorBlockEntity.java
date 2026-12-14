@@ -49,7 +49,20 @@ public abstract class AbstractFabricatorBlockEntity extends AveraMachineBlockEnt
     private final SimpleManaTank inorganicTank;
     private final SimpleManaTank organicTank;
 
-    private double storedEu;
+    private long storedFe;
+    private int workCost;
+    private int demand;
+
+    @Override
+    public long feStored() {
+        return storedFe;
+    }
+
+    @Override
+    public long feCapacity() {
+        return Math.max(storedFe, Math.max(workCost, bufferSize()));
+    }
+
     private int lastTotalTicks = 200;
 
     protected AbstractFabricatorBlockEntity(
@@ -97,6 +110,8 @@ public abstract class AbstractFabricatorBlockEntity extends AveraMachineBlockEnt
     @Override
     public void serverTick(ServerLevel level, BlockState state) {
         lastTick = level.getServer().getTickCount();
+        demand = 0;
+        workCost = 0;
         boolean changed = false;
 
         changed |=
@@ -112,10 +127,6 @@ public abstract class AbstractFabricatorBlockEntity extends AveraMachineBlockEnt
                         s -> !s.isEmpty() && !isMoldStack(s));
 
         var up = installedUpgrades(upgradeStart, UPGRADE_COUNT);
-        int cap = euCapacity();
-        if (storedEu > cap) {
-            storedEu = cap;
-        }
 
         if (isDisabledByRedstone(level, upgradeStart, UPGRADE_COUNT)) {
             syncLitState(level, state, false);
@@ -134,7 +145,7 @@ public abstract class AbstractFabricatorBlockEntity extends AveraMachineBlockEnt
         FabricatorRecipe matched = matchedOpt.orElse(null);
 
         boolean outputFits = false;
-        int effEuPerTick = 64;
+        int effFePerTick = 256;
         int effDuration = 200;
         if (matched != null) {
             Item outItem = AveraPlatform.findItem(matched.outputItemId());
@@ -150,9 +161,11 @@ public abstract class AbstractFabricatorBlockEntity extends AveraMachineBlockEnt
                     up.stats(
                             matched.durationTicks(),
                             matched.energyPerTick(),
-                            AveraConstants.FABRICATOR_EU_BUFFER,
-                            AveraConstants.FABRICATOR_TIER);
-            effEuPerTick = stats.energyPerTick();
+                            AveraConstants.FABRICATOR_FE_BUFFER,
+                            1);
+            demand = matched.energyPerTick();
+            workCost = stats.energyPerTick();
+            effFePerTick = stats.energyPerTick();
             effDuration = stats.duration();
             lastTotalTicks = effDuration;
         }
@@ -162,12 +175,12 @@ public abstract class AbstractFabricatorBlockEntity extends AveraMachineBlockEnt
                         matched,
                         insertedMold,
                         outputFits,
-                        (int) Math.floor(storedEu),
-                        effEuPerTick,
+                        (int) Math.floor(storedFe),
+                        effFePerTick,
                         effDuration);
 
-        if (result.euConsumed() > 0) {
-            storedEu = Math.max(0.0, storedEu - result.euConsumed());
+        if (result.feConsumed() > 0) {
+            storedFe = Math.max(0L, storedFe - result.feConsumed());
             changed = true;
         }
 
@@ -263,12 +276,12 @@ public abstract class AbstractFabricatorBlockEntity extends AveraMachineBlockEnt
         return itemOrTagId.equals(AveraPlatform.itemId(stack));
     }
 
-    public int euCapacity() {
+    private int bufferSize() {
         var up = installedUpgrades(upgradeStart, UPGRADE_COUNT);
         return (int)
                 Math.min(
                         Integer.MAX_VALUE,
-                        AveraConstants.FABRICATOR_EU_BUFFER + 10_000L * up.storage());
+                        AveraConstants.FABRICATOR_FE_BUFFER + 40_000L * up.storage());
     }
 
     @Override
@@ -283,25 +296,33 @@ public abstract class AbstractFabricatorBlockEntity extends AveraMachineBlockEnt
 
     @Override
     public double receive(double offered) {
-        int cap = euCapacity();
-        double free = Math.max(0.0, cap - storedEu);
-        double accepted = Math.min(free, offered);
+        long cap = feCapacity();
+        double free = Math.max(0.0, cap - storedFe);
+        long accepted =
+                Double.isFinite(offered) && offered > 0 ? (long) Math.min(free, offered) : 0;
         if (accepted > 0.0) {
-            storedEu += accepted;
+            storedFe += accepted;
             setChanged();
         }
         return accepted;
     }
 
     @Override
-    public double packetLimit() {
+    public long maxExtract() {
+        return 0;
+    }
+
+    @Override
+    public long maxReceive() {
         var up = installedUpgrades(upgradeStart, UPGRADE_COUNT);
-        return tierVoltage(AveraConstants.FABRICATOR_TIER + up.transformers());
+        return demand > 0
+                ? AveraConstants.inputRate(demand, up.transformers())
+                : AveraConstants.transferRate(AveraConstants.FABRICATOR_FE_RATE, up.transformers());
     }
 
     @Override
     public EuBuffer.Reading bufferedEu() {
-        return new EuBuffer.Reading(storedEu, euCapacity());
+        return new EuBuffer.Reading(storedFe, feCapacity());
     }
 
     @Override
@@ -359,7 +380,7 @@ public abstract class AbstractFabricatorBlockEntity extends AveraMachineBlockEnt
         out.putItems("avera_items", items);
         inorganicTank.save(out, "avera_inorg");
         organicTank.save(out, "avera_org");
-        out.putDouble("avera_eu", storedEu);
+        out.putLong("fe", storedFe);
         out.putInt("avera_progress", engine.getProgressTicks());
         out.putString(
                 "avera_active_recipe",
@@ -371,7 +392,7 @@ public abstract class AbstractFabricatorBlockEntity extends AveraMachineBlockEnt
         in.loadItems("avera_items", items);
         inorganicTank.load(in, "avera_inorg");
         organicTank.load(in, "avera_org");
-        storedEu = Math.max(0.0, in.getDouble("avera_eu", 0.0));
+        storedFe = Math.max(0L, in.getLong("fe", 0));
         engine.setProgressTicks(in.getInt("avera_progress", 0));
         String active = in.getString("avera_active_recipe", "");
         engine.setActiveRecipeId(active.isEmpty() ? null : active);
@@ -393,8 +414,8 @@ public abstract class AbstractFabricatorBlockEntity extends AveraMachineBlockEnt
         return organicTank.fluidId();
     }
 
-    public double storedEu() {
-        return storedEu;
+    public long storedFe() {
+        return storedFe;
     }
 
     public int progressTicks() {

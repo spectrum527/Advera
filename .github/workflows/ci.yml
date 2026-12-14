@@ -17,11 +17,9 @@ permissions:
   contents: read
 
 env:
-  MOD_VERSION: "3.9.9"
-  MHERA_VERSION: "3.9.9"
-  MHERA_RELEASE_PRIMARY: "https://github.com/spectrum527/Machinera/releases/download/v3.9.9"
-  MHERA_RELEASE_FALLBACK: "https://github.com/spectrum527/Machinera/releases/download/v3.9.9"
-  WIKIERA_RELEASE_URL: "https://github.com/spectrum527/Wikiera/releases/download/v3.9.9"
+  MOD_VERSION: "4.0.0"
+  MHERA_VERSION: "4.0.0"
+  MHERA_REF: bb63b7a160e5c65b77c6ddc6b7d9af920fa1a2ce
 
 jobs:
   assets-and-governance:
@@ -37,19 +35,6 @@ jobs:
 
       - name: Install Pillow
         run: python3 -m pip install --quiet pillow
-
-      - name: Fetch verified Machinera 3.9.9 reference JAR (external to repo)
-        run: |
-          mkdir -p ../.mhera-libs
-          jar="mhera-neoforge-1.21.1-$MHERA_VERSION.jar"
-          curl -fsSL "$MHERA_RELEASE_PRIMARY/$jar" -o "../.mhera-libs/$jar" \
-            || curl -fsSL "$MHERA_RELEASE_FALLBACK/$jar" -o "../.mhera-libs/$jar"
-
-      - name: Verify textures, GUI coordinates, lang parity, Wikiera, and 5-target datagen
-        run: python3 assets-gen/verify_assets.py
-
-      - name: Run workspace cleanroom audit
-        run: python3 tools/ci/audit_jars.py --cleanroom-only
 
       - name: Set up Temurin 17
         id: java17
@@ -69,6 +54,19 @@ jobs:
         run: sha256sum -c gradle/wrapper/gradle-wrapper.jar.sha256
 
       - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build pinned Era dependencies
+        uses: ./.github/actions/era-dependencies
+        with:
+          machinera-ref: ${{ env.MHERA_REF }}
+          loader: neoforge
+          target: "1.21.1"
+
+      - name: Verify textures, GUI coordinates, lang parity, Wikiera, and 5-target datagen
+        run: python3 assets-gen/verify_assets.py
+
+      - name: Run workspace cleanroom audit
+        run: python3 tools/ci/audit_jars.py --cleanroom-only
 
       - name: Run common build, import isolation, asset isolation, Spotless, and JUnit 5 tests
         run: |
@@ -112,14 +110,12 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Fetch verified Machinera 3.9.9 Forge ${{ matrix.target }} JAR and Wikiera SPI JAR (external to repo)
-        run: |
-          mkdir -p ../.mhera-libs
-          jar="mhera-forge-${{ matrix.target }}-$MHERA_VERSION.jar"
-          curl -fsSL "$MHERA_RELEASE_PRIMARY/$jar" -o "../.mhera-libs/$jar" \
-            || curl -fsSL "$MHERA_RELEASE_FALLBACK/$jar" -o "../.mhera-libs/$jar"
-          curl -fsSL "$WIKIERA_RELEASE_URL/wikiera-forge-1.20.1-$MHERA_VERSION.jar" \
-            -o "../.mhera-libs/wikiera-common-$MHERA_VERSION.jar"
+      - name: Build pinned Era dependencies
+        uses: ./.github/actions/era-dependencies
+        with:
+          machinera-ref: ${{ env.MHERA_REF }}
+          loader: forge
+          target: ${{ matrix.target }}
 
       - name: Build and SRG-reobfuscate Forge ${{ matrix.target }} JAR
         run: |
@@ -177,14 +173,12 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
-      - name: Fetch verified Machinera 3.9.9 NeoForge ${{ matrix.target }} JAR and Wikiera SPI JAR (external to repo)
-        run: |
-          mkdir -p ../.mhera-libs
-          jar="mhera-neoforge-${{ matrix.target }}-$MHERA_VERSION.jar"
-          curl -fsSL "$MHERA_RELEASE_PRIMARY/$jar" -o "../.mhera-libs/$jar" \
-            || curl -fsSL "$MHERA_RELEASE_FALLBACK/$jar" -o "../.mhera-libs/$jar"
-          curl -fsSL "$WIKIERA_RELEASE_URL/wikiera-forge-1.20.1-$MHERA_VERSION.jar" \
-            -o "../.mhera-libs/wikiera-common-$MHERA_VERSION.jar"
+      - name: Build pinned Era dependencies
+        uses: ./.github/actions/era-dependencies
+        with:
+          machinera-ref: ${{ env.MHERA_REF }}
+          loader: neoforge
+          target: ${{ matrix.target }}
 
       - name: Build NeoForge ${{ matrix.target }} JAR
         run: |

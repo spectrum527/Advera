@@ -72,7 +72,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "该配方包含 3 种输入流体（500 mB 无机魔力流体、500 mB 有机魔力流体与 500 mB 熔岩），需先在§<link;mhera:chemical_reaction_pool#overview;化学反应池>的升级槽中安装 1 枚§<link;mhera:fluid_tank_expansion_upgrade#overview;流体罐扩展升级>以解锁第 3 个流体输入槽，单次耗时 160 tick，功率 16 EU/t（总耗电 2,560 EU），产出 1,000 mB 不稳定魔力流体。"
+          "text": "该配方包含 3 种输入流体（500 mB 无机魔力流体、500 mB 有机魔力流体与 500 mB 熔岩），需先在§<link;mhera:chemical_reaction_pool#overview;化学反应池>的升级槽中安装 1 枚§<link;mhera:fluid_tank_expansion_upgrade#overview;流体罐扩展升级>以解锁第 3 个流体输入槽，单次耗时 160 tick，功率 64 FE/t（总耗电 10,240 FE），产出 1,000 mB 不稳定魔力流体。"
         },
         {
           "type": "machine_recipe",
@@ -98,11 +98,12 @@
               "count": 2
             }
           ],
-          "energy_per_tick": 16,
+          "energy_per_tick": 64,
           "duration_ticks": 160,
           "fluid_input": "500×3 mB",
           "fluid_output": "1,000 mB",
-          "progress_style": "arrow"
+          "progress_style": "arrow",
+          "energy_unit": "FE"
         }
       ]
     },

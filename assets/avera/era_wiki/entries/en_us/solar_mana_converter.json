@@ -3,7 +3,7 @@
   "category": "converters_generators",
   "order": 10,
   "title": "Solar Mana Converter",
-  "summary": "Early-game EU-free converter that turns mob drops into mana fluids at 1.0x base yield under clear daytime sky.",
+  "summary": "Early-game FE-free converter that turns mob drops into mana fluids at 1.0x base yield under clear daytime sky.",
   "icon": "avera:solar_mana_converter",
   "tags": [
     "solar mana converter",
@@ -22,7 +22,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;avera:solar_mana_converter> is an entry-level converter that runs without EU or heat input. Whenever the block above has unobstructed sky access during clear daytime weather (matching Machinera's §<item;mhera:solar_generator> check), it converts mob drops into §<link;avera:inorganic_mana#overview;Inorganic Mana Fluid> and §<link;avera:organic_mana#overview;Organic Mana Fluid> at a fixed 1.0x base yield."
+          "text": "The §<item;avera:solar_mana_converter> is an entry-level converter that runs without FE or heat input. Whenever the block above has unobstructed sky access during clear daytime weather (matching Machinera's §<item;mhera:solar_generator> check), it converts mob drops into §<link;avera:inorganic_mana#overview;Inorganic Mana Fluid> and §<link;avera:organic_mana#overview;Organic Mana Fluid> at a fixed 1.0x base yield."
         },
         {
           "type": "table",

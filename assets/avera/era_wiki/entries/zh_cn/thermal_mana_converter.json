@@ -22,7 +22,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;avera:thermal_mana_converter> 通过吸收相邻机电纪元热源设备的 HU 热量运行，无需接入 EU 电网。每次转化固定消耗 1,200 HU，在满功率 100 HU/t 供热下每 12 tick（0.6 秒）即可处理 1 件材料，并对 T2 至 T5 阶高级战利品提供最高 2.0 倍产液加成。"
+          "text": "§<item;avera:thermal_mana_converter> 通过吸收相邻机电纪元热源设备的 HU 热量运行，无需接入 FE 电网。每次转化固定消耗 1,200 HU，在满功率 100 HU/t 供热下每 12 tick（0.6 秒）即可处理 1 件材料，并对 T2 至 T5 阶高级战利品提供最高 2.0 倍产液加成。"
         },
         {
           "type": "table",

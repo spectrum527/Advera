@@ -17,7 +17,7 @@ import java.util.Set;
  */
 public final class MoldPressEngine {
 
-    public static final int DEFAULT_EU_PER_TICK = AveraConstants.MOLD_PRESS_EU_PER_TICK;
+    public static final int DEFAULT_FE_PER_TICK = AveraConstants.MOLD_PRESS_FE_PER_TICK;
     public static final int DEFAULT_DURATION_TICKS = AveraConstants.MOLD_PRESS_DURATION_TICKS;
     public static final int NORMAL_CLAY_COST = 4;
     public static final int FRAGILE_CLAY_COST = 16;
@@ -62,7 +62,7 @@ public final class MoldPressEngine {
             boolean completed,
             MoldBlueprint producedBlueprint,
             int clayConsumed,
-            int euConsumed,
+            int feConsumed,
             boolean originalItemConsumed) {
 
         public static TickResult idle() {
@@ -77,13 +77,13 @@ public final class MoldPressEngine {
             return new TickResult(Status.NO_POWER, false, null, 0, 0, false);
         }
 
-        public static TickResult running(int euConsumed) {
-            return new TickResult(Status.RUNNING, false, null, 0, euConsumed, false);
+        public static TickResult running(int feConsumed) {
+            return new TickResult(Status.RUNNING, false, null, 0, feConsumed, false);
         }
 
         public static TickResult completed(
-                MoldBlueprint blueprint, int clayConsumed, int euConsumed) {
-            return new TickResult(Status.RUNNING, true, blueprint, clayConsumed, euConsumed, false);
+                MoldBlueprint blueprint, int clayConsumed, int feConsumed) {
+            return new TickResult(Status.RUNNING, true, blueprint, clayConsumed, feConsumed, false);
         }
     }
 
@@ -176,8 +176,8 @@ public final class MoldPressEngine {
     public TickResult tick(
             ValidationResult validation,
             boolean outputSlotEmpty,
-            int availableEu,
-            int euPerTick,
+            int availableFe,
+            int fePerTick,
             int durationTicks) {
         if (validation == null || !validation.allowed() || validation.rule() == null) {
             resetProgress();
@@ -193,31 +193,31 @@ public final class MoldPressEngine {
             activeTargetItemId = rule.targetItemId();
         }
 
-        int effectiveEu = euPerTick > 0 ? euPerTick : rule.effectiveEuPerTick();
+        int effectiveFe = fePerTick > 0 ? fePerTick : rule.effectiveFePerTick();
         int effectiveDuration = durationTicks > 0 ? durationTicks : rule.effectiveDurationTicks();
-        if (availableEu < effectiveEu) {
+        if (availableFe < effectiveFe) {
             return TickResult.noPower();
         }
 
         progressTicks++;
         if (progressTicks >= effectiveDuration) {
             progressTicks = 0;
-            return TickResult.completed(imprint(rule), validation.requiredClayBalls(), effectiveEu);
+            return TickResult.completed(imprint(rule), validation.requiredClayBalls(), effectiveFe);
         }
-        return TickResult.running(effectiveEu);
+        return TickResult.running(effectiveFe);
     }
 
-    /** Convenience tick overload using the rule's effective EU/t and duration. */
-    public TickResult tick(ValidationResult validation, boolean outputSlotEmpty, int availableEu) {
-        int eu =
+    /** Convenience tick overload using the rule's effective FE/t and duration. */
+    public TickResult tick(ValidationResult validation, boolean outputSlotEmpty, int availableFe) {
+        int fe =
                 validation != null && validation.rule() != null
-                        ? validation.rule().effectiveEuPerTick()
-                        : DEFAULT_EU_PER_TICK;
+                        ? validation.rule().effectiveFePerTick()
+                        : DEFAULT_FE_PER_TICK;
         int dur =
                 validation != null && validation.rule() != null
                         ? validation.rule().effectiveDurationTicks()
                         : DEFAULT_DURATION_TICKS;
-        return tick(validation, outputSlotEmpty, availableEu, eu, dur);
+        return tick(validation, outputSlotEmpty, availableFe, fe, dur);
     }
 
     public void resetProgress() {

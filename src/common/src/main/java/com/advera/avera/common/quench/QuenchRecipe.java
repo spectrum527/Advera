@@ -14,12 +14,12 @@ import java.util.Set;
  * Data-driven enchantment quenching recipe for the Mana Quencher ({@code avera:mana_quencher}).
  *
  * <p>Defines sequential tier progression {@code 0 -> 1 -> ... -> maxLevel}, per-level mana fluid
- * costs, total EU costs, base durations, and optional mutually-exclusive enchantment IDs.
+ * costs, total FE costs, base durations, and optional mutually-exclusive enchantment IDs.
  *
  * @param enchantmentId target enchantment registry ID (e.g. {@code "avera:arcane_strike"})
  * @param maxLevel maximum sequential level achievable via quenching ({@code >= 1})
  * @param perLevelManaCosts list of per-level mana costs (index {@code level - 1})
- * @param perLevelEuCosts list of per-level total EU costs (index {@code level - 1})
+ * @param perLevelFeCosts list of per-level total FE costs (index {@code level - 1})
  * @param perLevelTicks list of per-level base durations in ticks (index {@code level - 1})
  * @param incompatibleEnchantments enchantment IDs that prevent quenching this enchantment when
  *     present on the weapon
@@ -30,7 +30,7 @@ public record QuenchRecipe(
         String enchantmentId,
         int maxLevel,
         List<ManaAmount> perLevelManaCosts,
-        List<Integer> perLevelEuCosts,
+        List<Integer> perLevelFeCosts,
         List<Integer> perLevelTicks,
         Set<String> incompatibleEnchantments,
         String displayNameKey,
@@ -39,7 +39,7 @@ public record QuenchRecipe(
     public QuenchRecipe {
         Objects.requireNonNull(enchantmentId, "enchantmentId");
         Objects.requireNonNull(perLevelManaCosts, "perLevelManaCosts");
-        Objects.requireNonNull(perLevelEuCosts, "perLevelEuCosts");
+        Objects.requireNonNull(perLevelFeCosts, "perLevelFeCosts");
         Objects.requireNonNull(perLevelTicks, "perLevelTicks");
         if (enchantmentId.isBlank()) {
             throw new IllegalArgumentException("enchantmentId must not be blank");
@@ -51,23 +51,23 @@ public record QuenchRecipe(
             throw new IllegalArgumentException(
                     "perLevelManaCosts size < maxLevel for " + enchantmentId);
         }
-        if (perLevelEuCosts.size() < maxLevel) {
+        if (perLevelFeCosts.size() < maxLevel) {
             throw new IllegalArgumentException(
-                    "perLevelEuCosts size < maxLevel for " + enchantmentId);
+                    "perLevelFeCosts size < maxLevel for " + enchantmentId);
         }
         if (perLevelTicks.size() < maxLevel) {
             throw new IllegalArgumentException(
                     "perLevelTicks size < maxLevel for " + enchantmentId);
         }
         perLevelManaCosts = List.copyOf(perLevelManaCosts.subList(0, maxLevel));
-        perLevelEuCosts = List.copyOf(perLevelEuCosts.subList(0, maxLevel));
+        perLevelFeCosts = List.copyOf(perLevelFeCosts.subList(0, maxLevel));
         perLevelTicks = List.copyOf(perLevelTicks.subList(0, maxLevel));
         for (int i = 0; i < maxLevel; i++) {
             if (perLevelManaCosts.get(i) == null) {
                 throw new IllegalArgumentException("Null mana cost at index " + i);
             }
-            if (perLevelEuCosts.get(i) == null || perLevelEuCosts.get(i) < 0) {
-                throw new IllegalArgumentException("Invalid EU cost at index " + i);
+            if (perLevelFeCosts.get(i) == null || perLevelFeCosts.get(i) < 0) {
+                throw new IllegalArgumentException("Invalid FE cost at index " + i);
             }
             if (perLevelTicks.get(i) == null || perLevelTicks.get(i) < 1) {
                 throw new IllegalArgumentException("Invalid ticks at index " + i);
@@ -98,7 +98,7 @@ public record QuenchRecipe(
             String enchantmentId,
             int maxLevel,
             List<Integer> symmetricManaMbPerLevel,
-            List<Integer> perLevelEuCosts,
+            List<Integer> perLevelFeCosts,
             List<Integer> perLevelTicks,
             Collection<String> incompatibleEnchantments,
             String displayNameKey,
@@ -117,7 +117,7 @@ public record QuenchRecipe(
                 enchantmentId,
                 maxLevel,
                 manaCosts,
-                perLevelEuCosts,
+                perLevelFeCosts,
                 perLevelTicks,
                 incompat,
                 displayNameKey,
@@ -156,7 +156,7 @@ public record QuenchRecipe(
                         targetLevel,
                         mana.inorganicMb(),
                         mana.organicMb(),
-                        perLevelEuCosts.get(idx),
+                        perLevelFeCosts.get(idx),
                         perLevelTicks.get(idx)));
     }
 

@@ -4,6 +4,7 @@ import com.advera.avera.api.AveraTelemetryProvider;
 import com.advera.avera.bridge.AveraBridgePlatform;
 import com.advera.avera.bridge.AveraEnergyHelper;
 import com.advera.avera.bridge.AveraFluidHelper;
+import com.advera.avera.common.AveraConstants;
 import com.machinera.mhera.access.MachineAccess;
 import com.machinera.mhera.access.MachineAccessTarget;
 import com.machinera.mhera.access.MachinePortCache;
@@ -44,7 +45,7 @@ import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Base Forge 1.19.2 BlockEntity shared by all 10 Advera machines, providing Machinera EU grid
+ * Base Forge 1.19.2 BlockEntity shared by all 10 Advera machines, providing Machinera FE grid
  * lifecycle ({@link WorldPowerPort}, {@link EuBuffer}, {@link WorldEnergy}), {@link
  * MachineAccessTarget} fluid exchange, upgrade reading, redstone inversion, capability exposure,
  * and NBT/client synchronization.
@@ -58,7 +59,7 @@ public abstract class AveraBaseMachineBlockEntity extends BlockEntity
 
     protected static final int[] EMPTY_SLOTS = new int[0];
 
-    protected double storedEu;
+    protected long storedFe;
     protected long lastTickGameTime = Long.MIN_VALUE;
 
     protected final ItemStackHandler inventory;
@@ -178,45 +179,69 @@ public abstract class AveraBaseMachineBlockEntity extends BlockEntity
         return false;
     }
 
-    protected int baseTier() {
-        return 1;
-    }
-
-    protected int baseEuCapacity() {
+    protected int baseRate() {
         return 0;
     }
 
-    public double euCapacity() {
-        if (baseEuCapacity() <= 0) {
-            return 0.0;
+    protected int baseFeCapacity() {
+        return 0;
+    }
+
+    public long feCapacity() {
+        if (baseFeCapacity() <= 0) {
+            return 0;
         }
-        return AveraEnergyHelper.upgradedCapacity(baseEuCapacity(), installedUpgrades());
+        return Math.max(
+                storedFe,
+                Math.max(
+                        workCost,
+                        AveraEnergyHelper.upgradedCapacity(baseFeCapacity(), installedUpgrades())));
     }
 
-    public double storedEu() {
-        return storedEu;
+    public long storedFe() {
+        return storedFe;
     }
 
-    public int effectiveTier() {
-        return baseTier() + installedUpgrades().transformers();
+    protected int demand;
+    protected int workCost;
+
+    @Override
+    public long feStored() {
+        return storedFe;
     }
 
-    protected void consumeEu(double amount) {
+    @Override
+    public long maxReceive() {
+        if (!usesPowerGrid() || isPowerGenerator()) return 0;
+        int count = installedUpgrades().transformers();
+        return demand > 0
+                ? AveraConstants.inputRate(demand, count)
+                : AveraConstants.transferRate(baseRate(), count);
+    }
+
+    @Override
+    public long maxExtract() {
+        return isPowerGenerator()
+                ? AveraConstants.transferRate(baseRate(), installedUpgrades().transformers())
+                : 0;
+    }
+
+    protected void consumeFe(long amount) {
         if (amount > 0.0) {
-            storedEu = Math.max(0.0, storedEu - amount);
+            storedFe = Math.max(0L, storedFe - amount);
             setChanged();
         }
     }
 
-    protected double addEu(double amount) {
+    protected double addFe(double amount) {
         if (amount <= 0.0) {
             return 0.0;
         }
-        double cap = euCapacity();
-        double space = Math.max(0.0, cap - storedEu);
-        double accepted = Math.min(space, amount);
+        double cap = feCapacity();
+        double space = Math.max(0.0, cap - storedFe);
+        long accepted = Double.isFinite(amount) ? (long) Math.min(space, amount) : 0;
         if (accepted > 0.0) {
-            storedEu += accepted;
+            storedFe += accepted;
             setChanged();
         }
         return accepted;
@@ -296,10 +321,8 @@ public abstract class AveraBaseMachineBlockEntity extends BlockEntity
             return;
         }
         lastTickGameTime = server.getGameTime();
-        double cap = euCapacity();
-        if (storedEu > cap) {
-            storedEu = cap;
-        }
+        demand = 0;
+        workCost = 0;
         tickMachine(server);
     }
 
@@ -342,19 +365,19 @@ public abstract class AveraBaseMachineBlockEntity extends BlockEntity
 
     @Override
     public double offer() {
-        if (!isPowerGenerator() || storedEu <= 0.0) {
+        if (!isPowerGenerator() || storedFe <= 0.0) {
             return 0.0;
         }
-        return Math.min(storedEu, AveraEnergyHelper.tierPacketLimit(effectiveTier()));
+        return Math.min(storedFe, maxExtract());
     }
 
     @Override
     public double draw(double requested) {
-        if (!isPowerGenerator() || requested <= 0.0 || storedEu <= 0.0) {
+        if (!isPowerGenerator() || requested <= 0.0 || storedFe <= 0.0) {
             return 0.0;
         }
-        double taken = Math.min(storedEu, requested);
-        storedEu -= taken;
+        long taken = Double.isFinite(requested) ? (long) Math.min(storedFe, requested) : 0;
+        storedFe -= taken;
         setChanged();
         return taken;
     }
@@ -364,17 +387,12 @@ public abstract class AveraBaseMachineBlockEntity extends BlockEntity
         if (!usesPowerGrid() || isPowerGenerator() || offered <= 0.0) {
             return 0.0;
         }
-        return addEu(offered);
-    }
-
-    @Override
-    public double packetLimit() {
-        return AveraEnergyHelper.tierPacketLimit(effectiveTier());
+        return addFe(offered);
     }
 
     @Override
     public Reading bufferedEu() {
-        return new Reading(storedEu, euCapacity());
+        return new Reading(storedFe, feCapacity());
     }
 
     // -------------------------------------------------------------------------
@@ -444,6 +462,9 @@ public abstract class AveraBaseMachineBlockEntity extends BlockEntity
     @Override
     public <T> @NotNull LazyOptional<T> getCapability(
             @NotNull Capability<T> cap, @Nullable Direction side) {
+        if (cap == ForgeCapabilities.ENERGY && usesPowerGrid()) {
+            return portCache.energy(side).cast();
+        }
         if (cap == ForgeCapabilities.ITEM_HANDLER && automatedSlots(side).length > 0) {
             return portCache.item(side, () -> new AutomatedItemHandler(side)).cast();
         }
@@ -557,7 +578,7 @@ public abstract class AveraBaseMachineBlockEntity extends BlockEntity
     @Override
     protected void saveAdditional(CompoundTag tag) {
         super.saveAdditional(tag);
-        tag.putDouble("StoredEu", storedEu);
+        tag.putLong("fe", storedFe);
         tag.put("Inventory", inventory.serializeNBT());
         saveMachineData(tag);
     }
@@ -565,7 +586,7 @@ public abstract class AveraBaseMachineBlockEntity extends BlockEntity
     @Override
     public void load(CompoundTag tag) {
         super.load(tag);
-        storedEu = tag.getDouble("StoredEu");
+        storedFe = Math.max(0L, tag.getLong("fe"));
         if (tag.contains("Inventory")) {
             inventory.deserializeNBT(tag.getCompound("Inventory"));
         }
@@ -598,8 +619,8 @@ public abstract class AveraBaseMachineBlockEntity extends BlockEntity
 
     @Override
     public void collectAveraTelemetry(AveraTelemetryProvider.Collector collector) {
-        if (usesPowerGrid() && euCapacity() > 0.0) {
-            collector.energy((long) Math.floor(storedEu), (long) Math.floor(euCapacity()));
+        if (usesPowerGrid() && feCapacity() > 0.0) {
+            collector.energy((long) Math.floor(storedFe), (long) Math.floor(feCapacity()));
         }
         IFluidHandler fh = telemetryFluidHandler();
         if (fh != null) {

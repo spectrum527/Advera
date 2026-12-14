@@ -36,10 +36,10 @@ import net.minecraftforge.fluids.capability.templates.FluidTank;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Mana Enchantment Upgrader ({@code avera:mana_enchantment_upgrader}) BlockEntity: HV 512 EU/pkt,
- * 500k EU buffer, 16B {@code avera:unstable_mana} tank, supports both enchanted gear and enchanted
- * books, forbids {@code arcane_strike}, {@code decay}, single-level, tag-forbidden ({@code
- * #avera:upgrade_forbidden_enchantments}), config-forbidden, and {@link
+ * Mana Enchantment Upgrader ({@code avera:mana_enchantment_upgrader}) with a 65,536 FE/t input
+ * limit, 2M FE buffer, 16B {@code avera:unstable_mana} tank, supports both enchanted gear and
+ * enchanted books, forbids {@code arcane_strike}, {@code decay}, single-level, tag-forbidden
+ * ({@code #avera:upgrade_forbidden_enchantments}), config-forbidden, and {@link
  * UpgraderOverrideRegistry}-forbidden enchantments.
  */
 public class ManaEnchantmentUpgraderBlockEntity extends AveraBaseMachineBlockEntity {
@@ -72,16 +72,16 @@ public class ManaEnchantmentUpgraderBlockEntity extends AveraBaseMachineBlockEnt
             new ContainerData() {
                 @Override
                 public int get(int index) {
-                    int eu = (int) Math.min(Integer.MAX_VALUE, Math.floor(storedEu));
-                    int cap = (int) Math.min(Integer.MAX_VALUE, Math.floor(euCapacity()));
+                    int fe = (int) Math.min(Integer.MAX_VALUE, Math.floor(storedFe));
+                    int cap = (int) Math.min(Integer.MAX_VALUE, Math.floor(feCapacity()));
                     return switch (index) {
                         case 0 -> engine.getProgressTicks();
                         case 1 -> Math.max(1, currentDuration);
-                        case 2 -> AveraBaseMachineMenu.packLo(eu);
+                        case 2 -> AveraBaseMachineMenu.packLo(fe);
                         case 3 -> AveraBaseMachineMenu.packLo(cap);
                         case 4 -> unstableTank.getFluidAmount();
                         case 5 -> upgradeArmed ? 1 : 0;
-                        case 6 -> AveraBaseMachineMenu.packHi(eu);
+                        case 6 -> AveraBaseMachineMenu.packHi(fe);
                         case 7 -> AveraBaseMachineMenu.packHi(cap);
                         default -> 0;
                     };
@@ -226,13 +226,13 @@ public class ManaEnchantmentUpgraderBlockEntity extends AveraBaseMachineBlockEnt
     }
 
     @Override
-    protected int baseTier() {
-        return AveraConstants.UPGRADER_TIER;
+    protected int baseRate() {
+        return AveraConstants.UPGRADER_FE_RATE;
     }
 
     @Override
-    protected int baseEuCapacity() {
-        return AveraConstants.UPGRADER_EU_BUFFER;
+    protected int baseFeCapacity() {
+        return AveraConstants.UPGRADER_FE_BUFFER;
     }
 
     @Override
@@ -297,9 +297,11 @@ public class ManaEnchantmentUpgraderBlockEntity extends AveraBaseMachineBlockEnt
                         : 0;
 
         var installed = installedUpgrades();
-        int effectiveEu =
-                AveraEnergyHelper.upgradedEuPerTick(
+        int effectiveFe =
+                AveraEnergyHelper.upgradedFePerTick(
                         quote.energyPerTick(), installed.overclockers());
+        demand = quote.energyPerTick();
+        workCost = effectiveFe;
         int effectiveDuration =
                 AveraEnergyHelper.upgradedDuration(quote.durationTicks(), installed.overclockers());
         currentDuration = effectiveDuration;
@@ -309,12 +311,12 @@ public class ManaEnchantmentUpgraderBlockEntity extends AveraBaseMachineBlockEnt
                         quote,
                         unstableTank.getFluidAmount(),
                         catalystCount,
-                        (int) Math.floor(storedEu),
-                        effectiveEu,
+                        (int) Math.floor(storedFe),
+                        effectiveFe,
                         effectiveDuration);
 
-        if (result.euConsumed() > 0) {
-            consumeEu(result.euConsumed());
+        if (result.feConsumed() > 0) {
+            consumeFe(result.feConsumed());
         }
         if (result.completed()) {
             if (result.unstableManaConsumedMb() > 0) {

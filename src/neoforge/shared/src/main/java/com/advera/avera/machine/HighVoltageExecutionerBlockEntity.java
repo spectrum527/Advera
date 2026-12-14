@@ -47,10 +47,10 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.phys.AABB;
 
 /**
- * High-Voltage Executioner ({@code avera:high_voltage_executioner}): HV Tier 3 (512 EU/pkt),
- * 200,000 EU buffer, 3x3x2 strike zone above block, Loot Drop (Looting 0..3 @ 64*2^L EU) and Fluid
- * Harvest (kill-only nonlinear yield, cancels drops &amp; XP) modes, 9 loot slots, dual 16,000 mB
- * dynamic output tanks, extensible {@link ExecutionerHook} callbacks, and 4 upgrades.
+ * High-Voltage Executioner ({@code avera:high_voltage_executioner}): 800,000 FE buffer, 3x3x2
+ * strike zone above block, Loot Drop (Looting 0..3 @ 256*2^L FE) and Fluid Harvest (kill-only
+ * nonlinear yield, cancels drops &amp; XP) modes, 9 loot slots, dual 16,000 mB dynamic output
+ * tanks, extensible {@link ExecutionerHook} callbacks, and 4 upgrades.
  */
 public class HighVoltageExecutionerBlockEntity extends AveraMachineBlockEntityBase
         implements WorldPowerPort, EuBuffer {
@@ -74,7 +74,20 @@ public class HighVoltageExecutionerBlockEntity extends AveraMachineBlockEntityBa
                     AveraConstants.EXECUTIONER_TANK_CAPACITY,
                     AveraConstants.ORGANIC_MANA_ID);
 
-    private double storedEu;
+    private long storedFe;
+    private int workCost;
+    private int demand;
+
+    @Override
+    public long feStored() {
+        return storedFe;
+    }
+
+    @Override
+    public long feCapacity() {
+        return Math.max(storedFe, Math.max(workCost, bufferSize()));
+    }
+
     private ExecutionMode mode = ExecutionMode.LOOT_DROP;
     private int lootingLevel;
     private int pulseCooldown;
@@ -104,6 +117,8 @@ public class HighVoltageExecutionerBlockEntity extends AveraMachineBlockEntityBa
     @Override
     public void serverTick(ServerLevel level, BlockState state) {
         lastTick = level.getServer().getTickCount();
+        demand = 0;
+        workCost = 0;
         boolean changed = false;
 
         changed |=
@@ -115,11 +130,6 @@ public class HighVoltageExecutionerBlockEntity extends AveraMachineBlockEntityBa
                         runItemAutomation(
                                 level, -1, slot, SLOT_UPGRADE_START, UPGRADE_COUNT, s -> false);
             }
-        }
-
-        int cap = euCapacity();
-        if (storedEu > cap) {
-            storedEu = cap;
         }
 
         if (activeGlowTicks > 0) {
@@ -137,8 +147,8 @@ public class HighVoltageExecutionerBlockEntity extends AveraMachineBlockEntityBa
         var up = installedUpgrades(SLOT_UPGRADE_START, UPGRADE_COUNT);
         int interval = ExecutionerEngine.pulseIntervalTicks(up.overclockers());
 
-        int minStrikeEu = ExecutionerEngine.strikeEnergyPerTarget(mode, lootingLevel);
-        if (storedEu < minStrikeEu) {
+        int minStrikeFe = ExecutionerEngine.strikeEnergyPerTarget(mode, lootingLevel);
+        if (storedFe < minStrikeFe) {
             activeTargetIds.clear();
             activeHoldTicks = 0;
         } else if (activeHoldTicks > 0 && !activeTargetIds.isEmpty()) {
@@ -234,7 +244,7 @@ public class HighVoltageExecutionerBlockEntity extends AveraMachineBlockEntityBa
                         blacklist,
                         mode,
                         lootingLevel,
-                        (int) Math.floor(storedEu),
+                        (int) Math.floor(storedFe),
                         AveraConfig.executionerBaseDamage());
         if (plan.selectedTargets().isEmpty()) {
             activeTargetIds.clear();
@@ -242,7 +252,7 @@ public class HighVoltageExecutionerBlockEntity extends AveraMachineBlockEntityBa
             return false;
         }
 
-        storedEu = Math.max(0.0, storedEu - plan.totalEuRequired());
+        storedFe = Math.max(0L, storedFe - plan.totalFeRequired());
         activeTargetIds.clear();
         activeHoldTicks = Math.max(interval + 2, 12);
         var fakePlayer = AveraPlatform.getFakePlayer(level);
@@ -424,12 +434,12 @@ public class HighVoltageExecutionerBlockEntity extends AveraMachineBlockEntityBa
         setChanged();
     }
 
-    public int euCapacity() {
+    private int bufferSize() {
         var up = installedUpgrades(SLOT_UPGRADE_START, UPGRADE_COUNT);
         return (int)
                 Math.min(
                         Integer.MAX_VALUE,
-                        AveraConstants.EXECUTIONER_EU_BUFFER + 10_000L * up.storage());
+                        AveraConstants.EXECUTIONER_FE_BUFFER + 40_000L * up.storage());
     }
 
     @Override
@@ -444,25 +454,34 @@ public class HighVoltageExecutionerBlockEntity extends AveraMachineBlockEntityBa
 
     @Override
     public double receive(double offered) {
-        int cap = euCapacity();
-        double free = Math.max(0.0, cap - storedEu);
-        double accepted = Math.min(free, offered);
+        long cap = feCapacity();
+        double free = Math.max(0.0, cap - storedFe);
+        long accepted =
+                Double.isFinite(offered) && offered > 0 ? (long) Math.min(free, offered) : 0;
         if (accepted > 0.0) {
-            storedEu += accepted;
+            storedFe += accepted;
             setChanged();
         }
         return accepted;
     }
 
     @Override
-    public double packetLimit() {
+    public long maxExtract() {
+        return 0;
+    }
+
+    @Override
+    public long maxReceive() {
         var up = installedUpgrades(SLOT_UPGRADE_START, UPGRADE_COUNT);
-        return tierVoltage(AveraConstants.EXECUTIONER_TIER + up.transformers());
+        return demand > 0
+                ? AveraConstants.inputRate(demand, up.transformers())
+                : AveraConstants.transferRate(
+                        AveraConstants.EXECUTIONER_FE_RATE, up.transformers());
     }
 
     @Override
     public EuBuffer.Reading bufferedEu() {
-        return new EuBuffer.Reading(storedEu, euCapacity());
+        return new EuBuffer.Reading(storedFe, feCapacity());
     }
 
     @Override
@@ -512,7 +531,7 @@ public class HighVoltageExecutionerBlockEntity extends AveraMachineBlockEntityBa
         out.putItems("avera_items", items);
         inorganicTank.save(out, "avera_inorg");
         organicTank.save(out, "avera_org");
-        out.putDouble("avera_eu", storedEu);
+        out.putLong("fe", storedFe);
         out.putString("avera_mode", mode.name());
         out.putInt("avera_looting", lootingLevel);
     }
@@ -522,7 +541,7 @@ public class HighVoltageExecutionerBlockEntity extends AveraMachineBlockEntityBa
         in.loadItems("avera_items", items);
         inorganicTank.load(in, "avera_inorg");
         organicTank.load(in, "avera_org");
-        storedEu = Math.max(0.0, in.getDouble("avera_eu", 0.0));
+        storedFe = Math.max(0L, in.getLong("fe", 0));
         String modeStr = in.getString("avera_mode", ExecutionMode.LOOT_DROP.name());
         try {
             mode = ExecutionMode.valueOf(modeStr);
@@ -548,8 +567,8 @@ public class HighVoltageExecutionerBlockEntity extends AveraMachineBlockEntityBa
         return organicTank.fluidId();
     }
 
-    public double storedEu() {
-        return storedEu;
+    public long storedFe() {
+        return storedFe;
     }
 
     public ExecutionMode mode() {

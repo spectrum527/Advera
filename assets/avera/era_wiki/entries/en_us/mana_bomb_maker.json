@@ -3,13 +3,12 @@
   "category": "combat_machines",
   "order": 30,
   "title": "Mana Bomb Maker",
-  "summary": "Condensation machine that solidifies Unstable Mana Fluid into throwable Unstable Mana Bombs with no solid casing required. Voltage tier 1, max voltage 32 EU/p.",
+  "summary": "Condensation machine that solidifies Unstable Mana Fluid into throwable Unstable Mana Bombs with no solid casing required.",
   "icon": "avera:mana_bomb_maker",
   "tags": [
     "mana bomb maker",
     "unstable mana bomb",
-    "unstable mana",
-    "Voltage tier 1"
+    "unstable mana"
   ],
   "item_bindings": [
     "avera:mana_bomb_maker"
@@ -21,7 +20,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;avera:mana_bomb_maker> is a tier 1 bomb-making machine. It needs no solid casing items and condenses §<link;avera:unstable_mana#overview;Unstable Mana Fluid> directly into §<link;avera:unstable_mana_bomb#overview;Unstable Mana Bombs> at 100 bombs per 1,000 mB cell or bucket."
+          "text": "The §<item;avera:mana_bomb_maker> is a bomb-making machine. It needs no solid casing items and condenses §<link;avera:unstable_mana#overview;Unstable Mana Fluid> directly into §<link;avera:unstable_mana_bomb#overview;Unstable Mana Bombs> at 100 bombs per 1,000 mB cell or bucket."
         },
         {
           "type": "table",
@@ -31,8 +30,8 @@
           ],
           "rows": [
             [
-              "Voltage and buffer",
-              "Voltage tier 1, max voltage 32 EU/p, 16,000 EU internal buffer"
+              "Power and storage",
+              "FE, 64,000 FE internal buffer"
             ],
             [
               "Input tank",
@@ -40,7 +39,7 @@
             ],
             [
               "Cost per bomb",
-              "Unstable Mana Bomb: 10 mB + 2 EU/t x 100t; Healing Spring Bomb: 100 mB + 4 EU/t x 100t"
+              "Unstable Mana Bomb: 10 mB + 8 FE/t x 100t; Healing Spring Bomb: 100 mB + 16 FE/t x 100t"
             ],
             [
               "Inventory slots",
@@ -68,11 +67,12 @@
               "count": 1
             }
           ],
-          "energy_per_tick": 2,
+          "energy_per_tick": 8,
           "duration_ticks": 100,
           "fluid_input": "10 mB",
           "fluid_output": "",
-          "progress_style": "compress"
+          "progress_style": "compress",
+          "energy_unit": "FE"
         },
         {
           "type": "machine_recipe",
@@ -85,11 +85,12 @@
               "count": 1
             }
           ],
-          "energy_per_tick": 4,
+          "energy_per_tick": 16,
           "duration_ticks": 100,
           "fluid_input": "100 mB Healing Hot Spring",
           "fluid_output": "",
-          "progress_style": "compress"
+          "progress_style": "compress",
+          "energy_unit": "FE"
         }
       ]
     },

@@ -41,8 +41,8 @@ public final class AveraCompatTelemetry {
         AveraTelemetryProvider.TelemetryData data = provider.snapshotAveraTelemetry();
         tag.putBoolean("avera_machine", true);
         if (data.hasEnergy() && !handledByMachineraEnergy(be)) {
-            tag.putInt("avera_eu", (int) Math.min(Integer.MAX_VALUE, data.storedEu()));
-            tag.putInt("avera_eu_cap", (int) Math.min(Integer.MAX_VALUE, data.capacityEu()));
+            tag.putInt("avera_fe", (int) Math.min(Integer.MAX_VALUE, data.storedFe()));
+            tag.putInt("avera_fe_cap", (int) Math.min(Integer.MAX_VALUE, data.capacityFe()));
         }
         if (data.hasHeat()) {
             tag.putInt("avera_hu", data.heatBuffer());
@@ -77,12 +77,12 @@ public final class AveraCompatTelemetry {
         if (!view.contains("avera_machine")) {
             return;
         }
-        if (view.contains("avera_eu_cap")) {
+        if (view.contains("avera_fe_cap")) {
             sink.accept(
                     Component.translatable(
                             "gui.avera.energy",
-                            AveraGuiHelper.formatInt(view.getInt("avera_eu", 0)),
-                            AveraGuiHelper.formatInt(view.getInt("avera_eu_cap", 0))));
+                            AveraGuiHelper.formatInt(view.getInt("avera_fe", 0)),
+                            AveraGuiHelper.formatInt(view.getInt("avera_fe_cap", 0))));
         }
         if (view.contains("avera_hu")) {
             int maxHu = view.getInt("avera_hu_max", AveraConstants.THERMAL_HEAT_BUFFER_MAX);
@@ -142,8 +142,8 @@ public final class AveraCompatTelemetry {
             sink.accept(
                     Component.translatable(
                             "gui.avera.energy",
-                            AveraGuiHelper.formatInt(data.storedEu()),
-                            AveraGuiHelper.formatInt(data.capacityEu())));
+                            AveraGuiHelper.formatInt(data.storedFe()),
+                            AveraGuiHelper.formatInt(data.capacityFe())));
         }
         if (data.hasHeat()) {
             sink.accept(

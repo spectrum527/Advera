@@ -20,7 +20,7 @@ import net.minecraftforge.network.simple.SimpleChannel;
 /** Forge 1.19.2 {@link SimpleChannel} networking for interactive Advera machine GUIs. */
 public final class AveraNetwork {
 
-    private static final String PROTOCOL_VERSION = "1";
+    private static final String PROTOCOL_VERSION = "4";
 
     public static final SimpleChannel CHANNEL =
             NetworkRegistry.newSimpleChannel(

@@ -250,13 +250,13 @@ public final class AveraEmiPlugin implements EmiPlugin {
             }
             widgets.addFillingArrow(96, 16, Math.max(500, entry.durationTicks() * 50));
             widgets.addSlot(outputs.get(0), 132, 16).recipeContext(this);
-            long totalEu = (long) entry.euPerTick() * entry.durationTicks();
+            long totalFe = (long) entry.fePerTick() * entry.durationTicks();
             widgets.addText(
                     Component.literal(
-                            AveraGuiHelper.formatInt(totalEu)
-                                    + " EU ("
-                                    + entry.euPerTick()
-                                    + " EU/t, "
+                            AveraGuiHelper.formatInt(totalFe)
+                                    + " FE ("
+                                    + entry.fePerTick()
+                                    + " FE/t, "
                                     + entry.durationTicks()
                                     + "t)"),
                     6,
@@ -285,8 +285,8 @@ public final class AveraEmiPlugin implements EmiPlugin {
                     Component.literal(
                             entry.fluidMb()
                                     + " mB | "
-                                    + entry.euPerTick()
-                                    + " EU/t ("
+                                    + entry.fePerTick()
+                                    + " FE/t ("
                                     + entry.durationTicks()
                                     + "t)"),
                     8,
@@ -317,7 +317,7 @@ public final class AveraEmiPlugin implements EmiPlugin {
             }
             widgets.addFillingArrow(58, 6, 2000);
             widgets.addText(
-                    Component.literal(entry.euPerTick() + " EU/t"), 88, 10, 0xFF1A5A2A, false);
+                    Component.literal(entry.fePerTick() + " FE/t"), 88, 10, 0xFF1A5A2A, false);
             String rate =
                     entry.isDual()
                             ? entry.rateA() + "+" + entry.rateB() + " mB/t"
@@ -374,8 +374,8 @@ public final class AveraEmiPlugin implements EmiPlugin {
             widgets.addText(label, 6, 30, 0xFF3A1E7A, false);
             widgets.addText(
                     Component.literal(
-                            AveraGuiHelper.formatInt(entry.totalEu())
-                                    + " EU | "
+                            AveraGuiHelper.formatInt(entry.totalFe())
+                                    + " FE | "
                                     + entry.durationTicks()
                                     + "t | "
                                     + AveraCompatRecipes.formatFluidPair(

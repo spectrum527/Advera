@@ -237,11 +237,11 @@ public final class AveraEmiPlugin implements EmiPlugin {
     }
 
     private static final class GeneratorFuelEmiRecipe extends BasicEmiRecipe {
-        private final int euPerTick;
+        private final int fePerTick;
 
         GeneratorFuelEmiRecipe(EmiRecipeCategory cat, ResourceLocation id, ManaGeneratorFuel fuel) {
             super(cat, id, 146, 38);
-            this.euPerTick = fuel.euPerTick();
+            this.fePerTick = fuel.fePerTick();
             Fluid fA = AveraBridgePlatform.findFluid(fuel.fluidA());
             if (fA != Fluids.EMPTY) {
                 this.inputs.add(EmiStack.of(fA, fuel.rateA()));
@@ -261,7 +261,7 @@ public final class AveraEmiPlugin implements EmiPlugin {
                 widgets.addSlot(in, x, 10);
                 x += 22;
             }
-            widgets.addText(Component.literal(euPerTick + " EU/t"), 58, 15, 0xFF334455, false);
+            widgets.addText(Component.literal(fePerTick + " FE/t"), 58, 15, 0xFF334455, false);
         }
     }
 
@@ -287,12 +287,12 @@ public final class AveraEmiPlugin implements EmiPlugin {
     }
 
     private static final class FabricatorEmiRecipe extends BasicEmiRecipe {
-        private final int totalEu;
+        private final int totalFe;
 
         FabricatorEmiRecipe(
                 EmiRecipeCategory cat, ResourceLocation id, FabricatorRecipe recipe, Item outItem) {
             super(cat, id, 160, 44);
-            this.totalEu = recipe.totalEu();
+            this.totalFe = recipe.totalFe();
             for (FabricatorIngredient ing : recipe.inputs()) {
                 List<ItemStack> stacks =
                         AveraBridgePlatform.resolveItemOrTagStacks(ing.itemId(), ing.count());
@@ -316,13 +316,13 @@ public final class AveraEmiPlugin implements EmiPlugin {
                 widgets.addSlot(in, x, 14);
                 x += 19;
             }
-            widgets.addText(Component.literal(totalEu + " EU"), 6, 2, 0xFF334455, false);
+            widgets.addText(Component.literal(totalFe + " FE"), 6, 2, 0xFF334455, false);
             widgets.addSlot(outputs.get(0), 134, 14).recipeContext(this);
         }
     }
 
     private static final class BombEmiRecipe extends BasicEmiRecipe {
-        private final int totalEu;
+        private final int totalFe;
 
         BombEmiRecipe(
                 EmiRecipeCategory cat,
@@ -331,7 +331,7 @@ public final class AveraEmiPlugin implements EmiPlugin {
                 Fluid fluid,
                 Item outItem) {
             super(cat, id, 136, 36);
-            this.totalEu = recipe.totalEu();
+            this.totalFe = recipe.totalFe();
             this.inputs.add(EmiStack.of(fluid, recipe.fluidMb()));
             this.outputs.add(EmiStack.of(new ItemStack(outItem, recipe.outputCount())));
         }
@@ -339,7 +339,7 @@ public final class AveraEmiPlugin implements EmiPlugin {
         @Override
         public void addWidgets(WidgetHolder widgets) {
             widgets.addSlot(inputs.get(0), 10, 9);
-            widgets.addText(Component.literal(totalEu + " EU"), 40, 14, 0xFF334455, false);
+            widgets.addText(Component.literal(totalFe + " FE"), 40, 14, 0xFF334455, false);
             widgets.addSlot(outputs.get(0), 108, 9).recipeContext(this);
         }
     }
@@ -393,7 +393,7 @@ public final class AveraEmiPlugin implements EmiPlugin {
                             .append(Component.translatable("jei.avera.quench.level", level));
             widgets.addText(label, 6, 28, 0xFF3A1E7A, false);
             widgets.addText(
-                    Component.literal(cost.totalEu() + " EU | " + cost.durationTicks() + "t"),
+                    Component.literal(cost.totalFe() + " FE | " + cost.durationTicks() + "t"),
                     6,
                     40,
                     0xFF334455,

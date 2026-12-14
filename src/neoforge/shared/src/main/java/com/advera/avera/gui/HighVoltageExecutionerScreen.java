@@ -28,7 +28,7 @@ public final class HighVoltageExecutionerScreen
         canvas.blit(TEX, 0, 0, 0, 0, 176, 166);
 
         AveraGuiHelper.drawVerticalBar(
-                canvas, TEX, menu.storedEu(), menu.euCapacity(), 10, 22, 8, 50, 178, 0);
+                canvas, TEX, menu.storedFe(), menu.feCapacity(), 10, 22, 8, 50, 178, 0);
         AveraGuiHelper.drawFluidTank(
                 canvas,
                 TEX,
@@ -117,7 +117,7 @@ public final class HighVoltageExecutionerScreen
             AveraCanvas canvas, int relMouseX, int relMouseY, int screenX, int screenY) {
         if (AveraGuiHelper.hitBox(relMouseX, relMouseY, 8, 20, 12, 54)) {
             canvas.renderTooltip(
-                    AveraGuiHelper.energyTooltip(menu.storedEu(), menu.euCapacity()),
+                    AveraGuiHelper.energyTooltip(menu.storedFe(), menu.feCapacity()),
                     screenX,
                     screenY);
         } else if (AveraGuiHelper.hitBox(relMouseX, relMouseY, 22, 20, 16, 54)) {
@@ -139,12 +139,12 @@ public final class HighVoltageExecutionerScreen
         } else {
             for (int lvl = 0; lvl <= 3; lvl++) {
                 if (AveraGuiHelper.hitBox(relMouseX, relMouseY, LOOTING_BTN_X[lvl], 31, 12, 10)) {
-                    int euCost =
+                    int feCost =
                             ExecutionerEngine.strikeEnergyPerTarget(ExecutionMode.LOOT_DROP, lvl);
                     canvas.renderTooltip(
                             List.of(
                                     Component.translatable(
-                                            "gui.avera.executioner.looting", lvl, euCost)),
+                                            "gui.avera.executioner.looting", lvl, feCost)),
                             screenX,
                             screenY);
                     return;

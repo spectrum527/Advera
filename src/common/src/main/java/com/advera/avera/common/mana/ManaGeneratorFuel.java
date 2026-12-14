@@ -15,7 +15,7 @@ import java.util.Objects;
  * @param fluidB optional secondary resonance fluid registry ID ({@code null} for single-fluid)
  * @param rateB secondary fluid consumption rate in mB/t ({@code 0} for single-fluid, {@code >= 1}
  *     for dual-fluid)
- * @param euPerTick EU generated per tick while burning this fuel ({@code >= 1})
+ * @param fePerTick FE generated per tick while burning this fuel ({@code >= 1})
  * @param displayKey localization key for GUI / telemetry / JEI display
  * @param requiredMod optional mod ID guard
  */
@@ -25,7 +25,7 @@ public record ManaGeneratorFuel(
         int rateA,
         String fluidB,
         int rateB,
-        int euPerTick,
+        int fePerTick,
         String displayKey,
         String requiredMod) {
 
@@ -55,8 +55,8 @@ public record ManaGeneratorFuel(
                         "fluidB must differ from fluidA for dual resonance fuel: " + id);
             }
         }
-        if (euPerTick < 1) {
-            throw new IllegalArgumentException("euPerTick must be >= 1: " + id);
+        if (fePerTick < 1) {
+            throw new IllegalArgumentException("fePerTick must be >= 1: " + id);
         }
         if (displayKey == null || displayKey.isBlank()) {
             int colon = id.indexOf(':');
@@ -73,11 +73,11 @@ public record ManaGeneratorFuel(
             String id,
             String fluidId,
             int rateMbPerTick,
-            int euPerTick,
+            int fePerTick,
             String displayKey,
             String requiredMod) {
         return new ManaGeneratorFuel(
-                id, fluidId, rateMbPerTick, null, 0, euPerTick, displayKey, requiredMod);
+                id, fluidId, rateMbPerTick, null, 0, fePerTick, displayKey, requiredMod);
     }
 
     /** Convenience factory for a dual-fluid resonance generator fuel. */
@@ -87,11 +87,11 @@ public record ManaGeneratorFuel(
             int rateA,
             String fluidB,
             int rateB,
-            int euPerTick,
+            int fePerTick,
             String displayKey,
             String requiredMod) {
         return new ManaGeneratorFuel(
-                id, fluidA, rateA, fluidB, rateB, euPerTick, displayKey, requiredMod);
+                id, fluidA, rateA, fluidB, rateB, fePerTick, displayKey, requiredMod);
     }
 
     /** Returns whether this fuel consumes two distinct fluids in resonance. */
@@ -112,9 +112,9 @@ public record ManaGeneratorFuel(
         return rateA + rateB;
     }
 
-    /** Returns energy density in EU per mB of total consumed fluid. */
-    public double euPerMb() {
-        return (double) euPerTick / Math.max(1, totalRateMb());
+    /** Returns energy density in FE per mB of total consumed fluid. */
+    public double fePerMb() {
+        return (double) fePerTick / Math.max(1, totalRateMb());
     }
 
     /**
@@ -147,20 +147,20 @@ public record ManaGeneratorFuel(
                 && rateA == ManaGeneratorEngine.DUAL_INORGANIC_RATE_MB
                 && AveraConstants.ORGANIC_MANA_ID.equals(fluidB)
                 && rateB == ManaGeneratorEngine.DUAL_ORGANIC_RATE_MB
-                && euPerTick == ManaGeneratorEngine.DUAL_EU_PER_TICK) {
+                && fePerTick == ManaGeneratorEngine.DUAL_FE_PER_TICK) {
             return true;
         }
         if (ManaFuelRegistry.INORGANIC_BURST_ID.equals(id)
                 && AveraConstants.INORGANIC_MANA_ID.equals(fluidA)
                 && rateA == ManaGeneratorEngine.INORGANIC_RATE_MB
                 && !isDualFluid()
-                && euPerTick == ManaGeneratorEngine.INORGANIC_EU_PER_TICK) {
+                && fePerTick == ManaGeneratorEngine.INORGANIC_FE_PER_TICK) {
             return true;
         }
         return ManaFuelRegistry.ORGANIC_ENDURANCE_ID.equals(id)
                 && AveraConstants.ORGANIC_MANA_ID.equals(fluidA)
                 && rateA == ManaGeneratorEngine.ORGANIC_RATE_MB
                 && !isDualFluid()
-                && euPerTick == ManaGeneratorEngine.ORGANIC_EU_PER_TICK;
+                && fePerTick == ManaGeneratorEngine.ORGANIC_FE_PER_TICK;
     }
 }

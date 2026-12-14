@@ -51,8 +51,8 @@ public interface AveraTelemetryProvider {
     /** Immutable structured telemetry snapshot collected from a machine. */
     record TelemetryData(
             boolean hasEnergy,
-            long storedEu,
-            long capacityEu,
+            long storedFe,
+            long capacityFe,
             boolean hasHeat,
             int heatBuffer,
             int maxHeatBuffer,
@@ -68,19 +68,19 @@ public interface AveraTelemetryProvider {
     /** Mutable collector passed into {@link #collectAveraTelemetry(Collector)}. */
     final class Collector {
         private boolean hasEnergy;
-        private long storedEu;
-        private long capacityEu;
+        private long storedFe;
+        private long capacityFe;
         private boolean hasHeat;
         private int heatBuffer;
         private int maxHeatBuffer;
         private final List<TankSnapshot> tanks = new ArrayList<>();
         private final List<StatusLine> statusLines = new ArrayList<>();
 
-        public Collector energy(long storedEu, long capacityEu) {
-            if (capacityEu > 0) {
+        public Collector energy(long storedFe, long capacityFe) {
+            if (capacityFe > 0) {
                 this.hasEnergy = true;
-                this.storedEu = Math.max(0L, storedEu);
-                this.capacityEu = capacityEu;
+                this.storedFe = Math.max(0L, storedFe);
+                this.capacityFe = capacityFe;
             }
             return this;
         }
@@ -125,8 +125,8 @@ public interface AveraTelemetryProvider {
         public TelemetryData build() {
             return new TelemetryData(
                     hasEnergy,
-                    storedEu,
-                    capacityEu,
+                    storedFe,
+                    capacityFe,
                     hasHeat,
                     heatBuffer,
                     maxHeatBuffer,

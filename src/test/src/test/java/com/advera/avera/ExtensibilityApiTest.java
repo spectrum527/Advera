@@ -116,7 +116,7 @@ class ExtensibilityApiTest {
                 750,
                 ManaFuelRegistry.findById(TestSpiExtensionProvider.FUEL_ID)
                         .orElseThrow()
-                        .euPerTick());
+                        .fePerTick());
 
         // Clearing datapack layer restores SPI programmatic registration
         ManaFuelRegistry.replaceDatapack(List.of());
@@ -124,7 +124,7 @@ class ExtensibilityApiTest {
                 600,
                 ManaFuelRegistry.findById(TestSpiExtensionProvider.FUEL_ID)
                         .orElseThrow()
-                        .euPerTick());
+                        .fePerTick());
 
         // Built-in defaults always remain present
         assertTrue(ManaFuelRegistry.findById(ManaFuelRegistry.DUAL_RESONANCE_ID).isPresent());
@@ -163,23 +163,23 @@ class ExtensibilityApiTest {
                 engine.tickFluids(
                         AveraConstants.INORGANIC_MANA_ID, 100, "addon:void_mana", 100, 10_000);
         assertEquals("addon:void_resonance", tick1.activeFuel().id());
-        assertEquals(500, tick1.euGenerated());
+        assertEquals(500, tick1.feGenerated());
         assertEquals(2, tick1.consumedAmountOf("addon:void_mana"));
         assertEquals(1, tick1.consumedAmountOf(AveraConstants.INORGANIC_MANA_ID));
 
-        // Backpressure stores pendingEu without losing energy across ticks
+        // Backpressure stores pendingFe without losing energy across ticks
         var tick2 = engine.tickFluids("addon:void_mana", 100, "", 0, 100);
-        assertEquals(100, tick2.euGenerated());
-        assertEquals(120, engine.getPendingEu());
+        assertEquals(100, tick2.feGenerated());
+        assertEquals(120, engine.getPendingFe());
         assertEquals(1, tick2.consumedAmountOf("addon:void_mana"));
 
-        // Drain remainder from pendingEu with zero additional fluid consumed
+        // Drain remainder from pendingFe with zero additional fluid consumed
         var tick3 = engine.tickFluids("", 0, "", 0, 500);
-        assertEquals(120, tick3.euGenerated());
-        assertEquals(0, engine.getPendingEu());
+        assertEquals(120, tick3.feGenerated());
+        assertEquals(0, engine.getPendingFe());
         assertTrue(tick3.consumedFluids().isEmpty());
 
-        // Built-in standard mana fuel path retains exact 360 EU/t dual resonance
+        // Built-in standard mana fuel path retains exact 1,440 FE/t dual resonance
         ManaGeneratorEngine standard = new ManaGeneratorEngine();
         var stdTick =
                 standard.tickFluids(
@@ -189,7 +189,7 @@ class ExtensibilityApiTest {
                         10,
                         10_000);
         assertEquals(ManaGeneratorMode.DUAL_RESONANCE, stdTick.mode());
-        assertEquals(360, stdTick.euGenerated());
+        assertEquals(1440, stdTick.feGenerated());
         assertEquals(2, stdTick.consumedAmountOf(AveraConstants.INORGANIC_MANA_ID));
         assertEquals(1, stdTick.consumedAmountOf(AveraConstants.ORGANIC_MANA_ID));
     }
@@ -343,7 +343,7 @@ class ExtensibilityApiTest {
         MoldPressEngine press = new MoldPressEngine();
         MoldPressEngine.TickResult pressRes = null;
         for (int t = 0; t < 5; t++) {
-            pressRes = press.tick(allowed, true, 1000, rule.euPerTick(), rule.durationTicks());
+            pressRes = press.tick(allowed, true, 1000, rule.fePerTick(), rule.durationTicks());
         }
         assertNotNull(pressRes);
         assertTrue(pressRes.completed());
@@ -717,7 +717,7 @@ class ExtensibilityApiTest {
                                 .statusLine("gui.addon.status", "42");
         AveraTelemetryProvider.TelemetryData data = provider.snapshotAveraTelemetry();
         assertTrue(data.hasEnergy());
-        assertEquals(12_500L, data.storedEu());
+        assertEquals(12_500L, data.storedFe());
         assertTrue(data.hasHeat());
         assertEquals(300, data.heatBuffer());
         assertEquals(1, data.tanks().size());

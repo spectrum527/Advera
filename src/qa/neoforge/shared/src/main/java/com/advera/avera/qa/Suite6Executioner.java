@@ -68,8 +68,8 @@ final class Suite6Executioner {
                     throw new AssertionError(
                             "Suite 6 fluid harvest zombie still alive: hp="
                                     + fluidZombie.getHealth()
-                                    + ", eu="
-                                    + exec.storedEu());
+                                    + ", fe="
+                                    + exec.storedFe());
                 }
                 return false;
             }
@@ -149,8 +149,8 @@ final class Suite6Executioner {
                 throw new AssertionError(
                         "Suite 6 loot drop zombie still alive: hp="
                                 + lootZombie.getHealth()
-                                + ", eu="
-                                + exec.storedEu());
+                                + ", fe="
+                                + exec.storedFe());
             }
             return false;
         }

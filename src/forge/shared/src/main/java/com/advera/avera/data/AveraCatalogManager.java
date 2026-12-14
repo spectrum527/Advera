@@ -66,7 +66,7 @@ import org.slf4j.LoggerFactory;
 /**
  * Loads, parses, and prunes all {@code data/*\/avera_data/*} tables across all loaded mods and
  * datapacks via Forge's reload pipeline, merges programmatic {@link AveraApi} registrations, pushes
- * dynamic Machinera processing/workshop recipes via Machinera &gt;= 3.0.0's public APIs, and
+ * dynamic Machinera processing/workshop recipes via Machinera &gt;= 4.0.0's public APIs, and
  * bootstraps bundled defaults at startup so JEI/EMI/Wikiera have a pruned catalog before entering a
  * world.
  */
@@ -478,7 +478,8 @@ public final class AveraCatalogManager {
         int maxUses = getInt(obj, "max_uses", 0);
         int consumableCount = getInt(obj, "consumable_count", getInt(obj, "clay_balls", 0));
         String consumableItem = getNullableString(obj, "consumable_item");
-        int euTick = getInt(obj, "energy_per_tick", getInt(obj, "eu_per_tick", 0));
+        rejectLegacyEnergy(obj);
+        int feTick = getInt(obj, "fe_per_tick", 0);
         int durationTicks = getInt(obj, "duration_ticks", 0);
         String requiredMod = getNullableString(obj, "required_mod");
         return Optional.of(
@@ -491,7 +492,7 @@ public final class AveraCatalogManager {
                         requiredMod,
                         typeRaw,
                         consumableItem,
-                        euTick,
+                        feTick,
                         durationTicks));
     }
 
@@ -522,7 +523,8 @@ public final class AveraCatalogManager {
         List<FluidAmount> fluidInputs = parseFluidList(obj, "fluid_inputs");
         int inorg = getInt(obj, "inorganic_mb", 0);
         int org = getInt(obj, "organic_mb", 0);
-        int euPerTick = getInt(obj, "energy_per_tick", 64);
+        rejectLegacyEnergy(obj);
+        int fePerTick = getInt(obj, "fe_per_tick", 256);
         int duration = getInt(obj, "duration_ticks", 200);
         JsonObject outObj = obj.getAsJsonObject("output");
         String outItem = getString(outObj, "item", "");
@@ -540,7 +542,7 @@ public final class AveraCatalogManager {
                         inputs,
                         inorg,
                         org,
-                        euPerTick,
+                        fePerTick,
                         duration,
                         outItem,
                         outCount,
@@ -591,15 +593,16 @@ public final class AveraCatalogManager {
         int rateA = getInt(obj, "rate_a", 0);
         String fluidB = getNullableString(obj, "fluid_b");
         int rateB = getInt(obj, "rate_b", 0);
-        int euPerTick = getInt(obj, "eu_per_tick", 0);
+        rejectLegacyEnergy(obj);
+        int fePerTick = getInt(obj, "fe_per_tick", 0);
         String displayKey = getNullableString(obj, "display_key");
         String reqMod = getNullableString(obj, "required_mod");
-        if (fuelId.isBlank() || fluidA.isBlank() || rateA < 1 || euPerTick < 1) {
+        if (fuelId.isBlank() || fluidA.isBlank() || rateA < 1 || fePerTick < 1) {
             return Optional.empty();
         }
         return Optional.of(
                 new ManaGeneratorFuel(
-                        fuelId, fluidA, rateA, fluidB, rateB, euPerTick, displayKey, reqMod));
+                        fuelId, fluidA, rateA, fluidB, rateB, fePerTick, displayKey, reqMod));
     }
 
     private static Optional<QuenchRecipe> parseQuenchRecipe(String fallbackId, JsonObject obj) {
@@ -622,9 +625,10 @@ public final class AveraCatalogManager {
                 }
             }
         }
-        List<Integer> euCosts = parseIntList(obj, "per_level_eu_costs");
+        rejectLegacyEnergy(obj);
+        List<Integer> feCosts = parseIntList(obj, "per_level_fe_costs");
         List<Integer> ticks = parseIntList(obj, "per_level_ticks");
-        if (manaCosts.size() < maxLevel || euCosts.size() < maxLevel || ticks.size() < maxLevel) {
+        if (manaCosts.size() < maxLevel || feCosts.size() < maxLevel || ticks.size() < maxLevel) {
             return Optional.empty();
         }
         Set<String> incompat = new LinkedHashSet<>();
@@ -646,7 +650,7 @@ public final class AveraCatalogManager {
                         enchantId,
                         maxLevel,
                         manaCosts,
-                        euCosts,
+                        feCosts,
                         ticks,
                         incompat,
                         displayNameKey,
@@ -658,7 +662,8 @@ public final class AveraCatalogManager {
         String recipeId = getString(obj, "id", fallbackId);
         String fluidId = getString(obj, "fluid_id", getString(obj, "fluid", ""));
         int fluidMb = getInt(obj, "fluid_mb", getInt(obj, "amount", 0));
-        int euPerTick = getInt(obj, "eu_per_tick", getInt(obj, "energy_per_tick", 2));
+        rejectLegacyEnergy(obj);
+        int fePerTick = getInt(obj, "fe_per_tick", 8);
         int durationTicks = getInt(obj, "duration_ticks", 100);
         String outItem = getString(obj, "output_item", "");
         int outCount = getInt(obj, "output_count", 1);
@@ -676,7 +681,7 @@ public final class AveraCatalogManager {
                         recipeId,
                         fluidId,
                         fluidMb,
-                        euPerTick,
+                        fePerTick,
                         durationTicks,
                         outItem,
                         outCount,
@@ -828,6 +833,13 @@ public final class AveraCatalogManager {
             } else {
                 repruneCurrent(false);
             }
+        }
+    }
+
+    private static void rejectLegacyEnergy(JsonObject obj) {
+        if (obj.has("eu_per_tick") || obj.has("energy_per_tick") || obj.has("per_level_eu_costs")) {
+            throw new IllegalArgumentException(
+                    "Convert the 3.x recipe to fe_per_tick or per_level_fe_costs before reloading");
         }
     }
 }

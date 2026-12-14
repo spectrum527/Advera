@@ -28,9 +28,9 @@ import net.minecraft.world.level.block.entity.BlockEntityType;
 import net.minecraft.world.level.block.state.BlockState;
 
 /**
- * Mana Bomb Maker ({@code avera:mana_bomb_maker}): LV Tier 1 (32 EU/pkt), 16,000 EU buffer, 8,000
- * mB dynamic input tank accepting any registered {@link BombMakerRecipeRegistry} fluid (default: 10
- * mB {@code avera:unstable_mana} + 2 EU/t * 100t -> 1x Unstable Mana Bomb), 4 upgrades.
+ * Mana Bomb Maker ({@code avera:mana_bomb_maker}): 64,000 FE buffer, 8,000 mB dynamic input tank
+ * accepting any registered {@link BombMakerRecipeRegistry} fluid (default: 10 mB {@code
+ * avera:unstable_mana} + 8 FE/t * 100t -> 1x Unstable Mana Bomb), 4 upgrades.
  */
 public class ManaBombMakerBlockEntity extends AveraMachineBlockEntityBase
         implements WorldPowerPort, EuBuffer {
@@ -49,7 +49,20 @@ public class ManaBombMakerBlockEntity extends AveraMachineBlockEntityBase
                     AveraConstants.BOMB_MAKER_TANK_CAPACITY,
                     AveraConstants.UNSTABLE_MANA_ID);
 
-    private double storedEu;
+    private long storedFe;
+    private int workCost;
+    private int demand;
+
+    @Override
+    public long feStored() {
+        return storedFe;
+    }
+
+    @Override
+    public long feCapacity() {
+        return Math.max(storedFe, Math.max(workCost, bufferSize()));
+    }
+
     private int lastTotalTicks = ManaBombMakerEngine.BASE_DURATION_TICKS;
 
     public ManaBombMakerBlockEntity(BlockPos pos, BlockState state) {
@@ -63,6 +76,8 @@ public class ManaBombMakerBlockEntity extends AveraMachineBlockEntityBase
     @Override
     public void serverTick(ServerLevel level, BlockState state) {
         lastTick = level.getServer().getTickCount();
+        demand = 0;
+        workCost = 0;
         boolean changed = false;
 
         changed |= runFluidPullingUpgrades(level, SLOT_UPGRADE_START, UPGRADE_COUNT, unstableTank);
@@ -71,10 +86,6 @@ public class ManaBombMakerBlockEntity extends AveraMachineBlockEntityBase
                         level, -1, SLOT_OUTPUT, SLOT_UPGRADE_START, UPGRADE_COUNT, s -> false);
 
         var up = installedUpgrades(SLOT_UPGRADE_START, UPGRADE_COUNT);
-        int cap = euCapacity();
-        if (storedEu > cap) {
-            storedEu = cap;
-        }
 
         if (isDisabledByRedstone(level, SLOT_UPGRADE_START, UPGRADE_COUNT)) {
             syncLitState(level, state, false);
@@ -101,12 +112,12 @@ public class ManaBombMakerBlockEntity extends AveraMachineBlockEntityBase
                 engine.tickRecipe(
                         recipe,
                         unstableTank.amount(),
-                        (int) Math.floor(storedEu),
+                        (int) Math.floor(storedFe),
                         canAcceptOutput,
                         up.overclockers());
 
-        if (result.euConsumed() > 0) {
-            storedEu = Math.max(0.0, storedEu - result.euConsumed());
+        if (result.feConsumed() > 0) {
+            storedFe = Math.max(0L, storedFe - result.feConsumed());
             changed = true;
         }
         if (result.completed() && result.outputItemId() != null) {
@@ -123,12 +134,12 @@ public class ManaBombMakerBlockEntity extends AveraMachineBlockEntityBase
         }
     }
 
-    public int euCapacity() {
+    private int bufferSize() {
         var up = installedUpgrades(SLOT_UPGRADE_START, UPGRADE_COUNT);
         return (int)
                 Math.min(
                         Integer.MAX_VALUE,
-                        AveraConstants.BOMB_MAKER_EU_BUFFER + 10_000L * up.storage());
+                        AveraConstants.BOMB_MAKER_FE_BUFFER + 40_000L * up.storage());
     }
 
     @Override
@@ -143,25 +154,33 @@ public class ManaBombMakerBlockEntity extends AveraMachineBlockEntityBase
 
     @Override
     public double receive(double offered) {
-        int cap = euCapacity();
-        double free = Math.max(0.0, cap - storedEu);
-        double accepted = Math.min(free, offered);
+        long cap = feCapacity();
+        double free = Math.max(0.0, cap - storedFe);
+        long accepted =
+                Double.isFinite(offered) && offered > 0 ? (long) Math.min(free, offered) : 0;
         if (accepted > 0.0) {
-            storedEu += accepted;
+            storedFe += accepted;
             setChanged();
         }
         return accepted;
     }
 
     @Override
-    public double packetLimit() {
+    public long maxExtract() {
+        return 0;
+    }
+
+    @Override
+    public long maxReceive() {
         var up = installedUpgrades(SLOT_UPGRADE_START, UPGRADE_COUNT);
-        return tierVoltage(AveraConstants.BOMB_MAKER_TIER + up.transformers());
+        return demand > 0
+                ? AveraConstants.inputRate(demand, up.transformers())
+                : AveraConstants.transferRate(AveraConstants.BOMB_MAKER_FE_RATE, up.transformers());
     }
 
     @Override
     public EuBuffer.Reading bufferedEu() {
-        return new EuBuffer.Reading(storedEu, euCapacity());
+        return new EuBuffer.Reading(storedFe, feCapacity());
     }
 
     @Override
@@ -208,7 +227,7 @@ public class ManaBombMakerBlockEntity extends AveraMachineBlockEntityBase
     protected void saveState(AveraDataWriter out) {
         out.putItems("avera_items", items);
         unstableTank.save(out, "avera_unstable");
-        out.putDouble("avera_eu", storedEu);
+        out.putLong("fe", storedFe);
         out.putInt("avera_progress", engine.getProgressTicks());
         out.putString(
                 "avera_active_recipe",
@@ -219,7 +238,7 @@ public class ManaBombMakerBlockEntity extends AveraMachineBlockEntityBase
     protected void loadState(AveraDataReader in) {
         in.loadItems("avera_items", items);
         unstableTank.load(in, "avera_unstable");
-        storedEu = Math.max(0.0, in.getDouble("avera_eu", 0.0));
+        storedFe = Math.max(0L, in.getLong("fe", 0));
         engine.setProgressTicks(in.getInt("avera_progress", 0));
         String active = in.getString("avera_active_recipe", "");
         engine.setActiveRecipeId(active.isEmpty() ? null : active);
@@ -233,8 +252,8 @@ public class ManaBombMakerBlockEntity extends AveraMachineBlockEntityBase
         return unstableTank.fluidId();
     }
 
-    public double storedEu() {
-        return storedEu;
+    public long storedFe() {
+        return storedFe;
     }
 
     public int progressTicks() {
