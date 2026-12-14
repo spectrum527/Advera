@@ -14,7 +14,7 @@
 1. **魔力流体与化工体系**：以 **无机魔力流体（`avera:inorganic_mana`）** 与 **有机魔力流体（`avera:organic_mana`）** 为核心源液，配合 `Machinera v2.2.0` 的 **化学反应池（`mhera:chemical_reaction_pool`）** 进一步合成 **不稳定魔力流体（`avera:unstable_mana`）** 与 **治愈温泉水（`avera:healing_hot_spring`）**，构成采集、发电、疗愈、战术投掷与附魔超限的完整流体闭环。
 2. **探索解锁 → 工业量产 → BOSS 重战闭环**：玩家通过探索拿到第一件冒险神器或通关材料后，利用 **模具机 + 熔铸机 / 组装机** 配合机电纪元零件与魔力流体实现工业化复刻；同时针对冒险模组中“BOSS 不可重战、地牢宝箱赌池、龙炉活龙吐息难自动化”等核心痛点，提供防跳阶段的无模具直造重战媒介与工业替代工艺。
 3. **高效可控的生物收割**：提供 **高压处决台**，通电对正上方 `3×3×2` 区域敌对生物持续输出电击，支持 **掉落物模式（`0–3` 级耗电抢夺滑条）** 与 **流体模式（按最大生命值非线性产液）** 一键切换，同时严格尊重 BOSS 原生护盾与伤害上限机制。
-4. **终局武器淬火、炸药与附魔超限**：通过 EV 级 **淬火机** 为近战武器逐级淬炼 `1 → 2 → 3` 级专属附魔 **附术** 与 **衰变**；通过 **魔力炸药机** 批量凝结不破地形的高额法伤 **不稳定魔力炸弹**；通过 **魔力升级台** 消耗不稳定魔力流体、青金石粉与电能，以交互列表形式将常规多级附魔突破原版上限（禁升附术/衰变）。
+4. **终局武器淬火、炸药与附魔超限**：通过 **淬火机** 为近战武器逐级淬炼 `1 → 2 → 3` 级专属附魔 **附术** 与 **衰变**；通过 **魔力炸药机** 批量凝结不破地形的高额法伤 **不稳定魔力炸弹**；通过 **魔力升级台** 消耗不稳定魔力流体、青金石粉与电能，以交互列表形式将常规多级附魔突破原版上限（禁升附术/衰变）。
 
 ### 1.2 工程红线与隔离原则
 - **零修改宿主**：严禁修改 `Machinera` 本体源码或将 `mhera` JAR 打入本仓；所有跨模组接入仅依赖 `mhera` 公开 API 与隔离的 `@Mixin(..., remap = false)`。
@@ -26,7 +26,7 @@
 
 ## 2. 多平台工程架构与目标模组版本矩阵
 
-### 2.1 四端同步构建架构（对齐 `Ecolera` / `Transitera`）
+### 2.1 五端同步构建架构（对齐 `Ecolera` / `Transitera`）
 全仓采用「**根目录 NeoForge 三端 + 独立 `forge-1.19.2/`**」结构，避免 `ModDevGradle` 与 `ForgeGradle` 冲突，同时用 `fg.deobf(...)` 无缝反混淆 SRG 打包的 `mhera-forge-1.19.2-2.2.0.jar`：
 
 | 平台子工程 | Loader / 版本 | JDK | 构建插件 | 外部 `mhera` 依赖路径（仓外只读） |
@@ -60,15 +60,15 @@ flowchart LR
     C1 --> F["无机 & 有机魔力流体<br/>(单元 / 桶 / 管道)"]
     C2 --> F
     EX --> F
-    F --> G["魔力流体发电机<br/>(双流体混合共振 360 EU/t)"]
+    F --> G["魔力流体发电机<br/>(双流体混合共振 1440 FE/t)"]
     F --> CRP["mhera 化学反应池<br/>(+熔岩 / 热水+硫粉+神能晶片粉)"]
     CRP --> UF["不稳定魔力流体"]
     CRP --> HS["治愈温泉水<br/>(世界泡池快速回血+清毒/凋零)"]
-    UF --> BM["魔力炸药机<br/>(2 EU/t + 10mB → 魔力炸弹)"]
+    UF --> BM["魔力炸药机<br/>(8 FE/t + 10mB → 魔力炸弹)"]
     UF --> EU["魔力升级台<br/>(+青金石粉 → 附魔突破上限)"]
-    G -->|EU 电网| H["模具机 → 熔铸机 / 组装机<br/>(白板复刻 + 神能晶片 + BOSS重战)"]
-    G -->|EU 电网| EX
-    G -->|EU 电网| Q["淬火机<br/>(附术 20/50/100% + 衰变 凋零I/II/IV)"]
+    G -->|FE 电网| H["模具机 → 熔铸机 / 组装机<br/>(白板复刻 + 神能晶片 + BOSS重战)"]
+    G -->|FE 电网| EX
+    G -->|FE 电网| Q["淬火机<br/>(附术 20/50/100% + 衰变 凋零I/II/IV)"]
     F --> H
     F --> Q
 ```
@@ -78,18 +78,18 @@ flowchart LR
 ## 3. 零修改 `Machinera` 的桥接与 Mixin 体系
 
 - **直接复用的公开 API（零 Mixin）**：
-  - EU 电网：`WorldPowerPort`、`WorldEnergy.connect/disconnect`、`EuBuffer`、`EnergyGraph.Ports`、`CapabilityFacade.Face`（四端 `CableBlock` 已原生识别 `WorldPowerPort` 自动供电与连线）；
+  - FE 电网：`WorldPowerPort`、`WorldEnergy.connect/disconnect`、`EuBuffer`、`EnergyGraph.Ports`、`CapabilityFacade.Face`（五端 `CableBlock` 已原生识别 `WorldPowerPort` 自动供电与连线）；
   - **化学反应池官方附属 API（`Machinera v2.2.0` 新增）**：直接调用 `com.machinera.mhera.content.ChemicalReactionRecipes.registerAddon(List<ChemicalReactionRecipe>)` 注册 **不稳定魔力流体** 与 **治愈温泉水** 化学反应配方（同步支持 `data/avera/chemical_reaction/*.json` 数据包覆写与 JEI/EMI 自动展示，**零 Mixin**！）；
-  - 交互与自动化：`WrenchTarget`（扳手旋转/无损拆卸）、`MachineAccessTarget`（手持单元/桶直接存取流体，供魔力升级台直接倒入不稳定魔力流体）、`ProcessingUpgrades` & `MachineAutomation`（直接兼容 `mhera` 全套超频/升压/储能/弹出/抽入/流体弹出抽入/红石反转升级）、`IndustrialSounds`。
+  - 交互与自动化：`WrenchTarget`（扳手旋转/无损拆卸）、`MachineAccessTarget`（手持单元/桶直接存取流体，供魔力升级台直接倒入不稳定魔力流体）、`ProcessingUpgrades` & `MachineAutomation`（直接兼容 `mhera` 全套超频/I/O升级/储能/弹出/抽入/流体弹出抽入/红石反转升级）、`IndustrialSounds`。
 - **8 个隔离 `@Mixin(..., remap = false)` 桥接点**（精确方法签名详见 `CONTRACTS.md` 第 4 节）：
-  1. `WorkshopNodeHeatAccessor`（四端）：`@Invoker("pullHeat")` 跨包向紧贴本机水平非正面三侧铜质导热口（左/右/背）的相邻 `mhera` 五大热发生机拉取 HU，并先通过公开 `BlockStateProperties.FACING` / `HORIZONTAL_FACING` 预检朝向，空载不白烧燃料。
+  1. `WorkshopNodeHeatAccessor`（五端）：`@Invoker("pullHeat")` 跨包向紧贴本机水平非正面三侧铜质导热口（左/右/背）的相邻 `mhera` 五大热发生机拉取 HU，并先通过公开 `BlockStateProperties.FACING` / `HORIZONTAL_FACING` 预检朝向，空载不白烧燃料。
   2. `CableBlockMixin`（NF `gameplay.CableBlock` / Forge `forge.content.CableBlock`）：消除客户端放置线缆首帧连线闪烁。
-  3. `CellFamilyMixin`（四端）：将全部 **4 种** 命名单元（`inorganic_mana_cell`、`organic_mana_cell`、`unstable_mana_cell`、`healing_hot_spring_cell`）接入 `CellFamily.UNIVERSAL`，令 `mhera:fluid_cell` 满 1000 mB 自动 `retype` 为可 64 堆叠的命名单元。
+  3. `CellFamilyMixin`（五端）：将全部 **4 种** 命名单元（`inorganic_mana_cell`、`organic_mana_cell`、`unstable_mana_cell`、`healing_hot_spring_cell`）接入 `CellFamily.UNIVERSAL`，令 `mhera:fluid_cell` 满 1000 mB 自动 `retype` 为可 64 堆叠的命名单元。
   4. `TransportPlatformMixin`（NF 完整版 6 注入点 / Forge 轻量版）：实现 `retype` 跨命名空间解析、满容清冗余组件恢复 64 堆叠、自动挂载流体物品能力。
   5. `CellItemMixin`（仅 Forge 1.19.2）：配合 `AveraNamedCellItem` 补齐 Forge 端 4 种命名单元路径、NBT 清理与跨命名空间 `retype`。
-  6. `ProcessingRecipesMixin`（四端）：同时注入 `find(...)` 与 `all(...)`，向 `mhera` 粉碎机/提取机/压缩机动态注入怪物材料与 **神能晶片打粉** 配方，**自动同步至 JEI/EMI**。
-  7. `WorkshopRecipesMixin`（四端）：注入 `forType(...)`，向热力离心机等高级机器动态注入怪物材料配方并同步 JEI/EMI。
-  8. `WorkshopPlansMixin`（四端）：防止装罐机误吞已盛装 `avera` 任意流体的 `mhera:fluid_cell`。
+  6. `ProcessingRecipesMixin`（五端）：同时注入 `find(...)` 与 `all(...)`，向 `mhera` 粉碎机/提取机/压缩机动态注入怪物材料与 **神能晶片打粉** 配方，**自动同步至 JEI/EMI**。
+  7. `WorkshopRecipesMixin`（五端）：注入 `forType(...)`，向热力离心机等高级机器动态注入怪物材料配方并同步 JEI/EMI。
+  8. `WorkshopPlansMixin`（五端）：防止装罐机误吞已盛装 `avera` 任意流体的 `mhera:fluid_cell`。
 
 ---
 
@@ -111,11 +111,11 @@ flowchart LR
 1. **不稳定魔力流体 (`avera:chemical_reaction/unstable_mana`)** — 天然联动 `mhera:fluid_tank_expansion_upgrade`（3 流体输入槽）：
    - **流体输入**：`500 mB avera:inorganic_mana` + `500 mB avera:organic_mana` + `500 mB minecraft:lava`
    - **流体输出**：**`1,000 mB avera:unstable_mana`**
-   - **参数**：`16 EU/t`，`160 ticks`（总计 `2,560 EU`）
+   - **参数**：`64 FE/t`，`160 ticks`（总计 `10,240 FE`）
 2. **神能晶片粉 → 治愈温泉水 (`avera:chemical_reaction/healing_hot_spring`)**：
    - **天境神能晶片粉碎（`aether` 已安装）**：注入 `mhera:macerator` 粉碎机：`1× aether:ambrosium_shard`（天境神能晶片，本模组不重复注册该物品）→ **`2× avera:divine_crystal_dust`**；
-   - **无天境工业直造（零冒险模组依赖）**：`avera:mana_caster` 熔铸机无模具直造：`1× mhera:energy_crystal` + `2× mhera:silicon_dioxide_dust` + `2× mhera:gold_plate` + `500 mB avera:inorganic_mana` + `500 mB avera:organic_mana`（`64 EU/t × 300t = 19,200 EU`）→ **`4× avera:divine_crystal_dust`**；
-   - **治愈温泉水**（`mhera:chemical_reaction_pool`，标准 2 槽即可运行）：`1,000 mB mhera:hot_water`（机电纪元热水）+ `2× #c:dusts/sulfur`（`mhera:sulfur_dust`，1.19.2 为 `#forge:dusts/sulfur`）+ `1× avera:divine_crystal_dust` → **`1,000 mB avera:healing_hot_spring`**（`12 EU/t`，`160 ticks`，总计 `1,920 EU`）。
+   - **无天境工业直造（零冒险模组依赖）**：`avera:mana_caster` 熔铸机无模具直造：`1× mhera:energy_crystal` + `2× mhera:silicon_dioxide_dust` + `2× mhera:gold_plate` + `500 mB avera:inorganic_mana` + `500 mB avera:organic_mana`（`256 FE/t × 300t = 76,800 FE`）→ **`4× avera:divine_crystal_dust`**；
+   - **治愈温泉水**（`mhera:chemical_reaction_pool`，标准 2 槽即可运行）：`1,000 mB mhera:hot_water`（机电纪元热水）+ `2× #c:dusts/sulfur`（`mhera:sulfur_dust`，1.19.2 为 `#forge:dusts/sulfur`）+ `1× avera:divine_crystal_dust` → **`1,000 mB avera:healing_hot_spring`**（`48 FE/t`，`160 ticks`，总计 `7,680 FE`）。
 
 ### 4.2 太阳能与热能怪物材料转化机
 
@@ -127,14 +127,14 @@ flowchart LR
 > **防吞物与精度保证**：输出液槽剩余空间不足容纳本次完整产出（单流或双流任一侧不足）时暂停在 `OUTPUT_FULL` 状态，绝不丢弃输入物品或流体。
 
 ### 4.3 魔力流体发电机（`avera:mana_fluid_generator`）
-- **电压与缓冲**：**HV（Tier 3，512 EU/pkt）**，内部 `500,000 EU` 缓存，无机/有机双液槽各 `16,000 mB`，内置 1 格电动工具/电池充电槽，支持 2 格升级槽（升压/储能/流体抽入/红石反转）。
+- **吞吐量与缓冲**：基础输出 2,048 FE/t，内部 `2,000,000 FE` 缓存，无机/有机双液槽各 `16,000 mB`，内置 1 格电动工具/电池充电槽，支持 2 格升级槽（I/O升级/储能/流体抽入/红石反转）。
 - **三态运行模式（精确小数账本，零能量丢失）**：
 
 | 运行模式 | 触发条件 | 消耗速率 | 输出功率 | 等效能量密度 | 定位 |
 |---|---|---|---|---|---|
-| **无机爆发态** (`INORGANIC_BURST`) | 仅有无机魔力流体 | 无机 `2 mB/t` | **`160 EU/t`** | `80 EU/mB` | 高功率峰值拉载 |
-| **有机续航态** (`ORGANIC_ENDURANCE`) | 仅有有机魔力流体 | 有机 `1 mB/t` | **`100 EU/t`** | `100 EU/mB` | 高能量密度平稳续航 |
-| **双流体混合共振态** (`DUAL_RESONANCE`) | 无机与有机同时有余量 | 无机 `2 mB/t` + 有机 `1 mB/t` | **`360 EU/t`** | **`120 EU/mB`**（功率与总能量较独立燃烧双提升 **`+38.5%`**） | 中后期 MV/HV 主力能源枢纽 |
+| **无机爆发态** (`INORGANIC_BURST`) | 仅有无机魔力流体 | 无机 `2 mB/t` | **`640 FE/t`** | `320 FE/mB` | 高功率峰值拉载 |
+| **有机续航态** (`ORGANIC_ENDURANCE`) | 仅有有机魔力流体 | 有机 `1 mB/t` | **`400 FE/t`** | `400 FE/mB` | 高能量密度平稳续航 |
+| **双流体混合共振态** (`DUAL_RESONANCE`) | 无机与有机同时有余量 | 无机 `2 mB/t` + 有机 `1 mB/t` | **`1440 FE/t`** | **`480 FE/mB`**（功率与总能量较独立燃烧双提升 **`+38.5%`**） | 双流体供能 |
 
 ### 4.4 怪物材料转化总表（原版 + 四大冒险模组精选基准）
 
@@ -191,11 +191,11 @@ flowchart LR
 
 ### 5.1 三机分工与防失衡核心规则
 
-| 机器 | ID | 电压 / 耗电 / 缓存 | 核心规则 |
+| 机器 | ID | 基础输入 / 耗电 / 缓存 | 核心规则 |
 |---|---|---|---|
-| **模具机** | `avera:mold_press` | **LV (32)** · `16 EU/t` (`200t`) · `16k EU` · 4 升级槽 | 输入黏土球 + 原物品 → 压印模具。**绝不消耗原物品**；强制剥离原物品一切附魔、耐久损毁、重命名与自定义 NBT/Data Components，仅记录纯净白板注册表 ID；普通物品消耗 `minecraft:clay_ball ×4` 产出无限复用模具（`casting_mold`/`assembly_mold`），极稀有一次性神器消耗 `minecraft:clay_ball ×16` 产出限次易碎模具（`fragile_casting_mold`/`fragile_assembly_mold`，不可修补/不可附耐久，归零碎裂）。 |
-| **熔铸机** | `avera:mana_caster` | **MV (128)** · `64–128 EU/t` · `128k EU` · 4 升级槽 · 双 `16 B` 液槽 | 负责**整体铸造**（全套盔甲、盾牌、金属/晶体大剑与锻锤、饰品护符、奖章、钥匙、以及无模具工业龙钢冶炼）：1 模具槽 + 3 材料槽 + 双魔力流体槽。 |
-| **组装机** | `avera:mana_assembler` | **MV (128)** · `64–128 EU/t` · `128k EU` · 4 升级槽 · 双 `16 B` 液槽 | 负责**分体武器、羽扇、磁铁、法杖、机械肩炮、特色食物药水及 BOSS 重战核心**：1 可选模具槽 + 4 材料槽 + 双魔力流体槽。**100% 复用 `Machinera` 既有工业零件**（板/壳/轴/线圈/马达/电路板/能量水晶等），零冗余中间零件！ |
+| **模具机** | `avera:mold_press` | 4,096 FE/t · `64 FE/t` (`200t`) · `64k FE` · 4 升级槽 | 输入黏土球 + 原物品 → 压印模具。**绝不消耗原物品**；强制剥离原物品一切附魔、耐久损毁、重命名与自定义 NBT/Data Components，仅记录纯净白板注册表 ID；普通物品消耗 `minecraft:clay_ball ×4` 产出无限复用模具（`casting_mold`/`assembly_mold`），极稀有一次性神器消耗 `minecraft:clay_ball ×16` 产出限次易碎模具（`fragile_casting_mold`/`fragile_assembly_mold`，不可修补/不可附耐久，归零碎裂）。 |
+| **熔铸机** | `avera:mana_caster` | 32,768 FE/t · `256–512 FE/t` · `512k FE` · 4 升级槽 · 双 `16 B` 液槽 | 负责**整体铸造**（全套盔甲、盾牌、金属/晶体大剑与锻锤、饰品护符、奖章、钥匙、以及无模具工业龙钢冶炼）：1 模具槽 + 3 材料槽 + 双魔力流体槽。 |
+| **组装机** | `avera:mana_assembler` | 32,768 FE/t · `256–512 FE/t` · `512k FE` · 4 升级槽 · 双 `16 B` 液槽 | 负责**分体武器、羽扇、磁铁、法杖、机械肩炮、特色食物药水及 BOSS 重战核心**：1 可选模具槽 + 4 材料槽 + 双魔力流体槽。**100% 复用 `Machinera` 既有工业零件**（板/壳/轴/线圈/马达/电路板/能量水晶等），零冗余中间零件！ |
 
 ### 5.2 四大产线梯度与代表性全量目录
 
@@ -247,7 +247,7 @@ flowchart LR
 ## 6. 核心模块三：高压处决台（`avera:high_voltage_executioner`）
 
 ### 6.1 电气参数、范围与双模式规则
-- **电气规格**：**HV（Tier 3，512 EU/pkt）**，内部 `200,000 EU` 缓存，无机/有机双液槽各 `16,000 mB`，9 格内置战利品缓存槽，4 格升级槽（超频/升压/储能/弹出/流体弹出/红石反转）。
+- **电气规格**：基础输入 16,384 FE/t，内部 `800,000 FE` 缓存，无机/有机双液槽各 `16,000 mB`，9 格内置战利品缓存槽，4 格升级槽（超频/I/O升级/储能/弹出/流体弹出/红石反转）。
 - **作用区域与安全过滤**：
   - 区域：方块正上方 **`3×3×2`** 空间（`AABB(x-1, y+1, z-1, x+2, y+3, z+2)`）。
   - 严格豁免：`Player`、已驯服 `TamableAnimal`、`OwnableEntity`（覆盖冰与火驯服龙/骏鹰/羽蛇/海马等）、`ArmorStand`、数据包黑名单 `#avera:executioner_blacklist`（默认含村民、流浪商人、悦灵、`twilightforest:quest_ram`、`twilightforest:loyal_zombie`、`aether:whirlwind`）。
@@ -256,10 +256,10 @@ flowchart LR
   - 通过标准 `FakePlayer` + `entity.hurt(source, damage)` 执行，**绝不强行绕过**巫妖护盾、冰雪女王底部盾、天境滑行魔石仅吃镐伤、烈阳巨灵冰球机制、原版嘎枝绑定心脏等原版无敌机制。
 - **模式 A：掉落物模式（`LOOT_DROP`）**：
   - GUI 提供 **`0 ~ 3` 级抢夺滑条**（$L \in \{0, 1, 2, 3\}$），单次脉冲每目标耗电按倍增阶梯递增：
-    $$E_{\text{strike}}(L) = 64 \times 2^L \in \{64,\ 128,\ 256,\ 512\}\ \text{EU/目标/跳}$$
+    $$E_{\text{strike}}(L) = 256 \times 2^L \in \{256,\ 512,\ 1024,\ 2048\}\ \text{FE/目标/跳}$$
   - 击杀后按对应抢夺等级触发原版/模组战利品表，掉落物直接收入机器 9 格输出槽（兼容 `mhera:ejector_upgrade`）。
 - **模式 B：流体模式（`FLUID_HARVEST`）**：
-  - 强制按基础功耗 $L = 0$（`64 EU/目标/跳`）收费，**不收额外流体转化电费**；击杀后取消掉落物、经验球与冰与火龙尸二次右键采血态（防重复套利）。
+  - 强制按基础功耗 $L = 0$（`256 FE/目标/跳`）收费，**不收额外流体转化电费**；击杀后取消掉落物、经验球与冰与火龙尸二次右键采血态（防重复套利）。
   - **防吸血/防暴利非线性产液公式**（仅在击杀瞬间按目标 `maxHealth` 结算一次，绝不按累计伤害结算！）：
     $$V_{\text{total}}(\text{mB}) = \min\Big(2500,\ \max\big(40,\ \text{round}(25 \times \min(\text{maxHealth},\ 600)^{0.72})\big)\Big)$$
   - 典型产率：普通怪 `20 HP` → `216 mB`（约 5 只 1 桶）；精英 `40–50 HP` → `356–418 mB`；迷你 BOSS `100–150 HP` → `689–922 mB`；主流 BOSS `200–300 HP` → `1,134–1,519 mB`；终局 `500 HP` → `2,195 mB`；`600+ HP` 封顶 `2,500 mB`。
@@ -278,18 +278,18 @@ flowchart LR
 ## 7. 核心模块四：淬火机与专属附魔（「附术」与「衰变」）
 
 ### 7.1 淬火机（`avera:mana_quencher`）参数与逐级曲线
-- **电气与槽位**：**EV（Tier 4，2048 EU/pkt）**，内部 `1,000,000 EU` 缓存，无机/有机双液槽各 `16,000 mB`，1 武器槽 + GUI **「附术 / 衰变」二选一目标切换按钮**，4 格升级槽（超频/升压/储能/流体抽入/弹出/抽入）。
+- **电气与槽位**：基础输入 262,144 FE/t，内部 `4,000,000 FE` 缓存，无机/有机双液槽各 `16,000 mB`，1 武器槽 + GUI **「附术 / 衰变」二选一目标切换按钮**，4 格升级槽（超频/I/O升级/储能/流体抽入/弹出/抽入）。
 - **逐级淬火成本（仅允许 `0 → 1 → 2 → 3` 逐级强化）**：
 
 | 阶段 | 基础耗时 | 功率 | 单次总耗电 | 无机魔力流体 | 有机魔力流体 | 附术效果 (`avera:arcane_strike`) | 衰变效果 (`avera:decay`) |
 |---|---:|---:|---:|---:|---:|---|---|
-| `0 → Lv.1` | `200t` (10s) | `256 EU/t` | `51,200 EU` | `2,000 mB` | `2,000 mB` | 每次攻击（含横扫）附带原伤 **`+20%`** 独立法术伤 | 每次攻击（含横扫）附带 `4s`（`80t`）**凋零 I** (`amp=0`) |
-| `1 → Lv.2` | `400t` (20s) | `512 EU/t` | `204,800 EU` | `4,000 mB` | `4,000 mB` | 每次攻击（含横扫）附带原伤 **`+50%`** 独立法术伤 | 每次攻击（含横扫）附带 `4s`（`80t`）**凋零 II** (`amp=1`) |
-| `2 → Lv.3` | `600t` (30s) | `1,024 EU/t` | `614,400 EU` | `8,000 mB` | `8,000 mB` | 每次攻击（含横扫）附带原伤 **`+100%`** 独立法术伤 | 每次攻击（含横扫）附带 `4s`（`80t`）**凋零 IV** (`amp=3`) |
+| `0 → Lv.1` | `200t` (10s) | `1024 FE/t` | `204,800 FE` | `2,000 mB` | `2,000 mB` | 每次攻击（含横扫）附带原伤 **`+20%`** 独立法术伤 | 每次攻击（含横扫）附带 `4s`（`80t`）**凋零 I** (`amp=0`) |
+| `1 → Lv.2` | `400t` (20s) | `2048 FE/t` | `819,200 FE` | `4,000 mB` | `4,000 mB` | 每次攻击（含横扫）附带原伤 **`+50%`** 独立法术伤 | 每次攻击（含横扫）附带 `4s`（`80t`）**凋零 II** (`amp=1`) |
+| `2 → Lv.3` | `600t` (30s) | `4,096 FE/t` | `2,457,600 FE` | `8,000 mB` | `8,000 mB` | 每次攻击（含横扫）附带原伤 **`+100%`** 独立法术伤 | 每次攻击（含横扫）附带 `4s`（`80t`）**凋零 IV** (`amp=3`) |
 
 ### 7.2 双专属附魔关键行为规范
 1. **唯一获取与共存**：禁止出现在附魔台、村民交易、战利品箱与附魔书常规池；**「附术」与「衰变」可共存于同一把武器**，且与原版锋利、亡灵杀手、节肢杀手、横扫之刃、致密等伤害附魔完全兼容。
-2. **四端跨版本武器标签（`#avera:enchantable/quench_weapon`）**：包含 `#minecraft:swords`、`#minecraft:axes`、`minecraft:trident`、`minecraft:mace`（`>=1.21`）、`#minecraft:spears`（`>=26.x`），并以 `required: false` 吸纳暮色/天境（含 `valkyrie_lance`、`hammer_of_kingbdogz`）/灾变（焚烧炉、灵魂粉碎者、锻锤、雷枪、锚矛、护手、电锯）/冰与火（龙骨/龙钢剑斧、幽灵剑、潮汐三叉戟）近战武器。
+2. **五端跨版本武器标签（`#avera:enchantable/quench_weapon`）**：包含 `#minecraft:swords`、`#minecraft:axes`、`minecraft:trident`、`minecraft:mace`（`>=1.21`）、`#minecraft:spears`（`>=26.x`），并以 `required: false` 吸纳暮色/天境（含 `valkyrie_lance`、`hammer_of_kingbdogz`）/灾变（焚烧炉、灵魂粉碎者、锻锤、雷枪、锚矛、护手、电锯）/冰与火（龙骨/龙钢剑斧、幽灵剑、潮汐三叉戟）近战武器。
 3. **「附术」无敌帧防护与防递归**：在近战受击钩子（涵盖主攻击与原版/模组横扫伤害）使用 `RecursionGuard`（`ThreadLocal<Boolean>`）严防递归自触发；记录目标原 `invulnerableTime` 后临时归零，再以自定义法术伤害类型 `avera:arcane_strike`（含 `#minecraft:bypasses_armor` 但遵守 BOSS 伤限监听）施加 `originalDamage × {0.20, 0.50, 1.00}`，结算完毕立刻恢复原 `invulnerableTime`。
 4. **「衰变」精准等级映射**：持续时间恒定 `80 ticks`（4 秒），等级 1/2/3 分别对应 MC `MobEffects.WITHER` 的 amplifier **`0 / 1 / 3`**（I / II / IV 级，刻意跳过 III 级以凸显满级质变），横扫目标同步触发。
 
@@ -298,8 +298,8 @@ flowchart LR
 ## 8. 核心模块五：魔力炸药机与魔力升级台（不稳定魔力流体专享产线）
 
 ### 8.1 魔力炸药机（`avera:mana_bomb_maker`）与不稳定魔力炸弹（`avera:unstable_mana_bomb`）
-- **机器电气规格**：**LV（Tier 1，32 EU/pkt）**，内部 `16,000 EU` 缓存，单 `8,000 mB` 不稳定魔力流体输入槽，1 成品输出槽，4 格升级槽（超频/升压/储能/弹出/流体抽入/红石反转）。
-- **成型参数**：免弹体外壳直出，每颗消耗 **`10 mB avera:unstable_mana`** + **`2 EU/t × 100 ticks = 200 EU`**（5 秒/颗，支持超频芯片加速）→ **`1× avera:unstable_mana_bomb`**。
+- **机器电气规格**：基础输入 4,096 FE/t，内部 `64,000 FE` 缓存，单 `8,000 mB` 不稳定魔力流体输入槽，1 成品输出槽，4 格升级槽（超频/I/O升级/储能/弹出/流体抽入/红石反转）。
+- **成型参数**：免弹体外壳直出，每颗消耗 **`10 mB avera:unstable_mana`** + **`8 FE/t × 100 ticks = 800 FE`**（5 秒/颗，支持超频芯片加速）→ **`1× avera:unstable_mana_bomb`**。
 - **不稳定魔力炸弹战斗规格**：
   - 堆叠上限 **`16`**，投掷后附带 **`15 ticks` (0.75s)** 物品冷却（防连点瞬秒）。
   - 碰撞方块或实体后立即引爆：**绝对不破坏任何方块、不产生火焰**（仅播放暗紫红魔力冲击波粒子与法爆音效）。
@@ -310,8 +310,8 @@ flowchart LR
 
 ### 8.2 魔力升级台（`avera:mana_enchantment_upgrader`）— 附魔突破上限
 - **外观与交互**：采用类似附魔台的矮基座工业造型（高度 `0.75` 格，`VoxelShape(0,0,0,16,12,16)`，顶面嵌暗紫红魔力导流环与悬浮全息符文）。支持**三轨供液**：侧面流体管道自动通入、手持桶/单元右键直接倒入（`MachineAccessTarget`）、GUI 内置流体容器槽手动倒入。
-- **电气与槽位**：**HV（Tier 3，512 EU/pkt）**，内部 `500,000 EU` 缓存，单 `16,000 mB` 不稳定魔力流体槽，1 目标物品槽（**同时支持已附魔的装备/工具/武器及附魔书**），1 青金石粉槽（接受 `mhera:lapis_dust` / `#c:dusts/lapis` / `#forge:dusts/lapis`），2 格升级槽（超频/升压/储能/流体抽入）。
-- **GUI 交互流程**：放入含附魔的物品或附魔书后，右侧以**可滚动附魔列表**呈现该物品当前全部附魔（逐行显示附魔名、当前级 → 下一级及所需流体/青金石粉/EU）；不可升级项自动灰显并显示原因；玩家点击选中某条附魔并按「开始升级」按钮，消耗对应流体、青金石粉与电能完成单级提升。
+- **电气与槽位**：基础输入 65,536 FE/t，内部 `2,000,000 FE` 缓存，单 `16,000 mB` 不稳定魔力流体槽，1 目标物品槽（**同时支持已附魔的装备/工具/武器及附魔书**），1 青金石粉槽（接受 `mhera:lapis_dust` / `#c:dusts/lapis` / `#forge:dusts/lapis`），2 格升级槽（超频/I/O升级/储能/流体抽入）。
+- **GUI 交互流程**：放入含附魔的物品或附魔书后，右侧以**可滚动附魔列表**呈现该物品当前全部附魔（逐行显示附魔名、当前级 → 下一级及所需流体/青金石粉/FE）；不可升级项自动灰显并显示原因；玩家点击选中某条附魔并按「开始升级」按钮，消耗对应流体、青金石粉与电能完成单级提升。
 - **突破上限、禁升过滤与指数成本曲线**：
   - **绝对禁升**：`#avera:upgrade_forbidden_enchantments` 强制包含 **`avera:arcane_strike`（附术）** 与 **`avera:decay`（衰变）**；同时默认屏蔽一切原版单级无数值增益附魔（`vanillaMaxLevel <= 1`，如精准采集、经验修补、无限、火矢、水下速掘、多重射击、绑定/消失诅咒）。
   - **可配置软上限**：默认允许突破至 `min(globalHardCap, vanillaMaxLevel + maxOvercapLevels)`（默认 `maxOvercapLevels = 3`、`globalHardCap = 10`；例如锋利 V → VIII、耐久 III → VI、保护 IV → VII）。
@@ -319,11 +319,11 @@ flowchart LR
 
 | 升级阶段 | 不稳定魔力流体 | 青金石粉 (`mhera:lapis_dust`) | 电能功率 & 耗时 | 单次总耗电 |
 |---|---:|---:|---|---:|
-| 原版上限内补升 ($k = 0$) | `500 mB` | `4` | `128 EU/t × 250t` | `32,000 EU` |
-| 超限 `+1` 级 ($k = 1$) | `1,000 mB` | `4` | `256 EU/t × 250t` | `64,000 EU` |
-| 超限 `+2` 级 ($k = 2$) | `2,000 mB` | `8` | `256 EU/t × 500t` | `128,000 EU` |
-| 超限 `+3` 级 ($k = 3$) | `4,000 mB` | `16` | `256 EU/t × 1,000t` | `256,000 EU` |
-| 更高配置超限 ($k \ge 1$) | $1000 \times 2^{k-1}\ \text{mB}$ | $4 \times 2^{k-1}$ | `256 EU/t` × $250 \times 2^{k-1}\text{t}$ | $64000 \times 2^{k-1}\ \text{EU}$ |
+| 原版上限内补升 ($k = 0$) | `500 mB` | `4` | `512 FE/t × 250t` | `128,000 FE` |
+| 超限 `+1` 级 ($k = 1$) | `1,000 mB` | `4` | `1024 FE/t × 250t` | `256,000 FE` |
+| 超限 `+2` 级 ($k = 2$) | `2,000 mB` | `8` | `1024 FE/t × 500t` | `512,000 FE` |
+| 超限 `+3` 级 ($k = 3$) | `4,000 mB` | `16` | `1024 FE/t × 1,000t` | `1,024,000 FE` |
+| 更高配置超限 ($k \ge 1$) | $1000 \times 2^{k-1}\ \text{mB}$ | $4 \times 2^{k-1}$ | `1024 FE/t` × $250 \times 2^{k-1}\text{t}$ | $256000 \times 2^{k-1}\ \text{FE}$ |
 
 ---
 
@@ -346,7 +346,7 @@ flowchart LR
 
 ### 9.2 像素级美术复用与新绘规范
 - **整体视觉风格**：对齐 `Machinera` 工业蓝灰金属机壳质感，按流体区分 4 套高辨识度灵光色板（无机秘银青蓝 / 有机翡翠青绿 / 不稳定暗紫红电浆 / 治愈温泉暖玉天青）。
-- **新绘世界流体贴图**：为全部 **4 种流体** 各新绘原创 `16×512` 静止长条 + `32×1024` 流动长条及 `.mcmeta`（灰度/淡彩波形基底 + 运行时 ARGB 着色，四端统一）。
+- **新绘世界流体贴图**：为全部 **4 种流体** 各新绘原创 `16×512` 静止长条 + `32×1024` 流动长条及 `.mcmeta`（灰度/淡彩波形基底 + 运行时 ARGB 着色，五端统一）。
 - **单元贴图复用**：直接基于 `Machinera/assets/mhera/textures/items/cell/fluid_cell.png`（保留外框 140 px 不动），仅在 `fluid_cell_window.png` 精确液窗区域（`40 px`，`x∈[6..9], y∈[3..12]`）填入 4 套流体的 4 阶色板与灵光星点，生成静态 `16×16` PNG。
 - **桶贴图复用**：采用 `minecraft:item/bucket`（`layer0`）+ `avera:item/bucket_contents/{inorganic_mana,organic_mana,unstable_mana,healing_hot_spring}`（`layer1`）双层模型，复用 `bucket_contents/distilled_water.png` 精确 `24 px` 桶口液面掩码（`x∈[3..12], y∈[3..5]`）重绘。所有衍生与原创资产全部登记入 `assets/SOURCES.md`（`CC BY-SA 4.0`）。
 
@@ -360,9 +360,9 @@ flowchart LR
 
 | 阶段 | 交付里程碑 | 必过验收门禁 |
 |---|---|---|
-| **M0 工程基座** | 四端 Gradle 工程（`mhera >= 2.2.0`）、`src/common` + JUnit 5、`assets-gen` Python Datagen/美术生成器、`audit_jars.py`、`AGENTS.md` | `verify_assets.py` + `checkCommonImports` + 四端空壳编译打包全绿 |
-| **M1 四流体与 `Machinera` 桥接** | 4 种流体（含世界灼伤/治愈温泉水非无限水逻辑）、单元与桶四端注册与贴图、`CellFamily`/`TransportPlatform`/`WorkshopNodeHeat`/`CableBlock` Mixin、`ChemicalReactionRecipes.registerAddon` 接入 | 4 种通用单元灌装自动 `retype` 可 64 堆叠；化学反应池合成不稳定魔力流体与治愈温泉水通过；邻接 5 种热发生机拉取 HU 正常 |
+| **M0 工程基座** | 五端 Gradle 工程（`mhera >= 2.2.0`）、`src/common` + JUnit 5、`assets-gen` Python Datagen/美术生成器、`audit_jars.py`、`AGENTS.md` | `verify_assets.py` + `checkCommonImports` + 五端空壳编译打包全绿 |
+| **M1 四流体与 `Machinera` 桥接** | 4 种流体（含世界灼伤/治愈温泉水非无限水逻辑）、单元与桶五端注册与贴图、`CellFamily`/`TransportPlatform`/`WorkshopNodeHeat`/`CableBlock` Mixin、`ChemicalReactionRecipes.registerAddon` 接入 | 4 种通用单元灌装自动 `retype` 可 64 堆叠；化学反应池合成不稳定魔力流体与治愈温泉水通过；邻接 5 种热发生机拉取 HU 正常 |
 | **M2 转化、发电与原生注入** | 太阳能/热能转化机、双流体共振发电机、神能晶片与打粉注入、`ProcessingRecipes`/`WorkshopRecipes` 注入与原版数据表 | `ManaConvertersTest` + `ManaGeneratorTest` 全绿；JEI/EMI 自动展示注入与反应池配方 |
 | **M3 模具、熔铸与组装** | 模具机（白板剥离+限次神器）、熔铸机、组装机、11 种 BOSS 重战印记与原版/四模组完整数据包 | `MoldAndFabricatorTest` + `CatalogPrunerTest` 全绿；剥离 NBT 防复制实体 UUID 验证通过 |
 | **M4 高压处决台、淬火、炸药机与魔力升级台** | 高压处决台、淬火机与双专属附魔（1.19.2 Java + 1.21+/26.x JSON）、魔力炸药机与不稳定魔力炸弹、魔力升级台（附魔列表 GUI + 突破上限 + 禁升附术/衰变） | `ExecutionerEngineTest` + `QuencherAndEnchantTest` + `BombAndUpgraderTest` 全绿；不破方块 30 点衰减法伤与超限升级实测通过 |
-| **M5 百科、联动测试与发版** | `assets/avera/era_wiki/` 双语百科 + `EraRecipeProvider` SPI + 8 套双阶段无头 QA（`qaWrite`/`qaRead`）+ 四端发行 JAR 审计 | `./gradlew spotlessApply check build` + Forge `reobfJar` + `audit_jars.py` + 4 端 `latest.log` 零报错 |
+| **M5 百科、联动测试与发版** | `assets/avera/era_wiki/` 双语百科 + `EraRecipeProvider` SPI + 8 套双阶段无头 QA（`qaWrite`/`qaRead`）+ 五端发行 JAR 审计 | `./gradlew spotlessApply check build` + Forge `reobfJar` + `audit_jars.py` + 4 端 `latest.log` 零报错 |

@@ -13,7 +13,7 @@
 | Maven Group / Java 根包名 | `com.advera.avera` |
 | 主入口类 (`@Mod("avera")`) | `com.advera.avera.Advera`（Forge 两端与 NeoForge 三端同名） |
 | 开源许可 | 代码 `LGPL-3.0-only`（`LICENSE`、`COPYING`、`NOTICE.md`）；原创与衍生游戏美术 `CC BY-SA 4.0`（`LICENSE-ASSETS`、`assets/SOURCES.md`） |
-| 唯一模组前置依赖 | 仅 `mhera >= 3.0.0`（`type = "required"` / `mandatory = true`，`ordering = "AFTER"`；外部只读目录 `../.mhera-libs/`，支持 `-Pmhera_libs_dir` / `AVERA_MHERA_LIBS_DIR` 覆盖，绝不打入成品 JAR） |
+| 唯一模组前置依赖 | 仅 `mhera 4.x`（`type = "required"` / `mandatory = true`，`ordering = "AFTER"`；外部只读目录 `../.mhera-libs/`，支持 `-Pmhera_libs_dir` / `AVERA_MHERA_LIBS_DIR` 覆盖，绝不打入成品 JAR） |
 | 可选软联动模组（**严禁设为前置**，零编译依赖） | `twilightforest`、`aether`（26.x 预留 `aether_ii`）、`cataclysm`、`iceandfire`（含 CE）——`mods.toml` / `neoforge.mods.toml` 严禁将其标为必需前置（可完全不声明或仅 `type = "optional"` / `mandatory = false`），未安装时零报错正常启动 |
 | 可选工具兼容（仅 `compat/` 包 `compileOnly`） | `jei`、`emi`、`jade`、`wthit`、`theoneprobe`、`curios`、`wikiera:common`（SPI） |
 | 五端构建目标 | Forge `1.19.2` (`43.5.0`, Java 17) · Forge `1.20.1` (`47.4.28`, Java 17) · NeoForge `1.21.1` (`21.1.265`, Java 21) · NeoForge `26.1.2` (`26.1.2.128`, Java 25) · NeoForge `26.2` (`26.2.0.95`, Java 25) |
@@ -24,18 +24,18 @@
 
 ### 2.1 机器方块、方块实体与菜单（共 10 套）
 
-| 规范 ID (`avera:*`) | 方块状态属性 / 形状 | BlockEntity 类 | Menu ID | 电压档 |
+| 规范 ID (`avera:*`) | 方块状态属性 / 形状 | BlockEntity 类 | Menu ID | 基础输入或输出上限（FE/t） |
 |---|---|---|---|---|
 | `avera:solar_mana_converter` | `facing` (horizontal), `lit` (bool) | `SolarManaConverterBlockEntity` | `avera:solar_mana_converter` | 免电 |
 | `avera:thermal_mana_converter` | `facing` (horizontal), `lit` (bool) | `ThermalManaConverterBlockEntity` | `avera:thermal_mana_converter` | 纯 HU |
-| `avera:mana_fluid_generator` | `facing` (horizontal), `lit` (bool) | `ManaFluidGeneratorBlockEntity` | `avera:mana_fluid_generator` | HV (512) |
-| `avera:mold_press` | `facing` (horizontal), `lit` (bool) | `MoldPressBlockEntity` | `avera:mold_press` | LV (32) |
-| `avera:mana_caster` | `facing` (horizontal), `lit` (bool) | `ManaCasterBlockEntity` | `avera:mana_caster` | MV (128) |
-| `avera:mana_assembler` | `facing` (horizontal), `lit` (bool) | `ManaAssemblerBlockEntity` | `avera:mana_assembler` | MV (128) |
-| `avera:high_voltage_executioner` | `facing` (horizontal), `lit` (bool) | `HighVoltageExecutionerBlockEntity` | `avera:high_voltage_executioner` | HV (512) |
-| `avera:mana_quencher` | `facing` (horizontal), `lit` (bool) | `ManaQuencherBlockEntity` | `avera:mana_quencher` | EV (2048) |
-| `avera:mana_bomb_maker` | `facing` (horizontal), `lit` (bool) | `ManaBombMakerBlockEntity` | `avera:mana_bomb_maker` | LV (32) |
-| `avera:mana_enchantment_upgrader` | `facing` (horizontal), `lit` (bool)；非完整方块 `VoxelShape(0,0,0,16,12,16)` | `ManaEnchantmentUpgraderBlockEntity` | `avera:mana_enchantment_upgrader` | HV (512) |
+| `avera:mana_fluid_generator` | `facing` (horizontal), `lit` (bool) | `ManaFluidGeneratorBlockEntity` | `avera:mana_fluid_generator` | 2,048 输出 |
+| `avera:mold_press` | `facing` (horizontal), `lit` (bool) | `MoldPressBlockEntity` | `avera:mold_press` | 4,096 |
+| `avera:mana_caster` | `facing` (horizontal), `lit` (bool) | `ManaCasterBlockEntity` | `avera:mana_caster` | 32,768 |
+| `avera:mana_assembler` | `facing` (horizontal), `lit` (bool) | `ManaAssemblerBlockEntity` | `avera:mana_assembler` | 32,768 |
+| `avera:high_voltage_executioner` | `facing` (horizontal), `lit` (bool) | `HighVoltageExecutionerBlockEntity` | `avera:high_voltage_executioner` | 16,384 |
+| `avera:mana_quencher` | `facing` (horizontal), `lit` (bool) | `ManaQuencherBlockEntity` | `avera:mana_quencher` | 262,144 |
+| `avera:mana_bomb_maker` | `facing` (horizontal), `lit` (bool) | `ManaBombMakerBlockEntity` | `avera:mana_bomb_maker` | 4,096 |
+| `avera:mana_enchantment_upgrader` | `facing` (horizontal), `lit` (bool)；非完整方块 `VoxelShape(0,0,0,16,12,16)` | `ManaEnchantmentUpgraderBlockEntity` | `avera:mana_enchantment_upgrader` | 65,536 |
 
 ### 2.2 流体、单元与桶（共 4 套，均禁止 2×2 无限水）
 
@@ -87,35 +87,35 @@
 
 | 包名 (`com.advera.avera.common.*`) | 核心类型 / 接口签名 | 强制数学不变量（JUnit 5 必测） |
 |---|---|---|
-| `common` | `AveraConstants` | 所有 ID、流体容积 `1000`、默认电压与机器常量单一来源 |
-| `common.mana` | `ManaKind` (`INORGANIC`, `ORGANIC`, `MIXED`)<br>`record ManaAmount(int inorganicMb, int organicMb)`<br>`record ConversionInput(String itemId, int inputCount, ManaAmount baseOutput, int tier, int baseTicks, double thermalBonusMultiplier)`<br>`ConverterFluidRouting`（6 面 2-bit 相对流体输出路由：`BOTH` / `INORGANIC` / `ORGANIC` / `NONE`）<br>`SolarConverterEngine` / `ThermalConverterEngine`（含 `HeatFace` 侧面受热判定） / `ManaGeneratorEngine` | 热能阶梯默认倍率：`T1=1.0`, `T2=1.20`, `T3=1.35`, `T4=1.60`, `T5=2.00`；热能吸热仅接受水平非正面三侧（左/右/背，拒绝正面/顶面/底面），上限 `100 HU/t`，每次转化 `1200 HU`；转化机六面流体输出路由默认全 `BOTH`（12-bit 打包 `0`），单面可限无机/有机/禁用；发电机无机 `2 mB/t → 160 EU/t`、有机 `1 mB/t → 100 EU/t`、双流共振 `2+1 mB/t → 360 EU/t`；输出满暂停不吞物 |
+| `common` | `AveraConstants` | 所有 ID、流体容积 `1000`、默认吞吐量与机器常量单一来源 |
+| `common.mana` | `ManaKind` (`INORGANIC`, `ORGANIC`, `MIXED`)<br>`record ManaAmount(int inorganicMb, int organicMb)`<br>`record ConversionInput(String itemId, int inputCount, ManaAmount baseOutput, int tier, int baseTicks, double thermalBonusMultiplier)`<br>`ConverterFluidRouting`（6 面 2-bit 相对流体输出路由：`BOTH` / `INORGANIC` / `ORGANIC` / `NONE`）<br>`SolarConverterEngine` / `ThermalConverterEngine`（含 `HeatFace` 侧面受热判定） / `ManaGeneratorEngine` | 热能阶梯默认倍率：`T1=1.0`, `T2=1.20`, `T3=1.35`, `T4=1.60`, `T5=2.00`；热能吸热仅接受水平非正面三侧（左/右/背，拒绝正面/顶面/底面），上限 `100 HU/t`，每次转化 `1200 HU`；转化机六面流体输出路由默认全 `BOTH`（12-bit 打包 `0`），单面可限无机/有机/禁用；发电机无机 `2 mB/t → 640 FE/t`、有机 `1 mB/t → 400 FE/t`、双流共振 `2+1 mB/t → 1440 FE/t`；输出满暂停不吞物 |
 | `common.mold` | `MoldCategory` (`CASTING`, `ASSEMBLING`)<br>`MoldDurabilityKind` (`INFINITE`, `FRAGILE_ARTIFACT`)<br>`record MoldBlueprint(String targetItemId, MoldCategory category, MoldDurabilityKind durabilityKind, int maxUses, int remainingUses)`<br>`MoldPressEngine` / `ManaFabricatorEngine` | 压印绝不消耗原物品且仅录纯净 `targetItemId`；普通模具 `consumeUse()` 返回自身；易碎模具 `remainingUses` 每次 `-1` 归零返回 `Optional.empty()`；支持无模具直造配方校验 |
-| `common.execution` | `CreatureCategory` (`ORGANIC`, `INORGANIC`, `HYBRID`, `EXCLUDED`)<br>`ExecutionMode` (`LOOT_DROP`, `FLUID_HARVEST`)<br>`ExecutionerEngine` | 玩家与驯服生物恒判 `EXCLUDED`；掉落物模式 `E_strike(L) = 64 * 2^L`（$L \in \{0..3\}$）；流体模式按 `L=0` 扣电，击杀瞬间产液 `V = min(2500, max(40, round(25 * pow(min(maxHealth, 600.0), 0.72))))`；`HYBRID` 分流 `floor(V/2)` 无机 + `ceil(V/2)` 有机 |
-| `common.quench` | `QuenchEnchantmentKind` (`ARCANE_STRIKE`, `DECAY`)<br>`record QuenchCost(int targetLevel, int inorganicMb, int organicMb, int totalEu, int durationTicks)`<br>`QuencherEngine` / `RecursionGuard` | 严格逐级 `0→1→2→3`；两附魔可共存；费用：`Lv1(2k/2k mB, 51200 EU, 200t)`、`Lv2(4k/4k mB, 204800 EU, 400t)`、`Lv3(8k/8k mB, 614400 EU, 600t)`；附术倍率 `0.20 / 0.50 / 1.00`；衰变时长 `80t` 且 amplifier 严格为 **`0 / 1 / 3`**（I/II/IV 级） |
-| `common.alchemy` | `AveraChemicalRecipes`（生成 2 条化学反应池配方 DTO）<br>`ManaBombMakerEngine` / `BombFalloffMath`<br>`EnchantmentUpgraderEngine`（`record UpgradeQuote(String enchantId, int currentLevel, int targetLevel, int unstableManaMb, int lapisDust, int energyPerTick, int durationTicks, boolean allowed, String denyReason)`） | 炸药机 `2 EU/t × 100t + 10 mB unstable_mana → 1 炸弹`；爆炸衰减 `D(0)=30.0`, `D(4.0)=6.0`, `D(d)=max(6, 30*(1-0.8*min(d,4)/4))`；升级台恒禁 `arcane_strike`/`decay` 与 `vanillaMax<=1` 单级附魔，软上限 `min(10, vanillaMax+3)`，超限 $k\ge 1$ 成本 `1000*2^(k-1) mB`、`4*2^(k-1)` 青金石粉、`64000*2^(k-1) EU` |
+| `common.execution` | `CreatureCategory` (`ORGANIC`, `INORGANIC`, `HYBRID`, `EXCLUDED`)<br>`ExecutionMode` (`LOOT_DROP`, `FLUID_HARVEST`)<br>`ExecutionerEngine` | 玩家与驯服生物恒判 `EXCLUDED`；掉落物模式 `E_strike(L) = 256 * 2^L`（$L \in \{0..3\}$）；流体模式按 `L=0` 扣电，击杀瞬间产液 `V = min(2500, max(40, round(25 * pow(min(maxHealth, 600.0), 0.72))))`；`HYBRID` 分流 `floor(V/2)` 无机 + `ceil(V/2)` 有机 |
+| `common.quench` | `QuenchEnchantmentKind` (`ARCANE_STRIKE`, `DECAY`)<br>`record QuenchCost(int targetLevel, int inorganicMb, int organicMb, int totalFe, int durationTicks)`<br>`QuencherEngine` / `RecursionGuard` | 严格逐级 `0→1→2→3`；两附魔可共存；费用：`Lv1(2k/2k mB, 204800 FE, 200t)`、`Lv2(4k/4k mB, 819200 FE, 400t)`、`Lv3(8k/8k mB, 2457600 FE, 600t)`；附术倍率 `0.20 / 0.50 / 1.00`；衰变时长 `80t` 且 amplifier 严格为 **`0 / 1 / 3`**（I/II/IV 级） |
+| `common.alchemy` | `AveraChemicalRecipes`（生成 2 条化学反应池配方 DTO）<br>`ManaBombMakerEngine` / `BombFalloffMath`<br>`EnchantmentUpgraderEngine`（`record UpgradeQuote(String enchantId, int currentLevel, int targetLevel, int unstableManaMb, int lapisDust, int energyPerTick, int durationTicks, boolean allowed, String denyReason)`） | 炸药机 `8 FE/t × 100t + 10 mB unstable_mana → 1 炸弹`；爆炸衰减 `D(0)=30.0`, `D(4.0)=6.0`, `D(d)=max(6, 30*(1-0.8*min(d,4)/4))`；升级台恒禁 `arcane_strike`/`decay` 与 `vanillaMax<=1` 单级附魔，软上限 `min(10, vanillaMax+3)`，超限 $k\ge 1$ 成本 `1000*2^(k-1) mB`、`4*2^(k-1)` 青金石粉、`256000*2^(k-1) FE` |
 | `common.catalog` | `PresenceFilter` / `RecipeCatalogPruner` | 按注册表存在性与模组加载态静默剔除缺失项，恒屏蔽 WIP 黑名单 |
 | `common.config` | `AveraConfigDefaults` | `enableDragonEggReplication=false`、`playerCreatedIronGolemMultiplier=0.5`、`enableAetherKeyRecasting=true`、`executionerBaseDamage=8.0`、`enchantUpgraderMaxOvercap=3`、`enchantUpgraderGlobalHardCap=10`、`bombCooldownTicks=15`、`bombCenterDamage=30.0` |
 
 ---
 
-## 4. `Machinera 3.0.0` 零 Mixin 公开 API、`Advera` 扩展 API 与 `Wikiera` SPI 契约
+## 4. `Machinera 4.0.0` 零 Mixin 公开 API、`Advera` 扩展 API 与 `Wikiera` SPI 契约
 
-### 4.1 零修改、零 Mixin、零私有反射对接 `Machinera >= 3.0.0`
+### 4.1 零修改、零 Mixin、零私有反射对接 `Machinera >= 4.0.0`
 
-自 `3.0.0` 起，Advera 四端（Forge `1.19.2`、NeoForge `1.21.1` / `26.1.2` / `26.2`）**已实现 0 Mixin、0 Refmap、0 私有反射（禁止 `MethodHandles.privateLookupIn` 与 `Class.forName` 侵入 `mhera` 包内类）**，全部跨模组交互均通过 `Machinera >= 3.0.0` 公开 API 与 SPI 完成：
+自 `4.0.0` 起，Advera 五端（Forge `1.19.2` / `1.20.1`、NeoForge `1.21.1` / `26.1.2` / `26.2`）**已实现 0 Mixin、0 Refmap、0 私有反射（禁止 `MethodHandles.privateLookupIn` 与 `Class.forName` 侵入 `mhera` 包内类）**，全部跨模组交互均通过 `Machinera >= 4.0.0` 公开 API 与 SPI 完成：
 
-| 联动能力 | `Machinera >= 3.0.0` 公开 API / SPI | Advera 四端实现方式 |
+| 联动能力 | `Machinera >= 4.0.0` 公开 API / SPI | Advera 五端实现方式 |
 |---|---|---|
-| **化学反应池配方** | `com.machinera.mhera.content.ChemicalReactionRecipes.registerAddon(List<ChemicalReactionRecipe>)` | 由 `AveraChemicalRecipes.all(boolean forgeTags)` 注册 `unstable_mana`（`500+500+500 → 1000 mB`, `160t`, `16 EU/t`, `requiresFluidExpansion=true`）与 `healing_hot_spring`（`hot_water@1000 + sulfur@2 + divine_crystal_dust@1 → 1000 mB`, `160t`, `12 EU/t`）；同步支持数据包 `data/avera/chemical_reaction/*.json` 覆写 |
+| **化学反应池配方** | `com.machinera.mhera.content.ChemicalReactionRecipes.registerAddon(List<ChemicalReactionRecipe>)` | 由 `AveraChemicalRecipes.all(boolean forgeTags)` 注册 `unstable_mana`（`500+500+500 → 1000 mB`, `160t`, `64 FE/t`, `requiresFluidExpansion=true`）与 `healing_hot_spring`（`hot_water@1000 + sulfur@2 + divine_crystal_dust@1 → 1000 mB`, `160t`, `48 FE/t`）；同步支持数据包 `data/avera/chemical_reaction/*.json` 覆写 |
 | **4 种命名流体单元与通用单元换型** | SPI `META-INF/services/com.machinera.mhera.api.MachineraExtensionProvider` + `CellFamily.registerNamedCell(CellFamily.UNIVERSAL, cellId, fluidId)` + `CellPlatform`（`contents` / `containsFluid` / `hasEncodedFluid` / `withContents` / `admits` / `emptyRemainder` / `createFluidCapability`） | `AveraMachineraExtension` 在 Machinera 启动阶段自动注册全部 4 种命名单元；NeoForge 由 `TransportPlatform.cells()` 自动挂载 `Capabilities.FluidHandler.ITEM` / `Capabilities.Fluid.ITEM`；Forge 1.19.2 `AveraNamedCellItem` 直接委托 `CellPlatform.createFluidCapability(stack)` 与 `CellPlatform.hasEncodedFluid(stack)`；`WorkshopPlans` 原生保护非空单元不被空单元槽误吞 |
 | **基础加工机器动态配方** | `ProcessingMachine.clearDynamicRecipes("avera")` / `ProcessingMachine.replaceDynamicRecipes("avera", machine, recipes)` | `AveraExternalRecipes`（NF）与 `AveraCatalogManager`（Forge）每次预加载或 `/reload` 后按裁剪结果动态同步 `macerator` / `compressor` / `extractor` / `electric_furnace`（含 `aether:ambrosium_shard → 2× avera:divine_crystal_dust`），自动同步执行与 JEI/EMI |
 | **高级工坊机器动态配方** | `WorkshopRecipeRegistry.clearDynamicRecipes("avera")` / `WorkshopRecipeRegistry.replaceDynamicRecipes("avera", machine, recipes)`（使用 `WorkshopRecipe` / `WorkshopIngredient` / `WorkshopOutput`） | 同步裁剪后的 `centrifuge` 等配方（含 `Map.of("heat", requiredHeat)` 与 `#avera:iaf_dragon_scales` 标签输入），自动同步执行与 JEI/EMI |
 | **热能单位（HU）抽热** | `com.machinera.mhera.power.WorldHeat.pull(ServerLevel, BlockPos, Direction, int)` | `AveraHeatPuller.pullFromNeighbors` 仅对热能魔力转化机水平非正面三侧（左/右/背）调用 `WorldHeat.pull`，兼容 Machinera 与任意第三方 `WorldHeatSource`，且热源自身校验朝向避免空烧燃料 |
 | **线缆视觉连线** | `com.machinera.mhera.power.CableConnectable#connectsCable(BlockState, Direction)` | 双端 `AveraPowerConnectable extends CableConnectable`，由 `AveraMachineBlock` 实现（8 台用电/发电机返回 `true`，太阳能与热能转化机返回 `false`） |
-| **标准升级、红石抑制、电压档与流体自动化** | `com.machinera.mhera.content.UpgradeIds` + `MachineAutomation`（`tierVoltage` / `hasUpgrade` / `isRedstoneSuppressed` / `transferFluids` / `fluidTransferRate`） | 四端统一替换全部硬编码升级 ID（修正 NF 原 `redstone_signal_inverter_upgrade` 拼写与红石极性漂移），统一接入 `MachineAutomation.transferFluids` 与 `MachineAccess.allowsUpgrade` |
-| **Jade / WTHIT / TOP HUD 去重** | `EuBuffer` + `FluidContentsProvider`（由 Machinera 3.0.0 `MheraProbeData` / `TopProbe` 自动渲染） | `AveraCompatTelemetry` 对实现 `EuBuffer`（`capacity > 0`）的机器跳过重复 EU 行、对实现 `FluidContentsProvider` 的机器跳过重复流体行，仅补充热量、模式/目标状态与 Advera 储槽行 |
+| **标准升级、红石抑制、基础输入或输出上限（FE/t）与流体自动化** | `com.machinera.mhera.content.UpgradeIds` + `MachineAutomation`（`hasUpgrade` / `isRedstoneSuppressed` / `transferFluids` / `fluidTransferRate`） | 五端统一替换全部硬编码升级 ID（修正 NF 原 `redstone_signal_inverter_upgrade` 拼写与红石极性漂移），统一接入 `MachineAutomation.transferFluids` 与 `MachineAccess.allowsUpgrade` |
+| **Jade / WTHIT / TOP HUD 去重** | `EuBuffer` + `FluidContentsProvider`（由 Machinera 4.0.0 `MheraProbeData` / `TopProbe` 自动渲染） | `AveraCompatTelemetry` 对实现 `EuBuffer`（`capacity > 0`）的机器跳过重复 FE 行、对实现 `FluidContentsProvider` 的机器跳过重复流体行，仅补充热量、模式/目标状态与 Advera 储槽行 |
 
-### 4.2 四端流体渲染注册差异契约
+### 4.2 五端流体渲染注册差异契约
 - **Forge 1.19.2**：`FluidType#initializeClient(Consumer<IClientFluidTypeExtensions>)`。
 - **NeoForge 1.21.1**：Mod Bus `RegisterClientExtensionsEvent#registerFluidType`。
 - **NeoForge 26.1.2 / 26.2**：Mod Bus `RegisterFluidModelsEvent` → `new FluidModel.Unbaked(stillMat, flowMat, null, (FluidTintSource) state -> argb)` + 必须同步生成 `assets/avera/items/*.json`。
@@ -140,7 +140,7 @@
 
 ## 5. 统一数据驱动 JSON Schema 契约
 
-所有自定义数据文件位于 `data/<namespace>/avera_data/`（支持扫描所有已加载模组与数据包，四端路径完全一致，避免 1.19.2 复数 / 1.21+ 单数分歧；输入字段统一支持 `{"item":...}` 与 `{"tag":...}`），由 `RecipeCatalogPruner` 按注册表存在性静默裁剪：
+所有自定义数据文件位于 `data/<namespace>/avera_data/`（支持扫描所有已加载模组与数据包，五端路径完全一致，避免 1.19.2 复数 / 1.21+ 单数分歧；输入字段统一支持 `{"item":...}` 与 `{"tag":...}`），由 `RecipeCatalogPruner` 按注册表存在性静默裁剪：
 
 1. **生物三分类覆写**（`data/*/avera_data/creature_categories/*.json`，支持可选 `fluid_outputs` 与 `yield_multiplier`）：
    ```json
@@ -210,13 +210,13 @@
      "requirements": {"heat": 4000}
    }
    ```
-6. **双流体共振发电机燃料**（`data/*/avera_data/generator_fuels/*.json`）：字段 `id`, `fluid_a`, `rate_a`, `fluid_b?`, `rate_b`, `eu_per_tick`, `display_key?`, `required_mod?`。
-7. **魔力淬火机配方**（`data/*/avera_data/quench_recipes/*.json`）：字段 `enchantment_id`, `max_level`, `per_level_mana_costs`, `per_level_eu_costs`, `per_level_ticks`, `incompatible_enchantments`, `display_name_key?`, `required_mod?`。
-8. **魔力炸药机配方**（`data/*/avera_data/bomb_maker_recipes/*.json`）：字段 `id`, `fluid_id`, `fluid_mb`, `eu_per_tick`, `duration_ticks`, `output_item`, `output_count`, `required_mod?`。
+6. **双流体共振发电机燃料**（`data/*/avera_data/generator_fuels/*.json`）：字段 `id`, `fluid_a`, `rate_a`, `fluid_b?`, `rate_b`, `fe_per_tick`, `display_key?`, `required_mod?`。
+7. **魔力淬火机配方**（`data/*/avera_data/quench_recipes/*.json`）：字段 `enchantment_id`, `max_level`, `per_level_mana_costs`, `per_level_fe_costs`, `per_level_ticks`, `incompatible_enchantments`, `display_name_key?`, `required_mod?`。
+8. **魔力炸药机配方**（`data/*/avera_data/bomb_maker_recipes/*.json`）：字段 `id`, `fluid_id`, `fluid_mb`, `fe_per_tick`, `duration_ticks`, `output_item`, `output_count`, `required_mod?`。
 9. **魔力升级台附魔覆写**（`data/*/avera_data/upgrader_overrides/*.json`）：字段 `enchantment_id`, `forbidden`, `max_overcap?`, `cost_multiplier`, `catalyst_tag?`, `required_mod?`。
 
 ### 五端 Datagen 与零 Mixin 强隔离边界（`assets-gen/generate_data.py` + `audit_jars.py` 强制门禁）
-- **五端共通零 Mixin 门禁**：必须包含 `META-INF/services/com.machinera.mhera.api.MachineraExtensionProvider` 且 `mhera` 依赖范围为 `[3.0.0,)`；**严禁出现**任何 `*.mixins.json`、`*refmap.json`、`com/advera/avera/mixin/*` 类、`META-INF/MANIFEST.MF` 中的 `MixinConfigs`、`mods.toml`/`neoforge.mods.toml` 中的 `[[mixins]]` 或生产源码中的 `MethodHandles.privateLookupIn`。
+- **五端共通零 Mixin 门禁**：必须包含 `META-INF/services/com.machinera.mhera.api.MachineraExtensionProvider` 且 `mhera` 依赖范围为 `[4.0.0,5.0.0)`；**严禁出现**任何 `*.mixins.json`、`*refmap.json`、`com/advera/avera/mixin/*` 类、`META-INF/MANIFEST.MF` 中的 `MixinConfigs`、`mods.toml`/`neoforge.mods.toml` 中的 `[[mixins]]` 或生产源码中的 `MethodHandles.privateLookupIn`。
 - **Forge 1.19.2 JAR**：必须包含 `recipes/`、`loot_tables/`、`tags/{items,blocks,fluids,entity_types,enchantments}/`、`#forge:*`；**严禁出现** `data/c/`、`data/neoforge/`、`recipe/`、`loot_table/`、`enchantment/`、`damage_type/` 或单数 `tags/*/`。
 - **Forge 1.20.1 JAR（混合契约）**：必须包含 `recipes/`、`loot_tables/`、`tags/{items,blocks,fluids,entity_types,enchantments}/`、`#forge:*`、**数据驱动 `data/avera/damage_type/*.json` 与 `data/minecraft/tags/damage_type/*.json`** 及 `pack_format=15`；**严禁出现** `data/c/`、`data/neoforge/`、`recipe/`、`loot_table/`、`data/avera/enchantment/` 或单数 `tags/(item|block|fluid|entity_type|enchantment)/`。
 - **NeoForge 1.21.1 / 26.x JAR**：必须包含 `recipe/`、`loot_table/`、`tags/{item,block,fluid,entity_type}/`、`#c:*`、`data/avera/damage_type/*.json`、`data/avera/enchantment/{arcane_strike,decay}.json`（26.x 另含 `assets/avera/items/*.json`）；**严禁出现** `data/forge/`、`recipes/`、`loot_tables/` 或复数 `tags/*/`。
@@ -232,5 +232,5 @@
 - **世界流体长条**（`assets/avera/textures/block/fluid/`）：
   - 为全部 4 种流体原创绘制 `<fluid>_still.png`（`16×512`，32 帧）与 `<fluid>_flow.png`（`32×1024`，32 帧）及对应 `.mcmeta`。
 - **GUI 布局规范**：
-  - 全部 10 台机器使用标准 `256×256` RGBA PNG（有效面板 `176×166`，其中魔力升级台可扩展至 `176×192` 以容纳可滚动附魔列表与确认按钮），全部槽位/流体槽/进度条/EU 或 HU 读数条/模式开关/抢夺滑条/附魔选择列表坐标由 `assets-gen/gui_coordinates.json` 唯一定义，并由 `verify_assets.py` 自动校验越界与重叠。
+  - 全部 10 台机器使用标准 `256×256` RGBA PNG（有效面板 `176×166`，其中魔力升级台可扩展至 `176×192` 以容纳可滚动附魔列表与确认按钮），全部槽位/流体槽/进度条/FE 或 HU 读数条/模式开关/抢夺滑条/附魔选择列表坐标由 `assets-gen/gui_coordinates.json` 唯一定义，并由 `verify_assets.py` 自动校验越界与重叠。
 - **资产溯源**：所有新增与衍生资产必须按 `| <path> | new | ... |` 登记在 `assets/SOURCES.md`。

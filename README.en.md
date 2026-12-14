@@ -75,7 +75,7 @@ Unstable Mana and Healing Hot Spring Water register directly into Machinera's Ch
 
 ### Dual-fluid power and mob harvesting
 
-The Mana Fluid Generator (`avera:mana_fluid_generator`) has a shared output limit of `2,048 FE/t` with a `2,000,000 FE` buffer, two `16,000 mB` fluid tanks, and an item charging slot. Its operating mode changes automatically based on tank contents.
+The Mana Fluid Generator (`avera:mana_fluid_generator`) has a shared base output limit of `2,048 FE/t` with a `2,000,000 FE` buffer, two `16,000 mB` fluid tanks, and an item charging slot. Its operating mode changes automatically based on tank contents.
 
 | Mode | Condition | Consumption | Output | Energy density |
 | --- | --- | --- | ---: | ---: |
@@ -111,6 +111,12 @@ The Mana Quencher (`avera:mana_quencher`) upgrades melee weapons one level at a 
 For ranged area damage, the Mana Bomb Maker (`avera:mana_bomb_maker`) condenses `10 mB` of Unstable Mana and `800 FE` into an Unstable Mana Bomb (`avera:unstable_mana_bomb`). Thrown bombs detonate on impact across a `4`-block radius, dealing `30` magic damage at the center down to `6` at the edge. Explosions leave blocks and tamed pets untouched and do not start fires, though the thrower can still take self-damage up close.
 
 In the Mana Enchantment Upgrader (`avera:mana_enchantment_upgrader`), you can feed Unstable Mana through fluid pipes, right-clicked buckets or cells, or the GUI fluid slot. Insert an enchanted item or enchanted book, choose an enchantment from the scrollable list, and spend Unstable Mana, Lapis Dust, and FE to push multi-level enchantments past vanilla limits (`+3` levels above the vanilla cap by default, up to a global cap of `10`). Arcane Strike, Decay, and single-level enchantments such as Mending or Silk Touch are excluded.
+
+## Migrating to 4.x
+
+Run Machinera’s offline migration tool on a copy of the world. The generator stores its buffer, prepaid generation and batch rate separately in `fe`, `pending_fe` and `pending_max_fe_per_tick`. The fuel identity and mode survive a restart. Electrical amounts and rates scale by four once. Heat, fluid volumes and operation times stay unchanged.
+
+Custom recipes use `fe_per_tick` and quenching uses `per_level_fe_costs`. Charging and external output share the generator’s throughput allowance. Up to four I/O upgrades count towards that limit.
 
 ## Build from source
 
