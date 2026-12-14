@@ -374,9 +374,9 @@ def build_lang_tables() -> Tuple[Dict[str, str], Dict[str, str]]:
         ("item.avera.tf_ur_ghast_seal", "暮初恶魂重战印记", "Ur-Ghast Rematch Seal"),
         ("item.avera.tf_alpha_yeti_seal", "雪怪首领重战印记", "Alpha Yeti Rematch Seal"),
         ("item.avera.tf_snow_queen_seal", "冰雪女王重战印记", "Snow Queen Rematch Seal"),
-        ("item.avera.aether_slider_seal", "滑行者重战印记", "Slider Rematch Seal"),
-        ("item.avera.aether_valkyrie_queen_seal", "女武神女王重战印记", "Valkyrie Queen Rematch Seal"),
-        ("item.avera.aether_sun_spirit_seal", "太阳神重战印记", "Sun Spirit Rematch Seal"),
+        ("item.avera.aether_slider_seal", "滑行魔石重战印记", "Slider Rematch Seal"),
+        ("item.avera.aether_valkyrie_queen_seal", "武神女王重战印记", "Valkyrie Queen Rematch Seal"),
+        ("item.avera.aether_sun_spirit_seal", "烈阳巨灵重战印记", "Sun Spirit Rematch Seal"),
 
         # Entities
         ("entity.avera.unstable_mana_bomb", "不稳定魔力炸弹", "Unstable Mana Bomb"),

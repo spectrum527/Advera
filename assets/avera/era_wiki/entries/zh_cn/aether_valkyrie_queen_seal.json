@@ -2,11 +2,11 @@
   "id": "aether_valkyrie_queen_seal",
   "category": "aether_seals",
   "order": 20,
-  "title": "女武神女王重战印记",
-  "summary": "天境可选联动重战媒介，在组装机中无需模具合成，右键开阔地面召唤女武神女王（`aether:valkyrie_queen`）。",
+  "title": "武神女王重战印记",
+  "summary": "天境可选联动重战媒介，在组装机中无需模具合成，右键开阔地面召唤武神女王（`aether:valkyrie_queen`）。",
   "icon": "avera:aether_valkyrie_queen_seal",
   "tags": [
-    "女武神女王重战印记",
+    "武神女王重战印记",
     "天境",
     "首领重战",
     "组装机"
@@ -32,7 +32,7 @@
           "rows": [
             [
               "召唤实体",
-              "女武神女王（`aether:valkyrie_queen`）"
+              "武神女王（`aether:valkyrie_queen`）"
             ],
             [
               "合成设备",

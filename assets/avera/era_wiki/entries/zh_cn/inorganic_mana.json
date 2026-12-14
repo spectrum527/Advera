@@ -74,7 +74,7 @@
           "type": "bullets",
           "items": [
             "材料转化：在§<link;avera:solar_mana_converter#overview;太阳能怪物材料转化机>或§<link;avera:thermal_mana_converter#overview;热能怪物材料转化机>中投入烈焰粉、烈焰棒、岩浆膏、海晶碎片、潜影壳、重锤核心，或骨头、末影珍珠、下界之星等混合材料。",
-            "处决收割：使用§<link;avera:high_voltage_executioner#overview;高压处决台>的流体模式击杀 `#avera:inorganic_mobs`（如烈焰人、铁傀儡、潜影贝、滑行者）或 `#avera:hybrid_mobs`。",
+            "处决收割：使用§<link;avera:high_voltage_executioner#overview;高压处决台>的流体模式击杀 `#avera:inorganic_mobs`（如烈焰人、铁傀儡、潜影贝、滑行魔石）或 `#avera:hybrid_mobs`。",
             "主要用途：在§<link;avera:mana_fluid_generator#overview;魔力流体发电机>内以 2 mB/t 输出 160 EU/t（与有机魔力同时供应时输出 360 EU/t）；驱动§<link;avera:mana_caster#overview;熔铸机>、§<link;avera:mana_assembler#overview;组装机>与§<link;avera:mana_quencher#overview;淬火机>；在§<link;mhera:chemical_reaction_pool#overview;化学反应池>中合成§<link;avera:unstable_mana#overview;不稳定魔力流体>。"
           ]
         }
