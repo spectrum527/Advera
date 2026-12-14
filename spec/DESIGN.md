@@ -8,16 +8,16 @@
 ## 1. 项目定位与核心设计原则
 
 ### 1.1 生态定位
-**冒险纪元 / Advera（`avera`）** 是 **纪元（Era）科技模组生态** 面向探索与战斗模组的工业联动扩展模组，硬前置 **机电纪元（`Machinera` / `mhera >= 2.2.0`）**。
+**冒险纪元 / Advera（`avera`）** 是 **纪元（Era）科技模组生态** 面向探索与战斗模组的工业联动扩展模组，硬前置 **机电纪元（`Machinera` / `mhera 4.x`）**。
 
 本模组的核心命题是**「让工业体系真正参与冒险进程，而非与冒险平行割裂」**：
-1. **魔力流体与化工体系**：以 **无机魔力流体（`avera:inorganic_mana`）** 与 **有机魔力流体（`avera:organic_mana`）** 为核心源液，配合 `Machinera v2.2.0` 的 **化学反应池（`mhera:chemical_reaction_pool`）** 进一步合成 **不稳定魔力流体（`avera:unstable_mana`）** 与 **治愈温泉水（`avera:healing_hot_spring`）**，构成采集、发电、疗愈、战术投掷与附魔超限的完整流体闭环。
+1. **魔力流体与化工体系**：以 **无机魔力流体（`avera:inorganic_mana`）** 与 **有机魔力流体（`avera:organic_mana`）** 为核心源液，配合 `Machinera 4.x` 的 **化学反应池（`mhera:chemical_reaction_pool`）** 进一步合成 **不稳定魔力流体（`avera:unstable_mana`）** 与 **治愈温泉水（`avera:healing_hot_spring`）**，构成采集、发电、疗愈、战术投掷与附魔超限的完整流体闭环。
 2. **探索解锁 → 工业量产 → BOSS 重战闭环**：玩家通过探索拿到第一件冒险神器或通关材料后，利用 **模具机 + 熔铸机 / 组装机** 配合机电纪元零件与魔力流体实现工业化复刻；同时针对冒险模组中“BOSS 不可重战、地牢宝箱赌池、龙炉活龙吐息难自动化”等核心痛点，提供防跳阶段的无模具直造重战媒介与工业替代工艺。
 3. **高效可控的生物收割**：提供 **高压处决台**，通电对正上方 `3×3×2` 区域敌对生物持续输出电击，支持 **掉落物模式（`0–3` 级耗电抢夺滑条）** 与 **流体模式（按最大生命值非线性产液）** 一键切换，同时严格尊重 BOSS 原生护盾与伤害上限机制。
 4. **终局武器淬火、炸药与附魔超限**：通过 **淬火机** 为近战武器逐级淬炼 `1 → 2 → 3` 级专属附魔 **附术** 与 **衰变**；通过 **魔力炸药机** 批量凝结不破地形的高额法伤 **不稳定魔力炸弹**；通过 **魔力升级台** 消耗不稳定魔力流体、青金石粉与电能，以交互列表形式将常规多级附魔突破原版上限（禁升附术/衰变）。
 
 ### 1.2 工程红线与隔离原则
-- **零修改宿主**：严禁修改 `Machinera` 本体源码或将 `mhera` JAR 打入本仓；所有跨模组接入仅依赖 `mhera` 公开 API 与隔离的 `@Mixin(..., remap = false)`。
+- **零修改宿主**：严禁修改 `Machinera` 本体源码或将 `mhera` JAR 打入本仓；所有跨模组接入仅依赖 `mhera` 公开 API 与 SPI。
 - **外部冒险模组严禁设为前置（纯可选联动）**：首批深度兼容 **暮色森林（`twilightforest`）**、**天境（`aether`，26.x 预留 `aether_ii` 软接口）**、**灾变（`cataclysm`）**、**冰与火（`iceandfire` 官方版与 CE）**。全仓**严禁**在 `mods.toml` / `neoforge.mods.toml` 中将这四个模组声明为必选前置（`mandatory = true` / `type = "required"`），亦严禁引入其编译期 Maven 依赖；全模组唯一必需模组前置仅为 `mhera`。所有联动采用 **条件数据包 + 运行时注册表存在性静默裁剪**，未安装任何冒险模组时，纯靠原版怪物与 `Machinera` 即可零报错启动并完整体验 100% 核心循环。
 - **屏蔽未实装 WIP 内容**：默认将 `twilightforest:cube_of_annihilation`、`twilightforest:harbinger_cube`、`twilightforest:roving_cube`、`twilightforest:adherent`、`iceandfire:dread_queen`、`iceandfire:black_frost` 及其未实装掉落列入黑名单，严禁纳入默认转化表、模具白名单或召唤配方。
 - **许可与洁净规范**：代码采用 **`LGPL-3.0-only`**（`LICENSE` + `COPYING` + `NOTICE.md`），原创及基于 `Machinera` 模板改绘的美术采用 **`CC BY-SA 4.0`**（`LICENSE-ASSETS` + `assets/SOURCES.md`）；严禁搬运反编译代码或残留个人本机路径。
@@ -27,15 +27,16 @@
 ## 2. 多平台工程架构与目标模组版本矩阵
 
 ### 2.1 五端同步构建架构（对齐 `Ecolera` / `Transitera`）
-全仓采用「**根目录 NeoForge 三端 + 独立 `forge-1.19.2/`**」结构，避免 `ModDevGradle` 与 `ForgeGradle` 冲突，同时用 `fg.deobf(...)` 无缝反混淆 SRG 打包的 `mhera-forge-1.19.2-2.2.0.jar`：
+根目录通过同一 Gradle 工程构建五端。各端使用与游戏版本和加载器匹配的机电纪元 4.x JAR。
 
 | 平台子工程 | Loader / 版本 | JDK | 构建插件 | 外部 `mhera` 依赖路径（仓外只读） |
 |---|---|---|---|---|
 | `:common` + `:test` | 纯 Java 核心 + JUnit 5 | Java 17 | Gradle `9.2.1` | 零依赖（`checkCommonImports` 强制零 MC/Loader/mhera 导入） |
-| `:neoforge:1.21.1` | NeoForge `21.1.265` | Java 21 | ModDevGradle `2.0.148` | `../.mhera-libs/mhera-neoforge-1.21.1-2.2.0.jar` |
-| `:neoforge:26.1.2` | NeoForge `26.1.2.128` | Java 25 | ModDevGradle `2.0.148` | `../.mhera-libs/mhera-neoforge-26.1.2-2.2.0.jar` |
-| `:neoforge:26.2` | NeoForge `26.2.0.95` | Java 25 | ModDevGradle `2.0.148` | `../.mhera-libs/mhera-neoforge-26.2-2.2.0.jar` |
-| `forge-1.19.2/` | Forge `43.5.0` | Java 17 | ForgeGradle `6.0.54` + Mixin AP | `../../.mhera-libs/mhera-forge-1.19.2-2.2.0.jar` |
+| `:neoforge:1.21.1` | NeoForge `21.1.265` | Java 21 | ModDevGradle `2.0.148` | `../.mhera-libs/mhera-neoforge-1.21.1-4.0.0.jar` |
+| `:neoforge:26.1.2` | NeoForge `26.1.2.128` | Java 25 | ModDevGradle `2.0.148` | `../.mhera-libs/mhera-neoforge-26.1.2-4.0.0.jar` |
+| `:neoforge:26.2` | NeoForge `26.2.0.95` | Java 25 | ModDevGradle `2.0.148` | `../.mhera-libs/mhera-neoforge-26.2-4.0.0.jar` |
+| `:forge:1.19.2` | Forge `43.5.0` | Java 17 | ModDevGradle `2.0.148` | `../.mhera-libs/mhera-forge-1.19.2-4.0.0.jar` |
+| `:forge:1.20.1` | Forge `47.4.28` | Java 17 | ModDevGradle `2.0.148` | `../.mhera-libs/mhera-forge-1.20.1-4.0.0.jar` |
 
 ### 2.2 四大冒险模组版本现状与四层兼容守卫
 
@@ -48,7 +49,7 @@
 
 **四层兼容守卫协议**：
 1. **Layer 1（条件配方）**：Forge 1.19.2 用 `forge:mod_loaded` + `forge:item_exists`；NeoForge 1.21.1/26.x 用 `neoforge:conditions`（`neoforge:mod_loaded` + `neoforge:item_exists`）。
-2. **Layer 2（运行时注册表裁剪）**：自定义数据包加载器与 `Machinera` Mixin 配方注入器统一经 `RecipeCatalogPruner` 检查 `ModList.isLoaded` 与注册表 `containsKey`，缺失项记 `DEBUG` 静默跳过，零报错刷屏。
+2. **Layer 2（运行时注册表裁剪）**：自定义数据包加载器与 机电纪元配方注册接口统一经 `RecipeCatalogPruner` 检查 `ModList.isLoaded` 与注册表 `containsKey`，缺失项记 `DEBUG` 静默跳过，零报错刷屏。
 3. **Layer 3（实体/组件安全净化）**：模具压印强制剥离附魔、损伤、重命名与自定义 NBT / Data Components（防止复制 `iceandfire:dragon_horn` / `summoning_crystal_*` 携带实体 UUID 导致崩服）。
 4. **Layer 4（WIP 黑名单）**：代码层 + `#avera:mold_blacklist` 标签双重屏蔽未实装物品。
 
@@ -65,7 +66,7 @@ flowchart LR
     CRP --> UF["不稳定魔力流体"]
     CRP --> HS["治愈温泉水<br/>(世界泡池快速回血+清毒/凋零)"]
     UF --> BM["魔力炸药机<br/>(8 FE/t + 10mB → 魔力炸弹)"]
-    UF --> EU["魔力升级台<br/>(+青金石粉 → 附魔突破上限)"]
+    UF --> ENCHANT["魔力升级台<br/>(+青金石粉 → 附魔突破上限)"]
     G -->|FE 电网| H["模具机 → 熔铸机 / 组装机<br/>(白板复刻 + 神能晶片 + BOSS重战)"]
     G -->|FE 电网| EX
     G -->|FE 电网| Q["淬火机<br/>(附术 20/50/100% + 衰变 凋零I/II/IV)"]
@@ -75,21 +76,12 @@ flowchart LR
 
 ---
 
-## 3. 零修改 `Machinera` 的桥接与 Mixin 体系
+## 3. 机电纪元联动
 
-- **直接复用的公开 API（零 Mixin）**：
-  - FE 电网：`WorldPowerPort`、`WorldEnergy.connect/disconnect`、`EuBuffer`、`EnergyGraph.Ports`、`CapabilityFacade.Face`（五端 `CableBlock` 已原生识别 `WorldPowerPort` 自动供电与连线）；
-  - **化学反应池官方附属 API（`Machinera v2.2.0` 新增）**：直接调用 `com.machinera.mhera.content.ChemicalReactionRecipes.registerAddon(List<ChemicalReactionRecipe>)` 注册 **不稳定魔力流体** 与 **治愈温泉水** 化学反应配方（同步支持 `data/avera/chemical_reaction/*.json` 数据包覆写与 JEI/EMI 自动展示，**零 Mixin**！）；
-  - 交互与自动化：`WrenchTarget`（扳手旋转/无损拆卸）、`MachineAccessTarget`（手持单元/桶直接存取流体，供魔力升级台直接倒入不稳定魔力流体）、`ProcessingUpgrades` & `MachineAutomation`（直接兼容 `mhera` 全套超频/I/O升级/储能/弹出/抽入/流体弹出抽入/红石反转升级）、`IndustrialSounds`。
-- **8 个隔离 `@Mixin(..., remap = false)` 桥接点**（精确方法签名详见 `CONTRACTS.md` 第 4 节）：
-  1. `WorkshopNodeHeatAccessor`（五端）：`@Invoker("pullHeat")` 跨包向紧贴本机水平非正面三侧铜质导热口（左/右/背）的相邻 `mhera` 五大热发生机拉取 HU，并先通过公开 `BlockStateProperties.FACING` / `HORIZONTAL_FACING` 预检朝向，空载不白烧燃料。
-  2. `CableBlockMixin`（NF `gameplay.CableBlock` / Forge `forge.content.CableBlock`）：消除客户端放置线缆首帧连线闪烁。
-  3. `CellFamilyMixin`（五端）：将全部 **4 种** 命名单元（`inorganic_mana_cell`、`organic_mana_cell`、`unstable_mana_cell`、`healing_hot_spring_cell`）接入 `CellFamily.UNIVERSAL`，令 `mhera:fluid_cell` 满 1000 mB 自动 `retype` 为可 64 堆叠的命名单元。
-  4. `TransportPlatformMixin`（NF 完整版 6 注入点 / Forge 轻量版）：实现 `retype` 跨命名空间解析、满容清冗余组件恢复 64 堆叠、自动挂载流体物品能力。
-  5. `CellItemMixin`（仅 Forge 1.19.2）：配合 `AveraNamedCellItem` 补齐 Forge 端 4 种命名单元路径、NBT 清理与跨命名空间 `retype`。
-  6. `ProcessingRecipesMixin`（五端）：同时注入 `find(...)` 与 `all(...)`，向 `mhera` 粉碎机/提取机/压缩机动态注入怪物材料与 **神能晶片打粉** 配方，**自动同步至 JEI/EMI**。
-  7. `WorkshopRecipesMixin`（五端）：注入 `forType(...)`，向热力离心机等高级机器动态注入怪物材料配方并同步 JEI/EMI。
-  8. `WorkshopPlansMixin`（五端）：防止装罐机误吞已盛装 `avera` 任意流体的 `mhera:fluid_cell`。
+- 五端通过 `MachineraExtensionProvider` 注册流体单元和机器配方。热能转化机使用公开的 `WorldHeat` 接口，保留 HU 计量。
+- 用电设备通过 `WorldPowerPort` 和加载器能量能力收发 FE。魔力流体发电机的充电槽与外部线缆共用输出额度。
+- `MachineAutomation` 和 `MachineAccess` 处理自动化与访问权限。升级 ID 由 `UpgradeIds` 提供。
+- `AveraChemicalRecipes` 提供不稳定魔力流体和治愈温泉水两条化学反应池配方。详情见 [公开接口与数据契约](CONTRACTS.md)。
 
 ---
 
@@ -128,13 +120,15 @@ flowchart LR
 
 ### 4.3 魔力流体发电机（`avera:mana_fluid_generator`）
 - **吞吐量与缓冲**：基础输出 2,048 FE/t，内部 `2,000,000 FE` 缓存，无机/有机双液槽各 `16,000 mB`，内置 1 格电动工具/电池充电槽，支持 2 格升级槽（I/O升级/储能/流体抽入/红石反转）。
-- **三态运行模式（精确小数账本，零能量丢失）**：
+- **运行模式**：
 
 | 运行模式 | 触发条件 | 消耗速率 | 输出功率 | 等效能量密度 | 定位 |
 |---|---|---|---|---|---|
 | **无机爆发态** (`INORGANIC_BURST`) | 仅有无机魔力流体 | 无机 `2 mB/t` | **`640 FE/t`** | `320 FE/mB` | 高功率峰值拉载 |
 | **有机续航态** (`ORGANIC_ENDURANCE`) | 仅有有机魔力流体 | 有机 `1 mB/t` | **`400 FE/t`** | `400 FE/mB` | 高能量密度平稳续航 |
 | **双流体混合共振态** (`DUAL_RESONANCE`) | 无机与有机同时有余量 | 无机 `2 mB/t` + 有机 `1 mB/t` | **`1440 FE/t`** | **`480 FE/mB`**（功率与总能量较独立燃烧双提升 **`+38.5%`**） | 双流体供能 |
+| 有机混燃 | 环保纪元及天然气可用 | 有机 1 mB/t + 天然气 4 mB/t | 800 FE/t | 160 FE/mB | 条件配方 |
+| 无机混燃 | 环保纪元及天然气可用 | 无机 2 mB/t + 天然气 4 mB/t | 1,120 FE/t | 约 186.67 FE/mB | 条件配方 |
 
 ### 4.4 怪物材料转化总表（原版 + 四大冒险模组精选基准）
 
@@ -176,7 +170,7 @@ flowchart LR
 
 ### 4.5 注入 `Machinera` 原有机器的怪物材料工业配方（零冲突审计通过）
 
-以下配方经 `ProcessingRecipesMixin` / `WorkshopRecipesMixin` 动态注入，已逐行核实避开 `mhera` 原生表（`blaze_rod`、`bone`、`ender_pearl`、`spider_eye`、`gunpowder`、`wool`），全部产物 ID 已在 `Machinera v2.2.0` 实测存在：
+以下配方使用 `ProcessingMachine` 与 `WorkshopRecipeRegistry` 的公开扩展接口。运行时按物品与标签可用性筛选。
 
 | `mhera` 目标机器 | 代表注入配方（输入 → 精确输出） | 工业循环意义 |
 |---|---|---|
@@ -360,9 +354,9 @@ flowchart LR
 
 | 阶段 | 交付里程碑 | 必过验收门禁 |
 |---|---|---|
-| **M0 工程基座** | 五端 Gradle 工程（`mhera >= 2.2.0`）、`src/common` + JUnit 5、`assets-gen` Python Datagen/美术生成器、`audit_jars.py`、`AGENTS.md` | `verify_assets.py` + `checkCommonImports` + 五端空壳编译打包全绿 |
-| **M1 四流体与 `Machinera` 桥接** | 4 种流体（含世界灼伤/治愈温泉水非无限水逻辑）、单元与桶五端注册与贴图、`CellFamily`/`TransportPlatform`/`WorkshopNodeHeat`/`CableBlock` Mixin、`ChemicalReactionRecipes.registerAddon` 接入 | 4 种通用单元灌装自动 `retype` 可 64 堆叠；化学反应池合成不稳定魔力流体与治愈温泉水通过；邻接 5 种热发生机拉取 HU 正常 |
-| **M2 转化、发电与原生注入** | 太阳能/热能转化机、双流体共振发电机、神能晶片与打粉注入、`ProcessingRecipes`/`WorkshopRecipes` 注入与原版数据表 | `ManaConvertersTest` + `ManaGeneratorTest` 全绿；JEI/EMI 自动展示注入与反应池配方 |
+| **M0 工程基座** | 五端 Gradle 工程（`mhera 4.x`）、`src/common` + JUnit 5、`assets-gen` Python Datagen/美术生成器、`audit_jars.py`、`AGENTS.md` | `verify_assets.py` + `checkCommonImports` + 五端空壳编译打包全绿 |
+| **M1 四流体与 `Machinera` 桥接** | 4 种流体（含世界灼伤/治愈温泉水非无限水逻辑）、单元与桶五端注册与贴图、`CellFamily`、`CellPlatform`、`WorldHeat`、`WorldPowerPort` 公开接口、`ChemicalReactionRecipes.registerAddon` 接入 | 4 种通用单元灌装自动 `retype` 可 64 堆叠；化学反应池合成不稳定魔力流体与治愈温泉水通过；邻接 5 种热发生机拉取 HU 正常 |
+| **M2 转化、发电与原生注入** | 太阳能/热能转化机、双流体共振发电机、神能晶片与打粉注入、`ProcessingMachine` 与 `WorkshopRecipeRegistry` 注册与原版数据表 | `ManaConvertersTest` + `ManaGeneratorTest` 全绿；JEI/EMI 自动展示注入与反应池配方 |
 | **M3 模具、熔铸与组装** | 模具机（白板剥离+限次神器）、熔铸机、组装机、11 种 BOSS 重战印记与原版/四模组完整数据包 | `MoldAndFabricatorTest` + `CatalogPrunerTest` 全绿；剥离 NBT 防复制实体 UUID 验证通过 |
 | **M4 高压处决台、淬火、炸药机与魔力升级台** | 高压处决台、淬火机与双专属附魔（1.19.2 Java + 1.21+/26.x JSON）、魔力炸药机与不稳定魔力炸弹、魔力升级台（附魔列表 GUI + 突破上限 + 禁升附术/衰变） | `ExecutionerEngineTest` + `QuencherAndEnchantTest` + `BombAndUpgraderTest` 全绿；不破方块 30 点衰减法伤与超限升级实测通过 |
 | **M5 百科、联动测试与发版** | `assets/avera/era_wiki/` 双语百科 + `EraRecipeProvider` SPI + 8 套双阶段无头 QA（`qaWrite`/`qaRead`）+ 五端发行 JAR 审计 | `./gradlew spotlessApply check build` + Forge `reobfJar` + `audit_jars.py` + 4 端 `latest.log` 零报错 |

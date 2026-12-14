@@ -98,13 +98,17 @@
 
 ---
 
+### 3.1 电力字段
+
+4.x 机器的 `fe`、发电机 `pending_fe` 和 `pending_max_fe_per_tick` 均以长整数保存。迁移旧世界时，前两项各自从原储能与待发余额换算，第三项与原批次的燃料身份、模式一起恢复。每单位旧电量转换为 4 FE。热量、物品、流体体积、进度和持续时间保留原值。
+
 ## 4. `Machinera 4.0.0` 零 Mixin 公开 API、`Advera` 扩展 API 与 `Wikiera` SPI 契约
 
-### 4.1 零修改、零 Mixin、零私有反射对接 `Machinera >= 4.0.0`
+### 4.1 零修改、零 Mixin、零私有反射对接 `Machinera 4.x`
 
-自 `4.0.0` 起，Advera 五端（Forge `1.19.2` / `1.20.1`、NeoForge `1.21.1` / `26.1.2` / `26.2`）**已实现 0 Mixin、0 Refmap、0 私有反射（禁止 `MethodHandles.privateLookupIn` 与 `Class.forName` 侵入 `mhera` 包内类）**，全部跨模组交互均通过 `Machinera >= 4.0.0` 公开 API 与 SPI 完成：
+Advera 五端（Forge `1.19.2` / `1.20.1`、NeoForge `1.21.1` / `26.1.2` / `26.2`）**已实现 0 Mixin、0 Refmap、0 私有反射（禁止 `MethodHandles.privateLookupIn` 与 `Class.forName` 侵入 `mhera` 包内类）**，全部跨模组交互均通过 `Machinera 4.x` 公开 API 与 SPI 完成：
 
-| 联动能力 | `Machinera >= 4.0.0` 公开 API / SPI | Advera 五端实现方式 |
+| 联动能力 | `Machinera 4.x` 公开 API / SPI | Advera 五端实现方式 |
 |---|---|---|
 | **化学反应池配方** | `com.machinera.mhera.content.ChemicalReactionRecipes.registerAddon(List<ChemicalReactionRecipe>)` | 由 `AveraChemicalRecipes.all(boolean forgeTags)` 注册 `unstable_mana`（`500+500+500 → 1000 mB`, `160t`, `64 FE/t`, `requiresFluidExpansion=true`）与 `healing_hot_spring`（`hot_water@1000 + sulfur@2 + divine_crystal_dust@1 → 1000 mB`, `160t`, `48 FE/t`）；同步支持数据包 `data/avera/chemical_reaction/*.json` 覆写 |
 | **4 种命名流体单元与通用单元换型** | SPI `META-INF/services/com.machinera.mhera.api.MachineraExtensionProvider` + `CellFamily.registerNamedCell(CellFamily.UNIVERSAL, cellId, fluidId)` + `CellPlatform`（`contents` / `containsFluid` / `hasEncodedFluid` / `withContents` / `admits` / `emptyRemainder` / `createFluidCapability`） | `AveraMachineraExtension` 在 Machinera 启动阶段自动注册全部 4 种命名单元；NeoForge 由 `TransportPlatform.cells()` 自动挂载 `Capabilities.FluidHandler.ITEM` / `Capabilities.Fluid.ITEM`；Forge 1.19.2 `AveraNamedCellItem` 直接委托 `CellPlatform.createFluidCapability(stack)` 与 `CellPlatform.hasEncodedFluid(stack)`；`WorkshopPlans` 原生保护非空单元不被空单元槽误吞 |
