@@ -19,7 +19,7 @@ permissions:
 env:
   MOD_VERSION: "4.0.0"
   MHERA_VERSION: "4.0.0"
-  MHERA_REF: 36cdf4091eeccb100fc69f57d8a701a7e33d0d59
+  MHERA_REF: 4bea2e2a93c6c37c44a8e5669752ec4d7294b281
 
 jobs:
   assets-and-governance:
@@ -193,8 +193,8 @@ jobs:
             --jar "src/neoforge/${{ matrix.target }}/build/libs/avera-neoforge-${{ matrix.target }}-${{ env.MOD_VERSION }}.jar" \
             --target "neoforge-${{ matrix.target }}"
 
-      - name: Run full live server QA (tags or manual dispatch)
-        if: startsWith(github.ref, 'refs/tags/') || inputs.run_full_qa == true
+      - name: Verify server persistence across a cold restart
+        if: github.event_name != 'workflow_dispatch' || inputs.run_full_qa == true
         timeout-minutes: 15
         run: |
           ./gradlew :neoforge:${{ matrix.target }}:averaQaTest \

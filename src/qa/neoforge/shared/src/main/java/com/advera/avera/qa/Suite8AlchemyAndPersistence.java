@@ -439,7 +439,7 @@ final class Suite8AlchemyAndPersistence {
                 level, PERSIST_GEN, AveraConstants.MANA_FLUID_GENERATOR_ID, Direction.SOUTH);
         ManaFluidGeneratorBlockEntity pGen =
                 (ManaFluidGeneratorBlockEntity) level.getBlockEntity(PERSIST_GEN);
-        setDoubleField(pGen, "storedFe", 123_456.0);
+        setGeneratorEnergy(pGen, 123_456L);
         pGen.setChanged();
 
         // 3. Mold Press with FE + template + imprinted mold in output (output occupied -> idle)
@@ -665,7 +665,7 @@ final class Suite8AlchemyAndPersistence {
         checks.check(
                 "s8.read.generator_persisted",
                 pGen != null
-                        && Math.round(pGen.storedFe())
+                        && pGen.storedFe()
                                 == Long.parseLong(snap.getProperty("gen.fe")),
                 pGen == null ? "null" : "fe=" + pGen.storedFe());
 
@@ -678,7 +678,7 @@ final class Suite8AlchemyAndPersistence {
         checks.check(
                 "s8.read.mold_press_persisted",
                 pPress != null
-                        && Math.round(pPress.storedFe())
+                        && pPress.storedFe()
                                 == Long.parseLong(snap.getProperty("press.fe"))
                         && pPress.getItem(MoldPressBlockEntity.SLOT_TEMPLATE)
                                 .is(Items.DIAMOND_HELMET)
@@ -700,7 +700,7 @@ final class Suite8AlchemyAndPersistence {
                         && pCaster.inorganicMb()
                                 == Integer.parseInt(snap.getProperty("caster.inorg"))
                         && pCaster.organicMb() == Integer.parseInt(snap.getProperty("caster.org"))
-                        && Math.round(pCaster.storedFe())
+                        && pCaster.storedFe()
                                 == Long.parseLong(snap.getProperty("caster.fe"))
                         && casterMoldBp != null
                         && casterMoldBp.isFragile()
@@ -726,7 +726,7 @@ final class Suite8AlchemyAndPersistence {
                         && pExec.lootingLevel()
                                 == Integer.parseInt(snap.getProperty("exec.looting"))
                         && pExec.organicMb() == Integer.parseInt(snap.getProperty("exec.org"))
-                        && Math.round(pExec.storedFe())
+                        && pExec.storedFe()
                                 == Long.parseLong(snap.getProperty("exec.fe")),
                 pExec == null
                         ? "null"
@@ -749,7 +749,7 @@ final class Suite8AlchemyAndPersistence {
                         && pQuench.inorganicMb()
                                 == Integer.parseInt(snap.getProperty("quench.inorg"))
                         && pQuench.organicMb() == Integer.parseInt(snap.getProperty("quench.org"))
-                        && Math.round(pQuench.storedFe())
+                        && pQuench.storedFe()
                                 == Long.parseLong(snap.getProperty("quench.fe"))
                         && AveraPlatform.enchantmentLevel(
                                         level, qSword, AveraConstants.ARCANE_STRIKE_ID)
@@ -768,7 +768,7 @@ final class Suite8AlchemyAndPersistence {
                 pBomb != null
                         && pBomb.unstableMb()
                                 == Integer.parseInt(snap.getProperty("bomb.unstable"))
-                        && Math.round(pBomb.storedFe())
+                        && pBomb.storedFe()
                                 == Long.parseLong(snap.getProperty("bomb.fe"))
                         && pBomb.getItem(ManaBombMakerBlockEntity.SLOT_OUTPUT).getCount() == 16,
                 pBomb == null ? "null" : "unstable=" + pBomb.unstableMb() + ", fe=" + pBomb.storedFe());
@@ -785,7 +785,7 @@ final class Suite8AlchemyAndPersistence {
                 pUpg != null
                         && pUpg.unstableMb()
                                 == Integer.parseInt(snap.getProperty("upgrader.unstable"))
-                        && Math.round(pUpg.storedFe())
+                        && pUpg.storedFe()
                                 == Long.parseLong(snap.getProperty("upgrader.fe"))
                         && pUpg.getItem(ManaEnchantmentUpgraderBlockEntity.SLOT_LAPIS).getCount()
                                 == 12
@@ -814,13 +814,13 @@ final class Suite8AlchemyAndPersistence {
         }
     }
 
-    private static void setDoubleField(Object target, String fieldName, double value) {
+    private static void setGeneratorEnergy(ManaFluidGeneratorBlockEntity generator, long fe) {
         try {
-            Field f = target.getClass().getDeclaredField(fieldName);
-            f.setAccessible(true);
-            f.setDouble(target, value);
+            Field field = ManaFluidGeneratorBlockEntity.class.getDeclaredField("storedFe");
+            field.setAccessible(true);
+            field.setLong(generator, fe);
         } catch (ReflectiveOperationException e) {
-            throw new AssertionError("Failed to set double field " + fieldName, e);
+            throw new AssertionError("Failed to seed the generator FE buffer", e);
         }
     }
 }
