@@ -20,7 +20,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "附术（`avera:arcane_strike`）是近战武器（`#avera:enchantable/quench_weapon`）的专属附魔，只能通过§<link;avera:mana_quencher#overview;淬火机>逐级赋予，最高 3 级，不出现在附魔台和村民交易中，也不进入战利品箱或附魔书池，且不可在§<link;avera:mana_enchantment_upgrader#overview;魔力升级台>内超限提升。"
+          "text": "附术（avera:arcane_strike）是近战武器（#avera:enchantable/quench_weapon）的专属附魔，只能通过§<link;avera:mana_quencher#overview;淬火机>逐级赋予，最高 3 级。它不会出现在附魔台或村民交易中，也不会进入战利品箱和附魔书池，且不能在§<link;avera:mana_enchantment_upgrader#overview;魔力升级台>内超限提升。"
         },
         {
           "type": "table",
@@ -35,19 +35,19 @@
               "附术 I",
               "原伤害的 20%",
               "无（0 升至 1 级）",
-              "204,800 FE（1,024 FE/t × 200t），无机与有机各 2,000 mB"
+              "204,800 FE（1,024 FE/t × 200 tick），无机与有机各 2,000 mB"
             ],
             [
               "附术 II",
               "原伤害的 50%",
               "附术 I（1 升至 2 级）",
-              "819,200 FE（2,048 FE/t × 400t），无机与有机各 4,000 mB"
+              "819,200 FE（2,048 FE/t × 400 tick），无机与有机各 4,000 mB"
             ],
             [
               "附术 III",
               "原伤害的 100%",
               "附术 II（2 升至 3 级）",
-              "2,457,600 FE（4,096 FE/t × 600t），无机与有机各 8,000 mB"
+              "2,457,600 FE（4,096 FE/t × 600 tick），无机与有机各 8,000 mB"
             ]
           ]
         }
@@ -55,14 +55,14 @@
     },
     {
       "id": "damage_mechanics",
-      "title": "无敌帧处理、防递归与兼容性",
+      "title": "无敌帧处理、防重复触发与兼容性",
       "blocks": [
         {
           "type": "bullets",
           "items": [
-            "无敌帧保留与独立结算：近战主目标与横扫波及目标受击后，系统先记录目标当前的受击无敌帧（`invulnerableTime`）并将其临时清零，施加穿透护甲的 `avera:arcane_strike` 法术伤害后再恢复原无敌帧，防止追加法伤被原版无敌帧吞没。",
-            "防自触发守卫：内置线程重入守卫（`RecursionGuard`），确保附术伤害本身不会再次触发新一轮附术结算。",
-            "附魔共存与首领规则：可与§<link;avera:decay#overview;衰变>以及锋利、亡灵杀手、节肢杀手、横扫之刃、致密同时存在；伤害仍经过标准受伤监听，遵守首领护盾与单次伤害上限。"
+            "无论是近战主目标还是横扫波及的周围敌怪，附术触发的穿透护甲法术伤害（avera:arcane_strike）都会在主攻击后稳定结算，不会因为主攻击触发的原版无敌帧被吞伤，也不会破坏目标原有的受击无敌帧。",
+            "附术触发的额外法术伤害不会再次触发新一轮附术效果，避免自我循环叠加。",
+            "附术可与§<link;avera:decay#overview;衰变>共存，也兼容锋利、亡灵杀手或节肢杀手，横扫之刃与致密同样不冲突。额外伤害仍按常规伤害流程结算，遵守首领护盾与单次伤害上限。"
           ]
         }
       ]

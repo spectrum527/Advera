@@ -19,44 +19,44 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Decay (`avera:decay`) is a 3-level melee enchantment tempered exclusively in the §<link;avera:mana_quencher#overview;Mana Quencher> onto `#avera:enchantable/quench_weapon` items. Like §<link;avera:arcane_strike#overview;Arcane Strike>, it never appears in standard enchantment pools and is excluded from the §<link;avera:mana_enchantment_upgrader#overview;Mana Enchantment Upgrader>."
+          "text": "Decay (avera:decay) is a 3-level melee enchantment tempered exclusively in the §<link;avera:mana_quencher#overview;Mana Quencher> onto #avera:enchantable/quench_weapon items. Like §<link;avera:arcane_strike#overview;Arcane Strike>, it never appears in standard enchantment pools and is excluded from the §<link;avera:mana_enchantment_upgrader#overview;Mana Enchantment Upgrader>."
         }
       ]
     },
     {
       "id": "wither_levels",
-      "title": "Wither amplifier mapping",
+      "title": "Wither level progression",
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Primary melee hits and sweep hits apply 80 ticks (4 seconds) of vanilla Wither. Level 3 intentionally skips Wither III and applies Wither IV (`amplifier = 3`)."
+          "text": "Primary melee hits and sweep hits apply 80 ticks (4 seconds) of vanilla Wither. Level 3 intentionally skips Wither III and applies Wither IV."
         },
         {
           "type": "table",
           "headers": [
             "Level",
             "Applied effect and duration",
-            "Effect amplifier",
+            "Wither level",
             "Quencher FE and fluid cost"
           ],
           "rows": [
             [
               "Decay I",
               "Wither I for 80 ticks (4s)",
-              "0",
-              "204,800 FE (1,024 FE/t, 200t), 2,000 mB each mana fluid"
+              "Level 1 Wither",
+              "204,800 FE (1,024 FE/t, 200 ticks), 2,000 mB each mana fluid"
             ],
             [
               "Decay II",
               "Wither II for 80 ticks (4s)",
-              "1",
-              "819,200 FE (2,048 FE/t, 400t), 4,000 mB each mana fluid"
+              "Level 2 Wither",
+              "819,200 FE (2,048 FE/t, 400 ticks), 4,000 mB each mana fluid"
             ],
             [
               "Decay III",
               "Wither IV for 80 ticks (4s)",
-              "3 (skips Wither III)",
-              "2,457,600 FE (4,096 FE/t, 600t), 8,000 mB each mana fluid"
+              "Level 4 Wither (skips Wither III)",
+              "2,457,600 FE (4,096 FE/t, 600 ticks), 8,000 mB each mana fluid"
             ]
           ]
         }

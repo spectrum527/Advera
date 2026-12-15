@@ -3,7 +3,7 @@
   "category": "molds_materials",
   "order": 60,
   "title": "神能晶片粉",
-  "summary": "由天境神能晶片粉碎或熔铸机工业合成制得的化工粉剂，用于在化学反应池中调配治愈温泉水。",
+  "summary": "打粉机或熔铸机可制取神能晶片粉，用于调配治愈温泉水和神炼重力晶块。",
   "icon": "avera:divine_crystal_dust",
   "tags": [
     "神能晶片粉",
@@ -23,7 +23,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;avera:divine_crystal_dust>（最大堆叠 64）是将天境模组的神能晶片（`aether:ambrosium_shard`）粉碎后得到的金黄色晶体催化粉末，专用于调制§<link;avera:healing_hot_spring#overview;治愈温泉水>。"
+          "text": "§<item;avera:divine_crystal_dust>每组最多堆叠 64 份，可用于调制§<link;avera:healing_hot_spring#overview;治愈温泉水>。安装天境后，还可与§<link;avera:anti_gravity_shard#refining;反重力碎片>和氢氧化钠溶液一起制成神炼重力晶块。"
         }
       ]
     },
@@ -33,7 +33,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "安装天境（The Aether）时，在机电纪元§<link;mhera:macerator#overview;打粉机>中直接粉碎 1 片天境神能晶片（`aether:ambrosium_shard`）即可产出 2 份神能晶片粉。未安装天境时，也可将§<link;avera:mana_caster#overview;熔铸机>模具槽留空，用能量水晶、二氧化硅粉、金板与双魔力流体直接烧结产出 4 份神能晶片粉。"
+          "text": "安装天境（The Aether）时，在机电纪元§<link;mhera:macerator#overview;打粉机>中直接粉碎 1 片天境神能晶片（aether:ambrosium_shard）即可产出 2 份神能晶片粉。未安装天境时，也可将§<link;avera:mana_caster#overview;熔铸机>模具格留空，用能量水晶、二氧化硅粉与金板搭配双魔力流体直接烧结产出 4 份神能晶片粉。"
         },
         {
           "type": "machine_recipe",

@@ -504,6 +504,10 @@ public final class AveraRegistries {
             ITEMS.register(
                     AveraConstants.DIVINE_CRYSTAL_DUST_PATH,
                     () -> new Item(tabItemProperties().stacksTo(64)));
+    public static final RegistryObject<Item> ANTI_GRAVITY_SHARD =
+            ITEMS.register(
+                    AveraConstants.ANTI_GRAVITY_SHARD_PATH,
+                    () -> new Item(tabItemProperties().stacksTo(64)));
     public static final RegistryObject<Item> UNSTABLE_MANA_BOMB =
             ITEMS.register(
                     AveraConstants.UNSTABLE_MANA_BOMB_PATH,

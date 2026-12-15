@@ -21,7 +21,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;avera:mana_fluid_generator> 是魔力发电设备，内置 2 个 16,000 mB 流体输入槽与 2,000,000 FE 储电缓冲。机器根据当前无机和有机魔力流体的存量自动切换运行状态，内部缓冲充满时停止消耗流体。"
+          "text": "§<item;avera:mana_fluid_generator>是魔力发电设备，内置 2 个 16,000 mB 流体输入储罐与 2,000,000 FE 储电缓冲。机器会根据当前无机和有机魔力流体的存量自动切换运行状态，内部缓冲充满后便停止消耗流体。"
         },
         {
           "type": "table",
@@ -39,16 +39,16 @@
               "2,000,000 FE"
             ],
             [
-              "流体输入槽",
-              "2 个 16,000 mB 流体槽（安装环保纪元后还可接收天然气）"
+              "流体输入储罐",
+              "2 个 16,000 mB 储罐（安装环保纪元后还可接收天然气）"
             ],
             [
-              "槽位配置",
-              "1 个电动装备充电槽 + 2 个升级槽"
+              "物品格",
+              "1 个电动装备充电格 + 2 个升级格"
             ],
             [
               "兼容升级",
-              "§<item;mhera:transformer_upgrade>、§<item;mhera:energy_storage_upgrade>、§<item;mhera:fluid_pulling_upgrade>、§<item;mhera:redstone_inverter_upgrade>"
+              "§<item;mhera:transformer_upgrade>、§<item;mhera:energy_storage_upgrade>；§<item;mhera:fluid_pulling_upgrade>、§<item;mhera:redstone_inverter_upgrade>"
             ]
           ]
         },
@@ -61,7 +61,7 @@
     },
     {
       "id": "operating_modes",
-      "title": "三种运行状态与能量密度",
+      "title": "运行状态与能量密度",
       "blocks": [
         {
           "type": "paragraph",
@@ -79,34 +79,34 @@
           "rows": [
             [
               "无机模式",
-              "仅无机魔力槽有余量",
+              "仅无机魔力储罐有余量",
               "无机 2 mB/t",
               "640 FE/t",
               "320,000 FE（320 FE/mB）"
             ],
             [
               "有机模式",
-              "仅有机魔力槽有余量",
+              "仅有机魔力储罐有余量",
               "有机 1 mB/t",
               "400 FE/t",
               "400,000 FE（400 FE/mB）"
             ],
             [
               "混合共振",
-              "无机与有机槽均有余量",
+              "无机与有机储罐均有余量",
               "无机 2 mB/t + 有机 1 mB/t",
               "1,440 FE/t",
               "每 3,000 mB 合计 1,440,000 FE（480 FE/mB）"
             ],
             [
-              "有机—天然气混燃（安装环保纪元）",
+              "有机魔力与天然气混燃（安装环保纪元）",
               "有机魔力与天然气同时供应",
               "有机 1 mB/t + 天然气 4 mB/t",
               "800 FE/t",
               "仅混燃触发；单独通入天然气保持待机不消耗"
             ],
             [
-              "无机—天然气混燃（安装环保纪元）",
+              "无机魔力与天然气混燃（安装环保纪元）",
               "无机魔力与天然气同时供应",
               "无机 2 mB/t + 天然气 4 mB/t",
               "1,120 FE/t",
@@ -118,7 +118,7 @@
           "type": "callout",
           "style": "warning",
           "title": "燃料与供电",
-          "text": "本机不接受不稳定魔力流体或治愈温泉水。充电槽和电网共用 2,048 FE/t 输出上限。最多 4 片 I/O升级生效，每片将传输速率乘 4。"
+          "text": "本机不接受不稳定魔力流体或治愈温泉水。充电格和外部电网共用 2,048 FE/t 输出上限；最多 4 片 I/O升级生效，每片将传输速率乘 4。"
         }
       ]
     },
@@ -129,8 +129,8 @@
         {
           "type": "bullets",
           "items": [
-            "充电槽会在向外部电网输电前优先为槽内的电池、能量水晶、兰波顿水晶或电动工具充电。",
-            "安装§<item;mhera:fluid_pulling_upgrade> 可直接从紧邻的转化机或流体储罐自动抽取两种魔力源液；安装§<item;mhera:redstone_inverter_upgrade> 后，仅在收到外部红石信号时允许发电。"
+            "在向外部电网输电前，充电格会优先为放入其中的电池和电动工具充电，也能为能量水晶或兰波顿水晶补电。",
+            "安装§<item;mhera:fluid_pulling_upgrade>可直接从相邻的转化机或流体储罐自动抽取两种基础魔力流体；安装§<item;mhera:redstone_inverter_upgrade>后，机器仅在收到外部红石信号时发电。"
           ]
         }
       ]

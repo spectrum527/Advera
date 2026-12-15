@@ -3,7 +3,7 @@
   "category": "twilight_seals",
   "order": 30,
   "title": "米诺菇重战印记",
-  "summary": "暮色森林可选联动重战媒介，在组装机中无需模具合成，右键开阔地面召唤米诺菇（`twilightforest:minoshroom`）。",
+  "summary": "暮色森林可选联动重战物品，在组装机中无模具制作，右键开阔方块可召唤米诺菇（twilightforest:minoshroom）。",
   "icon": "avera:tf_minoshroom_seal",
   "tags": [
     "米诺菇重战印记",
@@ -21,7 +21,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;avera:tf_minoshroom_seal>（最大堆叠 16）是面向暮色森林（`twilightforest`）的首领重战印记，仅在已安装暮色森林时激活合成与召唤功能。将§<link;avera:mana_assembler#overview;组装机>的模具槽留空即可按阶段材料直接制造。"
+          "text": "§<item;avera:tf_minoshroom_seal>（最大堆叠 16）面向暮色森林（twilightforest）的米诺菇重战流程，装有暮色森林时即可在模具格留空的§<link;avera:mana_assembler#overview;组装机>内合成并使用。"
         },
         {
           "type": "table",
@@ -32,15 +32,15 @@
           "rows": [
             [
               "召唤实体",
-              "米诺菇（`twilightforest:minoshroom`）"
+              "米诺菇（twilightforest:minoshroom）"
             ],
             [
               "合成设备",
-              "§<link;avera:mana_assembler#overview;组装机>（模具槽留空）"
+              "§<link;avera:mana_assembler#overview;组装机>（模具格留空）"
             ],
             [
               "固体原料",
-              "生米诺陶牛肉（`twilightforest:raw_meef`）×4、红色蘑菇 ×4、§<item;mhera:bronze_plate> ×2、§<item;mhera:circuit> ×1"
+              "生米诺陶牛肉（twilightforest:raw_meef）×4 + 红色蘑菇 ×4 + §<item;mhera:bronze_plate> ×2 + §<item;mhera:circuit> ×1"
             ],
             [
               "魔力流体消耗",
@@ -65,8 +65,8 @@
         {
           "type": "bullets",
           "items": [
-            "手持印记对方块右键时，系统会检查目标生成点竖直 3 格空间（`dy = 0..2`）是否无碰撞遮挡；空间通畅时消耗 1 枚印记（创造模式不消耗）并原地生成首领。",
-            "用于重复获取牛头人炖菜（触发九头蛇沼泽进度）与米诺陶金战斧。"
+            "对地面方块右键后，若上方 3 格高度内没有碰撞遮挡，便会消耗 1 枚印记（创造模式不消耗）在原地生成米诺菇。",
+            "重复讨伐米诺菇可稳定获取牛头人炖菜（用于触发九头蛇沼泽进度）与米诺陶金战斧。"
           ]
         }
       ]

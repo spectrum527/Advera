@@ -33,7 +33,7 @@
           "rows": [
             [
               "Item and entity ID",
-              "`avera:healing_spring_bomb`"
+              "avera:healing_spring_bomb"
             ],
             [
               "Max stack / throw cooldown",
@@ -59,7 +59,7 @@
           "type": "callout",
           "style": "info",
           "title": "Never heals hostile mobs",
-          "text": "Matching §<link;avera:healing_hot_spring#overview;Healing Hot Spring Water> pools, the Healing Spring Bomb applies only to players, tamed companions, and friendly mobs. Hostile `Enemy` mobs, armor stands, and entities in `#avera:healing_spring_blacklist` are strictly ignored."
+          "text": "Matching §<link;avera:healing_hot_spring#overview;Healing Hot Spring Water> pools, the Healing Spring Bomb applies only to players, tamed companions, and friendly mobs. Hostile mobs, armor stands, and entities in #avera:healing_spring_blacklist are ignored."
         }
       ]
     }

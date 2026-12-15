@@ -99,7 +99,7 @@ flowchart LR
 - 通用标签：NeoForge 为 `#c:{inorganic_mana,organic_mana,unstable_mana,healing_hot_spring}`（及 `#c:buckets/*`）；Forge 1.19.2 对应 `#forge:*`。
 
 #### 化学反应池（`mhera:chemical_reaction_pool`）官方 API 合成链与神能晶片
-通过 `ChemicalReactionRecipes.registerAddon(...)` 注册以下 2 条化学反应配方（并支持 `data/avera/chemical_reaction/*.json` 覆写）：
+冒险纪元通过 `ChemicalReactionRecipes.registerAddon(...)` 注册化学反应配方，支持用 `data/avera/chemical_reaction/*.json` 覆写。
 1. **不稳定魔力流体 (`avera:chemical_reaction/unstable_mana`)** — 天然联动 `mhera:fluid_tank_expansion_upgrade`（3 流体输入槽）：
    - **流体输入**：`500 mB avera:inorganic_mana` + `500 mB avera:organic_mana` + `500 mB minecraft:lava`
    - **流体输出**：**`1,000 mB avera:unstable_mana`**
@@ -108,6 +108,10 @@ flowchart LR
    - **天境神能晶片粉碎（`aether` 已安装）**：注入 `mhera:macerator` 粉碎机：`1× aether:ambrosium_shard`（天境神能晶片，本模组不重复注册该物品）→ **`2× avera:divine_crystal_dust`**；
    - **无天境工业直造（零冒险模组依赖）**：`avera:mana_caster` 熔铸机无模具直造：`1× mhera:energy_crystal` + `2× mhera:silicon_dioxide_dust` + `2× mhera:gold_plate` + `500 mB avera:inorganic_mana` + `500 mB avera:organic_mana`（`256 FE/t × 300t = 76,800 FE`）→ **`4× avera:divine_crystal_dust`**；
    - **治愈温泉水**（`mhera:chemical_reaction_pool`，标准 2 槽即可运行）：`1,000 mB mhera:hot_water`（机电纪元热水）+ `2× #c:dusts/sulfur`（`mhera:sulfur_dust`，1.19.2 为 `#forge:dusts/sulfur`）+ `1× avera:divine_crystal_dust` → **`1,000 mB avera:healing_hot_spring`**（`48 FE/t`，`160 ticks`，总计 `7,680 FE`）。
+
+3. **重力晶矿 → 神炼重力晶块 (`avera:chemical_reaction/enchanted_gravitite`)**，仅安装天境时启用。
+   - 打粉机将 1 个重力晶矿加工成 1 个反重力碎片（`avera:anti_gravity_shard`），耗时 300 tick，消耗 2,400 FE。
+   - 普通化学反应池消耗 1 个反重力碎片、1 份神能晶片粉和 1,000 mB 氢氧化钠溶液，产出 2 个 `aether:enchanted_gravitite`。反应耗时 160 tick，功率 64 FE/t，消耗 10,240 FE。两步合计 12,640 FE。
 
 ### 4.2 太阳能与热能怪物材料转化机
 

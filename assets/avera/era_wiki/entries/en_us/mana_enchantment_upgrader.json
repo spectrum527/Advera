@@ -33,7 +33,7 @@
           "rows": [
             [
               "Power and storage",
-              "FE, 2,000,000 FE internal buffer"
+              "FE power, 2,000,000 FE internal buffer"
             ],
             [
               "Block shape",
@@ -66,7 +66,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "By default, multi-level enchantments can advance up to `min(10, vanillaMax + 3)` (for example Sharpness V to VIII, Protection IV to VII, or Unbreaking III to VI). Letting `k = max(0, targetLevel - vanillaMax)` denote the overcap step, each single-level upgrade costs the amounts below."
+          "text": "By default, multi-level enchantments can advance up to 3 levels above their vanilla maximum, capped at level 10 (for example Sharpness V to VIII, Protection IV to VII, or Unbreaking III to VI). With k representing how many levels the target exceeds the vanilla cap (k = 0 within the vanilla cap), each single-level upgrade costs the amounts below."
         },
         {
           "type": "table",
@@ -82,35 +82,35 @@
               "Within vanilla cap (k = 0)",
               "500 mB",
               "4",
-              "512 FE/t, 250t",
+              "512 FE/t, 250 ticks",
               "128,000 FE"
             ],
             [
               "Overcap +1 (k = 1)",
               "1,000 mB",
               "4",
-              "1,024 FE/t, 250t",
+              "1,024 FE/t, 250 ticks",
               "256,000 FE"
             ],
             [
               "Overcap +2 (k = 2)",
               "2,000 mB",
               "8",
-              "1,024 FE/t, 500t",
+              "1,024 FE/t, 500 ticks",
               "512,000 FE"
             ],
             [
               "Overcap +3 (k = 3)",
               "4,000 mB",
               "16",
-              "1,024 FE/t, 1,000t",
+              "1,024 FE/t, 1,000 ticks",
               "1,024,000 FE"
             ],
             [
               "Higher configured k >= 1",
               "1,000 * 2^(k-1) mB",
               "4 * 2^(k-1)",
-              "1,024 FE/t, 250 * 2^(k-1)t",
+              "1,024 FE/t, 250 * 2^(k-1) ticks",
               "256,000 * 2^(k-1) FE"
             ]
           ]
@@ -124,8 +124,8 @@
         {
           "type": "bullets",
           "items": [
-            "§<link;avera:arcane_strike#overview;Arcane Strike> and §<link;avera:decay#overview;Decay> belong to `#avera:upgrade_forbidden_enchantments` and remain disabled in the selection list.",
-            "Single-level enchantments with `vanillaMaxLevel <= 1` (such as Mending, Silk Touch, Infinity, Flame, Aqua Affinity, Multishot, and curses) cannot be upgraded.",
+            "§<link;avera:arcane_strike#overview;Arcane Strike> and §<link;avera:decay#overview;Decay> belong to #avera:upgrade_forbidden_enchantments; they can only be upgraded in the §<link;avera:mana_quencher#overview;Mana Quencher> and remain disabled in the selection list.",
+            "Single-level enchantments with a maximum vanilla level of 1 (such as Mending, Silk Touch, Infinity, Flame, Aqua Affinity, Multishot, and curses) cannot be upgraded.",
             "Fill the tank through fluid pipes, by right-clicking the pedestal with an §<item;avera:unstable_mana_cell> or bucket, or by placing cells or buckets into the GUI fluid container slot."
           ]
         }

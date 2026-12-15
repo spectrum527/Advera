@@ -1,0 +1,45 @@
+{
+  "id": "anti_gravity_shard",
+  "category": "molds_materials",
+  "order": 65,
+  "title": "反重力碎片",
+  "summary": "安装天境后，1 个重力晶矿经打粉和化学反应可制成 2 个神炼重力晶块。",
+  "icon": "avera:anti_gravity_shard",
+  "tags": [
+    "天境",
+    "重力晶矿",
+    "神炼重力晶矿",
+    "神炼重力晶块",
+    "打粉机",
+    "化学反应池"
+  ],
+  "item_bindings": [
+    "avera:anti_gravity_shard"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "打粉",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "将天境的 1 个重力晶矿放入§<link;mhera:macerator#overview;打粉机>，得到 1 个§<item;avera:anti_gravity_shard>。每组最多堆叠 64 个。"
+        }
+      ]
+    },
+    {
+      "id": "refining",
+      "title": "神炼重力晶块",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "向普通§<link;mhera:chemical_reaction_pool#overview;化学反应池>注入 1,000 mB §<link;mhera:sodium_hydroxide#overview;氢氧化钠溶液>，放入 1 个反重力碎片和 1 份§<link;avera:divine_crystal_dust#overview;神能晶片粉>，得到 2 个神炼重力晶块（天境物品名为“神炼重力晶矿”）。"
+        },
+        {
+          "type": "paragraph",
+          "text": "反应功率为 64 FE/t，耗时 8 秒，共消耗 10,240 FE。"
+        }
+      ]
+    }
+  ]
+}

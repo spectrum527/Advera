@@ -108,7 +108,11 @@ public class ManaQuencherBlockEntity extends AveraMachineBlockEntityBase
 
         QuenchRecipe recipe = targetRecipe();
         ItemStack weapon = items.get(SLOT_WEAPON);
-        boolean eligible = isEligibleWeapon(weapon);
+        boolean eligible =
+                recipe.enchantmentId().equals(targetEnchantmentId)
+                        && isEligibleWeapon(weapon)
+                        && AveraPlatform.enchantmentExists(
+                                level.registryAccess(), recipe.enchantmentId());
         int selectedLv =
                 eligible
                         ? AveraPlatform.enchantmentLevel(level, weapon, recipe.enchantmentId())
@@ -150,16 +154,28 @@ public class ManaQuencherBlockEntity extends AveraMachineBlockEntityBase
                         effFe,
                         effDuration);
 
+        ItemStack finished = ItemStack.EMPTY;
+        if (result.completed()) {
+            finished = weapon.copy();
+            if (result.enchantmentId() == null
+                    || !AveraPlatform.setEnchantmentLevel(
+                            level, finished, result.enchantmentId(), result.newLevel())
+                    || AveraPlatform.enchantmentLevel(level, finished, result.enchantmentId())
+                            != result.newLevel()) {
+                syncLitState(level, state, false);
+                setChanged();
+                return;
+            }
+        }
         if (result.feConsumed() > 0) {
             storedFe = Math.max(0L, storedFe - result.feConsumed());
             changed = true;
         }
-        if (result.completed() && result.enchantmentId() != null) {
+        if (result.completed()) {
             inorganicTank.drain(
                     AveraConstants.INORGANIC_MANA_ID, result.inorganicConsumedMb(), false);
             organicTank.drain(AveraConstants.ORGANIC_MANA_ID, result.organicConsumedMb(), false);
-            AveraPlatform.setEnchantmentLevel(
-                    level, weapon, result.enchantmentId(), result.newLevel());
+            items.set(SLOT_WEAPON, finished);
             changed = true;
         }
 
@@ -310,8 +326,9 @@ public class ManaQuencherBlockEntity extends AveraMachineBlockEntityBase
             return false;
         }
         QuenchRecipe recipe = targetRecipe();
-        return AveraPlatform.enchantmentLevel(getLevel(), stack, recipe.enchantmentId())
-                >= recipe.maxLevel();
+        return recipe.enchantmentId().equals(targetEnchantmentId)
+                && AveraPlatform.enchantmentLevel(getLevel(), stack, recipe.enchantmentId())
+                        >= recipe.maxLevel();
     }
 
     @Override
@@ -330,7 +347,7 @@ public class ManaQuencherBlockEntity extends AveraMachineBlockEntityBase
         inorganicTank.save(out, "avera_inorg");
         organicTank.save(out, "avera_org");
         out.putLong("fe", storedFe);
-        out.putString("avera_target_enchant", targetEnchantmentId());
+        out.putString("avera_target_enchant", targetEnchantmentId);
         out.putString("avera_target_kind", targetKind().name());
         out.putInt("avera_progress", engine.getProgressTicks());
     }

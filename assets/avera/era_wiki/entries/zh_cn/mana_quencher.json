@@ -3,7 +3,7 @@
   "category": "combat_machines",
   "order": 20,
   "title": "淬火机",
-  "summary": "武器强化设备，消耗无机与有机魔力流体及电能，为近战武器逐级赋予 1 至 3 级「附术」与「衰变」。",
+  "summary": "武器强化设备，消耗无机与有机魔力流体及电能，为近战武器逐级赋予 1 至 3 级“附术”与“衰变”。",
   "icon": "avera:mana_quencher",
   "tags": [
     "淬火机",
@@ -21,7 +21,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;avera:mana_quencher> 是高级武器淬炼设备，内置 4,000,000 FE 储电缓存与 2 个 16,000 mB 魔力流体槽。通过界面顶部的切换按钮选择§<link;avera:arcane_strike#overview;附术>或§<link;avera:decay#overview;衰变>后，机器会将槽内近战武器的对应附魔从 0 级逐级强化至 3 级。"
+          "text": "§<item;avera:mana_quencher>是高级武器淬炼设备，内置 4,000,000 FE 储电缓存与 2 个 16,000 mB 魔力流体储罐。通过界面顶部的切换按钮选择§<link;avera:arcane_strike#overview;附术>或§<link;avera:decay#overview;衰变>后，机器会将武器格内近战武器的对应附魔从 0 级逐级强化至 3 级。"
         },
         {
           "type": "table",
@@ -32,19 +32,19 @@
           "rows": [
             [
               "供电与缓存",
-              "FE，内置 4,000,000 FE 缓存"
+              "使用 FE 供电，内置 4,000,000 FE 缓存"
             ],
             [
-              "流体输入槽",
-              "2 个 16,000 mB 流体槽（无机魔力槽 + 有机魔力槽）"
+              "流体输入储罐",
+              "2 个 16,000 mB 储罐（无机魔力与有机魔力各 1 个）"
             ],
             [
-              "槽位配置",
-              "1 个武器槽 + 1 个附魔目标切换按钮 + 4 个升级槽"
+              "物品格",
+              "1 个武器格 + 1 个附魔目标切换按钮 + 4 个升级格"
             ],
             [
               "兼容升级",
-              "§<item;mhera:overclocker_upgrade>、§<item;mhera:transformer_upgrade>、§<item;mhera:energy_storage_upgrade>、§<item;mhera:ejector_upgrade>、§<item;mhera:pulling_upgrade>、§<item;mhera:fluid_pulling_upgrade>、§<item;mhera:redstone_inverter_upgrade>"
+              "§<item;mhera:overclocker_upgrade>、§<item;mhera:transformer_upgrade>与§<item;mhera:energy_storage_upgrade>；§<item;mhera:ejector_upgrade>、§<item;mhera:pulling_upgrade>；§<item;mhera:fluid_pulling_upgrade>与§<item;mhera:redstone_inverter_upgrade>"
             ]
           ]
         },
@@ -61,7 +61,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "「附术」与「衰变」只能通过淬火机获取，两者可同时存在于同一把近战武器上，并且兼容锋利、亡灵杀手与节肢杀手，以及横扫之刃和致密附魔。"
+          "text": "“附术”与“衰变”只能通过淬火机获取，两者可同时存在于同一把近战武器上，也能与锋利、亡灵杀手或节肢杀手共存，横扫之刃和致密附魔同样兼容。"
         },
         {
           "type": "table",
@@ -75,28 +75,28 @@
           ],
           "rows": [
             [
-              "0 升至 Lv.1",
-              "1,024 FE/t × 200t",
+              "0 升至 1 级",
+              "1,024 FE/t × 200 tick",
               "204,800 FE",
               "2,000 + 2,000 mB",
               "+20% 护甲穿透法术伤害",
-              "4 秒凋零 I（amp=0）"
+              "4 秒凋零 I"
             ],
             [
-              "1 升至 Lv.2",
-              "2,048 FE/t × 400t",
+              "1 升至 2 级",
+              "2,048 FE/t × 400 tick",
               "819,200 FE",
               "4,000 + 4,000 mB",
               "+50% 护甲穿透法术伤害",
-              "4 秒凋零 II（amp=1）"
+              "4 秒凋零 II"
             ],
             [
-              "2 升至 Lv.3",
-              "4,096 FE/t × 600t",
+              "2 升至 3 级",
+              "4,096 FE/t × 600 tick",
               "2,457,600 FE",
               "8,000 + 8,000 mB",
               "+100% 护甲穿透法术伤害",
-              "4 秒凋零 IV（amp=3）"
+              "4 秒凋零 IV（跳过凋零 III）"
             ]
           ]
         }
@@ -104,14 +104,14 @@
     },
     {
       "id": "eligible_weapons",
-      "title": "适用武器范围（`#avera:enchantable/quench_weapon`）",
+      "title": "适用武器范围（#avera:enchantable/quench_weapon）",
       "blocks": [
         {
           "type": "bullets",
           "items": [
-            "原版近战武器：全部剑类、斧类、三叉戟、重锤（1.21+）及矛类（26.x+）。",
-            "联动近战武器：暮色森林巨人剑、寒冰剑、玻璃剑、牛头人战斧、迷宫破坏者、链球；天境女武神长矛、Kingbdogz 之锤与六把特色名剑；灾变焚烧炉、灵魂粉碎者、湮灭者、地狱与虚空锻锤、潮汐之爪、风暴锚矛、雷枪、三款护手与碎肉电锯；冰与火龙骨剑、附血龙骨剑、三系龙钢剑斧、幽灵剑与潮汐三叉戟。",
-            "两项专属附魔均以 3 级为上限，不可在§<link;avera:mana_enchantment_upgrader#overview;魔力升级台>中继续突破等级。"
+            "原版近战武器包括全部剑类与斧类，三叉戟、重锤（1.21+）和矛类（26.x+）同样适用。",
+            "联动近战武器涵盖多个模组，其中暮色森林包括巨人剑、寒冰剑与玻璃剑，还有牛头人战斧、迷宫破坏者和链球；天境包括女武神长矛、Kingbdogz 之锤与六把特色名剑；灾变包括焚烧炉、灵魂粉碎者与湮灭者，地狱锻锤与虚空锻锤，潮汐之爪与风暴锚矛，还有雷枪、三款护手和碎肉电锯；冰与火包括龙骨剑与附血龙骨剑，三系龙钢剑斧、幽灵剑和潮汐三叉戟也均在列。",
+            "两项专属附魔均以 3 级为上限，不能在§<link;avera:mana_enchantment_upgrader#overview;魔力升级台>中继续突破等级。"
           ]
         }
       ]

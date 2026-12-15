@@ -2,6 +2,7 @@ package com.advera.avera.platform;
 
 import com.advera.avera.common.AveraConstants;
 import com.advera.avera.common.AveraConstants.FluidProperties;
+import com.advera.avera.network.FuelSync;
 import com.machinera.mhera.access.MachineAccess;
 import com.machinera.mhera.access.MachinePorts;
 import com.machinera.mhera.access.ProcessingItemPort;
@@ -215,6 +216,50 @@ public final class AveraPlatform {
         return true;
     }
 
+    /** Register the catalog against the registry snapshot belonging to this reload. */
+    public static void registerCatalogReloadListener(IEventBus gameBus, String path) {
+        gameBus.addListener(
+                AddServerReloadListenersEvent.class,
+                event -> {
+                    // BuiltInRegistries still contains the previous tag bindings during reload.
+                    var conditions = event.getConditionContext();
+                    var enchantments =
+                            event.getRegistryAccess().lookup(Registries.ENCHANTMENT).stream()
+                                    .flatMap(lookup -> lookup.listElementIds())
+                                    .collect(java.util.stream.Collectors.toUnmodifiableSet());
+                    event.addListener(
+                            Identifier.fromNamespaceAndPath(AveraConstants.MOD_ID, path),
+                            new com.advera.avera.bridge.AveraDataLoader(
+                                    id -> {
+                                        var key = Identifier.tryParse(id);
+                                        return key != null
+                                                && enchantments.contains(
+                                                        ResourceKey.create(
+                                                                Registries.ENCHANTMENT, key));
+                                    },
+                                    id -> {
+                                        var key = Identifier.tryParse(id);
+                                        return key != null
+                                                && !conditions
+                                                        .getTag(TagKey.create(Registries.ITEM, key))
+                                                        .isEmpty();
+                                    }));
+                });
+    }
+
+    /** Resolve a data-driven enchantment in the current server registry. */
+    public static boolean enchantmentExists(
+            net.minecraft.core.RegistryAccess registries, String id) {
+        var key = Identifier.tryParse(id);
+        return key != null
+                && registries
+                        .lookup(Registries.ENCHANTMENT)
+                        .flatMap(
+                                lookup ->
+                                        lookup.get(ResourceKey.create(Registries.ENCHANTMENT, key)))
+                        .isPresent();
+    }
+
     public static void registerReloadListener(
             IEventBus gameBus, String path, ResourceManagerReloadListener listener) {
         gameBus.addListener(
@@ -311,6 +356,27 @@ public final class AveraPlatform {
                     // Named cell item fluid capabilities are registered automatically by Machinera
                     // >= 3.0.0's TransportPlatform for all cells registered via CellFamily.
                 });
+    }
+
+    /** Register the optional generator display channel. */
+    public static void registerFuelSync(IEventBus modBus, boolean client) {
+        modBus.addListener(
+                RegisterPayloadHandlersEvent.class,
+                event ->
+                        event.registrar("1")
+                                .optional()
+                                .executesOn(HandlerThread.MAIN)
+                                .playToClient(FuelSync.TYPE, FuelSync.CODEC));
+        if (client) ClientFuelHandler.install(modBus);
+    }
+
+    private static final class ClientFuelHandler {
+        static void install(IEventBus modBus) {
+            modBus.addListener(
+                    net.neoforged.neoforge.client.network.event.RegisterClientPayloadHandlersEvent
+                            .class,
+                    event -> event.register(FuelSync.TYPE, HandlerThread.MAIN, FuelSync::handle));
+        }
     }
 
     public static <T extends CustomPacketPayload> void registerServerboundPayload(

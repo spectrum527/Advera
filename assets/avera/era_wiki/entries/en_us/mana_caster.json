@@ -32,7 +32,7 @@
           "rows": [
             [
               "Power and storage",
-              "FE, 512,000 FE internal buffer"
+              "FE power, 512,000 FE internal buffer"
             ],
             [
               "Power and duration",
@@ -70,9 +70,9 @@
         {
           "type": "bullets",
           "items": [
-            "Vanilla: Diamond and Netherite armor, Turtle Shell, Wolf Armor (1.21+), Netherite Upgrade Smithing Template, plus fragile-mold Totem of Undying (4 uses), Enchanted Golden Apple (3 uses), and Heavy Core (3 uses).",
-            "Twilight Forest and The Aether: Naga, Ironwood, Steeleaf, Knightmetal, Fiery, Arctic, Yeti, and Phantom armor; Aether Zanite, Gravitite, Neptune, Phoenix, Obsidian, and Valkyrie sets (including gloves), Shield of Repulsion, Regeneration Stone, charms, and Life Shard (5 uses).",
-            "Cataclysm and Ice and Fire: Ignitium, Cursium, and Bone Reptile sets, The Incinerator, Soul Render, The Annihilator, Infernal Forge, Void Forge, Tidal Claws, Ceraunus; Ice and Fire Dragonsteel armor and tools, Ghost Sword, Tide Trident, Hydra Heart (4 uses), and Cyclops Eye (4 uses)."
+            "Vanilla recipes cover Diamond and Netherite armor, Turtle Shells, Wolf Armor (1.21+), and Netherite Upgrade Smithing Templates, plus fragile-mold copies of the Totem of Undying (4 uses), Enchanted Golden Apple (3 uses), and Heavy Core (3 uses).",
+            "Twilight Forest and The Aether recipes cover Naga, Ironwood, Steeleaf, Knightmetal, Fiery, Arctic, Yeti, and Phantom armor; Aether Zanite, Gravitite, Neptune, Phoenix, Obsidian, and Valkyrie sets (including gloves), Shield of Repulsion, Regeneration Stone, charms, and Life Shards (5 uses).",
+            "Cataclysm and Ice and Fire recipes cover Ignitium, Cursium, and Bone Reptile sets, The Incinerator, Soul Render, The Annihilator, Infernal Forge, Void Forge, Tidal Claws, and Ceraunus; Ice and Fire Dragonsteel armor and tools, Ghost Swords, Tide Tridents, Hydra Hearts (4 uses), and Cyclops Eyes (4 uses)."
           ]
         }
       ]
@@ -83,7 +83,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "When the mold slot is left empty, the Mana Caster runs direct metallurgical recipes including §<link;avera:divine_crystal_dust#overview;Ambrosium Shard Dust> (industrial fallback when The Aether is not installed), Aether Victory Medals, configurable Bronze/Silver/Gold Dungeon Key recasting, and Fire/Ice/Lightning Dragonsteel Ingots."
+          "text": "When the mold slot is left empty, the Mana Caster runs direct metallurgical recipes including §<link;avera:divine_crystal_dust#overview;Ambrosium Shard Dust> (the industrial alternative when The Aether is not installed), Aether Victory Medals, configurable Bronze/Silver/Gold Dungeon Key recasting, and Fire/Ice/Lightning Dragonsteel Ingots."
         },
         {
           "type": "machine_recipe",

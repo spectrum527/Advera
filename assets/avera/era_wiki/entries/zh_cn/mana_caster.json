@@ -3,7 +3,7 @@
   "category": "fabrication_machines",
   "order": 20,
   "title": "熔铸机",
-  "summary": "整体魔力铸造设备，制造全套盔甲与重型大剑、护符与奖章，以及无需模具的神能晶片粉和龙钢锭。",
+  "summary": "魔力铸造设备，可配合模具铸造全套盔甲、重型大剑以及护符和奖章，也支持无需模具直接冶炼神能晶片粉与龙钢锭。",
   "icon": "avera:mana_caster",
   "tags": [
     "熔铸机",
@@ -21,7 +21,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;avera:mana_caster> 是魔力铸造设备，配有 1 个可选模具槽、3 个固体原料槽与 2 个 16,000 mB 魔力流体槽，负责一体成型的金属、晶体与鳞甲装备制造。"
+          "text": "§<item;avera:mana_caster>是魔力铸造设备，配有 1 个可选模具格、3 个固体原料格与 2 个 16,000 mB 魔力流体储罐，负责一体成型的金属、晶体与鳞甲装备制造。"
         },
         {
           "type": "table",
@@ -32,23 +32,23 @@
           "rows": [
             [
               "供电与缓存",
-              "FE，内置 512,000 FE 缓存"
+              "使用 FE 供电，内置 512,000 FE 缓存"
             ],
             [
               "配方功率与耗时",
               "256 至 512 FE/t，耗时 300 至 2,000 tick（依配方而定）"
             ],
             [
-              "流体输入槽",
-              "2 个 16,000 mB 流体槽（无机魔力槽 + 有机魔力槽）"
+              "流体输入储罐",
+              "2 个 16,000 mB 储罐（无机魔力与有机魔力各 1 个）"
             ],
             [
-              "槽位配置",
-              "1 个模具槽 + 3 个原料槽 + 1 个输出槽 + 4 个升级槽"
+              "物品格",
+              "1 个模具格 + 3 个原料格 + 1 个输出格 + 4 个升级格"
             ],
             [
               "兼容升级",
-              "§<item;mhera:overclocker_upgrade>、§<item;mhera:transformer_upgrade>、§<item;mhera:energy_storage_upgrade>、§<item;mhera:ejector_upgrade>、§<item;mhera:pulling_upgrade>、§<item;mhera:fluid_pulling_upgrade>、§<item;mhera:redstone_inverter_upgrade>"
+              "§<item;mhera:overclocker_upgrade>、§<item;mhera:transformer_upgrade>与§<item;mhera:energy_storage_upgrade>；§<item;mhera:ejector_upgrade>、§<item;mhera:pulling_upgrade>；§<item;mhera:fluid_pulling_upgrade>与§<item;mhera:redstone_inverter_upgrade>"
             ]
           ]
         },
@@ -65,14 +65,14 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "放入已压印的§<link;avera:casting_mold#overview;熔铸模具>或§<link;avera:fragile_casting_mold#overview;易碎熔铸模具>后，机器消耗机电纪元的金属板与工业钻石，配合高级合金或对应模组锭材完成复刻。无限模具不会损耗，易碎模具每完成一次铸造扣减 1 点剩余次数。"
+          "text": "放入已压印的§<link;avera:casting_mold#overview;熔铸模具>或§<link;avera:fragile_casting_mold#overview;易碎熔铸模具>后，机器会消耗机电纪元的金属板与工业钻石，并搭配高级合金或对应模组锭材与魔力流体完成复刻。无限模具不会损耗，易碎模具每完成一次铸造扣减 1 次剩余次数。"
         },
         {
           "type": "bullets",
           "items": [
-            "原版：钻石盔甲、下界合金盔甲、海龟壳、狼铠（1.21+）、下界合金升级锻造模板，以及易碎模具类的不死图腾（4 次）、附魔金苹果（3 次）与重锤核心（3 次）。",
-            "暮色森林与天境：娜迦、铁木、钢叶、骑士金属、炽热、极地、雪怪、幻影全套护甲，天境紫晶、重力、海神、凤凰、黑曜石、女武神全套（含手套），以及再生石、排斥护盾、生命护符与生命碎片（5 次）。",
-            "灾变与冰与火：焰魔套、诅咒套、骨蜥套、焚烧炉、灵魂粉碎者、湮灭者、地狱锻锤、虚空锻锤、潮汐之爪、风暴锚矛；冰与火三系龙钢盔甲与工具、幽灵剑、潮汐三叉戟、九头蛇之心（4 次）与独眼巨人之眼（4 次）。"
+            "原版装备可铸造钻石盔甲与下界合金盔甲，还能制作海龟壳、狼铠（1.21+）和下界合金升级锻造模板；使用易碎模具则可制造不死图腾（4 次）、附魔金苹果（3 次）与重锤核心（3 次）。",
+            "暮色森林涵盖娜迦、铁木与钢叶护甲，骑士金属与炽热护甲，极地、雪怪与幻影护甲同样支持；天境涵盖紫晶、重力与海神套装，凤凰、黑曜石与女武神套装（含手套），饰品与道具还包括再生石、排斥护盾，生命护符和生命碎片（5 次）。",
+            "灾变支持焰魔套、诅咒套与骨蜥套；武器包括焚烧炉、灵魂粉碎者与湮灭者，地狱锻锤与虚空锻锤，潮汐之爪与风暴锚矛。冰与火则包含三系龙钢盔甲与工具、幽灵剑和潮汐三叉戟，易碎模具方面涵盖九头蛇之心（4 次）与独眼巨人之眼（4 次）。"
           ]
         }
       ]
@@ -83,7 +83,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "模具槽留空时，熔铸机可直接执行内置工业冶炼配方，涵盖§<link;avera:divine_crystal_dust#overview;神能晶片粉>（未安装天境时的工业制取路径）和天境胜利奖章，同时支持可配置的天境铜、银与金地牢钥匙重铸，以及冰与火的炎、冰与雷三种龙钢锭冶炼。"
+          "text": "模具格留空时，熔铸机可直接执行内置冶炼配方。未安装天境时能借此合成§<link;avera:divine_crystal_dust#overview;神能晶片粉>；装有天境时可铸造胜利奖章，并按配置重铸铜、银与金三种地牢钥匙；装有冰与火时还能直接冶炼炎、冰与雷三种龙钢锭。"
         },
         {
           "type": "machine_recipe",

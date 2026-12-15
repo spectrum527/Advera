@@ -3,14 +3,17 @@ package com.advera.avera.gui;
 import com.advera.avera.AveraRegistries;
 import com.advera.avera.common.AveraConstants;
 import com.advera.avera.common.mana.ManaFuelRegistry;
+import com.advera.avera.common.mana.ManaFuelUpdate;
 import com.advera.avera.common.mana.ManaGeneratorFuel;
 import com.advera.avera.common.mana.ManaGeneratorMode;
 import com.advera.avera.machine.ManaFluidGeneratorBlockEntity;
+import com.advera.avera.network.FuelSync;
 import com.advera.avera.platform.AveraMenuBase;
 import com.advera.avera.platform.AveraPlatform;
 import java.util.Optional;
 import net.minecraft.core.BlockPos;
 import net.minecraft.network.FriendlyByteBuf;
+import net.minecraft.server.level.ServerPlayer;
 import net.minecraft.world.Container;
 import net.minecraft.world.SimpleContainer;
 import net.minecraft.world.entity.player.Inventory;
@@ -25,6 +28,9 @@ public final class ManaFluidGeneratorMenu extends AveraMenuBase {
     private static final int DATA_COUNT = 11;
     private final Container container;
     private final ContainerData data;
+
+    private final net.minecraft.world.entity.player.Player viewer;
+    private ManaGeneratorFuel displayed;
 
     public ManaFluidGeneratorMenu(
             int containerId, Inventory playerInv, ManaFluidGeneratorBlockEntity be) {
@@ -80,6 +86,7 @@ public final class ManaFluidGeneratorMenu extends AveraMenuBase {
         super(AveraRegistries.MANA_FLUID_GENERATOR_MENU.get(), containerId);
         this.container = container;
         this.data = data;
+        viewer = playerInv.player;
 
         addSlot(new AveraGuiHelper.ValidatedSlot(container, 0, 119, 43));
         addSlot(new AveraGuiHelper.ValidatedSlot(container, 1, 147, 25));
@@ -135,9 +142,29 @@ public final class ManaFluidGeneratorMenu extends AveraMenuBase {
         return idx >= 0 && idx < values.length ? values[idx] : ManaGeneratorMode.IDLE;
     }
 
+    /** Send only the active recipe when it changes, including replacements under the same ID. */
+    @Override
+    public void broadcastChanges() {
+        super.broadcastChanges();
+        if (viewer instanceof ServerPlayer player && player.containerMenu == this) {
+            var current = activeFuel().orElse(null);
+            if (!java.util.Objects.equals(displayed, current)) {
+                displayed = current;
+                FuelSync.send(player, new ManaFuelUpdate(containerId, current));
+            }
+        }
+    }
+
+    /** Ignore a delayed update for a different menu. */
+    public void receiveFuel(ManaFuelUpdate update) {
+        if (update.menuId() == containerId && !(viewer instanceof ServerPlayer))
+            displayed = update.fuel();
+    }
+
     public Optional<ManaGeneratorFuel> activeFuel() {
-        int raw = data.get(10);
-        return raw <= 0 ? Optional.empty() : ManaFuelRegistry.byIndex(raw - 1);
+        if (viewer instanceof ServerPlayer && container instanceof ManaFluidGeneratorBlockEntity be)
+            return ManaFuelRegistry.findById(be.activeFuelId());
+        return Optional.ofNullable(displayed);
     }
 
     public int outputFePerTick() {

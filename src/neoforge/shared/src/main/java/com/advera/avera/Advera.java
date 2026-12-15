@@ -2,7 +2,6 @@ package com.advera.avera;
 
 import com.advera.avera.api.AveraApi;
 import com.advera.avera.api.FluidContactEffect;
-import com.advera.avera.bridge.AveraDataLoader;
 import com.advera.avera.bridge.AveraExternalRecipes;
 import com.advera.avera.bridge.AveraMachineraExtension;
 import com.advera.avera.combat.AveraCombatEvents;
@@ -81,6 +80,7 @@ public final class Advera {
         AveraFluids.register(modBus, dist);
         AveraRegistries.register(modBus);
         modBus.addListener(FMLCommonSetupEvent.class, Advera::onCommonSetup);
+        AveraPlatform.registerFuelSync(modBus, dist == Dist.CLIENT);
         AveraPlatform.registerServerboundPayload(
                 modBus,
                 AveraMachineActionPayload.TYPE,
@@ -89,7 +89,7 @@ public final class Advera {
 
         IEventBus gameBus = NeoForge.EVENT_BUS;
         AveraPlatform.registerWrenchListener(gameBus);
-        AveraPlatform.registerReloadListener(gameBus, "avera_data", new AveraDataLoader());
+        AveraPlatform.registerCatalogReloadListener(gameBus, "avera_data");
         AveraCombatEvents.register(gameBus);
         gameBus.addListener(
                 net.neoforged.neoforge.event.entity.player.ItemTooltipEvent.class,
@@ -177,10 +177,7 @@ public final class Advera {
                 });
     }
 
-    /**
-     * Registers Advera's two Chemical Reaction Pool recipes (Unstable Mana Fluid and Healing Hot
-     * Spring Water) via Machinera >= 2.2.0's official addon API (zero Mixin).
-     */
+    /** Registers default reactions with their mod requirements on both logical sides. */
     private static void registerChemicalPoolRecipes() {
         var recipes =
                 AveraChemicalRecipes.all(false).stream()
@@ -222,7 +219,7 @@ public final class Advera {
                                                         .toList(),
                                                 spec.durationTicks(),
                                                 spec.energyPerTick(),
-                                                java.util.List.of(),
+                                                spec.requiredMods(),
                                                 HeatTier.byId(spec.heatTier())))
                         .toList();
         ChemicalReactionRecipes.registerAddon(recipes);

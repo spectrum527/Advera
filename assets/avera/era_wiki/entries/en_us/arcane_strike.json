@@ -20,7 +20,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Arcane Strike (`avera:arcane_strike`) is a 3-level melee enchantment applied exclusively in the §<link;avera:mana_quencher#overview;Mana Quencher> to `#avera:enchantable/quench_weapon` items. It never spawns in enchanting tables, villager trades, loot chests, or enchanted books, and it cannot be upgraded in the §<link;avera:mana_enchantment_upgrader#overview;Mana Enchantment Upgrader>."
+          "text": "Arcane Strike (avera:arcane_strike) is a 3-level melee enchantment applied exclusively in the §<link;avera:mana_quencher#overview;Mana Quencher> to #avera:enchantable/quench_weapon items. It never spawns in enchanting tables, villager trades, loot chests, or enchanted books, and it cannot be upgraded in the §<link;avera:mana_enchantment_upgrader#overview;Mana Enchantment Upgrader>."
         },
         {
           "type": "table",
@@ -34,20 +34,20 @@
             [
               "Arcane Strike I",
               "20% of hit damage",
-              "0 to Lv.1",
-              "204,800 FE (1,024 FE/t, 200t), 2,000 mB each mana fluid"
+              "0 to Level 1",
+              "204,800 FE (1,024 FE/t, 200 ticks), 2,000 mB each mana fluid"
             ],
             [
               "Arcane Strike II",
               "50% of hit damage",
-              "1 to Lv.2",
-              "819,200 FE (2,048 FE/t, 400t), 4,000 mB each mana fluid"
+              "1 to Level 2",
+              "819,200 FE (2,048 FE/t, 400 ticks), 4,000 mB each mana fluid"
             ],
             [
               "Arcane Strike III",
               "100% of hit damage",
-              "2 to Lv.3",
-              "2,457,600 FE (4,096 FE/t, 600t), 8,000 mB each mana fluid"
+              "2 to Level 3",
+              "2,457,600 FE (4,096 FE/t, 600 ticks), 8,000 mB each mana fluid"
             ]
           ]
         }
@@ -55,14 +55,14 @@
     },
     {
       "id": "damage_mechanics",
-      "title": "Immunity frames, recursion guard, and compatibility",
+      "title": "Immunity frames, repeat-trigger protection, and compatibility",
       "blocks": [
         {
           "type": "bullets",
           "items": [
-            "On both primary melee hits and sweep hits, the handler saves the target's `invulnerableTime`, zeroes it for the armor-bypassing `avera:arcane_strike` magic hit, and restores the saved timer afterward so hurt-time frames do not swallow the bonus damage.",
-            "A thread-local `RecursionGuard` prevents the bonus magic hit from triggering Arcane Strike again.",
-            "Stacks with §<link;avera:decay#overview;Decay>, Sharpness, Smite, Bane of Arthropods, Sweeping Edge, and Density while passing through standard damage events so boss shields and damage caps still apply."
+            "On both primary melee hits and sweep hits, the armor-bypassing magic damage from Arcane Strike (avera:arcane_strike) lands cleanly without being blocked by the main hit's immunity frames, while leaving the target's normal hurt immunity intact afterward.",
+            "The bonus magic hit never triggers Arcane Strike a second time, preventing self-trigger loops.",
+            "Arcane Strike stacks with §<link;avera:decay#overview;Decay>, Sharpness, Smite, Bane of Arthropods, Sweeping Edge, and Density. Because the extra hit still goes through standard damage checks, boss shields and per-hit damage caps apply normally."
           ]
         }
       ]

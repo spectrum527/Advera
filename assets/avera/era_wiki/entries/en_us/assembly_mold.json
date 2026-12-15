@@ -32,7 +32,7 @@
           "rows": [
             [
               "Item ID and stack size",
-              "`avera:assembly_mold` / 1"
+              "avera:assembly_mold / 1"
             ],
             [
               "Imprinting cost",
@@ -43,8 +43,8 @@
               "§<link;avera:mana_assembler#overview;Mana Assembler> (reusable indefinitely)"
             ],
             [
-              "Stored component",
-              "`avera:mold_blueprint` (`category = assembling`, clean target item ID only)"
+              "Stored blueprint data",
+              "avera:mold_blueprint (category = assembling, clean target item ID only)"
             ]
           ]
         }
@@ -57,9 +57,9 @@
         {
           "type": "bullets",
           "items": [
-            "Vanilla: Trident, Elytra, and Mace (1.21+).",
-            "Twilight Forest and The Aether: Minotaur Axe, Mazebreaker, Giant Sword and Pickaxe, Ice Sword, Block and Chain, Triple/Seeker/Ice/Ender Bows, all 4 Lich scepters, Lamp of Cinders; Aether Valkyrie Lance, Hammer of Kingbdogz, 6 specialty swords, Phoenix Bow, Cloud Staff, Nature Staff, and Lightning Knives.",
-            "Cataclysm and Ice and Fire: Wither and Void Assault Shoulder Weapons, Laser Gatling, Meat Shredder, Guard/Bulwark/Maelstrom Gauntlets, Astrape, Wrath of the Desert, Mechanical Fusion Anvil; Ice and Fire Deathworm Gauntlet, Pixie Wand, Siren Flute, Lich Staff, Dragonbone Bow, empty Dragon Horn, and unbound Summoning Crystals."
+            "Vanilla targets cover the Trident, Elytra, and Mace (1.21+).",
+            "Twilight Forest and The Aether targets cover the Minotaur Axe, Mazebreaker, Giant Sword and Pickaxe, Ice Sword, Block and Chain, Triple/Seeker/Ice/Ender Bows, all 4 Lich scepters, and Lamp of Cinders; Aether Valkyrie Lance, Hammer of Kingbdogz, 6 specialty swords, Phoenix Bow, Cloud Staff, Nature Staff, and Lightning Knives.",
+            "Cataclysm and Ice and Fire targets cover the Wither and Void Assault Shoulder Weapons, Laser Gatling, Meat Shredder, Guard/Bulwark/Maelstrom Gauntlets, Astrape, Wrath of the Desert, and Mechanical Fusion Anvil; Ice and Fire Deathworm Gauntlet, Pixie Wand, Siren Flute, Lich Staff, Dragonbone Bow, empty Dragon Horn, and unbound Summoning Crystals."
           ]
         }
       ]

@@ -3,7 +3,7 @@
   "category": "molds_materials",
   "order": 60,
   "title": "Ambrosium Shard Dust",
-  "summary": "Reagent dust milled from Aether Ambrosium Shards or synthesized in the Mana Caster, used in the Chemical Reaction Pool to produce Healing Hot Spring Water.",
+  "summary": "Make this dust in a Macerator or Mana Caster to brew Healing Hot Spring Water or refine Gravitite.",
   "icon": "avera:divine_crystal_dust",
   "tags": [
     "ambrosium shard dust",
@@ -23,7 +23,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;avera:divine_crystal_dust> (stack size 64) is a golden crystalline catalytic powder milled from The Aether's Ambrosium Shards (`aether:ambrosium_shard`) and used to brew §<link;avera:healing_hot_spring#overview;Healing Hot Spring Water>."
+          "text": "§<item;avera:divine_crystal_dust> stacks up to 64 and is used to brew §<link;avera:healing_hot_spring#overview;Healing Hot Spring Water>. With The Aether installed, combine it with an §<link;avera:anti_gravity_shard#refining;Anti-Gravity Shard> and Sodium Hydroxide Solution to make Enchanted Gravitite."
         }
       ]
     },
@@ -33,7 +33,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "When The Aether is installed, crushing 1 Ambrosium Shard (`aether:ambrosium_shard`) in Machinera's §<link;mhera:macerator#overview;Macerator> yields 2 Ambrosium Shard Dust. Without The Aether, leave the mold slot of the §<link;avera:mana_caster#overview;Mana Caster> empty to synthesize 4 Ambrosium Shard Dust directly from Machinera materials and both base mana fluids."
+          "text": "When The Aether is installed, crushing 1 Ambrosium Shard (aether:ambrosium_shard) in Machinera's §<link;mhera:macerator#overview;Macerator> yields 2 Ambrosium Shard Dust. Without The Aether, leave the mold slot of the §<link;avera:mana_caster#overview;Mana Caster> empty to synthesize 4 Ambrosium Shard Dust directly from Machinera materials and both base mana fluids."
         },
         {
           "type": "machine_recipe",

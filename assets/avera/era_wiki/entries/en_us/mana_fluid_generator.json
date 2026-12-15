@@ -8,7 +8,7 @@
   "tags": [
     "mana fluid generator",
     "generator",
-    "360 eu/t",
+    "1,440 fe/t",
     "resonance"
   ],
   "item_bindings": [
@@ -40,7 +40,7 @@
             ],
             [
               "Input tanks",
-              "Two 16,000 mB tanks (accepts Inorganic and Organic Mana Fluids only)"
+              "Two 16,000 mB tanks (also accepts Natural Gas when Ecolera is installed)"
             ],
             [
               "Inventory slots",

@@ -53,9 +53,6 @@ public final class AveraExternalRecipes {
 
     private static final Logger LOG = LoggerFactory.getLogger(AveraExternalRecipes.class);
 
-    private static final Set<String> PROCESSING_MACHINES =
-            Set.of("macerator", "compressor", "extractor", "electric_furnace");
-
     private static final Map<String, String> CELL_TO_FLUID = new LinkedHashMap<>();
     private static final Map<String, String> FLUID_TO_CELL = new LinkedHashMap<>();
 
@@ -111,7 +108,22 @@ public final class AveraExternalRecipes {
     }
 
     public static PresenceFilter livePresenceFilter() {
+        return livePresenceFilter(id -> true, AveraPlatform::itemTagHasEntries);
+    }
+
+    static PresenceFilter livePresenceFilter(
+            Predicate<String> enchantments, Predicate<String> itemTags) {
         return new PresenceFilter() {
+            @Override
+            public void invalidInjection(MheraInjectionRecipe recipe) {
+                reportInvalidInjection(recipe);
+            }
+
+            @Override
+            public boolean enchantmentExists(String id) {
+                return enchantments.test(id);
+            }
+
             @Override
             public boolean isModLoaded(String modId) {
                 return AveraPlatform.isModLoaded(modId);
@@ -129,7 +141,7 @@ public final class AveraExternalRecipes {
 
             @Override
             public boolean tagHasEntries(String tagId) {
-                return AveraPlatform.itemTagHasEntries(tagId);
+                return itemTags.test(tagId);
             }
 
             @Override
@@ -298,6 +310,14 @@ public final class AveraExternalRecipes {
                 result.totalSkipped());
     }
 
+    private static void reportInvalidInjection(MheraInjectionRecipe recipe) {
+        LOG.warn(
+                "Skipping {} for {}. This processor accepts one output, found {}",
+                recipe.id(),
+                recipe.machine(),
+                recipe.outputs().size());
+    }
+
     private static void syncMheraDynamicRecipes(AveraCatalog catalog) {
         ProcessingMachine.clearDynamicRecipes(AveraConstants.MOD_ID);
         WorkshopRecipeRegistry.clearDynamicRecipes(AveraConstants.MOD_ID);
@@ -311,7 +331,11 @@ public final class AveraExternalRecipes {
                 continue;
             }
             String machine = entry.machine();
-            if (PROCESSING_MACHINES.contains(machine)) {
+            if (!entry.validOutputCount()) {
+                reportInvalidInjection(entry);
+                continue;
+            }
+            if (entry.singleOutputMachine()) {
                 var out = entry.outputs().get(0);
                 processingByMachine
                         .computeIfAbsent(machine, k -> new ArrayList<>())

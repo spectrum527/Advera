@@ -53,6 +53,7 @@
 | 规范 ID (`avera:*`) | 堆叠上限 | Data Component (1.21+) / NBT (1.19.2) | 说明 |
 |---|---:|---|---|
 | `avera:divine_crystal_dust` | `64` | 无 | **神能晶片粉**（`mhera:macerator` 粉碎天境 `aether:ambrosium_shard` 1→2；无天境时亦可在 `avera:mana_caster` 无模具工业合成 4 份） |
+| `avera:anti_gravity_shard` | `64` | 无 | **反重力碎片**。安装天境后，打粉机将 1 个重力晶矿加工成 1 个碎片。普通化学反应池消耗 1 个碎片、1 份神能晶片粉和 1,000 mB `mhera:sodium_hydroxide`，产出 2 个 `aether:enchanted_gravitite`。 |
 | `avera:unstable_mana_bomb` | `16` | 无 | **不稳定魔力炸弹**（实体 `avera:unstable_mana_bomb`，15t 冷却，不破方块，半径 4.0 格中心 30 点法伤衰减至 6 点） |
 | `avera:casting_mold` | `1` | `avera:mold_blueprint` (`target`, `category="casting"`) | 无限复用熔铸模具 |
 | `avera:assembly_mold` | `1` | `avera:mold_blueprint` (`target`, `category="assembling"`) | 无限复用组装模具 |
@@ -78,6 +79,7 @@
   - 物品标签：`#avera:enchantable/quench_weapon`、`#avera:mold_blacklist`、`#avera:iaf_dragon_scales`、`#avera:iaf_sea_serpent_scales`
   - 附魔标签（1.21+/26.x 为 `tags/enchantment/`，Forge 1.19.2 / 1.20.1 为 `tags/enchantments/`，双端取配置与标签并集）：`#avera:upgrade_forbidden_enchantments`（强制含 `avera:arcane_strike`、`avera:decay`）
   - 流体标签：`#c:{inorganic_mana,organic_mana,unstable_mana,healing_hot_spring}`（NF） / `#forge:{...}`（Forge 1.19.2 / 1.20.1）
+  - 重力晶矿、反重力碎片、神能晶片粉依次使用 `#c:ores/gravitite`、`#c:shards/anti_gravity`、`#c:dusts/ambrosium`。Forge 使用 `forge` 命名空间。矿石标签可选收录 `#aether:ores/gravitite` 和 `aether:gravitite_ore`，兼容未提供专用标签的天境版本。
 
 ---
 
@@ -110,7 +112,7 @@ Advera 五端（Forge `1.19.2` / `1.20.1`、NeoForge `1.21.1` / `26.1.2` / `26.2
 
 | 联动能力 | `Machinera 4.x` 公开 API / SPI | Advera 五端实现方式 |
 |---|---|---|
-| **化学反应池配方** | `com.machinera.mhera.content.ChemicalReactionRecipes.registerAddon(List<ChemicalReactionRecipe>)` | 由 `AveraChemicalRecipes.all(boolean forgeTags)` 注册 `unstable_mana`（`500+500+500 → 1000 mB`, `160t`, `64 FE/t`, `requiresFluidExpansion=true`）与 `healing_hot_spring`（`hot_water@1000 + sulfur@2 + divine_crystal_dust@1 → 1000 mB`, `160t`, `48 FE/t`）；同步支持数据包 `data/avera/chemical_reaction/*.json` 覆写 |
+| **化学反应池配方** | `com.machinera.mhera.content.ChemicalReactionRecipes.registerAddon(List<ChemicalReactionRecipe>)` | `AveraChemicalRecipes.all(boolean forgeTags)` 注册 `unstable_mana`（`500+500+500 → 1000 mB`, `160t`, `64 FE/t`, `requiresFluidExpansion=true`）、`healing_hot_spring`（`hot_water@1000 + sulfur@2 + divine_crystal_dust@1 → 1000 mB`, `160t`, `48 FE/t`）及仅天境启用的 `enchanted_gravitite`（`160t`, `64 FE/t`）。支持数据包 `data/avera/chemical_reaction/*.json` 覆写。 |
 | **4 种命名流体单元与通用单元换型** | SPI `META-INF/services/com.machinera.mhera.api.MachineraExtensionProvider` + `CellFamily.registerNamedCell(CellFamily.UNIVERSAL, cellId, fluidId)` + `CellPlatform`（`contents` / `containsFluid` / `hasEncodedFluid` / `withContents` / `admits` / `emptyRemainder` / `createFluidCapability`） | `AveraMachineraExtension` 在 Machinera 启动阶段自动注册全部 4 种命名单元；NeoForge 由 `TransportPlatform.cells()` 自动挂载 `Capabilities.FluidHandler.ITEM` / `Capabilities.Fluid.ITEM`；Forge 1.19.2 `AveraNamedCellItem` 直接委托 `CellPlatform.createFluidCapability(stack)` 与 `CellPlatform.hasEncodedFluid(stack)`；`WorkshopPlans` 原生保护非空单元不被空单元槽误吞 |
 | **基础加工机器动态配方** | `ProcessingMachine.clearDynamicRecipes("avera")` / `ProcessingMachine.replaceDynamicRecipes("avera", machine, recipes)` | `AveraExternalRecipes`（NF）与 `AveraCatalogManager`（Forge）每次预加载或 `/reload` 后按裁剪结果动态同步 `macerator` / `compressor` / `extractor` / `electric_furnace`（含 `aether:ambrosium_shard → 2× avera:divine_crystal_dust`），自动同步执行与 JEI/EMI |
 | **高级工坊机器动态配方** | `WorkshopRecipeRegistry.clearDynamicRecipes("avera")` / `WorkshopRecipeRegistry.replaceDynamicRecipes("avera", machine, recipes)`（使用 `WorkshopRecipe` / `WorkshopIngredient` / `WorkshopOutput`） | 同步裁剪后的 `centrifuge` 等配方（含 `Map.of("heat", requiredHeat)` 与 `#avera:iaf_dragon_scales` 标签输入），自动同步执行与 JEI/EMI |

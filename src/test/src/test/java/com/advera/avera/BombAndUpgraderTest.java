@@ -25,7 +25,7 @@ class BombAndUpgraderTest {
     @Test
     void chemicalReactionPoolRecipesMatchExactContract() {
         List<AveraChemicalRecipes.ChemicalRecipeSpec> neoRecipes = AveraChemicalRecipes.all(false);
-        assertEquals(2, neoRecipes.size());
+        assertEquals(3, neoRecipes.size());
 
         AveraChemicalRecipes.ChemicalRecipeSpec unstable = neoRecipes.get(0);
         assertEquals(AveraChemicalRecipes.UNSTABLE_MANA_RECIPE_ID, unstable.id());
@@ -54,6 +54,40 @@ class BombAndUpgraderTest {
         AveraChemicalRecipes.ChemicalRecipeSpec springForge =
                 AveraChemicalRecipes.healingHotSpring(true);
         assertEquals("#forge:dusts/sulfur", springForge.itemInputs().get(0).prefixedId());
+        assertTrue(unstable.requiredMods().isEmpty());
+        assertTrue(springNeo.requiredMods().isEmpty());
+    }
+
+    @Test
+    void standardPoolRefinesTaggedShardsAndDustOnlyWithAether() {
+        for (boolean forge : List.of(true, false)) {
+            String prefix = forge ? "forge:" : "c:";
+            var recipe =
+                    AveraChemicalRecipes.all(forge).stream()
+                            .filter(
+                                    r ->
+                                            r.id().equals(
+                                                            "avera:chemical_reaction/enchanted_gravitite"))
+                            .findFirst()
+                            .orElseThrow();
+            assertEquals(List.of("aether"), recipe.requiredMods());
+            assertFalse(recipe.isHeated());
+            assertFalse(recipe.requiresFluidExpansion());
+            assertEquals(
+                    List.of(new AveraChemicalRecipes.FluidSpec("mhera:sodium_hydroxide", 1_000)),
+                    recipe.fluidInputs());
+            assertEquals(
+                    List.of(
+                            AveraChemicalRecipes.ItemSpec.tag(prefix + "shards/anti_gravity", 1),
+                            AveraChemicalRecipes.ItemSpec.tag(prefix + "dusts/ambrosium", 1)),
+                    recipe.itemInputs());
+            assertEquals(
+                    List.of(AveraChemicalRecipes.ItemSpec.item("aether:enchanted_gravitite", 2)),
+                    recipe.itemOutputs());
+            assertTrue(recipe.fluidOutputs().isEmpty());
+            assertEquals(160, recipe.durationTicks());
+            assertEquals(10_240, recipe.totalFe());
+        }
     }
 
     @Test

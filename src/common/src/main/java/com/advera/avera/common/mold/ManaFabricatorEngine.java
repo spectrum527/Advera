@@ -22,6 +22,21 @@ public final class ManaFabricatorEngine {
 
         boolean hasAtLeast(String itemOrTagId, int count);
 
+        /**
+         * Counts identical requirements together for callers without access to individual slots.
+         */
+        default boolean canSupply(List<FabricatorIngredient> inputs) {
+            var needed = new java.util.LinkedHashMap<String, Long>();
+            for (var ingredient : inputs)
+                needed.merge(ingredient.itemId(), (long) ingredient.count(), Long::sum);
+            for (var entry : needed.entrySet()) {
+                long count = entry.getValue();
+                if (count > Integer.MAX_VALUE || !hasAtLeast(entry.getKey(), (int) count))
+                    return false;
+            }
+            return true;
+        }
+
         static IngredientInventory fromMap(Map<String, Integer> counts) {
             return (itemOrTagId, count) ->
                     counts != null && counts.getOrDefault(itemOrTagId, 0) >= count;
@@ -275,12 +290,7 @@ public final class ManaFabricatorEngine {
         if (inventory == null) {
             return recipe.inputs().isEmpty();
         }
-        for (FabricatorIngredient ingredient : recipe.inputs()) {
-            if (!inventory.hasAtLeast(ingredient.itemId(), ingredient.count())) {
-                return false;
-            }
-        }
-        return true;
+        return inventory.canSupply(recipe.inputs());
     }
 
     /** Checks whether the output slot can accept a recipe's output stack. */

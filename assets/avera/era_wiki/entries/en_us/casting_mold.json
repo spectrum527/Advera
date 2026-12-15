@@ -32,7 +32,7 @@
           "rows": [
             [
               "Item ID and stack size",
-              "`avera:casting_mold` / 1"
+              "avera:casting_mold / 1"
             ],
             [
               "Imprinting cost",
@@ -43,8 +43,8 @@
               "§<link;avera:mana_caster#overview;Mana Caster> (reusable indefinitely)"
             ],
             [
-              "Stored component",
-              "`avera:mold_blueprint` (`category = casting`, clean target item ID only)"
+              "Stored blueprint data",
+              "avera:mold_blueprint (category = casting, clean target item ID only)"
             ]
           ]
         }
@@ -57,9 +57,9 @@
         {
           "type": "bullets",
           "items": [
-            "Vanilla: Diamond and Netherite armor sets, Turtle Shell, Wolf Armor (1.21+), and Netherite Upgrade Smithing Template.",
-            "Twilight Forest and The Aether: Naga, Ironwood, Steeleaf, Knightmetal, Fiery, Arctic, Yeti, and Phantom armor, Knightmetal Shield, Charm of Life I, Charm of Keeping I; Aether Zanite, Gravitite, Neptune, Phoenix, Obsidian, and Valkyrie sets (with gloves), Sentry Boots, Shield of Repulsion, Regeneration Stone, Iron Bubble, Invisibility Cloak, Golden Feather, and Valkyrie Cape.",
-            "Cataclysm and Ice and Fire: Ignitium, Cursium, and Bone Reptile armor, The Incinerator, Soul Render, The Annihilator, Infernal Forge, Void Forge, Monstrous Helm, Tidal Claws, Ceraunus; Ice and Fire Fire/Ice/Lightning Dragonsteel armor and tools, Ghost Sword, Tide Trident, and Dragonbone Sword."
+            "Vanilla targets cover Diamond and Netherite armor sets, Turtle Shells, Wolf Armor (1.21+), and Netherite Upgrade Smithing Templates.",
+            "Twilight Forest and The Aether targets cover Naga, Ironwood, Steeleaf, Knightmetal, Fiery, Arctic, Yeti, and Phantom armor, Knightmetal Shield, Charm of Life I, and Charm of Keeping I; Aether Zanite, Gravitite, Neptune, Phoenix, Obsidian, and Valkyrie sets (with gloves), Sentry Boots, Shield of Repulsion, Regeneration Stone, Iron Bubble, Invisibility Cloak, Golden Feather, and Valkyrie Cape.",
+            "Cataclysm and Ice and Fire targets cover Ignitium, Cursium, and Bone Reptile armor, The Incinerator, Soul Render, The Annihilator, Infernal Forge, Void Forge, Monstrous Helm, Tidal Claws, and Ceraunus; Ice and Fire Fire/Ice/Lightning Dragonsteel armor and tools, Ghost Sword, Tide Trident, and Dragonbone Sword."
           ]
         }
       ]
