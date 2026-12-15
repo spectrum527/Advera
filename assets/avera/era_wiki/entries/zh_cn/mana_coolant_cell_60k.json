@@ -22,7 +22,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;avera:mana_coolant_cell_60k> 是面向机电纪元§<link;mhera:nuclear_reactor#overview;核反应堆>的 60,000 HU 高热容冷却单元。它可以直接替代传统六联冷却单元承受燃料棒与热交换器传入的热量，并由相邻的元件散热片与热交换器持续降温复用，无需额外冷却液充能。"
+          "text": "§<item;avera:mana_coolant_cell_60k>是面向机电纪元§<link;mhera:nuclear_reactor#overview;核反应堆>的 60,000 HU 高热容冷却单元。它可以直接替代传统六联冷却单元承受燃料棒与热交换器传入的热量，并由相邻的元件散热片与热交换器持续降温复用，无需额外冷却液充能。"
         },
         {
           "type": "table",
@@ -33,7 +33,7 @@
           "rows": [
             [
               "物品 ID",
-              "`avera:mana_coolant_cell_60k`"
+              "avera:mana_coolant_cell_60k"
             ],
             [
               "反应堆元件类别",
@@ -53,7 +53,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "在§<link;avera:mana_caster#overview;熔铸机>模具槽留空，同时通入 4,000 mB §<link;avera:healing_hot_spring#overview;治愈温泉水>与 2,000 mB §<link;avera:inorganic_mana#overview;无机魔力流体>，配以 6 块锡板、2 块铜板与 2 个热导体即可直接铸造封装。"
+          "text": "将§<link;avera:mana_caster#overview;熔铸机>的模具格留空，同时通入 4,000 mB §<link;avera:healing_hot_spring#overview;治愈温泉水>与 2,000 mB §<link;avera:inorganic_mana#overview;无机魔力流体>，配以 6 块锡板、2 块铜板与 2 个热导体即可直接铸造封装。"
         },
         {
           "type": "machine_recipe",

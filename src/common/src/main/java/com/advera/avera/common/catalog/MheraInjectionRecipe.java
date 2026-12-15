@@ -54,6 +54,19 @@ public record MheraInjectionRecipe(
         }
     }
 
+    /** True for processors that have exactly one result slot in the host API. */
+    public boolean singleOutputMachine() {
+        return switch (machine) {
+            case "macerator", "compressor", "extractor", "electric_furnace" -> true;
+            default -> false;
+        };
+    }
+
+    /** Reject unsupported multi-output recipes before they enter the host or recipe viewers. */
+    public boolean validOutputCount() {
+        return !singleOutputMachine() || outputs.size() == 1;
+    }
+
     /** Returns whether {@link #inputItemId()} is a tag reference prefixed with {@code #}. */
     public boolean isTagInput() {
         return inputItemId.startsWith("#");

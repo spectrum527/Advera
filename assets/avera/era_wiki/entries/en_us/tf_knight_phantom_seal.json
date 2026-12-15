@@ -3,7 +3,7 @@
   "category": "twilight_seals",
   "order": 50,
   "title": "Knight Phantom Rematch Seal",
-  "summary": "Optional Twilight Forest rematch item crafted without a mold in the Mana Assembler to summon Knight Phantom (`twilightforest:knight_phantom`).",
+  "summary": "Optional Twilight Forest rematch item crafted without a mold in the Mana Assembler to summon a Knight Phantom (twilightforest:knight_phantom).",
   "icon": "avera:tf_knight_phantom_seal",
   "tags": [
     "knight phantom rematch seal",
@@ -21,7 +21,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;avera:tf_knight_phantom_seal> (max stack 16) is an optional Twilight Forest (`twilightforest`) boss rematch item. When Twilight Forest is installed, craft it in the §<link;avera:mana_assembler#overview;Mana Assembler> with the mold slot left empty."
+          "text": "The §<item;avera:tf_knight_phantom_seal> (stacks to 16) summons a Knight Phantom for rematches when Twilight Forest (twilightforest) is installed. Produce it in the §<link;avera:mana_assembler#overview;Mana Assembler> without a mold."
         },
         {
           "type": "table",
@@ -32,7 +32,7 @@
           "rows": [
             [
               "Summoned boss",
-              "Knight Phantom (`twilightforest:knight_phantom`)"
+              "Knight Phantom (twilightforest:knight_phantom)"
             ],
             [
               "Machine",
@@ -40,7 +40,7 @@
             ],
             [
               "Solid ingredients",
-              "2 Knightmetal Ingot (`twilightforest:knightmetal_ingot`), 2 §<item;mhera:steel_plate>, 1 §<item;mhera:advanced_circuit>"
+              "2 Knightmetal Ingot (twilightforest:knightmetal_ingot), 2 §<item;mhera:steel_plate>, 1 §<item;mhera:advanced_circuit>"
             ],
             [
               "Mana fluid cost",
@@ -65,8 +65,8 @@
         {
           "type": "bullets",
           "items": [
-            "Right-clicking a block checks a 3-block vertical column (`dy = 0..2`) at the target position for empty collision space before consuming 1 seal (unconsumed in Creative mode) and spawning the boss.",
-            "Summons a Knight Phantom outside one-time Stronghold crypts to obtain Phantom Armor and Knightmetal gear."
+            "Right-clicking a block checks that 3 vertical blocks at the spawn spot have no solid obstruction, then consumes 1 seal (unconsumed in Creative mode) and spawns the boss.",
+            "This seal lets you fight a Knight Phantom outside one-time Stronghold crypts to obtain Phantom Armor and Knightmetal gear."
           ]
         }
       ]

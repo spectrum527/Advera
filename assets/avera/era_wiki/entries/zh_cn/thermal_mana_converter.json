@@ -22,7 +22,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;avera:thermal_mana_converter> 通过吸收相邻机电纪元热源设备的 HU 热量运行，无需接入 FE 电网。每次转化固定消耗 1,200 HU，在满功率 100 HU/t 供热下每 12 tick（0.6 秒）即可处理 1 件材料，并对 T2 至 T5 阶高级战利品提供最高 2.0 倍产液加成。"
+          "text": "§<item;avera:thermal_mana_converter>通过吸收相邻机电纪元热源设备的 HU 热量运行，无需接入 FE 电网。每次转化固定消耗 1,200 HU，在满功率 100 HU/t 供热下每 12 tick（0.6 秒）即可处理 1 件材料，并对 T2 至 T5 阶高级战利品提供最高 2.0 倍流体产出加成。"
         },
         {
           "type": "table",
@@ -33,23 +33,23 @@
           "rows": [
             [
               "能量输入",
-              "纯 HU 热能，仅通过水平侧面导热口（左、右、背面）吸热（上限 100 HU/t，内部缓存 10,000 HU）"
+              "纯 HU 热能，仅通过水平侧面导热口（左、右与背面）吸热（上限 100 HU/t，内部缓存 10,000 HU）"
             ],
             [
               "单次耗热与速度",
               "1,200 HU/次（100 HU/t 时仅需 12 tick/次）"
             ],
             [
-              "流体输出槽",
-              "2 个 16,000 mB 流体槽（无机魔力槽 + 有机魔力槽）"
+              "流体输出储罐",
+              "2 个 16,000 mB 储罐（无机魔力与有机魔力各 1 个）"
             ],
             [
-              "槽位配置",
-              "1 个材料输入槽 + 2 个升级槽"
+              "物品格",
+              "1 个材料输入格 + 2 个升级格"
             ],
             [
               "兼容升级",
-              "§<item;mhera:fluid_ejector_upgrade>、§<item;mhera:pulling_upgrade>、§<item;mhera:advanced_pulling_upgrade>、§<item;mhera:redstone_inverter_upgrade>"
+              "§<item;mhera:fluid_ejector_upgrade>、§<item;mhera:pulling_upgrade>与§<item;mhera:advanced_pulling_upgrade>；§<item;mhera:redstone_inverter_upgrade>"
             ]
           ]
         },
@@ -66,7 +66,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "本机正面是双液柱仪表盘，顶部为散热格栅，底面为底座；左右和背面设有嵌入式铜质导热口，规格与机电纪元需热机器一致，受热运行时亮起橙光。将§<item;mhera:solid_heat_generator>、§<item;mhera:fluid_heat_generator>、§<item;mhera:electric_heat_generator>、§<item;mhera:rt_heat_generator>或§<item;mhera:liquid_heat_exchanger>紧贴本机任意一侧导热口，并令热源设备的铜质导热输出口正对本机侧面即可供热（必要时可用扳手调整朝向）；正面与顶底面不接受热量输入。输入槽为空或输出流体槽空间不足时，机器停止向热源拉取热量，避免空载消耗燃料。"
+          "text": "本机正面是双液柱仪表盘，顶部为散热格栅，底面为底座；左右和背面设有嵌入式铜质导热口，规格与机电纪元需热机器一致，受热运行时亮起橙光。使用§<item;mhera:solid_heat_generator>、§<item;mhera:fluid_heat_generator>或§<item;mhera:electric_heat_generator>供热时，将其铜质导热输出口紧贴并对准本机任意一侧导热口即可；§<item;mhera:rt_heat_generator>与§<item;mhera:liquid_heat_exchanger>同样适用（必要时可用扳手调整朝向），而正面与顶底面不接受热量输入。输入格为空或输出储罐空间不足时，机器会停止向热源拉取热量，避免空载消耗燃料。"
         },
         {
           "type": "table",
@@ -112,9 +112,9 @@
         {
           "type": "bullets",
           "items": [
-            "在升级槽安装§<item;mhera:fluid_ejector_upgrade> 可将生成的无机和有机魔力流体自动推送至相邻储罐、管道或§<link;avera:mana_fluid_generator#overview;魔力流体发电机>。",
-            "界面内置六面流体输出配置盘，可按相对面（顶、底、左、右、前、后）分别设置输出双流体、仅无机魔力、仅有机魔力或关闭流体输出；该配置同时作用于流体管道抽液与§<item;mhera:fluid_ejector_upgrade> 推送，且不会阻断侧面导热口吸热或物品输入。",
-            "配合§<item;mhera:pulling_upgrade> 可从相邻箱子自动抽入可转化的怪物材料，不可转化的杂物会被自动过滤拒绝。"
+            "在升级格安装§<item;mhera:fluid_ejector_upgrade>可将生成的无机和有机魔力流体自动推送至相邻储罐、管道或§<link;avera:mana_fluid_generator#overview;魔力流体发电机>。",
+            "界面内置的六面流体输出配置盘可为六个相对面（顶底、左右与前后）分别设置输出模式，既可输出双流体或关闭输出，也可限定仅输出无机魔力或仅输出有机魔力；该设置同时作用于流体管道抽液与§<item;mhera:fluid_ejector_upgrade>推送，不会阻断侧面导热口吸热或物品输入。",
+            "配合§<item;mhera:pulling_upgrade>可从相邻箱子自动抽入可转化的怪物材料，不可转化的杂物会被自动过滤。"
           ]
         }
       ]

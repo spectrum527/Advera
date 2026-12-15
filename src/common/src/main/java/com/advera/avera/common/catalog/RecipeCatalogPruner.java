@@ -201,6 +201,10 @@ public final class RecipeCatalogPruner {
             if (!isModRequirementMet(recipe.requiredMod(), filter)) {
                 continue;
             }
+            if (!recipe.validOutputCount()) {
+                filter.invalidInjection(recipe);
+                continue;
+            }
             if (!isItemOrTagAvailable(recipe.inputItemId(), filter)) {
                 continue;
             }

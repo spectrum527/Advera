@@ -5,8 +5,8 @@ Generates:
   - 4 fluid cells (reusing exact 140px Machinera casing + recoloring 40px window)
   - 4 bucket_contents overlays (reusing exact 24px Machinera distilled_water mask)
   - 4 animated world fluid strips (16x512 still + 32x1024 flow + .mcmeta)
-  - 10 machine block texture sets (front, front_lit, side, top, bottom = 50 PNGs)
-  - 17 standalone item sprites (dust, bomb, 4 molds, 11 BOSS seals)
+  - 10 machine block texture sets with separate front, top and side work cycles
+  - 20 standalone item sprites (dust, shard, 2 bombs, coolant cell, 4 molds, 11 boss seals)
   - 10 GUI textures (256x256 RGBA) rendered directly from gui_coordinates.json
   - assets/SOURCES.md registering every asset file under assets/ (CC BY-SA 4.0)
 """
@@ -22,6 +22,9 @@ from pathlib import Path
 from typing import Dict, List, Tuple
 
 from PIL import Image
+from boss_seals import draw_seal
+from generate_data import ALL_SEALS
+from machine_animation import write_work_cycle
 
 from art_lib import (
     PAL,
@@ -281,28 +284,14 @@ def generate_world_fluids() -> None:
 
 
 # =============================================================================
-# 3. 10 MACHINE BLOCK TEXTURES (front, front_lit, side, top, bottom)
+# 3. 10 MACHINE BLOCK TEXTURE SETS
 # =============================================================================
 
-def draw_dual_gauge_front(
-    img: Image.Image,
-    left_col: RGBA,
-    right_col: RGBA,
-    core_col: RGBA,
-    lit: bool,
-) -> None:
+def draw_dual_gauge_front(img: Image.Image, core: RGBA) -> None:
     make_bevel_box(img, 3, 3, 10, 10, fill=PAL["lcd_bg"], raised=False, hi=PAL["slate_light"], lo=PAL["border_dark"])
-    # Left fluid column
-    for yy in range(5, 11):
-        px(img, 5, yy, left_col if lit else shade(left_col, 0.55))
-    # Right fluid column
-    for yy in range(5, 11):
-        px(img, 10, yy, right_col if lit else shade(right_col, 0.55))
-    # Central core
-    c = core_col if lit else shade(core_col, 0.45)
-    fill_rect(img, 7, 6, 2, 4, c)
-    if lit:
-        px(img, 7, 7, PAL["bevel_white"])
+    fill_rect(img, 5, 5, 1, 6, shade(PAL["inorg_mid"], 0.55))
+    fill_rect(img, 10, 5, 1, 6, shade(PAL["org_mid"], 0.55))
+    fill_rect(img, 7, 6, 2, 4, shade(core, 0.45))
 
 
 def draw_heat_port_face(img: Image.Image, lit: bool) -> None:
@@ -351,12 +340,13 @@ def draw_heat_port_face(img: Image.Image, lit: bool) -> None:
 def generate_machine_blocks() -> None:
     bdir = TEX_ROOT / "block"
 
-    def save_machine(name: str, front: Image.Image, front_lit: Image.Image, side: Image.Image, top: Image.Image, bottom: Image.Image) -> None:
+    def save_machine(name: str, front: Image.Image, side: Image.Image,
+                     top: Image.Image, bottom: Image.Image, side_lit: Image.Image | None = None) -> None:
         save_png(front, bdir / f"{name}_front.png")
-        save_png(front_lit, bdir / f"{name}_front_lit.png")
         save_png(side, bdir / f"{name}_side.png")
         save_png(top, bdir / f"{name}_top.png")
         save_png(bottom, bdir / f"{name}_bottom.png")
+        write_work_cycle(bdir, name, front, top, side_lit if side_lit is not None else side)
 
     # 1. solar_mana_converter
     side = make_casing_tile(seed=101, accent=PAL["inorg_mid"])
@@ -372,10 +362,8 @@ def generate_machine_blocks() -> None:
     px(top, 7, 7, PAL["gold_hi"])
     px(top, 8, 8, PAL["inorg_hi"])
     front = make_casing_tile(seed=104)
-    draw_dual_gauge_front(front, PAL["inorg_mid"], PAL["org_mid"], PAL["gold_mid"], lit=False)
-    front_lit = make_casing_tile(seed=104)
-    draw_dual_gauge_front(front_lit, PAL["inorg_hi"], PAL["org_hi"], PAL["gold_hi"], lit=True)
-    save_machine("solar_mana_converter", front, front_lit, side, top, bottom)
+    draw_dual_gauge_front(front, PAL["gold_mid"])
+    save_machine("solar_mana_converter", front, side, top, bottom)
 
     # 2. thermal_mana_converter (copper heat-input ports on horizontal non-front sides; louver exhaust cap on top)
     side = make_casing_tile(seed=111, rivets=False)
@@ -391,13 +379,8 @@ def generate_machine_blocks() -> None:
         px(top, 11, yy, PAL["copper_dark"])
     bottom = make_casing_tile(base=PAL["slate_dark"], seed=113)
     front = make_casing_tile(seed=114)
-    draw_dual_gauge_front(front, PAL["inorg_mid"], PAL["org_mid"], PAL["orange_mid"], lit=False)
-    front_lit = make_casing_tile(seed=114)
-    draw_dual_gauge_front(front_lit, PAL["inorg_hi"], PAL["org_hi"], PAL["orange_hi"], lit=True)
-    for xx in (5, 6, 9, 10):
-        px(front_lit, xx, 12, PAL["orange_mid"])
-    save_machine("thermal_mana_converter", front, front_lit, side, top, bottom)
-    save_png(side_lit, bdir / "thermal_mana_converter_side_lit.png")
+    draw_dual_gauge_front(front, PAL["orange_mid"])
+    save_machine("thermal_mana_converter", front, side, top, bottom, side_lit)
 
     # 3. mana_fluid_generator
     side = make_casing_tile(seed=121, accent=PAL["org_mid"])
@@ -411,32 +394,23 @@ def generate_machine_blocks() -> None:
     px(top, 8, 8, PAL["inorg_hi"])
     bottom = make_casing_tile(base=PAL["slate_dark"], seed=123)
     front = make_casing_tile(seed=124)
-    draw_dual_gauge_front(front, PAL["inorg_mid"], PAL["org_mid"], PAL["spring_mid"], lit=False)
-    front_lit = make_casing_tile(seed=124)
-    draw_dual_gauge_front(front_lit, PAL["inorg_hi"], PAL["org_hi"], PAL["spring_hi"], lit=True)
-    px(front_lit, 7, 5, PAL["inorg_hi"])
-    px(front_lit, 8, 10, PAL["org_hi"])
-    save_machine("mana_fluid_generator", front, front_lit, side, top, bottom)
+    draw_dual_gauge_front(front, PAL["spring_mid"])
+    save_machine("mana_fluid_generator", front, side, top, bottom)
 
     # 4. mold_press
     side = make_casing_tile(seed=131, accent=PAL["terracotta_mid"])
     top = make_casing_tile(seed=132)
     make_bevel_box(top, 4, 4, 8, 8, fill=PAL["terracotta_mid"], raised=True, hi=PAL["terracotta_hi"], lo=PAL["terracotta_dark"])
     bottom = make_casing_tile(base=PAL["slate_dark"], seed=133)
-    for lit in (False, True):
-        f = make_casing_tile(seed=134)
-        make_bevel_box(f, 3, 3, 10, 10, fill=PAL["lcd_bg"], raised=False)
-        # Press upper jaw & lower clay bed
-        fill_rect(f, 4, 4, 8, 3, PAL["slate_light"])
-        fill_rect(f, 4, 10, 8, 2, PAL["terracotta_mid"])
-        # Piston shaft + LED
-        fill_rect(f, 7, 7, 2, 3, PAL["gold_hi"] if lit else PAL["slate_dark"])
-        px(f, 12, 2, PAL["org_hi"] if lit else PAL["red_dark"])
-        if not lit:
-            front = f
-        else:
-            front_lit = f
-    save_machine("mold_press", front, front_lit, side, top, bottom)
+    front = make_casing_tile(seed=134)
+    make_bevel_box(front, 3, 3, 10, 10, fill=PAL["lcd_bg"], raised=False)
+    # Press upper jaw & lower clay bed
+    fill_rect(front, 4, 4, 8, 3, PAL["slate_light"])
+    fill_rect(front, 4, 10, 8, 2, PAL["terracotta_mid"])
+    # Piston shaft + LED
+    fill_rect(front, 7, 7, 2, 3, PAL["slate_dark"])
+    px(front, 12, 2, PAL["red_dark"])
+    save_machine("mold_press", front, side, top, bottom)
 
     # 5. mana_caster
     side = make_casing_tile(seed=141, accent=PAL["inorg_mid"])
@@ -447,19 +421,14 @@ def generate_machine_blocks() -> None:
     fill_rect(top, 5, 5, 6, 6, PAL["inorg_mid"])
     fill_rect(top, 6, 6, 4, 4, PAL["orange_mid"])
     bottom = make_casing_tile(base=PAL["slate_dark"], seed=143)
-    for lit in (False, True):
-        f = make_casing_tile(seed=144)
-        make_bevel_box(f, 3, 3, 10, 10, fill=PAL["lcd_bg"], raised=False)
-        # Crucible cavity
-        fill_rect(f, 5, 5, 6, 6, PAL["inorg_hi"] if lit else PAL["inorg_deep"])
-        fill_rect(f, 6, 6, 4, 4, PAL["orange_hi"] if lit else PAL["terracotta_dark"])
-        px(f, 4, 4, PAL["inorg_mid"])
-        px(f, 11, 4, PAL["org_mid"])
-        if not lit:
-            front = f
-        else:
-            front_lit = f
-    save_machine("mana_caster", front, front_lit, side, top, bottom)
+    front = make_casing_tile(seed=144)
+    make_bevel_box(front, 3, 3, 10, 10, fill=PAL["lcd_bg"], raised=False)
+    # Crucible cavity
+    fill_rect(front, 5, 5, 6, 6, PAL["inorg_deep"])
+    fill_rect(front, 6, 6, 4, 4, PAL["terracotta_dark"])
+    px(front, 4, 4, PAL["inorg_mid"])
+    px(front, 11, 4, PAL["org_mid"])
+    save_machine("mana_caster", front, side, top, bottom)
 
     # 6. mana_assembler
     side = make_casing_tile(seed=151, accent=PAL["org_mid"])
@@ -469,20 +438,15 @@ def generate_machine_blocks() -> None:
         px(top, i, 7, PAL["inorg_mid"])
         px(top, 7, i, PAL["org_mid"])
     bottom = make_casing_tile(base=PAL["slate_dark"], seed=153)
-    for lit in (False, True):
-        f = make_casing_tile(seed=154)
-        make_bevel_box(f, 3, 3, 10, 10, fill=PAL["lcd_bg"], raised=False)
-        # Blueprint crosshair & assembly beams
-        for xx in range(5, 11):
-            px(f, xx, 8, PAL["inorg_hi"] if lit else PAL["inorg_lo"])
-        for yy in range(5, 11):
-            px(f, 8, yy, PAL["org_hi"] if lit else PAL["org_lo"])
-        fill_rect(f, 7, 7, 2, 2, PAL["bevel_white"] if lit else PAL["slate_mid"])
-        if not lit:
-            front = f
-        else:
-            front_lit = f
-    save_machine("mana_assembler", front, front_lit, side, top, bottom)
+    front = make_casing_tile(seed=154)
+    make_bevel_box(front, 3, 3, 10, 10, fill=PAL["lcd_bg"], raised=False)
+    # Blueprint crosshair & assembly beams
+    for xx in range(5, 11):
+        px(front, xx, 8, PAL["inorg_lo"])
+    for yy in range(5, 11):
+        px(front, 8, yy, PAL["org_lo"])
+    fill_rect(front, 7, 7, 2, 2, PAL["slate_mid"])
+    save_machine("mana_assembler", front, side, top, bottom)
 
     # 7. high_voltage_executioner
     side = make_casing_tile(base=PAL["slate_dark"], seed=161)
@@ -498,23 +462,15 @@ def generate_machine_blocks() -> None:
         px(top, gx, gy, PAL["inorg_hi"])
     fill_rect(top, 7, 7, 2, 2, PAL["gold_hi"])
     bottom = make_casing_tile(base=PAL["slot_dark"], seed=163)
-    for lit in (False, True):
-        f = make_casing_tile(base=PAL["slate_dark"], seed=164)
-        make_bevel_box(f, 3, 3, 10, 9, fill=PAL["lcd_bg"], raised=False)
-        # Electric arc zig-zag
-        arc_col = PAL["inorg_hi"] if lit else PAL["slate_light"]
-        for ax, ay in [(5, 5), (6, 6), (7, 6), (8, 7), (9, 8), (10, 9), (8, 5), (7, 8)]:
-            px(f, ax, ay, arc_col)
-        if lit:
-            px(f, 7, 7, PAL["gold_hi"])
-            px(f, 8, 6, PAL["bevel_white"])
-        for xx in range(2, 14):
-            px(f, xx, 13, PAL["gold_mid"] if (xx // 2) % 2 == 0 else PAL["outline"])
-        if not lit:
-            front = f
-        else:
-            front_lit = f
-    save_machine("high_voltage_executioner", front, front_lit, side, top, bottom)
+    front = make_casing_tile(base=PAL["slate_dark"], seed=164)
+    make_bevel_box(front, 3, 3, 10, 9, fill=PAL["lcd_bg"], raised=False)
+    # Electric arc zig-zag
+    arc_col = PAL["slate_light"]
+    for ax, ay in [(5, 5), (6, 6), (7, 6), (8, 7), (9, 8), (10, 9), (8, 5), (7, 8)]:
+        px(front, ax, ay, arc_col)
+    for xx in range(2, 14):
+        px(front, xx, 13, PAL["gold_mid"] if (xx // 2) % 2 == 0 else PAL["outline"])
+    save_machine("high_voltage_executioner", front, side, top, bottom)
 
     # 8. mana_quencher (EV tier: dark steel + iridium white trim + arcane sword bath)
     side = make_casing_tile(base=PAL["slot_dark"], hi=PAL["bevel_white"], lo=PAL["outline"], seed=171, accent=PAL["violet_mid"])
@@ -523,21 +479,16 @@ def generate_machine_blocks() -> None:
     fill_rect(top, 5, 5, 6, 6, PAL["inorg_lo"])
     fill_rect(top, 6, 6, 4, 4, PAL["violet_hi"])
     bottom = make_casing_tile(base=PAL["shadow_deep"], seed=173)
-    for lit in (False, True):
-        f = make_casing_tile(base=PAL["slot_dark"], hi=PAL["bevel_white"], lo=PAL["outline"], seed=174)
-        make_bevel_box(f, 3, 3, 10, 10, fill=PAL["lcd_bg"], raised=False)
-        # Sword silhouette plunged into dual-mana quenching bath
-        blade_col = PAL["inorg_hi"] if lit else PAL["bevel_hi"]
-        for i in range(4, 11):
-            px(f, 7, i, blade_col)
-            px(f, 8, i, PAL["violet_hi"] if lit else PAL["slate_light"])
-        fill_rect(f, 5, 5, 6, 1, PAL["gold_hi"] if lit else PAL["gold_mid"])
-        fill_rect(f, 4, 10, 8, 2, PAL["org_hi"] if lit else PAL["org_lo"])
-        if not lit:
-            front = f
-        else:
-            front_lit = f
-    save_machine("mana_quencher", front, front_lit, side, top, bottom)
+    front = make_casing_tile(base=PAL["slot_dark"], hi=PAL["bevel_white"], lo=PAL["outline"], seed=174)
+    make_bevel_box(front, 3, 3, 10, 10, fill=PAL["lcd_bg"], raised=False)
+    # Sword silhouette plunged into dual-mana quenching bath
+    blade_col = PAL["bevel_hi"]
+    for i in range(4, 11):
+        px(front, 7, i, blade_col)
+        px(front, 8, i, PAL["slate_light"])
+    fill_rect(front, 5, 5, 6, 1, PAL["gold_mid"])
+    fill_rect(front, 4, 10, 8, 2, PAL["org_lo"])
+    save_machine("mana_quencher", front, side, top, bottom)
 
     # 9. mana_bomb_maker
     side = make_casing_tile(seed=181, accent=PAL["unst_mid"])
@@ -546,40 +497,31 @@ def generate_machine_blocks() -> None:
     fill_rect(top, 6, 6, 4, 4, PAL["unst_mid"])
     px(top, 7, 7, PAL["unst_hi"])
     bottom = make_casing_tile(base=PAL["slate_dark"], seed=183)
-    for lit in (False, True):
-        f = make_casing_tile(seed=184)
-        make_bevel_box(f, 3, 3, 10, 10, fill=PAL["lcd_bg"], raised=False)
-        # Bomb sphere inside containment chamber
-        for yy in range(5, 11):
-            for xx in range(5, 11):
-                d = math.hypot(xx - 7.5, yy - 7.5)
-                if d <= 2.6:
-                    c = PAL["unst_hi"] if (lit and d < 1.3) else (PAL["unst_mid"] if lit else PAL["unst_lo"])
-                    px(f, xx, yy, c)
-        if lit:
-            px(f, 4, 4, PAL["unst_hi"])
-            px(f, 11, 11, PAL["unst_hi"])
-        if not lit:
-            front = f
-        else:
-            front_lit = f
-    save_machine("mana_bomb_maker", front, front_lit, side, top, bottom)
+    front = make_casing_tile(seed=184)
+    make_bevel_box(front, 3, 3, 10, 10, fill=PAL["lcd_bg"], raised=False)
+    # Bomb sphere inside containment chamber
+    for yy in range(5, 11):
+        for xx in range(5, 11):
+            d = math.hypot(xx - 7.5, yy - 7.5)
+            if d <= 2.6:
+                px(front, xx, yy, PAL["unst_lo"])
+    save_machine("mana_bomb_maker", front, side, top, bottom)
 
     # 10. mana_enchantment_upgrader (12px-tall pedestal: carved side + arcane ring top!)
-    def make_pedestal_side(seed: int, lit: bool = False, is_front: bool = False) -> Image.Image:
+    def make_pedestal_side(seed: int, is_front: bool = False) -> Image.Image:
         img = make_casing_tile(base=PAL["slot_dark"], hi=PAL["slate_light"], lo=PAL["outline"], seed=seed, rivets=False)
         # Top cap band sits at y=4..6 for 12px tall block (y=0..3 unused on side faces in 12px model, kept clean dark steel)
         fill_rect(img, 1, 4, 14, 2, PAL["slate_light"])
         fill_rect(img, 1, 6, 14, 1, PAL["border_dark"])
         # Carved magenta-cyan arcane conduit inlay on pedestal body (y=7..13)
-        conduit = PAL["unst_hi"] if lit else PAL["unst_mid"]
-        rune = PAL["inorg_hi"] if lit else PAL["inorg_mid"]
+        conduit = PAL["unst_mid"]
+        rune = PAL["inorg_mid"]
         for xx in range(3, 13):
             px(img, xx, 8, conduit)
             px(img, xx, 12, shade(conduit, 0.75))
         if is_front:
             make_bevel_box(img, 5, 7, 6, 7, fill=PAL["lcd_bg"], raised=False)
-            fill_rect(img, 7, 9, 2, 3, PAL["unst_hi"] if lit else PAL["unst_mid"])
+            fill_rect(img, 7, 9, 2, 3, PAL["unst_mid"])
             px(img, 6, 10, rune)
             px(img, 9, 10, rune)
         else:
@@ -588,9 +530,8 @@ def generate_machine_blocks() -> None:
             fill_rect(img, 7, 9, 2, 3, conduit)
         return img
 
-    side = make_pedestal_side(191, lit=False, is_front=False)
-    front = make_pedestal_side(192, lit=False, is_front=True)
-    front_lit = make_pedestal_side(192, lit=True, is_front=True)
+    side = make_pedestal_side(191, is_front=False)
+    front = make_pedestal_side(192, is_front=True)
     top = make_casing_tile(base=PAL["slot_dark"], hi=PAL["slate_light"], lo=PAL["outline"], seed=193)
     make_bevel_box(top, 2, 2, 12, 12, fill=PAL["lcd_bg"], raised=False)
     # Glowing arcane enchantment ring on top pedestal surface
@@ -604,62 +545,49 @@ def generate_machine_blocks() -> None:
     for rx, ry in [(3, 3), (12, 3), (3, 12), (12, 12)]:
         px(top, rx, ry, PAL["gold_hi"])
     bottom = make_casing_tile(base=PAL["shadow_deep"], seed=194)
-    save_machine("mana_enchantment_upgrader", front, front_lit, side, top, bottom)
+    save_machine("mana_enchantment_upgrader", front, side, top, bottom)
 
 
 # =============================================================================
-# 4. STANDALONE ITEM SPRITES (18 ITEMS INCLUDING 11 BOSS SEALS)
+# 4. STANDALONE ITEM SPRITES
 # =============================================================================
 
-def draw_seal_medallion(emblem_fn, rim_hi: RGBA, rim_mid: RGBA, rim_lo: RGBA, bg_col: RGBA) -> Image.Image:
-    img = Image.new("RGBA", (16, 16), PAL["transparent"])
-    cx, cy = 7.5, 7.5
-    for y in range(1, 15):
-        for x in range(1, 15):
-            d = math.hypot(x - cx, y - cy)
-            if 5.2 < d <= 6.4:
-                c = rim_hi if (x + y < 14) else (rim_mid if (x + y < 18) else rim_lo)
-                px(img, x, y, c)
-            elif d <= 5.2:
-                px(img, x, y, bg_col)
-    # 4 cardinal arcane studs
-    for sx, sy in [(7, 1), (8, 1), (7, 14), (8, 14), (1, 7), (1, 8), (14, 7), (14, 8)]:
-        px(img, sx, sy, rim_hi)
-    emblem_fn(img)
-    return add_item_outline(img)
+def generate_seals() -> None:
+    for name in ALL_SEALS:
+        save_png(draw_seal(name), TEX_ROOT / "item" / f"{name}.png")
 
 
 def generate_items() -> None:
     idir = TEX_ROOT / "item"
 
-    # 1. divine_crystal_dust (Ambrosium Shard Dust — matching The Aether's luminous golden-yellow ambrosium_shard)
+    # 1. Ambrosium Shard Dust: a broken ridge, scattered grains and a single star.
     img = Image.new("RGBA", (16, 16), PAL["transparent"])
     ambrosium_pal = {
-        ".": PAL["transparent"],
-        "O": (108, 62, 12, 255),    # warm dark amber-brown outline
-        "d": (176, 108, 16, 255),   # deep amber-ochre shadow
-        "m": (224, 158, 22, 255),   # rich warm honey-gold
-        "g": (248, 204, 46, 255),   # vibrant Ambrosium golden-yellow
-        "b": (255, 232, 98, 255),   # luminous lemon-gold upper facet
-        "c": (255, 248, 178, 255),  # pale cream-yellow crystal glow
-        "s": (255, 254, 234, 255),  # crisp white-gold crystal sparkle
+        "o": (88, 37, 13, 255),
+        "r": (158, 53, 11, 255),
+        "d": (197, 98, 8, 255),
+        "m": (234, 145, 10, 255),
+        "g": (255, 192, 24, 255),
+        "b": (255, 230, 75, 255),
+        "c": (255, 248, 170, 255),
+        "w": (255, 255, 244, 255),
     }
     dust_grid = [
         "................",
-        ".......OO.......",
-        "......OcbO......",
-        ".....OcsgbO.....",
-        "....OcbgggmO....",
-        "...ObbgsggmdO...",
-        "..OcbgcbggmmdO..",
-        "..ObgccggmgmdO..",
-        ".ObgbggmggcsmdO.",
-        ".ObbggmgggcbmdO.",
-        ".OmgmggbggmmdmO.",
-        "..OmmggcgmddmO..",
-        "...OdmmmmddmO...",
-        "....OOddddOO....",
-        "......OOOO......",
+        "............g...",
+        "...........bwb..",
+        "............g...",
+        "......oo........",
+        ".....ocbo.......",
+        "....ocwbggoo....",
+        "...ocbbgggmo....",
+        "..obgbggmcbmo...",
+        "..owbggmcbddo...",
+        ".obbgggbmdggmo..",
+        ".ogmmcbmggmmdro.",
+        "..odgbmgmmdoo...",
+        "...oorrdoo...go.",
+        ".go..ooo........",
         "................",
     ]
     for y, row in enumerate(dust_grid):
@@ -667,6 +595,41 @@ def generate_items() -> None:
             if ch != ".":
                 px(img, x, y, ambrosium_pal[ch])
     save_png(img, idir / "divine_crystal_dust.png")
+
+    # 2. A floating, split pink crystal with two smaller chips rising beside it.
+    shard_palette = {
+        "o": (66, 24, 77, 255),
+        "d": (130, 40, 126, 255),
+        "m": (207, 54, 143, 255),
+        "p": (255, 112, 179, 255),
+        "l": (255, 187, 220, 255),
+        "w": (255, 246, 252, 255),
+        "a": PAL["inorg_hi"],
+    }
+    shard_grid = [
+        "................",
+        "..........ooo...",
+        "...a....oolwo...",
+        "..awa.oolwwpo...",
+        "...a.olwwlpmdo..",
+        "....olllplpmdo..",
+        "....owppplmdo...",
+        "...olppmpmdo....",
+        "...olpmmpdo..oo.",
+        "...opmmdoo..olo.",
+        "..olmdoddo..oo..",
+        "..opdo.oo.......",
+        "..odo....oo..a..",
+        "..oo....olmo....",
+        "........odo.....",
+        ".........o......",
+    ]
+    img = Image.new("RGBA", (16, 16), PAL["transparent"])
+    for y, row in enumerate(shard_grid):
+        for x, ch in enumerate(row):
+            if ch != ".":
+                px(img, x, y, shard_palette[ch])
+    save_png(img, idir / "anti_gravity_shard.png")
 
     # 3. unstable_mana_bomb
     img = Image.new("RGBA", (16, 16), PAL["transparent"])
@@ -765,102 +728,7 @@ def generate_items() -> None:
     save_png(make_mold(False, True), idir / "fragile_casting_mold.png")
     save_png(make_mold(True, True), idir / "fragile_assembly_mold.png")
 
-    # 8-18. 11 BOSS Seals
-    def emb_naga(im: Image.Image) -> None:
-        for x, y in [(5, 5), (6, 4), (7, 4), (8, 5), (9, 6), (8, 7), (7, 8), (6, 9), (7, 10), (8, 10), (9, 10), (10, 9)]:
-            px(im, x, y, PAL["org_hi"])
-        px(im, 5, 4, PAL["gold_hi"])
-
-    def emb_lich(im: Image.Image) -> None:
-        fill_rect(im, 5, 4, 6, 2, PAL["gold_hi"])
-        px(im, 5, 3, PAL["gold_hi"])
-        px(im, 7, 3, PAL["gold_hi"])
-        px(im, 10, 3, PAL["gold_hi"])
-        fill_rect(im, 6, 6, 4, 5, PAL["bevel_white"])
-        px(im, 6, 7, PAL["violet_hi"])
-        px(im, 9, 7, PAL["violet_hi"])
-
-    def emb_minoshroom(im: Image.Image) -> None:
-        fill_rect(im, 5, 4, 6, 4, PAL["red_mid"])
-        px(im, 6, 5, PAL["bevel_white"])
-        px(im, 9, 5, PAL["bevel_white"])
-        fill_rect(im, 6, 8, 4, 3, PAL["terracotta_hi"])
-        px(im, 4, 6, PAL["gold_hi"])
-        px(im, 11, 6, PAL["gold_hi"])
-
-    def emb_hydra(im: Image.Image) -> None:
-        for hx in (5, 7, 10):
-            fill_rect(im, hx, 4, 2, 4, PAL["inorg_mid"])
-            px(im, hx, 4, PAL["orange_hi"])
-        fill_rect(im, 5, 8, 6, 3, PAL["inorg_lo"])
-        px(im, 7, 6, PAL["red_hi"])
-
-    def emb_knight_phantom(im: Image.Image) -> None:
-        fill_rect(im, 5, 4, 6, 7, PAL["spring_mid"])
-        fill_rect(im, 6, 6, 4, 2, PAL["lcd_bg"])
-        px(im, 6, 7, PAL["spring_hi"])
-        px(im, 9, 7, PAL["spring_hi"])
-
-    def emb_ur_ghast(im: Image.Image) -> None:
-        fill_rect(im, 5, 4, 6, 5, PAL["bevel_white"])
-        px(im, 6, 6, PAL["red_mid"])
-        px(im, 9, 6, PAL["red_mid"])
-        for tx in (5, 7, 9):
-            fill_rect(im, tx, 9, 1, 3, PAL["red_hi"])
-
-    def emb_alpha_yeti(im: Image.Image) -> None:
-        fill_rect(im, 5, 5, 6, 6, PAL["inorg_hi"])
-        fill_rect(im, 6, 7, 4, 3, PAL["inorg_lo"])
-        px(im, 4, 4, PAL["bevel_white"])
-        px(im, 11, 4, PAL["bevel_white"])
-        px(im, 6, 6, PAL["inorg_deep"])
-        px(im, 9, 6, PAL["inorg_deep"])
-
-    def emb_snow_queen(im: Image.Image) -> None:
-        for i in range(4, 12):
-            px(im, i, 7, PAL["inorg_hi"])
-            px(im, 7, i, PAL["inorg_hi"])
-        for d in (-2, 2):
-            px(im, 7 + d, 7 + d, PAL["bevel_white"])
-            px(im, 7 + d, 7 - d, PAL["bevel_white"])
-        fill_rect(im, 6, 4, 4, 1, PAL["gold_hi"])
-
-    def emb_slider(im: Image.Image) -> None:
-        make_bevel_box(im, 4, 4, 8, 8, fill=PAL["slate_light"], raised=True)
-        fill_rect(im, 6, 6, 4, 4, PAL["inorg_hi"])
-        fill_rect(im, 7, 7, 2, 2, PAL["inorg_deep"])
-
-    def emb_valkyrie(im: Image.Image) -> None:
-        fill_rect(im, 6, 3, 4, 1, PAL["gold_hi"])
-        for i in range(5, 12):
-            px(im, 7, i, PAL["bevel_white"])
-            px(im, 8, i, PAL["gold_mid"])
-        for wx, wy in [(4, 5), (5, 6), (4, 7), (11, 5), (10, 6), (11, 7)]:
-            px(im, wx, wy, PAL["bevel_white"])
-
-    def emb_sun_spirit(im: Image.Image) -> None:
-        fill_rect(im, 5, 5, 6, 6, PAL["gold_mid"])
-        fill_rect(im, 6, 6, 4, 4, PAL["gold_hi"])
-        px(im, 6, 7, PAL["red_mid"])
-        px(im, 9, 7, PAL["red_mid"])
-        for rx, ry in [(7, 3), (8, 3), (7, 12), (8, 12), (3, 7), (12, 7)]:
-            px(im, rx, ry, PAL["orange_hi"])
-
-    seals = [
-        ("tf_naga_seal", emb_naga, PAL["org_hi"], PAL["org_mid"], PAL["org_lo"], (18, 44, 30, 255)),
-        ("tf_lich_seal", emb_lich, PAL["gold_hi"], PAL["gold_mid"], PAL["gold_dark"], (44, 24, 62, 255)),
-        ("tf_minoshroom_seal", emb_minoshroom, PAL["copper_hi"], PAL["copper_mid"], PAL["copper_dark"], (46, 22, 22, 255)),
-        ("tf_hydra_seal", emb_hydra, PAL["orange_hi"], PAL["orange_mid"], PAL["orange_dark"], (24, 34, 54, 255)),
-        ("tf_knight_phantom_seal", emb_knight_phantom, PAL["spring_hi"], PAL["spring_mid"], PAL["spring_lo"], (20, 42, 46, 255)),
-        ("tf_ur_ghast_seal", emb_ur_ghast, PAL["red_hi"], PAL["red_mid"], PAL["red_dark"], (44, 18, 28, 255)),
-        ("tf_alpha_yeti_seal", emb_alpha_yeti, PAL["inorg_hi"], PAL["inorg_mid"], PAL["inorg_lo"], (20, 38, 60, 255)),
-        ("tf_snow_queen_seal", emb_snow_queen, PAL["bevel_white"], PAL["inorg_hi"], PAL["inorg_lo"], (24, 34, 68, 255)),
-        ("aether_slider_seal", emb_slider, PAL["inorg_hi"], PAL["slate_light"], PAL["slate_dark"], (28, 36, 48, 255)),
-        ("aether_valkyrie_queen_seal", emb_valkyrie, PAL["gold_hi"], PAL["gold_mid"], PAL["gold_dark"], (36, 42, 64, 255)),
-        ("aether_sun_spirit_seal", emb_sun_spirit, PAL["gold_hi"], PAL["orange_mid"], PAL["red_dark"], (54, 26, 16, 255)),
-    ]
-    for name, fn, rhi, rmid, rlo, bg in seals:
-        save_png(draw_seal_medallion(fn, rhi, rmid, rlo, bg), idir / f"{name}.png")
+    generate_seals()
 
 
 # =============================================================================
@@ -1095,6 +963,12 @@ def write_sources_md() -> int:
             src = "Original Advera industrial GUI generated from assets-gen/gui_coordinates.json"
         elif "/textures/block/fluid/" in rel:
             src = "Original Advera procedural animated fluid texture/mcmeta via assets-gen/generate_art.py"
+        elif "/textures/block/" in rel and "_lit.png" in rel:
+            src = "Original Advera machine work cycle via assets-gen/machine_animation.py"
+        elif p.parent == TEX_ROOT / "item" and p.stem in ALL_SEALS:
+            src = "Original Advera pixel art via assets-gen/boss_seals.py (concept assisted by OpenAI ImageGen)"
+        elif rel == "assets/avera/textures/item/divine_crystal_dust.png":
+            src = "Original Advera pixel art via assets-gen/generate_art.py (concept assisted by OpenAI ImageGen)"
         else:
             src = "Original Advera procedural pixel art via assets-gen/generate_art.py"
         entry_date = existing_dates.get(rel, today)
@@ -1106,10 +980,17 @@ def write_sources_md() -> int:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Generate Advera procedural art, GUIs, and assets/SOURCES.md")
-    parser.add_argument("--sources-only", action="store_true", help="Only regenerate assets/SOURCES.md")
+    options = parser.add_mutually_exclusive_group()
+    options.add_argument("--sources-only", action="store_true", help="Only regenerate assets/SOURCES.md")
+    options.add_argument("--machines-only", action="store_true", help="Only generate machine faces and update the ledger")
+    options.add_argument("--seals-only", action="store_true", help="Only generate rematch seals and update the ledger")
     args = parser.parse_args()
 
-    if not args.sources_only:
+    if args.machines_only:
+        generate_machine_blocks()
+    elif args.seals_only:
+        generate_seals()
+    elif not args.sources_only:
         generate_fluid_cells()
         generate_bucket_contents()
         generate_world_fluids()

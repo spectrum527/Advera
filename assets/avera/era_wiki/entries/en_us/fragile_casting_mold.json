@@ -45,56 +45,56 @@
               "4",
               "4 Gold Plate + 4 Emerald Dust + 1 Advanced Circuit",
               "2,500 + 2,500 mB",
-              "512 FE/t, 1,200t"
+              "512 FE/t, 1,200 ticks"
             ],
             [
               "Enchanted Golden Apple",
               "3",
               "2 Dense Gold Plate + 2 Iridium Shard + 1 Apple",
               "2,000 + 4,000 mB",
-              "512 FE/t, 1,200t"
+              "512 FE/t, 1,200 ticks"
             ],
             [
               "Heavy Core (1.21+)",
               "3",
               "4 Dense Steel Plate + 2 Dense Obsidian Plate + 3 Iridium Shard",
               "4,000 + 0 mB",
-              "512 FE/t, 1,400t"
+              "512 FE/t, 1,400 ticks"
             ],
             [
               "Charm of Life II / Keeping III",
               "4",
               "1 Dense Gold Plate + 1 Energy Crystal + 1 Advanced Circuit",
               "3,000 + 3,000 mB",
-              "512 FE/t, 1,200t"
+              "512 FE/t, 1,200 ticks"
             ],
             [
               "Aether Life Shard",
               "5",
               "2 Iridium Shard + 4 Lapis Plate + 1 Energy Crystal",
               "1,500 + 4,500 mB",
-              "512 FE/t, 1,400t"
+              "512 FE/t, 1,400 ticks"
             ],
             [
               "Ice and Fire Hydra Heart",
               "4",
               "1 Lapotron Crystal + 4 Advanced Alloy + 4 Steel Plate",
               "0 + 6,000 mB",
-              "512 FE/t, 1,400t"
+              "512 FE/t, 1,400 ticks"
             ],
             [
               "Ice and Fire Cyclops Eye",
               "4",
               "1 Energy Crystal + 2 Advanced Alloy + 4 Steel Plate",
               "0 + 4,000 mB",
-              "512 FE/t, 1,200t"
+              "512 FE/t, 1,200 ticks"
             ],
             [
               "Dragon Eggs (config off by default)",
               "2",
               "2 Iridium Plate + 2 Lapotron Crystal + 4 Heat Conductor",
               "4,000 + 8,000 mB",
-              "512 FE/t, 2,000t"
+              "512 FE/t, 2,000 ticks"
             ]
           ]
         }

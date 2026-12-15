@@ -81,6 +81,7 @@ ALL_SEALS = TF_SEALS + AETHER_SEALS
 STANDALONE_ITEMS = (
     [
         "divine_crystal_dust",
+        "anti_gravity_shard",
         "unstable_mana_bomb",
         "healing_spring_bomb",
         "mana_coolant_cell_60k",
@@ -172,34 +173,11 @@ def h4_lit_variants(model_off: str, model_on: str) -> Dict[str, Any]:
     return {"variants": out}
 
 
-def cube_model(up: str, down: str, north: str, south: str, east: str, west: str, particle: str) -> Dict[str, Any]:
-    return {
-        "parent": "minecraft:block/cube",
-        "textures": {
-            "up": up,
-            "down": down,
-            "north": north,
-            "south": south,
-            "east": east,
-            "west": west,
-            "particle": particle,
-        },
-    }
-
-
-def pedestal_12px_model(front_tex: str) -> Dict[str, Any]:
+def pedestal_12px_model(textures: Dict[str, str]) -> Dict[str, Any]:
     """12px-tall pedestal matching VoxelShape(0, 0, 0, 16, 12, 16)."""
     return {
         "parent": "minecraft:block/block",
-        "textures": {
-            "up": f"{MOD_ID}:block/mana_enchantment_upgrader_top",
-            "down": f"{MOD_ID}:block/mana_enchantment_upgrader_bottom",
-            "north": front_tex,
-            "south": f"{MOD_ID}:block/mana_enchantment_upgrader_side",
-            "east": f"{MOD_ID}:block/mana_enchantment_upgrader_side",
-            "west": f"{MOD_ID}:block/mana_enchantment_upgrader_side",
-            "particle": f"{MOD_ID}:block/mana_enchantment_upgrader_side",
-        },
+        "textures": textures,
         "elements": [
             {
                 "from": [0, 0, 0],
@@ -229,39 +207,21 @@ def generate_assets(out_root: Path, cfg: TargetConfig) -> int:
     # 10 Machines
     for m in MACHINES:
         emit(f"blockstates/{m}.json", h4_lit_variants(f"{MOD_ID}:block/{m}", f"{MOD_ID}:block/{m}_lit"))
-        if m == "mana_enchantment_upgrader":
-            emit(f"models/block/{m}.json", pedestal_12px_model(f"{MOD_ID}:block/{m}_front"))
-            emit(f"models/block/{m}_lit.json", pedestal_12px_model(f"{MOD_ID}:block/{m}_front_lit"))
-        else:
-            emit(
-                f"models/block/{m}.json",
-                cube_model(
-                    up=f"{MOD_ID}:block/{m}_top",
-                    down=f"{MOD_ID}:block/{m}_bottom",
-                    north=f"{MOD_ID}:block/{m}_front",
-                    south=f"{MOD_ID}:block/{m}_side",
-                    east=f"{MOD_ID}:block/{m}_side",
-                    west=f"{MOD_ID}:block/{m}_side",
-                    particle=f"{MOD_ID}:block/{m}_side",
-                ),
-            )
-            lit_side = (
-                f"{MOD_ID}:block/{m}_side_lit"
-                if m == "thermal_mana_converter"
-                else f"{MOD_ID}:block/{m}_side"
-            )
-            emit(
-                f"models/block/{m}_lit.json",
-                cube_model(
-                    up=f"{MOD_ID}:block/{m}_top",
-                    down=f"{MOD_ID}:block/{m}_bottom",
-                    north=f"{MOD_ID}:block/{m}_front_lit",
-                    south=lit_side,
-                    east=lit_side,
-                    west=lit_side,
-                    particle=lit_side,
-                ),
-            )
+        base = f"{MOD_ID}:block/{m}"
+        for suffix in ("", "_lit"):
+            side = f"{base}_side{suffix}"
+            textures = {
+                "up": f"{base}_top{suffix}",
+                "down": f"{base}_bottom",
+                "north": f"{base}_front{suffix}",
+                "south": side, "east": side, "west": side,
+                "particle": f"{base}_side",
+            }
+            if m == "mana_enchantment_upgrader":
+                model = pedestal_12px_model(textures)
+            else:
+                model = {"parent": "minecraft:block/cube", "textures": textures}
+            emit(f"models/block/{m}{suffix}.json", model)
         emit(f"models/item/{m}.json", {"parent": f"{MOD_ID}:block/{m}"})
 
     # 4 Fluid blocks
@@ -357,6 +317,7 @@ def build_lang_tables() -> Tuple[Dict[str, str], Dict[str, str]]:
 
         # Alchemy, Bomb, Reactor & Molds
         ("item.avera.divine_crystal_dust", "神能晶片粉", "Ambrosium Shard Dust"),
+        ("item.avera.anti_gravity_shard", "反重力碎片", "Anti-Gravity Shard"),
         ("item.avera.unstable_mana_bomb", "不稳定魔力炸弹", "Unstable Mana Bomb"),
         ("item.avera.healing_spring_bomb", "温泉净愈弹", "Healing Spring Bomb"),
         ("item.avera.mana_coolant_cell_60k", "魔导温泉冷却单元（60k）", "Mana Spring Coolant Cell (60k)"),
@@ -482,6 +443,32 @@ def build_lang_tables() -> Tuple[Dict[str, str], Dict[str, str]]:
         ("jei.avera.quench.weapons", "支持武器：#avera:enchantable/quench_weapon", "Eligible: #avera:enchantable/quench_weapon"),
         ("jei.avera.mana_bomb_maker", "魔力炸药成型", "Mana Bomb Making"),
         ("jei.avera.mana_enchantment_upgrader", "附魔升级", "Enchantment Upgrading"),
+
+        # Mana advancements
+        ("advancements.avera.mana.root.title", "冒险纪元", "Advera"),
+        ("advancements.avera.mana.root.description", "取得一台冒险纪元机器，或用桶、流体单元收集魔力流体或治愈温泉水。", "Obtain an Advera machine or collect mana or healing spring water in a bucket or cell."),
+        ("advancements.avera.mana.converters.title", "日光与炉火", "Sunlight and Fire"),
+        ("advancements.avera.mana.converters.description", "分别放置太阳能和热能怪物材料转化机。", "Place both a Solar Mana Converter and a Thermal Mana Converter."),
+        ("advancements.avera.mana.two_streams.title", "两股魔力", "Twin Streams"),
+        ("advancements.avera.mana.two_streams.description", "用桶或流体单元分别收集有机和无机魔力流体。", "Collect both Organic Mana and Inorganic Mana in buckets or cells."),
+        ("advancements.avera.mana.resonance.title", "就等共振", "Ready for Resonance"),
+        ("advancements.avera.mana.resonance.description", "放置一台魔力流体发电机。", "Place a Mana Fluid Generator."),
+        ("advancements.avera.mana.unstable.title", "小心轻放", "Handle with Care"),
+        ("advancements.avera.mana.unstable.description", "用桶或流体单元收集不稳定魔力流体。", "Collect Unstable Mana in a bucket or cell."),
+        ("advancements.avera.mana.enchantment.title", "再升一级", "One Level Higher"),
+        ("advancements.avera.mana.enchantment.description", "放置一台魔力升级台。", "Place a Mana Enchantment Upgrader."),
+        ("advancements.avera.mana.press.title", "原件留好", "Keep the Original"),
+        ("advancements.avera.mana.press.description", "放置一台模具机。", "Place a Mold Press."),
+        ("advancements.avera.mana.imprint.title", "留下印记", "Making an Impression"),
+        ("advancements.avera.mana.imprint.description", "取得任意一种熔铸模具或组装模具。", "Obtain a casting or assembly mold of any kind."),
+        ("advancements.avera.mana.workshop.title", "铸件与零件", "Cast and Assemble"),
+        ("advancements.avera.mana.workshop.description", "分别放置熔铸机和组装机。", "Place both a Mana Caster and a Mana Assembler."),
+        ("advancements.avera.mana.dust.title", "晶片成粉", "Crystal Dust"),
+        ("advancements.avera.mana.dust.description", "取得神能晶片粉。", "Obtain Ambrosium Shard Dust."),
+        ("advancements.avera.mana.spring.title", "随身温泉", "Pocket Spa"),
+        ("advancements.avera.mana.spring.description", "用桶或流体单元收集治愈温泉水。", "Collect Healing Hot Spring Water in a bucket or cell."),
+        ("advancements.avera.mana.coolant.title", "用温泉降温", "Cooling with Hot Springs"),
+        ("advancements.avera.mana.coolant.description", "取得一个魔导温泉冷却单元（60k）。", "Obtain a Mana Spring Coolant Cell (60k)."),
     ]
     zh: Dict[str, str] = {}
     en: Dict[str, str] = {}
@@ -696,6 +683,15 @@ def generate_tags_and_modern_registries(out_root: Path, cfg: TargetConfig) -> in
         emit(f"{cfg.common_ns}/tags/{cfg.tag_item_dir}/buckets/{fl}.json", {"replace": False, "values": [f"{MOD_ID}:{fl}_bucket"]})
 
     # Item tags
+    # Older Aether versions only put Gravitite Ore in the generic ores tag.
+    common_items = f"{cfg.common_ns}/tags/{cfg.tag_item_dir}"
+    emit(
+        f"{common_items}/ores/gravitite.json",
+        {"replace": False, "values": [opt("aether:gravitite_ore"), opt("#aether:ores/gravitite")]},
+    )
+    emit(f"{common_items}/shards/anti_gravity.json", {"replace": False, "values": [f"{MOD_ID}:anti_gravity_shard"]})
+    emit(f"{common_items}/dusts/ambrosium.json", {"replace": False, "values": [f"{MOD_ID}:divine_crystal_dust"]})
+
     if not cfg.has_121_items:
         # MC 1.19.2 and 1.20.1 predate #minecraft:swords / #minecraft:axes (added in 1.20.4) and minecraft:mace (1.21)
         quench_weapons: List[Any] = [
@@ -1553,6 +1549,7 @@ def generate_avera_data(out_root: Path, cfg: TargetConfig) -> int:
         ("ext_iaf_myrmex_jungle_resin", "extractor", ("iceandfire:myrmex_jungle_resin", 1), [("mhera:rubber", 3)], {}, "iceandfire"),
         # Macerator (including aether:ambrosium_shard -> 2x divine_crystal_dust when Aether is loaded)
         ("mac_aether_ambrosium_shard", "macerator", ("aether:ambrosium_shard", 1), [(f"{MOD_ID}:divine_crystal_dust", 2)], {}, "aether"),
+        ("mac_aether_gravitite_ore", "macerator", (f"#{cfg.common_ns}:ores/gravitite", 1), [(f"{MOD_ID}:anti_gravity_shard", 1)], {}, "aether"),
         ("mac_shulker_shell", "macerator", ("minecraft:shulker_shell", 1), [("mhera:obsidian_dust", 2)], {}, None),
         ("mac_prismarine_shard", "macerator", ("minecraft:prismarine_shard", 2), [("mhera:lapis_dust", 1)], {}, None),
         ("mac_echo_shard", "macerator", ("minecraft:echo_shard", 1), [("mhera:ender_pearl_dust", 2)], {}, None),
@@ -1586,9 +1583,10 @@ def generate_avera_data(out_root: Path, cfg: TargetConfig) -> int:
         injections.append(("ext_breeze_rod", "extractor", ("minecraft:breeze_rod", 1), [("minecraft:wind_charge", 6)], {}, None))
 
     for name, mach, inp, outs, reqs, req_mod in injections:
+        ingredient = {"tag": inp[0][1:]} if inp[0].startswith("#") else {"item": inp[0]}
         doc: Dict[str, Any] = {
             "machine": mach,
-            "input": {"item": inp[0], "count": inp[1]},
+            "input": {**ingredient, "count": inp[1]},
             "outputs": [{"item": o, "count": c} for o, c in outs],
             "requirements": reqs,
         }
@@ -1662,6 +1660,25 @@ def generate_avera_data(out_root: Path, cfg: TargetConfig) -> int:
             "heat_tier": "low",
         },
     )
+    emit(
+        "chemical_reaction",
+        "enchanted_gravitite",
+        {
+            "id": f"{MOD_ID}:chemical_reaction/enchanted_gravitite",
+            "required_mod": "aether",
+            "fluid_inputs": [{"fluid": "mhera:sodium_hydroxide", "amount": 1000}],
+            "item_inputs": [
+                {"tag": f"{cfg.common_ns}:shards/anti_gravity", "count": 1},
+                {"tag": f"{cfg.common_ns}:dusts/ambrosium", "count": 1},
+            ],
+            "fluid_outputs": [],
+            "item_outputs": [{"item": "aether:enchanted_gravitite", "count": 2}],
+            "fe_per_tick": 64,
+            "duration": 160,
+            "duration_ticks": 160,
+            "heat_tier": "none",
+        },
+    )
 
     write_json(
         out_root / "data" / MOD_ID / "avera_data_manifest.json",
@@ -1670,6 +1687,68 @@ def generate_avera_data(out_root: Path, cfg: TargetConfig) -> int:
     count += 1
 
     return count
+
+
+def generate_advancements(target: str, write) -> int:
+    """Emit the native mana tree. Separate criteria retain progress between visits."""
+    forge = target.startswith("forge-")
+    directory = "advancements" if forge else "advancement"
+    background = ("minecraft:gui/advancements/backgrounds/adventure" if target.startswith("neoforge-26.")
+                  else "minecraft:textures/gui/advancements/backgrounds/adventure.png")
+    emitted = set()
+
+    def inventory(*items):
+        predicate = {"items": [f"{MOD_ID}:{item}" for item in items]}
+        return {"trigger": "minecraft:inventory_changed", "conditions": {"items": [predicate]}}
+
+    def placed(block):
+        block_id = f"{MOD_ID}:{block}"
+        conditions = ({"block": block_id} if target == "forge-1.19.2" else
+                      {"location": [{"condition": "minecraft:block_state_property", "block": block_id}]})
+        return {"trigger": "minecraft:placed_block", "conditions": conditions}
+
+    def add(name, parent, icon, frame="task", **criteria):
+        if name in emitted or (parent is not None and parent not in emitted):
+            raise ValueError(f"Invalid advancement or parent: {name} -> {parent}")
+        emitted.add(name)
+        key = f"advancements.{MOD_ID}.mana.{name}"
+        display = {
+            "icon": {"item" if forge else "id": f"{MOD_ID}:{icon}"},
+            "title": {"translate": key + ".title"},
+            "description": {"translate": key + ".description"},
+            "frame": frame, "show_toast": parent is not None,
+            "announce_to_chat": frame == "challenge", "hidden": False,
+        }
+        if not criteria:
+            criteria = {"acquired": inventory(icon)}
+        data = {"display": display, "criteria": criteria, "requirements": [[c] for c in criteria]}
+        if parent:
+            data["parent"] = f"{MOD_ID}:mana/{parent}"
+            data["rewards"] = {"experience": {"task": 5, "goal": 15, "challenge": 35}[frame]}
+        else:
+            display["background"] = background
+        write(f"{directory}/mana/{name}", data)
+
+    add("root", None, "solar_mana_converter", equipment=inventory(*MACHINES, *NAMED_CELLS, *BUCKETS))
+    add("converters", "root", "thermal_mana_converter", "goal",
+        sunlight=placed("solar_mana_converter"), heat=placed("thermal_mana_converter"))
+    add("two_streams", "root", "organic_mana_cell", "goal",
+        organic=inventory("organic_mana_cell", "organic_mana_bucket"),
+        inorganic=inventory("inorganic_mana_cell", "inorganic_mana_bucket"))
+    add("resonance", "two_streams", "mana_fluid_generator", generator=placed("mana_fluid_generator"))
+    add("unstable", "two_streams", "unstable_mana_cell",
+        fluid=inventory("unstable_mana_cell", "unstable_mana_bucket"))
+    add("enchantment", "unstable", "mana_enchantment_upgrader", "goal",
+        station=placed("mana_enchantment_upgrader"))
+    add("press", "root", "mold_press", press=placed("mold_press"))
+    add("imprint", "press", "casting_mold", mold=inventory(*MOLDS))
+    add("workshop", "imprint", "mana_assembler", "goal",
+        casting=placed("mana_caster"), assembly=placed("mana_assembler"))
+    add("dust", "workshop", "divine_crystal_dust")
+    add("spring", "dust", "healing_hot_spring_bucket", "goal",
+        water=inventory("healing_hot_spring_cell", "healing_hot_spring_bucket"))
+    add("coolant", "spring", "mana_coolant_cell_60k", "challenge")
+    return len(emitted)
 
 
 def generate_target(target: str, output_dir: Path) -> Dict[str, int]:
@@ -1683,6 +1762,9 @@ def generate_target(target: str, output_dir: Path) -> Dict[str, int]:
 
     stats = {
         "assets": generate_assets(output_dir, cfg),
+        "advancements": generate_advancements(
+            target, lambda path, value: write_json(output_dir / "data" / MOD_ID / (path + ".json"), value)
+        ),
         "machine_recipes_loot": generate_machine_recipes_and_loot(output_dir, cfg),
         "tags_registries": generate_tags_and_modern_registries(output_dir, cfg),
         "avera_data": generate_avera_data(output_dir, cfg),

@@ -5,14 +5,16 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * Pure Java DTO definitions for Advera's two official Machinera Chemical Reaction Pool recipes
- * registered via {@code ChemicalReactionRecipes.registerAddon(...)}.
+ * Pure Java definitions for Advera's Machinera Chemical Reaction Pool recipes registered via {@code
+ * ChemicalReactionRecipes.registerAddon(...)}.
  */
 public final class AveraChemicalRecipes {
 
     public static final String UNSTABLE_MANA_RECIPE_ID = "avera:chemical_reaction/unstable_mana";
     public static final String HEALING_HOT_SPRING_RECIPE_ID =
             "avera:chemical_reaction/healing_hot_spring";
+    public static final String ENCHANTED_GRAVITITE_RECIPE_ID =
+            "avera:chemical_reaction/enchanted_gravitite";
 
     public static final String MHERA_HOT_WATER_ID = "mhera:hot_water";
     public static final String MINECRAFT_LAVA_ID = "minecraft:lava";
@@ -76,6 +78,8 @@ public final class AveraChemicalRecipes {
      * @param itemOutputs produced item outputs
      * @param durationTicks processing time in ticks
      * @param energyPerTick FE consumed per tick
+     * @param heatTier required heating level, or {@code none} for the standard pool
+     * @param requiredMods mods that Machinera must find before enabling the recipe
      */
     public record ChemicalRecipeSpec(
             String id,
@@ -85,7 +89,30 @@ public final class AveraChemicalRecipes {
             List<ItemSpec> itemOutputs,
             int durationTicks,
             int energyPerTick,
-            String heatTier) {
+            String heatTier,
+            List<String> requiredMods) {
+
+        /** Defines a recipe with no optional mod requirements. */
+        public ChemicalRecipeSpec(
+                String id,
+                List<FluidSpec> fluidInputs,
+                List<ItemSpec> itemInputs,
+                List<FluidSpec> fluidOutputs,
+                List<ItemSpec> itemOutputs,
+                int durationTicks,
+                int energyPerTick,
+                String heatTier) {
+            this(
+                    id,
+                    fluidInputs,
+                    itemInputs,
+                    fluidOutputs,
+                    itemOutputs,
+                    durationTicks,
+                    energyPerTick,
+                    heatTier,
+                    List.of());
+        }
 
         public ChemicalRecipeSpec(
                 String id,
@@ -112,6 +139,7 @@ public final class AveraChemicalRecipes {
             itemInputs = List.copyOf(Objects.requireNonNull(itemInputs, "itemInputs"));
             fluidOutputs = List.copyOf(Objects.requireNonNull(fluidOutputs, "fluidOutputs"));
             itemOutputs = List.copyOf(Objects.requireNonNull(itemOutputs, "itemOutputs"));
+            requiredMods = List.copyOf(requiredMods);
             heatTier =
                     heatTier == null || heatTier.isBlank()
                             ? "none"
@@ -202,13 +230,25 @@ public final class AveraChemicalRecipes {
                 "low");
     }
 
-    /**
-     * Returns both official Advera chemical reaction recipes for registration with Machinera.
-     *
-     * @param forgeTags {@code true} on Forge 1.19.2, {@code false} on NeoForge 1.21+/26.x
-     * @return immutable list of 2 chemical reaction recipes
-     */
+    /** Refines a shard and Ambrosium dust into two Enchanted Gravitite in the standard pool. */
+    public static ChemicalRecipeSpec enchantedGravitite(boolean forgeTags) {
+        String namespace = forgeTags ? "forge:" : "c:";
+        return new ChemicalRecipeSpec(
+                ENCHANTED_GRAVITITE_RECIPE_ID,
+                List.of(new FluidSpec("mhera:sodium_hydroxide", 1_000)),
+                List.of(
+                        ItemSpec.tag(namespace + "shards/anti_gravity", 1),
+                        ItemSpec.tag(namespace + "dusts/ambrosium", 1)),
+                List.of(),
+                List.of(ItemSpec.item(AveraConstants.AETHER_ENCHANTED_GRAVITITE_ID, 2)),
+                160,
+                64,
+                "none",
+                List.of("aether"));
+    }
+
+    /** Returns all recipe definitions, including those gated by Machinera's presence filter. */
     public static List<ChemicalRecipeSpec> all(boolean forgeTags) {
-        return List.of(unstableMana(), healingHotSpring(forgeTags));
+        return List.of(unstableMana(), healingHotSpring(forgeTags), enchantedGravitite(forgeTags));
     }
 }

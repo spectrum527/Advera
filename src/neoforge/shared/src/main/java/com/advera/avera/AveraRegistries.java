@@ -376,6 +376,8 @@ public final class AveraRegistries {
     // ---- Standalone Items, Molds, Bomb & Entity ----
     public static final DeferredHolder<Item, Item> DIVINE_CRYSTAL_DUST =
             AveraPlatform.registerSimpleItem(ITEMS, AveraConstants.DIVINE_CRYSTAL_DUST_PATH);
+    public static final DeferredHolder<Item, Item> ANTI_GRAVITY_SHARD =
+            AveraPlatform.registerSimpleItem(ITEMS, AveraConstants.ANTI_GRAVITY_SHARD_PATH);
     public static final DeferredHolder<Item, UnstableManaBombItem> UNSTABLE_MANA_BOMB =
             AveraPlatform.registerItem(
                     ITEMS,
@@ -527,6 +529,7 @@ public final class AveraRegistries {
                                                                 .get());
                                                 // Materials, Bombs, Reactor Cell & Molds
                                                 out.accept(DIVINE_CRYSTAL_DUST.get());
+                                                out.accept(ANTI_GRAVITY_SHARD.get());
                                                 out.accept(UNSTABLE_MANA_BOMB.get());
                                                 out.accept(HEALING_SPRING_BOMB.get());
                                                 out.accept(MANA_COOLANT_CELL_60K.get());

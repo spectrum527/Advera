@@ -21,7 +21,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;avera:high_voltage_executioner> is a mob harvester. Every 10 ticks at base speed, it shocks up to 8 valid targets inside the `3x3x2` space directly above the block for 8.0 base damage (16 DPS) with no knockback. While powered, it holds targeted mobs in place and releases them as soon as power stops, redstone disables the machine, or they leave the zone. Switch between Loot Mode and Fluid Mode at the top of the GUI."
+          "text": "The §<item;avera:high_voltage_executioner> is a mob harvester. Every 10 ticks at base speed, it shocks up to 8 valid targets inside the 3x3x2 space directly above the block for 8.0 base damage (16 DPS) with no knockback. While powered, it holds targeted mobs in place and releases them as soon as power stops, redstone disables the machine, or they leave the zone. Switch between Loot Mode and Fluid Mode at the top of the GUI."
         },
         {
           "type": "table",
@@ -32,7 +32,7 @@
           "rows": [
             [
               "Power and storage",
-              "FE, 800,000 FE internal buffer"
+              "FE power, 800,000 FE internal buffer"
             ],
             [
               "Strike zone and cadence",
@@ -65,7 +65,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Loot Mode provides Looting buttons from 0 to 3, costing `256 * 2^L` FE per target per strike (256, 512, 1,024, or 2,048 FE) and routing drops into the 9 internal slots. Fluid Mode charges the base 256 FE per target per strike, suppresses item drops, XP orbs, and Ice and Fire corpse blood extraction, and awards mana fluid once on kill using `V(mB) = min(2500, max(40, round(25 * min(maxHealth, 600)^0.72)))`."
+          "text": "Loot Mode provides Looting buttons from 0 to 3, costing 256 × 2^L FE per target per strike (256, 512, 1,024, or 2,048 FE) and collecting drops into the 9 internal slots. Fluid Mode charges the base 256 FE per target per strike, suppresses item drops, XP orbs, and Ice and Fire corpse blood extraction, and awards mana fluid once on kill: take the target's max health (capped at 600 HP) raised to the 0.72 power, multiply by 25, and round to the nearest millibucket, with a minimum of 40 mB and a maximum of 2,500 mB."
         },
         {
           "type": "table",
@@ -116,9 +116,9 @@
         {
           "type": "bullets",
           "items": [
-            "Players, armor stands, tamed pets and mounts (`TamableAnimal` and `OwnableEntity`), and `#avera:executioner_blacklist` entities (villagers, wandering traders, allays, Questing Ram, Loyal Zombie, and Aether Whirlwinds) are never targeted.",
-            "Strikes pass through standard `FakePlayer` hurt hooks and never bypass Lich shields, Snow Queen ice shields, Slider pickaxe-only immunity, Sun Spirit ice-ball mechanics, Cataclysm per-hit damage caps, or Creaking Heart links.",
-            "Player-created iron golems apply `playerCreatedIronGolemMultiplier = 0.5` in Fluid Mode by default."
+            "Players, armor stands, tamed pets and mounts, and #avera:executioner_blacklist entities (villagers, wandering traders, allays, Questing Ram, Loyal Zombie, and Aether Whirlwinds) are never targeted.",
+            "Strikes are dealt as standard player damage and never bypass Lich shields, Snow Queen ice shields, Slider pickaxe-only immunity, Sun Spirit ice-ball mechanics, Cataclysm per-hit damage caps, or Creaking Heart links.",
+            "Player-created iron golems yield half the usual mana fluid in Fluid Mode by default (0.5x, adjustable via the playerCreatedIronGolemMultiplier config option)."
           ]
         }
       ]

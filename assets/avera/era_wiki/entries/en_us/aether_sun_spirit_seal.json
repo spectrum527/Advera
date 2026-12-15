@@ -3,7 +3,7 @@
   "category": "aether_seals",
   "order": 30,
   "title": "Sun Spirit Rematch Seal",
-  "summary": "Optional Aether rematch item crafted without a mold in the Mana Assembler to summon Sun Spirit (`aether:sun_spirit`).",
+  "summary": "Optional Aether rematch item crafted without a mold in the Mana Assembler to summon the Sun Spirit (aether:sun_spirit).",
   "icon": "avera:aether_sun_spirit_seal",
   "tags": [
     "sun spirit rematch seal",
@@ -21,7 +21,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;avera:aether_sun_spirit_seal> (max stack 16) is an optional Aether (`aether`, supported on 1.19.2 and 1.21.1) dungeon boss rematch item, active whenever The Aether is loaded and the boss entity is registered."
+          "text": "The §<item;avera:aether_sun_spirit_seal> (stacks to 16) enables Sun Spirit rematches whenever The Aether (aether, supported on 1.19.2 and 1.21.1) is installed and the boss is available."
         },
         {
           "type": "table",
@@ -32,7 +32,7 @@
           "rows": [
             [
               "Summoned boss",
-              "Sun Spirit (`aether:sun_spirit`)"
+              "Sun Spirit (aether:sun_spirit)"
             ],
             [
               "Machine",
@@ -40,7 +40,7 @@
             ],
             [
               "Solid ingredients",
-              "2 Enchanted Gravitite (`aether:enchanted_gravitite`), 4 §<item;mhera:heat_conductor>, 1 §<item;mhera:energy_crystal>"
+              "2 Enchanted Gravitite (aether:enchanted_gravitite), 4 §<item;mhera:heat_conductor>, 1 §<item;mhera:energy_crystal>"
             ],
             [
               "Mana fluid cost",
@@ -65,8 +65,8 @@
         {
           "type": "bullets",
           "items": [
-            "Right-clicking a block verifies a clear 3-block vertical column (`dy = 0..2`) before consuming 1 seal (unconsumed in Creative mode) and spawning the boss.",
-            "The Sun Spirit keeps its Gold Dungeon ice-crystal mechanic and remains invulnerable until struck by a reflected ice projectile."
+            "Right-clicking a block confirms 3 vertical blocks of free space above the target block before consuming 1 seal (unconsumed in Creative mode) and spawning the Sun Spirit.",
+            "The Sun Spirit keeps its Gold Dungeon ice-crystal mechanic and stays invulnerable until struck by a reflected ice projectile."
           ]
         }
       ]

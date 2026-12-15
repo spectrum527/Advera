@@ -3,7 +3,7 @@
   "category": "twilight_seals",
   "order": 20,
   "title": "Lich Rematch Seal",
-  "summary": "Optional Twilight Forest rematch item crafted without a mold in the Mana Assembler to summon Twilight Lich (`twilightforest:lich`).",
+  "summary": "Optional Twilight Forest rematch item assembled without a mold in the Mana Assembler to summon the Twilight Lich (twilightforest:lich).",
   "icon": "avera:tf_lich_seal",
   "tags": [
     "lich rematch seal",
@@ -21,7 +21,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;avera:tf_lich_seal> (max stack 16) is an optional Twilight Forest (`twilightforest`) boss rematch item. When Twilight Forest is installed, craft it in the §<link;avera:mana_assembler#overview;Mana Assembler> with the mold slot left empty."
+          "text": "The §<item;avera:tf_lich_seal> (stacks to 16) lets you rematch the Twilight Lich when Twilight Forest (twilightforest) is installed. Leave the §<link;avera:mana_assembler#overview;Mana Assembler> mold slot empty to craft it."
         },
         {
           "type": "table",
@@ -32,7 +32,7 @@
           "rows": [
             [
               "Summoned boss",
-              "Twilight Lich (`twilightforest:lich`)"
+              "Twilight Lich (twilightforest:lich)"
             ],
             [
               "Machine",
@@ -40,7 +40,7 @@
             ],
             [
               "Solid ingredients",
-              "2 Naga Scale (`twilightforest:naga_scale`), 4 Ender Pearl, 2 §<item;mhera:gold_plate>, 1 §<item;mhera:circuit>"
+              "2 Naga Scale (twilightforest:naga_scale), 4 Ender Pearl, 2 §<item;mhera:gold_plate>, 1 §<item;mhera:circuit>"
             ],
             [
               "Mana fluid cost",
@@ -65,7 +65,7 @@
         {
           "type": "bullets",
           "items": [
-            "Right-clicking a block checks a 3-block vertical column (`dy = 0..2`) at the target position for empty collision space before consuming 1 seal (unconsumed in Creative mode) and spawning the boss.",
+            "Using the seal on a block verifies 3 blocks of clear vertical space at the spawn point, then consumes 1 seal (except in Creative mode) to summon the boss.",
             "The Lich's Phase 1 shields block direct damage as normal; neither the §<link;avera:high_voltage_executioner#overview;High-Voltage Executioner> nor Arcane Strike bypasses shield reflection."
           ]
         }

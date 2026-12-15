@@ -75,8 +75,6 @@ public final class AveraCatalogManager {
     private static final Logger LOG = LoggerFactory.getLogger(AveraCatalogManager.class);
     private static final Gson GSON = new GsonBuilder().create();
     private static final String DATA_ROOT = "avera_data";
-    private static final Set<String> PROCESSING_MACHINES =
-            Set.of("macerator", "compressor", "extractor", "electric_furnace");
 
     private static final AtomicLong REVISION = new AtomicLong(1L);
     private static volatile AveraCatalog activeCatalog = AveraCatalog.EMPTY;
@@ -320,6 +318,14 @@ public final class AveraCatalogManager {
                 UpgraderOverrideRegistry.all().size());
     }
 
+    private static void reportInvalidInjection(MheraInjectionRecipe recipe) {
+        LOG.warn(
+                "Skipping {} for {}. This processor accepts one output, found {}",
+                recipe.id(),
+                recipe.machine(),
+                recipe.outputs().size());
+    }
+
     private static void syncMheraDynamicRecipes(AveraCatalog catalog) {
         ProcessingMachine.clearDynamicRecipes(AveraConstants.MOD_ID);
         WorkshopRecipeRegistry.clearDynamicRecipes(AveraConstants.MOD_ID);
@@ -333,7 +339,11 @@ public final class AveraCatalogManager {
                 continue;
             }
             String machine = entry.machine();
-            if (PROCESSING_MACHINES.contains(machine)) {
+            if (!entry.validOutputCount()) {
+                reportInvalidInjection(entry);
+                continue;
+            }
+            if (entry.singleOutputMachine()) {
                 var out = entry.outputs().get(0);
                 processingByMachine
                         .computeIfAbsent(machine, k -> new ArrayList<>())
@@ -374,6 +384,11 @@ public final class AveraCatalogManager {
 
     private static PresenceFilter createPresenceFilter(boolean checkTags) {
         return new PresenceFilter() {
+            @Override
+            public void invalidInjection(MheraInjectionRecipe recipe) {
+                reportInvalidInjection(recipe);
+            }
+
             @Override
             public boolean isModLoaded(String modId) {
                 return ModList.get().isLoaded(modId);

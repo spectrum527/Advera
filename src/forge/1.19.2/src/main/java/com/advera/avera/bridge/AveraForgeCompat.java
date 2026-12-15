@@ -31,6 +31,12 @@ public final class AveraForgeCompat {
 
     private AveraForgeCompat() {}
 
+    /** Return the play connection to check for the optional generator display channel. */
+    public static net.minecraft.network.Connection connection(
+            net.minecraft.server.level.ServerPlayer player) {
+        return player.connection.getConnection();
+    }
+
     public static Level level(Entity entity) {
         return entity.level;
     }

@@ -5,6 +5,8 @@ package com.advera.avera.common.catalog;
  * silently drop entries for absent optional adventure mods or version-specific items.
  */
 public interface PresenceFilter {
+    /** Reports an invalid recipe separately from a missing optional dependency. */
+    default void invalidInjection(MheraInjectionRecipe recipe) {}
 
     /**
      * Returns whether a mod with the given ID is currently loaded.

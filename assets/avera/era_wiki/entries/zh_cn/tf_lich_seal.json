@@ -3,7 +3,7 @@
   "category": "twilight_seals",
   "order": 20,
   "title": "巫妖重战印记",
-  "summary": "暮色森林可选联动重战媒介，在组装机中无需模具合成，右键开阔地面召唤巫妖（`twilightforest:lich`）。",
+  "summary": "暮色森林可选联动重战物品，无需模具在组装机合成，右键方块即可重新召唤巫妖（twilightforest:lich）。",
   "icon": "avera:tf_lich_seal",
   "tags": [
     "巫妖重战印记",
@@ -21,7 +21,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;avera:tf_lich_seal>（最大堆叠 16）是面向暮色森林（`twilightforest`）的首领重战印记，仅在已安装暮色森林时激活合成与召唤功能。将§<link;avera:mana_assembler#overview;组装机>的模具槽留空即可按阶段材料直接制造。"
+          "text": "§<item;avera:tf_lich_seal>（最大堆叠 16）用于重复挑战暮色森林（twilightforest）的巫妖，仅在安装暮色森林后开放制作与使用。在§<link;avera:mana_assembler#overview;组装机>中留空模具格即可按配方制造。"
         },
         {
           "type": "table",
@@ -32,15 +32,15 @@
           "rows": [
             [
               "召唤实体",
-              "巫妖（`twilightforest:lich`）"
+              "巫妖（twilightforest:lich）"
             ],
             [
               "合成设备",
-              "§<link;avera:mana_assembler#overview;组装机>（模具槽留空）"
+              "§<link;avera:mana_assembler#overview;组装机>（模具格留空）"
             ],
             [
               "固体原料",
-              "娜迦鳞片（`twilightforest:naga_scale`）×2、末影珍珠 ×4、§<item;mhera:gold_plate> ×2、§<item;mhera:circuit> ×1"
+              "娜迦鳞片（twilightforest:naga_scale）×2 + 末影珍珠 ×4 + §<item;mhera:gold_plate> ×2 + §<item;mhera:circuit> ×1"
             ],
             [
               "魔力流体消耗",
@@ -65,8 +65,8 @@
         {
           "type": "bullets",
           "items": [
-            "手持印记对方块右键时，系统会检查目标生成点竖直 3 格空间（`dy = 0..2`）是否无碰撞遮挡；空间通畅时消耗 1 枚印记（创造模式不消耗）并原地生成首领。",
-            "巫妖第一阶段的环绕护盾免疫常规直接伤害，§<link;avera:high_voltage_executioner#overview;高压处决台>与附术不会跳过破盾阶段。"
+            "右键方块召唤前会确认目标点上方 3 格空间没有固体阻挡；满足条件即扣除 1 枚印记（创造模式除外）并生成巫妖。",
+            "巫妖第一阶段的环绕护盾会按原机制抵挡常规直接伤害，§<link;avera:high_voltage_executioner#overview;高压处决台>与附术都不会跳过破盾阶段。"
           ]
         }
       ]

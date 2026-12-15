@@ -23,7 +23,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Unstable Mana Fluid (`avera:unstable_mana`) is a dark magenta (`0xFFD4388C`) derivative fluid synthesized in Machinera's §<link;mhera:chemical_reaction_pool#overview;Chemical Reaction Pool>. It emits light level 10 and cannot form a 2x2 infinite source."
+          "text": "Unstable Mana Fluid (avera:unstable_mana) is a dark magenta (0xFFD4388C) derivative fluid synthesized in Machinera's §<link;mhera:chemical_reaction_pool#overview;Chemical Reaction Pool>. It emits light level 10 and cannot form a 2x2 infinite source."
         },
         {
           "type": "item_showcase",
@@ -48,7 +48,7 @@
           "rows": [
             [
               "Fluid ID and tag",
-              "`avera:unstable_mana` / `#c:unstable_mana` (`#forge:unstable_mana` on 1.19.2)"
+              "avera:unstable_mana / #c:unstable_mana (#forge:unstable_mana on 1.19.2)"
             ],
             [
               "Density / viscosity / temperature",
@@ -114,9 +114,9 @@
         {
           "type": "bullets",
           "items": [
-            "Entities standing in Unstable Mana Fluid take 2.0 armor-bypassing magic damage (`avera:unstable_mana_burn`, with no knockback) every 20 ticks. Wearing a complete Hazmat or Nano suit halves this burn (1.0 per 20 ticks), and a complete Quantum suit (including compatible solar helmets) grants full immunity.",
+            "Entities standing in Unstable Mana Fluid take 2.0 armor-bypassing magic damage (avera:unstable_mana_burn, with no knockback) every 20 ticks. Wearing a complete Hazmat or Nano suit halves this burn (1.0 per 20 ticks), and a complete Quantum suit (including compatible solar helmets) grants full immunity.",
             "The §<link;avera:mana_fluid_generator#overview;Mana Fluid Generator> rejects Unstable Mana Fluid and cannot burn it for FE.",
-            "Supplies the §<link;avera:mana_bomb_maker#overview;Mana Bomb Maker> (10 mB per bomb), the §<link;avera:mana_enchantment_upgrader#overview;Mana Enchantment Upgrader>, and Machinera's §<link;mhera:chemical_sprayer#overview;Chemical Sprayer>."
+            "It supplies the §<link;avera:mana_bomb_maker#overview;Mana Bomb Maker> (10 mB per bomb), the §<link;avera:mana_enchantment_upgrader#overview;Mana Enchantment Upgrader>, and Machinera's §<link;mhera:chemical_sprayer#overview;Chemical Sprayer>."
           ]
         }
       ]

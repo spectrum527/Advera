@@ -3,7 +3,7 @@
   "category": "twilight_seals",
   "order": 30,
   "title": "Minoshroom Rematch Seal",
-  "summary": "Optional Twilight Forest rematch item crafted without a mold in the Mana Assembler to summon Minoshroom (`twilightforest:minoshroom`).",
+  "summary": "Optional Twilight Forest rematch item made without a mold in the Mana Assembler to summon the Minoshroom (twilightforest:minoshroom).",
   "icon": "avera:tf_minoshroom_seal",
   "tags": [
     "minoshroom rematch seal",
@@ -21,7 +21,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;avera:tf_minoshroom_seal> (max stack 16) is an optional Twilight Forest (`twilightforest`) boss rematch item. When Twilight Forest is installed, craft it in the §<link;avera:mana_assembler#overview;Mana Assembler> with the mold slot left empty."
+          "text": "The §<item;avera:tf_minoshroom_seal> (stacks to 16) summons the Minoshroom for repeat fights when Twilight Forest (twilightforest) is installed. Craft it directly in the §<link;avera:mana_assembler#overview;Mana Assembler> with no mold inserted."
         },
         {
           "type": "table",
@@ -32,7 +32,7 @@
           "rows": [
             [
               "Summoned boss",
-              "Minoshroom (`twilightforest:minoshroom`)"
+              "Minoshroom (twilightforest:minoshroom)"
             ],
             [
               "Machine",
@@ -40,7 +40,7 @@
             ],
             [
               "Solid ingredients",
-              "4 Raw Meef (`twilightforest:raw_meef`), 4 Red Mushroom, 2 §<item;mhera:bronze_plate>, 1 §<item;mhera:circuit>"
+              "4 Raw Meef (twilightforest:raw_meef), 4 Red Mushroom, 2 §<item;mhera:bronze_plate>, 1 §<item;mhera:circuit>"
             ],
             [
               "Mana fluid cost",
@@ -65,8 +65,8 @@
         {
           "type": "bullets",
           "items": [
-            "Right-clicking a block checks a 3-block vertical column (`dy = 0..2`) at the target position for empty collision space before consuming 1 seal (unconsumed in Creative mode) and spawning the boss.",
-            "Provides repeatable access to Meef Stroganoff for progression into the Fire Swamp as well as Diamond/Gold Minotaur Axes."
+            "Right-clicking a block checks that 3 vertical blocks above the target spot are free of solid collision; if clear, it consumes 1 seal (none in Creative mode) and spawns the Minoshroom.",
+            "Repeating the fight gives steady access to Meef Stroganoff for progression into the Fire Swamp as well as Diamond and Gold Minotaur Axes."
           ]
         }
       ]

@@ -3,7 +3,7 @@
   "category": "aether_seals",
   "order": 10,
   "title": "Slider Rematch Seal",
-  "summary": "Optional Aether rematch item crafted without a mold in the Mana Assembler to summon Slider (`aether:slider`).",
+  "summary": "Optional Aether rematch item crafted without a mold in the Mana Assembler to summon the Slider (aether:slider).",
   "icon": "avera:aether_slider_seal",
   "tags": [
     "slider rematch seal",
@@ -21,7 +21,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;avera:aether_slider_seal> (max stack 16) is an optional Aether (`aether`, supported on 1.19.2 and 1.21.1) dungeon boss rematch item, active whenever The Aether is loaded and the boss entity is registered."
+          "text": "The §<item;avera:aether_slider_seal> (stacks to 16) is a dungeon boss rematch item for The Aether (aether, supported on 1.19.2 and 1.21.1). Its recipe and summoning unlock whenever The Aether is loaded and the boss exists in that version."
         },
         {
           "type": "table",
@@ -32,7 +32,7 @@
           "rows": [
             [
               "Summoned boss",
-              "Slider (`aether:slider`)"
+              "Slider (aether:slider)"
             ],
             [
               "Machine",
@@ -40,7 +40,7 @@
             ],
             [
               "Solid ingredients",
-              "4 Zanite Gemstone (`aether:zanite_gemstone`), 2 §<item;mhera:steel_plate>, 1 §<item;mhera:circuit>"
+              "4 Zanite Gemstone (aether:zanite_gemstone), 2 §<item;mhera:steel_plate>, 1 §<item;mhera:circuit>"
             ],
             [
               "Mana fluid cost",
@@ -65,7 +65,7 @@
         {
           "type": "bullets",
           "items": [
-            "Right-clicking a block verifies a clear 3-block vertical column (`dy = 0..2`) before consuming 1 seal (unconsumed in Creative mode) and spawning the boss.",
+            "Right-clicking a block checks for 3 vertical blocks of clear space above the target position before consuming 1 seal (unconsumed in Creative mode) and spawning the Slider.",
             "The Slider retains its native Aether rule of taking damage only from pickaxe-class tools; non-pickaxe attacks and High-Voltage Executioner shocks do not bypass that check."
           ]
         }

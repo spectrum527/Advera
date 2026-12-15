@@ -123,6 +123,8 @@ public class ManaFluidGeneratorBlockEntity extends AveraMachineBlockEntityBase
             active = result.feGenerated() > 0;
         } else {
             lastOutputFePerTick = 0;
+            engine.setActiveMode(ManaGeneratorMode.IDLE);
+            engine.setActiveFuelId("");
         }
 
         // Charge internal electric tool / battery slot prior to grid export

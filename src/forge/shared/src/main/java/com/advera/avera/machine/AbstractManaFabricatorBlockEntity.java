@@ -4,7 +4,7 @@ import com.advera.avera.bridge.AveraBridgePlatform;
 import com.advera.avera.bridge.AveraEnergyHelper;
 import com.advera.avera.common.AveraConstants;
 import com.advera.avera.common.mana.FluidAmount;
-import com.advera.avera.common.mold.FabricatorIngredient;
+import com.advera.avera.common.mold.FabricatorInputs;
 import com.advera.avera.common.mold.FabricatorRecipe;
 import com.advera.avera.common.mold.ManaFabricatorEngine;
 import com.advera.avera.common.mold.MoldBlueprint;
@@ -239,46 +239,27 @@ public abstract class AbstractManaFabricatorBlockEntity extends AveraBaseMachine
         return indices;
     }
 
-    private int countMatching(String itemOrTagId) {
-        int total = 0;
+    private void consumeInputs(ServerLevel level, FabricatorInputs plan, FabricatorRecipe recipe) {
         for (int i = 0; i < inputSlotCount; i++) {
-            ItemStack s = inventory.getStackInSlot(1 + i);
-            if (!s.isEmpty() && AveraBridgePlatform.matchesItemOrTag(s, itemOrTagId)) {
-                total += s.getCount();
-            }
+            if (plan.reserved(i) > 0) inventory.extractItem(1 + i, plan.reserved(i), false);
         }
-        return total;
-    }
-
-    private void consumeIngredient(ServerLevel server, FabricatorIngredient ingredient) {
-        int remaining = ingredient.count();
-        for (int i = 0; i < inputSlotCount && remaining > 0; i++) {
-            int slot = 1 + i;
-            ItemStack s = inventory.getStackInSlot(slot);
-            if (!s.isEmpty() && AveraBridgePlatform.matchesItemOrTag(s, ingredient.itemId())) {
-                int take = Math.min(remaining, s.getCount());
-                s.shrink(take);
-                if (s.isEmpty()) {
-                    inventory.setStackInSlot(slot, ItemStack.EMPTY);
-                }
-                remaining -= take;
-            }
-        }
-        if (ingredient.remainderItemId() != null && !ingredient.remainderItemId().isBlank()) {
+        // Return containers only after all actual inputs have been removed.
+        for (var ingredient : recipe.inputs()) {
+            if (ingredient.remainderItemId() == null || ingredient.remainderItemId().isBlank())
+                continue;
             Item rem = AveraBridgePlatform.findItem(ingredient.remainderItemId());
-            if (rem != null) {
-                ItemStack remStack = new ItemStack(rem, ingredient.count());
-                for (int i = 0; i < inputSlotCount && !remStack.isEmpty(); i++) {
-                    remStack = inventory.insertItem(1 + i, remStack, false);
-                }
-                if (!remStack.isEmpty()) {
-                    Containers.dropItemStack(
-                            server,
-                            worldPosition.getX() + 0.5,
-                            worldPosition.getY() + 1.0,
-                            worldPosition.getZ() + 0.5,
-                            remStack);
-                }
+            if (rem == null) continue;
+            ItemStack stack = new ItemStack(rem, ingredient.count());
+            for (int i = 0; i < inputSlotCount && !stack.isEmpty(); i++) {
+                stack = inventory.insertItem(1 + i, stack, false);
+            }
+            if (!stack.isEmpty()) {
+                Containers.dropItemStack(
+                        level,
+                        worldPosition.getX() + 0.5,
+                        worldPosition.getY() + 1.0,
+                        worldPosition.getZ() + 0.5,
+                        stack);
             }
         }
     }
@@ -307,8 +288,13 @@ public abstract class AbstractManaFabricatorBlockEntity extends AveraBaseMachine
 
         List<FabricatorRecipe> candidates =
                 AveraCatalogManager.catalog().fabricatorRecipesFor(engine.getMachinePath());
-        ManaFabricatorEngine.IngredientInventory invView =
-                (id, count) -> countMatching(id) >= count;
+        var invView =
+                new FabricatorInputs(
+                        inputSlotCount,
+                        i -> inventory.getStackInSlot(1 + i).getCount(),
+                        (i, id) ->
+                                AveraBridgePlatform.matchesItemOrTag(
+                                        inventory.getStackInSlot(1 + i), id));
         ManaFabricatorEngine.FluidInventory fluidView =
                 (fluidId, amountMb) ->
                         amountMb <= 0
@@ -355,6 +341,12 @@ public abstract class AbstractManaFabricatorBlockEntity extends AveraBaseMachine
                         effectiveFe,
                         effectiveDuration);
 
+        // Revalidate the complete batch before changing any slots or tanks.
+        if (result.completed() && !engine.matches(matched, insertedMold, invView, fluidView)) {
+            engine.resetProgress();
+            setChanged();
+            return;
+        }
         if (result.feConsumed() > 0) {
             consumeFe(result.feConsumed());
         }
@@ -386,9 +378,7 @@ public abstract class AbstractManaFabricatorBlockEntity extends AveraBaseMachine
                             IFluidHandler.FluidAction.EXECUTE);
                 }
             }
-            for (FabricatorIngredient ingredient : result.consumedIngredients()) {
-                consumeIngredient(server, ingredient);
-            }
+            consumeInputs(server, invView, matched);
             if (result.moldConsumed()) {
                 if (result.moldShattered() || result.updatedMold().isEmpty()) {
                     inventory.setStackInSlot(SLOT_MOLD, ItemStack.EMPTY);

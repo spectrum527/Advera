@@ -25,6 +25,7 @@ import com.advera.avera.common.mold.MoldType;
 import com.advera.avera.common.mold.MoldTypeRegistry;
 import com.advera.avera.common.quench.QuenchRecipe;
 import com.advera.avera.common.quench.QuenchRecipeRegistry;
+import com.advera.avera.platform.AveraPlatform;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -36,6 +37,7 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.function.Predicate;
 import net.minecraft.server.packs.resources.ResourceManager;
 import net.minecraft.server.packs.resources.ResourceManagerReloadListener;
 import org.slf4j.Logger;
@@ -49,6 +51,20 @@ import org.slf4j.LoggerFactory;
 public final class AveraDataLoader implements ResourceManagerReloadListener {
 
     private static final Logger LOG = LoggerFactory.getLogger(AveraDataLoader.class);
+
+    private final Predicate<String> enchantments;
+    private final Predicate<String> itemTags;
+
+    /** Preserves early loading by callers without a live world registry. */
+    public AveraDataLoader() {
+        this(id -> true, AveraPlatform::itemTagHasEntries);
+    }
+
+    /** Use the snapshot being loaded before tags are bound to the live registries. */
+    public AveraDataLoader(Predicate<String> enchantments, Predicate<String> itemTags) {
+        this.enchantments = enchantments;
+        this.itemTags = itemTags;
+    }
 
     @Override
     public void onResourceManagerReload(ResourceManager manager) {
@@ -134,7 +150,7 @@ public final class AveraDataLoader implements ResourceManagerReloadListener {
                     if (parsed != null) rawOverrides.add(parsed);
                 });
 
-        PresenceFilter filter = AveraExternalRecipes.livePresenceFilter();
+        PresenceFilter filter = AveraExternalRecipes.livePresenceFilter(enchantments, itemTags);
         var result =
                 RecipeCatalogPruner.pruneAll(
                         rawCreatures,
@@ -146,14 +162,18 @@ public final class AveraDataLoader implements ResourceManagerReloadListener {
                         AveraConfig.enableDragonEggReplication(),
                         AveraConfig.enableAetherKeyRecasting());
 
+        // Long-lived addon registries must not retain the reload event or its tag context.
+        PresenceFilter runtime =
+                AveraExternalRecipes.livePresenceFilter(
+                        enchantments, AveraPlatform::itemTagHasEntries);
         ManaFuelRegistry.replaceDatapack(
-                RecipeCatalogPruner.pruneGeneratorFuels(rawFuels, filter), filter);
+                RecipeCatalogPruner.pruneGeneratorFuels(rawFuels, filter), runtime);
         QuenchRecipeRegistry.replaceDatapack(
-                RecipeCatalogPruner.pruneQuenchRecipes(rawQuench, filter), filter);
+                RecipeCatalogPruner.pruneQuenchRecipes(rawQuench, filter), runtime);
         BombMakerRecipeRegistry.replaceDatapack(
-                RecipeCatalogPruner.pruneBombMakerRecipes(rawBombs, filter), filter);
+                RecipeCatalogPruner.pruneBombMakerRecipes(rawBombs, filter), runtime);
         UpgraderOverrideRegistry.replaceDatapack(
-                RecipeCatalogPruner.pruneUpgraderOverrides(rawOverrides, filter), filter);
+                RecipeCatalogPruner.pruneUpgraderOverrides(rawOverrides, filter), runtime);
 
         AveraExternalRecipes.applyCatalog(result.catalog());
         LOG.info(

@@ -3,7 +3,7 @@
   "category": "combat_machines",
   "order": 30,
   "title": "Mana Bomb Maker",
-  "summary": "Condensation machine that solidifies Unstable Mana Fluid into throwable Unstable Mana Bombs with no solid casing required.",
+  "summary": "Condensation machine that solidifies Unstable Mana Fluid or Healing Hot Spring Water into throwable bombs with no solid casing required.",
   "icon": "avera:mana_bomb_maker",
   "tags": [
     "mana bomb maker",
@@ -20,7 +20,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;avera:mana_bomb_maker> is a bomb-making machine. It needs no solid casing items and condenses §<link;avera:unstable_mana#overview;Unstable Mana Fluid> directly into §<link;avera:unstable_mana_bomb#overview;Unstable Mana Bombs> at 100 bombs per 1,000 mB cell or bucket."
+          "text": "The §<item;avera:mana_bomb_maker> is a bomb-making machine. It needs no solid casing items and condenses §<link;avera:unstable_mana#overview;Unstable Mana Fluid> directly into §<link;avera:unstable_mana_bomb#overview;Unstable Mana Bombs> at 100 bombs per 1,000 mB cell or bucket, or condenses §<link;avera:healing_hot_spring#overview;Healing Hot Spring Water> into §<link;avera:healing_spring_bomb#overview;Healing Spring Bombs>."
         },
         {
           "type": "table",
@@ -31,7 +31,7 @@
           "rows": [
             [
               "Power and storage",
-              "FE, 64,000 FE internal buffer"
+              "FE power, 64,000 FE internal buffer"
             ],
             [
               "Input tank",
@@ -39,7 +39,7 @@
             ],
             [
               "Cost per bomb",
-              "Unstable Mana Bomb: 10 mB + 8 FE/t x 100t; Healing Spring Bomb: 100 mB + 16 FE/t x 100t"
+              "Unstable Mana Bomb: 10 mB + 8 FE/t x 100 ticks; Healing Spring Bomb: 100 mB + 16 FE/t x 100 ticks"
             ],
             [
               "Inventory slots",

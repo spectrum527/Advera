@@ -14,6 +14,7 @@ from pathlib import Path
 from typing import Any, Dict, List, Set, Tuple
 
 from PIL import Image
+from machine_animation import FRAMES, TICKS
 
 from generate_data import (
     ALL_ITEMS,
@@ -227,19 +228,31 @@ class Verifier:
                     if "animation" not in meta:
                         self.fail(f"Invalid fluid mcmeta: {mp}")
 
-        # 10 Machine block textures (5 faces each + thermal_mana_converter lit heat-port side)
+        # Static inventory / idle faces and three synchronized work strips per machine.
+        self.stats["machine_animations"] = 0
         for m in MACHINES:
-            faces = ["front", "front_lit", "side", "top", "bottom"]
-            if m == "thermal_mana_converter":
-                faces.append("side_lit")
-            for face in faces:
+            for face in ("front", "side", "top", "bottom", "front_lit", "side_lit", "top_lit"):
                 bp = TEX_ROOT / "block" / f"{m}_{face}.png"
+                mp = bp.with_suffix(".png.mcmeta")
                 if not bp.is_file():
                     self.fail(f"Missing machine block texture: {bp}")
-                else:
-                    with Image.open(bp) as im:
-                        if im.size != (16, 16):
-                            self.fail(f"Machine texture {bp.name} must be 16x16, got {im.size}")
+                    continue
+                with Image.open(bp) as im:
+                    if not face.endswith("_lit"):
+                        if im.size != (16, 16) or mp.exists():
+                            self.fail(f"Expected a static 16x16 face: {bp.name}")
+                        continue
+                    if im.size != (16, 16 * FRAMES) or im.getextrema()[-1] != (255, 255):
+                        self.fail(f"Invalid work strip size or opacity: {bp.name}")
+                        continue
+                    if not mp.is_file() or json.loads(mp.read_text()) != {"animation": {"frametime": TICKS}}:
+                        self.fail(f"Missing or out-of-sync work animation: {mp.name}")
+                    # The upgrader's side and front UVs omit rows 0-3.
+                    y0 = 4 if m == "mana_enchantment_upgrader" and face != "top_lit" else 0
+                    frames = {im.crop((0, y + y0, 16, y + 16)).tobytes() for y in range(0, im.height, 16)}
+                    if len(frames) < 3:
+                        self.fail(f"Work strip has no visible motion: {bp.name}")
+                    self.stats["machine_animations"] += 1
 
         # 17 Standalone item textures (excluding cells & buckets checked separately)
         non_fluid_items = [x for x in STANDALONE_ITEMS if x not in NAMED_CELLS and x not in BUCKETS]
@@ -396,8 +409,8 @@ class Verifier:
         self.stats["wiki_entries_zh"] = len(zh_files)
         self.stats["wiki_entries_en"] = len(en_files)
 
-        if len(zh_files) != 36 or set(zh_files.keys()) != set(en_files.keys()):
-            self.fail(f"Wikiera entries must be 36 symmetric zh_cn/en_us pairs; got zh={len(zh_files)}, en={len(en_files)}")
+        if len(zh_files) != 37 or set(zh_files.keys()) != set(en_files.keys()):
+            self.fail(f"Wikiera entries must be 37 symmetric zh_cn/en_us pairs; got zh={len(zh_files)}, en={len(en_files)}")
             return
 
         valid_anchors: Set[str] = set()
@@ -452,6 +465,7 @@ class Verifier:
             | {f"avera:{m}" for m in MOLDS}
             | {
                 "avera:divine_crystal_dust",
+                "avera:anti_gravity_shard",
                 "avera:unstable_mana_bomb",
                 "avera:healing_spring_bomb",
                 "avera:mana_coolant_cell_60k",
@@ -515,6 +529,26 @@ class Verifier:
                 self.fail(f"[{target}] Missing enchantment lang key: {ench}")
 
         # Blockstates & models -> texture resolution
+        for machine in MACHINES:
+            def model_json(kind: str, suffix: str = "") -> Dict[str, Any]:
+                return json.loads((assets_dir / "models" / kind / f"{machine}{suffix}.json").read_text())
+
+            base = f"avera:block/{machine}"
+            if model_json("item").get("parent") != base:
+                self.fail(f"[{target}] Machine item should use the idle model: {machine}")
+            variants = json.loads((assets_dir / "blockstates" / f"{machine}.json").read_text())["variants"]
+            for lit, suffix in (("false", ""), ("true", "_lit")):
+                for i, side in enumerate(("north", "east", "south", "west")):
+                    variant = variants.get(f"facing={side},lit={lit}", {})
+                    if variant.get("model") != base + suffix or variant.get("y", 0) != i * 90:
+                        self.fail(f"[{target}] Incorrect model for {machine}, facing={side},lit={lit}")
+                textures = model_json("block", suffix)["textures"]
+                for face, sprite in (("north", "front"), ("up", "top"), ("east", "side"), ("west", "side"), ("south", "side")):
+                    if textures.get(face) != f"{base}_{sprite}{suffix}":
+                        self.fail(f"[{target}] Wrong {face} texture on {machine}{suffix}")
+                if textures.get("particle") != f"{base}_side" or textures.get("down") != f"{base}_bottom":
+                    self.fail(f"[{target}] Expected static bottom and particle for {machine}{suffix}")
+
         for bs in sorted((assets_dir / "blockstates").glob("*.json")):
             doc = json.loads(bs.read_text(encoding="utf-8"))
             for state_key, entry in doc.get("variants", {}).items():
@@ -654,6 +688,7 @@ class Verifier:
             self.fail(f"[{target}] Expected version-guarded scute conversion missing: {expected_scute}")
         if not (avera_data / "mhera_injections" / "mac_aether_ambrosium_shard.json").is_file():
             self.fail(f"[{target}] Missing macerator injection for aether:ambrosium_shard")
+        self.verify_gravitite(out_dir, cfg)
         if not (avera_data / "chemical_reaction" / "unstable_mana.json").is_file():
             self.fail(f"[{target}] Missing chemical_reaction/unstable_mana.json")
         if not (avera_data / "chemical_reaction" / "healing_hot_spring.json").is_file():
@@ -664,6 +699,39 @@ class Verifier:
             self.fail(f"[{target}] Missing generator_fuels/inorganic_natural_gas_resonance.json")
         if not (avera_data / "fabricator_recipes" / "mana_coolant_cell_60k.json").is_file():
             self.fail(f"[{target}] Missing fabricator_recipes/mana_coolant_cell_60k.json")
+
+    def verify_gravitite(self, out_dir: Path, cfg: TargetConfig) -> None:
+        """Check both processing steps and the optional Aether tag members on every target."""
+        data = out_dir / "data"
+        catalog = data / "avera" / "avera_data"
+        tags = data / cfg.common_ns / "tags" / cfg.tag_item_dir
+        expected = {
+            "ores/gravitite": [
+                {"id": "aether:gravitite_ore", "required": False},
+                {"id": "#aether:ores/gravitite", "required": False},
+            ],
+            "shards/anti_gravity": ["avera:anti_gravity_shard"],
+            "dusts/ambrosium": ["avera:divine_crystal_dust"],
+        }
+        for path, values in expected.items():
+            tag = json.loads((tags / f"{path}.json").read_text(encoding="utf-8"))
+            if tag.get("replace") or tag.get("values") != values:
+                self.fail(f"[{cfg.target}] Incorrect or non-optional Gravitite ingredient tag: {path}")
+        mac = json.loads((catalog / "mhera_injections/mac_aether_gravitite_ore.json").read_text(encoding="utf-8"))
+        pool = json.loads((catalog / "chemical_reaction/enchanted_gravitite.json").read_text(encoding="utf-8"))
+        if mac.get("required_mod") != "aether" or pool.get("required_mod") != "aether":
+            self.fail(f"[{cfg.target}] Gravitite recipes must require The Aether")
+        if (mac["machine"] != "macerator"
+                or mac["input"] != {"tag": f"{cfg.common_ns}:ores/gravitite", "count": 1}
+                or mac["outputs"] != [{"item": "avera:anti_gravity_shard", "count": 1}]):
+            self.fail(f"[{cfg.target}] Incorrect Gravitite Ore maceration")
+        if (pool["item_inputs"] != [{"tag": f"{cfg.common_ns}:{p}", "count": 1}
+                                    for p in ("shards/anti_gravity", "dusts/ambrosium")]
+                or pool["fluid_inputs"] != [{"fluid": "mhera:sodium_hydroxide", "amount": 1000}]
+                or pool["item_outputs"] != [{"item": "aether:enchanted_gravitite", "count": 2}]
+                or pool["fluid_outputs"] or pool["heat_tier"] != "none"
+                or pool["duration"] != 160 or pool["fe_per_tick"] != 64):
+            self.fail(f"[{cfg.target}] Incorrect Enchanted Gravitite reaction")
 
     def run_all(self) -> int:
         mhera_ids = self.load_mhera_known_ids()

@@ -22,7 +22,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;avera:mold_press> is a imprinting machine. Given Clay Balls and a supported template item, it produces a blueprint mold while leaving the original template item untouched in its slot."
+          "text": "The §<item;avera:mold_press> is an imprinting machine. Given Clay Balls and a supported template item, it produces a blueprint mold while leaving the original template item untouched in its slot."
         },
         {
           "type": "table",
@@ -33,7 +33,7 @@
           "rows": [
             [
               "Power and storage",
-              "FE, 64,000 FE internal buffer"
+              "FE power, 64,000 FE internal buffer"
             ],
             [
               "Energy and duration",
@@ -62,7 +62,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Imprinting strips all enchantments, durability damage, custom names, and custom NBT or Data Components from the template item, storing only its clean registry ID (`avera:mold_blueprint`). Items like Dragon Horns and Summoning Crystals therefore replicate as empty, unbound items."
+          "text": "Imprinting strips all enchantments, durability damage, custom names, and extra item data from the template item, storing only its clean item ID (avera:mold_blueprint). Items like Dragon Horns and Summoning Crystals therefore replicate as empty, unbound items."
         },
         {
           "type": "table",
@@ -136,7 +136,7 @@
           "type": "bullets",
           "items": [
             "Hoppers, pipes, and Pulling or Ejector Upgrades interact only with the clay input slot and the mold output slot, leaving the template item in place.",
-            "Items in `#avera:mold_blacklist` and disabled config entries such as Ice and Fire dragon eggs (`enableDragonEggReplication=false` by default) cannot be imprinted."
+            "Items in #avera:mold_blacklist and disabled config entries such as Ice and Fire dragon eggs (enableDragonEggReplication=false by default) cannot be imprinted."
           ]
         }
       ]

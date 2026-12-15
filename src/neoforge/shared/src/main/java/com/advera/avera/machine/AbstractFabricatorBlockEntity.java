@@ -4,7 +4,7 @@ import com.advera.avera.AveraRegistries;
 import com.advera.avera.bridge.AveraExternalRecipes;
 import com.advera.avera.common.AveraConstants;
 import com.advera.avera.common.mana.FluidAmount;
-import com.advera.avera.common.mold.FabricatorIngredient;
+import com.advera.avera.common.mold.FabricatorInputs;
 import com.advera.avera.common.mold.FabricatorRecipe;
 import com.advera.avera.common.mold.ManaFabricatorEngine;
 import com.advera.avera.common.mold.MoldBlueprint;
@@ -137,7 +137,11 @@ public abstract class AbstractFabricatorBlockEntity extends AveraMachineBlockEnt
         MoldBlueprint insertedMold = MoldItem.readBlueprint(items.get(SLOT_MOLD));
         List<FabricatorRecipe> candidates =
                 AveraExternalRecipes.catalog().fabricatorRecipesFor(engine.getMachinePath());
-        ManaFabricatorEngine.IngredientInventory invView = this::hasAtLeastIngredient;
+        var invView =
+                new FabricatorInputs(
+                        inputCount,
+                        i -> items.get(SLOT_INPUT_START + i).getCount(),
+                        (i, id) -> matchesIngredient(items.get(SLOT_INPUT_START + i), id));
         ManaFabricatorEngine.FluidInventory fluidView =
                 (fid, amt) -> SimpleManaTank.amountOf(fid, inorganicTank, organicTank) >= amt;
 
@@ -152,11 +156,12 @@ public abstract class AbstractFabricatorBlockEntity extends AveraMachineBlockEnt
             int maxStack = outItem != null ? new ItemStack(outItem).getMaxStackSize() : 64;
             ItemStack curOut = items.get(outputSlot);
             outputFits =
-                    ManaFabricatorEngine.canAcceptOutput(
-                            curOut.isEmpty() ? "" : AveraPlatform.itemId(curOut),
-                            curOut.getCount(),
-                            maxStack,
-                            matched);
+                    outItem != null
+                            && ManaFabricatorEngine.canAcceptOutput(
+                                    curOut.isEmpty() ? "" : AveraPlatform.itemId(curOut),
+                                    curOut.getCount(),
+                                    maxStack,
+                                    matched);
             var stats =
                     up.stats(
                             matched.durationTicks(),
@@ -179,6 +184,12 @@ public abstract class AbstractFabricatorBlockEntity extends AveraMachineBlockEnt
                         effFePerTick,
                         effDuration);
 
+        // Revalidate the complete batch before changing any slots or tanks.
+        if (result.completed() && !engine.matches(matched, insertedMold, invView, fluidView)) {
+            engine.resetProgress();
+            setChanged();
+            return;
+        }
         if (result.feConsumed() > 0) {
             storedFe = Math.max(0L, storedFe - result.feConsumed());
             changed = true;
@@ -204,7 +215,7 @@ public abstract class AbstractFabricatorBlockEntity extends AveraMachineBlockEnt
                         inorganicTank,
                         organicTank);
             }
-            consumeIngredients(level, result.consumedIngredients());
+            consumeInputs(level, invView, matched);
 
             if (result.moldConsumed()) {
                 if (result.moldShattered() || result.updatedMold().isEmpty()) {
@@ -233,39 +244,16 @@ public abstract class AbstractFabricatorBlockEntity extends AveraMachineBlockEnt
                         || stack.has(AveraRegistries.MOLD_BLUEPRINT.get()));
     }
 
-    private boolean hasAtLeastIngredient(String itemOrTagId, int required) {
-        int found = 0;
-        for (int i = SLOT_INPUT_START; i < SLOT_INPUT_START + inputCount; i++) {
-            ItemStack s = items.get(i);
-            if (!s.isEmpty() && matchesIngredient(s, itemOrTagId)) {
-                found += s.getCount();
-                if (found >= required) {
-                    return true;
-                }
-            }
+    private void consumeInputs(ServerLevel level, FabricatorInputs plan, FabricatorRecipe recipe) {
+        for (int i = 0; i < inputCount; i++) {
+            if (plan.reserved(i) > 0) items.get(SLOT_INPUT_START + i).shrink(plan.reserved(i));
         }
-        return false;
-    }
-
-    private void consumeIngredients(ServerLevel level, List<FabricatorIngredient> ingredients) {
-        for (FabricatorIngredient ing : ingredients) {
-            int remaining = ing.count();
-            for (int i = SLOT_INPUT_START;
-                    i < SLOT_INPUT_START + inputCount && remaining > 0;
-                    i++) {
-                ItemStack s = items.get(i);
-                if (!s.isEmpty() && matchesIngredient(s, ing.itemId())) {
-                    int take = Math.min(remaining, s.getCount());
-                    s.shrink(take);
-                    remaining -= take;
-                    if (ing.remainderItemId() != null && !ing.remainderItemId().isBlank()) {
-                        ItemStack rem = AveraPlatform.itemStack(ing.remainderItemId(), take);
-                        if (!rem.isEmpty()) {
-                            Block.popResource(level, worldPosition.above(), rem);
-                        }
-                    }
-                }
-            }
+        for (var ingredient : recipe.inputs()) {
+            if (ingredient.remainderItemId() == null || ingredient.remainderItemId().isBlank())
+                continue;
+            ItemStack rem =
+                    AveraPlatform.itemStack(ingredient.remainderItemId(), ingredient.count());
+            if (!rem.isEmpty()) Block.popResource(level, worldPosition.above(), rem);
         }
     }
 

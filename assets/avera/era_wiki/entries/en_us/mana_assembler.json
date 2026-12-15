@@ -21,7 +21,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The §<item;avera:mana_assembler> is a assembly machine with four inputs. Every recipe uses standard Machinera components such as Steel Shafts, Electric Motors, Coils, Circuits, Power Units, and Frequency Transmitters without adding custom intermediate parts."
+          "text": "The §<item;avera:mana_assembler> is an assembly machine with four inputs. Every recipe uses standard Machinera components such as Steel Shafts, Electric Motors, Coils, Circuits, Power Units, and Frequency Transmitters without adding custom intermediate parts."
         },
         {
           "type": "table",
@@ -32,7 +32,7 @@
           "rows": [
             [
               "Power and storage",
-              "FE, 512,000 FE internal buffer"
+              "FE power, 512,000 FE internal buffer"
             ],
             [
               "Power and duration",
@@ -70,9 +70,9 @@
         {
           "type": "bullets",
           "items": [
-            "Vanilla: Trident, Elytra, and Mace (1.21+).",
-            "Twilight Forest: Minotaur Axe, Mazebreaker, Giant Sword and Pickaxe, Ice Sword, Block and Chain, all 4 specialty bows, all 4 Lich scepters, Lamp of Cinders, plus fragile-mold Glass Sword (6 uses), Ore Magnet (5 uses), Peacock Feather Fan (5 uses), Crumble Horn (4 uses), and Moonworm Queen (6 uses).",
-            "The Aether, Cataclysm, and Ice and Fire: Valkyrie Lance, Hammer of Kingbdogz, 6 specialty swords, Lightning Knives (4 per craft); Cataclysm Assault Shoulder Weapons, Laser Gatling, Meat Shredder, gauntlets, Astrape, Wrath of the Desert, and Mechanical Fusion Anvil; Ice and Fire Pixie Wand, Siren Flute, Lich Staff, empty Dragon Horn, unbound Summoning Crystals, and Gorgon Head (3 uses)."
+            "Vanilla recipes assemble the Trident, Elytra, and Mace (1.21+).",
+            "Twilight Forest recipes cover the Minotaur Axe, Mazebreaker, Giant Sword and Pickaxe, Ice Sword, Block and Chain, all 4 specialty bows, all 4 Lich scepters, and Lamp of Cinders, plus fragile-mold copies of the Glass Sword (6 uses), Ore Magnet (5 uses), Peacock Feather Fan (5 uses), Crumble Horn (4 uses), and Moonworm Queen (6 uses).",
+            "The Aether, Cataclysm, and Ice and Fire recipes cover the Valkyrie Lance, Hammer of Kingbdogz, 6 specialty swords, and Lightning Knives (4 per craft); Cataclysm Assault Shoulder Weapons, Laser Gatling, Meat Shredder, gauntlets, Astrape, Wrath of the Desert, and Mechanical Fusion Anvil; and Ice and Fire Pixie Wand, Siren Flute, Lich Staff, empty Dragon Horn, unbound Summoning Crystals, and Gorgon Head (3 uses)."
           ]
         },
         {

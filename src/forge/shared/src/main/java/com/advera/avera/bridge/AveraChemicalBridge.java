@@ -14,8 +14,8 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 /**
- * Registers Advera's two official Chemical Reaction Pool recipes directly through Machinera v2.2.0+
- * public API {@link ChemicalReactionRecipes#registerAddon(List)} without any Mixin.
+ * Registers Advera's Chemical Reaction Pool recipes through Machinera's {@link
+ * ChemicalReactionRecipes#registerAddon(List)} API.
  */
 public final class AveraChemicalBridge {
 
@@ -52,7 +52,7 @@ public final class AveraChemicalBridge {
                             itemOut,
                             spec.durationTicks(),
                             spec.energyPerTick(),
-                            List.of(),
+                            spec.requiredMods(),
                             HeatTier.byId(spec.heatTier())));
         }
         ChemicalReactionRecipes.registerAddon(mapped);

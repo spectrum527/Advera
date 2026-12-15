@@ -32,7 +32,7 @@
           "rows": [
             [
               "Power and storage",
-              "FE, 4,000,000 FE internal buffer"
+              "FE power, 4,000,000 FE internal buffer"
             ],
             [
               "Input tanks",
@@ -75,28 +75,28 @@
           ],
           "rows": [
             [
-              "0 to Lv.1",
-              "1,024 FE/t, 200t",
+              "0 to Level 1",
+              "1,024 FE/t, 200 ticks",
               "204,800 FE",
               "2,000 + 2,000 mB",
               "+20% armor-bypassing magic damage",
-              "4s Wither I (amp=0)"
+              "4s Wither I"
             ],
             [
-              "1 to Lv.2",
-              "2,048 FE/t, 400t",
+              "1 to Level 2",
+              "2,048 FE/t, 400 ticks",
               "819,200 FE",
               "4,000 + 4,000 mB",
               "+50% armor-bypassing magic damage",
-              "4s Wither II (amp=1)"
+              "4s Wither II"
             ],
             [
-              "2 to Lv.3",
-              "4,096 FE/t, 600t",
+              "2 to Level 3",
+              "4,096 FE/t, 600 ticks",
               "2,457,600 FE",
               "8,000 + 8,000 mB",
               "+100% armor-bypassing magic damage",
-              "4s Wither IV (amp=3)"
+              "4s Wither IV (skips Wither III)"
             ]
           ]
         }
@@ -104,7 +104,7 @@
     },
     {
       "id": "eligible_weapons",
-      "title": "Supported weapons (`#avera:enchantable/quench_weapon`)",
+      "title": "Supported weapons (#avera:enchantable/quench_weapon)",
       "blocks": [
         {
           "type": "bullets",

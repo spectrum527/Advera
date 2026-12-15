@@ -3,7 +3,7 @@
   "category": "combat_machines",
   "order": 30,
   "title": "魔力炸药机",
-  "summary": "炸弹凝结设备，仅消耗不稳定魔力流体与低功率电能即可批量产出不稳定魔力炸弹。",
+  "summary": "炸弹凝结设备，无需固体弹壳，消耗不稳定魔力流体或治愈温泉水与低功率电能即可批量产出投掷炸弹。",
   "icon": "avera:mana_bomb_maker",
   "tags": [
     "魔力炸药机",
@@ -20,7 +20,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;avera:mana_bomb_maker> 是炸弹制造机。机器无需任何固体弹壳耗材，直接将槽内的§<link;avera:unstable_mana#overview;不稳定魔力流体>低压凝结为§<link;avera:unstable_mana_bomb#overview;不稳定魔力炸弹>，每 1,000 mB 流体可制造 100 颗炸弹。"
+          "text": "§<item;avera:mana_bomb_maker>是炸弹制造机。机器无需固体弹壳耗材，直接将储罐内的§<link;avera:unstable_mana#overview;不稳定魔力流体>低压凝结为§<link;avera:unstable_mana_bomb#overview;不稳定魔力炸弹>（每 1,000 mB 可制造 100 颗），也可将§<link;avera:healing_hot_spring#overview;治愈温泉水>凝结为§<link;avera:healing_spring_bomb#overview;温泉净愈弹>。"
         },
         {
           "type": "table",
@@ -31,23 +31,23 @@
           "rows": [
             [
               "供电与缓存",
-              "FE，内置 64,000 FE 缓存"
+              "使用 FE 供电，内置 64,000 FE 缓存"
             ],
             [
-              "流体输入槽",
-              "1 个 8,000 mB 动态流体输入槽（默认支持不稳定魔力流体与治愈温泉水）"
+              "流体输入储罐",
+              "1 个 8,000 mB 通用流体储罐（默认支持不稳定魔力流体与治愈温泉水）"
             ],
             [
               "单颗成型消耗",
               "不稳定魔力炸弹：10 mB + 8 FE/t × 100 tick；温泉净愈弹：100 mB + 16 FE/t × 100 tick"
             ],
             [
-              "槽位配置",
-              "1 个成品输出槽（堆叠上限 16）+ 4 个升级槽"
+              "物品格",
+              "1 个成品输出格（堆叠上限 16）+ 4 个升级格"
             ],
             [
               "兼容升级",
-              "§<item;mhera:overclocker_upgrade>、§<item;mhera:transformer_upgrade>、§<item;mhera:energy_storage_upgrade>、§<item;mhera:ejector_upgrade>、§<item;mhera:fluid_pulling_upgrade>、§<item;mhera:redstone_inverter_upgrade>"
+              "§<item;mhera:overclocker_upgrade>、§<item;mhera:transformer_upgrade>与§<item;mhera:energy_storage_upgrade>；§<item;mhera:ejector_upgrade>、§<item;mhera:fluid_pulling_upgrade>与§<item;mhera:redstone_inverter_upgrade>"
             ]
           ]
         },
@@ -101,8 +101,8 @@
         {
           "type": "bullets",
           "items": [
-            "由于§<item;avera:unstable_mana_bomb> 的单格最大堆叠数为 16，输出槽满 16 颗后机器会自动暂停，建议在升级槽安装§<item;mhera:ejector_upgrade> 将成品持续导出至相邻储物箱。",
-            "安装§<item;mhera:fluid_pulling_upgrade> 可直接从相邻§<link;mhera:chemical_reaction_pool#overview;化学反应池>或储罐抽入不稳定魔力流体，也可手持流体单元或桶右键机身手动注入。"
+            "§<item;avera:unstable_mana_bomb>的单格最大堆叠数为 16，输出格满 16 颗后机器会自动暂停，建议在升级格安装§<item;mhera:ejector_upgrade>将成品持续导出至相邻储物箱。",
+            "安装§<item;mhera:fluid_pulling_upgrade>可直接从相邻的§<link;mhera:chemical_reaction_pool#overview;化学反应池>或储罐抽入对应流体，也可以手持流体单元或桶右键机身手动注入。"
           ]
         }
       ]

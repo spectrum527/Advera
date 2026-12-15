@@ -94,6 +94,8 @@ public final class AveraForgeCompat {
                                                 out.accept(
                                                         AveraRegistries.DIVINE_CRYSTAL_DUST.get());
                                                 out.accept(
+                                                        AveraRegistries.ANTI_GRAVITY_SHARD.get());
+                                                out.accept(
                                                         AveraRegistries.UNSTABLE_MANA_BOMB.get());
                                                 out.accept(
                                                         AveraRegistries.HEALING_SPRING_BOMB.get());
@@ -133,6 +135,12 @@ public final class AveraForgeCompat {
                                     .build());
 
     private AveraForgeCompat() {}
+
+    /** Return the play connection to check for the optional generator display channel. */
+    public static net.minecraft.network.Connection connection(
+            net.minecraft.server.level.ServerPlayer player) {
+        return player.connection.connection;
+    }
 
     public static Level level(Entity entity) {
         return entity.level();

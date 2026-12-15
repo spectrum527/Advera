@@ -3,7 +3,7 @@
   "category": "twilight_seals",
   "order": 70,
   "title": "雪怪首领重战印记",
-  "summary": "暮色森林可选联动重战媒介，在组装机中无需模具合成，右键开阔地面召唤雪怪首领（`twilightforest:alpha_yeti`）。",
+  "summary": "暮色森林可选联动重战物品，在组装机中无需模具合成，右键方块召唤雪怪首领（twilightforest:alpha_yeti）。",
   "icon": "avera:tf_alpha_yeti_seal",
   "tags": [
     "雪怪首领重战印记",
@@ -21,7 +21,7 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "§<item;avera:tf_alpha_yeti_seal>（最大堆叠 16）是面向暮色森林（`twilightforest`）的首领重战印记，仅在已安装暮色森林时激活合成与召唤功能。将§<link;avera:mana_assembler#overview;组装机>的模具槽留空即可按阶段材料直接制造。"
+          "text": "§<item;avera:tf_alpha_yeti_seal>（最大堆叠 16）用于重新召唤暮色森林（twilightforest）的雪怪首领，在安装暮色森林后开放制作与使用。将§<link;avera:mana_assembler#overview;组装机>模具格留空即可按配方组装。"
         },
         {
           "type": "table",
@@ -32,15 +32,15 @@
           "rows": [
             [
               "召唤实体",
-              "雪怪首领（`twilightforest:alpha_yeti`）"
+              "雪怪首领（twilightforest:alpha_yeti）"
             ],
             [
               "合成设备",
-              "§<link;avera:mana_assembler#overview;组装机>（模具槽留空）"
+              "§<link;avera:mana_assembler#overview;组装机>（模具格留空）"
             ],
             [
               "固体原料",
-              "极地毛皮（`twilightforest:arctic_fur`）×4、蓝冰 ×4、§<item;mhera:steel_plate> ×2、§<item;mhera:advanced_circuit> ×1"
+              "极地毛皮（twilightforest:arctic_fur）×4 + 蓝冰 ×4 + §<item;mhera:steel_plate> ×2 + §<item;mhera:advanced_circuit> ×1"
             ],
             [
               "魔力流体消耗",
@@ -65,8 +65,8 @@
         {
           "type": "bullets",
           "items": [
-            "手持印记对方块右键时，系统会检查目标生成点竖直 3 格空间（`dy = 0..2`）是否无碰撞遮挡；空间通畅时消耗 1 枚印记（创造模式不消耗）并原地生成首领。",
-            "可重复刷取雪怪首领毛皮与寒冰炸弹，也是后续制作§<link;avera:tf_snow_queen_seal#overview;冰雪女王重战印记>的前置补给。"
+            "手持印记右键方块时，只有目标点上方 3 格空间无固体阻挡才会消耗 1 枚印记（创造模式不消耗）并原地召唤雪怪首领。",
+            "重复讨伐雪怪首领可稳定获取雪怪首领毛皮与寒冰炸弹，二者也是后续制作§<link;avera:tf_snow_queen_seal#overview;冰雪女王重战印记>的原料。"
           ]
         }
       ]

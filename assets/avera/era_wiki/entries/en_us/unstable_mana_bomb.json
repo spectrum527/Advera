@@ -32,7 +32,7 @@
           "rows": [
             [
               "Item and entity ID",
-              "`avera:unstable_mana_bomb`"
+              "avera:unstable_mana_bomb"
             ],
             [
               "Max stack / throw cooldown",
@@ -44,7 +44,7 @@
             ],
             [
               "Damage type",
-              "`avera:unstable_mana_explosion` (`#minecraft:bypasses_armor` magic damage)"
+              "avera:unstable_mana_explosion (#minecraft:bypasses_armor magic damage)"
             ],
             [
               "Damage falloff",
@@ -60,13 +60,13 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "The bomb detonates on impact with any block or entity. Damage scales linearly with distance `d` from the impact point using `D(d) = max(6.0, 30.0 * (1 - 0.8 * min(d, 4.0) / 4.0))`: 30.0 at 0 blocks, 18.0 at 2.0 blocks, and 6.0 at 4.0 blocks."
+          "text": "The bomb detonates on impact with any block or entity. Damage decreases linearly with distance from the impact point by 6.0 per block: 30.0 at 0 blocks, 18.0 at 2.0 blocks, and a minimum of 6.0 at the 4.0-block edge."
         },
         {
           "type": "callout",
           "style": "warning",
           "title": "Pet immunity and thrower self-damage",
-          "text": "The blast spares armor stands, tamed pets and mounts (`TamableAnimal` and `OwnableEntity`), and entities in `#avera:bomb_immune`. It respects boss shields and per-hit damage caps, and it still damages the thrower within 4.0 blocks."
+          "text": "The blast spares armor stands, tamed pets and mounts, and entities in #avera:bomb_immune. It respects boss shields and per-hit damage caps, and it still damages the thrower within 4.0 blocks."
         }
       ]
     }

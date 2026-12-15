@@ -38,6 +38,7 @@ public final class AveraNetwork {
             return;
         }
         registered = true;
+        FuelSync.register();
         int id = 0;
         CHANNEL.messageBuilder(ExecutionerActionPacket.class, id++, NetworkDirection.PLAY_TO_SERVER)
                 .encoder(ExecutionerActionPacket::encode)

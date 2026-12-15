@@ -1,0 +1,44 @@
+{
+  "id": "anti_gravity_shard",
+  "category": "molds_materials",
+  "order": 65,
+  "title": "Anti-Gravity Shard",
+  "summary": "With The Aether installed, one Gravitite Ore yields two Enchanted Gravitite after maceration and refining.",
+  "icon": "avera:anti_gravity_shard",
+  "tags": [
+    "aether",
+    "gravitite ore",
+    "enchanted gravitite",
+    "macerator",
+    "chemical reaction pool"
+  ],
+  "item_bindings": [
+    "avera:anti_gravity_shard"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Maceration",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Process 1 Gravitite Ore from The Aether in the §<link;mhera:macerator#overview;Macerator> to obtain 1 §<item;avera:anti_gravity_shard>. Shards stack up to 64."
+        }
+      ]
+    },
+    {
+      "id": "refining",
+      "title": "Enchanted Gravitite",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Fill a standard §<link;mhera:chemical_reaction_pool#overview;Chemical Reaction Pool> with 1,000 mB of §<link;mhera:sodium_hydroxide#overview;Sodium Hydroxide Solution>. Add 1 Anti-Gravity Shard and 1 §<link;avera:divine_crystal_dust#overview;Ambrosium Shard Dust> to produce 2 Enchanted Gravitite."
+        },
+        {
+          "type": "paragraph",
+          "text": "The reaction draws 64 FE/t for 8 seconds and consumes 10,240 FE in total."
+        }
+      ]
+    }
+  ]
+}

@@ -75,8 +75,16 @@ public record FabricatorRecipe(
         if (fluidInputs == null || fluidInputs.isEmpty()) {
             fluidInputs = List.of();
         } else {
+            var totals = new java.util.LinkedHashMap<String, Integer>();
+            for (var fluid : fluidInputs) {
+                if (fluid != null && fluid.amountMb() > 0) {
+                    totals.merge(fluid.fluidId(), fluid.amountMb(), Math::addExact);
+                }
+            }
             fluidInputs =
-                    fluidInputs.stream().filter(fa -> fa != null && fa.amountMb() > 0).toList();
+                    totals.entrySet().stream()
+                            .map(e -> new FluidAmount(e.getKey(), e.getValue()))
+                            .toList();
             if (inorganicMb == 0 && organicMb == 0) {
                 int inorg = 0;
                 int org = 0;

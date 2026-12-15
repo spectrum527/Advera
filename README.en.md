@@ -73,6 +73,8 @@ Early on, the Solar Mana Converter (`avera:solar_mana_converter`) converts mob d
 
 Unstable Mana and Healing Hot Spring Water register directly into Machinera's Chemical Reaction Pool through the public `ChemicalReactionRecipes.registerAddon` API. To make Ambrosium Shard Dust (`avera:divine_crystal_dust`) for hot spring water, crush The Aether's Ambrosium Shards (`aether:ambrosium_shard`) in a Machinera Macerator (1→2) when The Aether is installed, or synthesize 4 dust directly in the Mana Caster without a mold. Advera also adds monster-drop recipes to Machinera's Extractor, Macerator, Compressor, and Thermal Centrifuge so mob-farm byproducts can be processed into rubber, carbon fibre, sulfur dust, silicon dioxide dust, and iridium shards.
 
+With The Aether installed, process 1 Gravitite Ore in the Macerator to get 1 **Anti-Gravity Shard** (`avera:anti_gravity_shard`). Combine the shard with 1 Ambrosium Shard Dust and 1,000 mB of Sodium Hydroxide Solution in a standard Chemical Reaction Pool. After 8 seconds, the pool produces 2 Enchanted Gravitite (`aether:enchanted_gravitite`).
+
 ### Dual-fluid power and mob harvesting
 
 The Mana Fluid Generator (`avera:mana_fluid_generator`) has a shared base output limit of `2,048 FE/t` with a `2,000,000 FE` buffer, two `16,000 mB` fluid tanks, and an item charging slot. Its operating mode changes automatically based on tank contents.
@@ -112,9 +114,13 @@ For ranged area damage, the Mana Bomb Maker (`avera:mana_bomb_maker`) condenses 
 
 In the Mana Enchantment Upgrader (`avera:mana_enchantment_upgrader`), you can feed Unstable Mana through fluid pipes, right-clicked buckets or cells, or the GUI fluid slot. Insert an enchanted item or enchanted book, choose an enchantment from the scrollable list, and spend Unstable Mana, Lapis Dust, and FE to push multi-level enchantments past vanilla limits (`+3` levels above the vanilla cap by default, up to a global cap of `10`). Arcane Strike, Decay, and single-level enchantments such as Mending or Silk Touch are excluded.
 
+## Advancements
+
+Obtain an Advera machine or collect mana or healing spring water in a bucket or cell to reveal the Advera tab. Its 12 advancements cover conversion, molds, casting and cooling. You can collect the two types of mana separately and finish the entire tree without any optional adventure mods.
+
 ## Migrating to 4.x
 
-Run Machinera’s offline migration tool on a copy of the world. The generator stores its buffer, prepaid generation and batch rate separately in `fe`, `pending_fe` and `pending_max_fe_per_tick`. The fuel identity and mode survive a restart. Electrical amounts and rates scale by four once. Heat, fluid volumes and operation times stay unchanged.
+Machinera 4.0.0 automatically backs up and migrates a copy of a 3.2.5 or 3.9.9 world when you first open it. The generator stores its buffer, prepaid generation and batch rate separately in `fe`, `pending_fe` and `pending_max_fe_per_tick`. The fuel identity and mode survive a restart. Electrical amounts and rates scale by four once. Heat, fluid volumes and operation times stay unchanged.
 
 Custom recipes use `fe_per_tick` and quenching uses `per_level_fe_costs`. Charging and external output share the generator’s throughput allowance. Up to four I/O upgrades count towards that limit.
 
