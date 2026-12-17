@@ -17,9 +17,9 @@ permissions:
   contents: read
 
 env:
-  MOD_VERSION: "4.0.0"
-  MHERA_VERSION: "4.0.0"
-  MHERA_REF: 4bea2e2a93c6c37c44a8e5669752ec4d7294b281
+  MOD_VERSION: "4.1.0"
+  MHERA_VERSION: "4.1.0"
+  MHERA_REF: 031102478655f3d129e9f80f0e6c223105c76c2e
 
 jobs:
   assets-and-governance:
