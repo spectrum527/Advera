@@ -402,7 +402,7 @@ def read_mod_version(props_path: Path) -> str:
         for line in props_path.read_text(encoding="utf-8").splitlines():
             if line.startswith("mod_version="):
                 return line.split("=", 1)[1].strip()
-    return "4.0.0"
+    return "4.1.0"
 
 
 def default_release_jars() -> list[tuple[str, Path]]:
