@@ -25,7 +25,7 @@ class BombAndUpgraderTest {
     @Test
     void chemicalReactionPoolRecipesMatchExactContract() {
         List<AveraChemicalRecipes.ChemicalRecipeSpec> neoRecipes = AveraChemicalRecipes.all(false);
-        assertEquals(3, neoRecipes.size());
+        assertEquals(6, neoRecipes.size());
 
         AveraChemicalRecipes.ChemicalRecipeSpec unstable = neoRecipes.get(0);
         assertEquals(AveraChemicalRecipes.UNSTABLE_MANA_RECIPE_ID, unstable.id());

@@ -249,6 +249,39 @@ public final class AveraChemicalRecipes {
 
     /** Returns all recipe definitions, including those gated by Machinera's presence filter. */
     public static List<ChemicalRecipeSpec> all(boolean forgeTags) {
-        return List.of(unstableMana(), healingHotSpring(forgeTags), enchantedGravitite(forgeTags));
+        return List.of(
+                unstableMana(),
+                healingHotSpring(forgeTags),
+                enchantedGravitite(forgeTags),
+                new ChemicalRecipeSpec(
+                        "avera:chemical_reaction/radiant_copper_solution",
+                        List.of(
+                                new FluidSpec("mhera:sulfuric_acid", 200),
+                                new FluidSpec(AveraConstants.UNSTABLE_MANA_ID, 200)),
+                        List.of(ItemSpec.item("minecraft:copper_block", 1)),
+                        List.of(new FluidSpec(AveraConstants.RADIANT_COPPER_SOLUTION_ID, 100)),
+                        List.of(),
+                        160,
+                        64,
+                        "medium"),
+                new ChemicalRecipeSpec(
+                        "avera:chemical_reaction/radiant_copper_ingot",
+                        List.of(new FluidSpec(AveraConstants.RADIANT_COPPER_SOLUTION_ID, 200)),
+                        List.of(ItemSpec.item("minecraft:netherite_scrap", 1)),
+                        List.of(),
+                        List.of(ItemSpec.item("avera:radiant_copper_ingot", 1)),
+                        160,
+                        64),
+                new ChemicalRecipeSpec(
+                        "avera:chemical_reaction/ominous_powder",
+                        List.of(new FluidSpec("mhera:sodium_hydroxide", 200)),
+                        List.of(
+                                ItemSpec.item("avera:radiant_copper_dust", 1),
+                                ItemSpec.item("mhera:organic_toxic_powder", 1),
+                                ItemSpec.item("minecraft:fermented_spider_eye", 1)),
+                        List.of(new FluidSpec("minecraft:water", 200)),
+                        List.of(ItemSpec.item("avera:ominous_powder", 1)),
+                        120,
+                        48));
     }
 }

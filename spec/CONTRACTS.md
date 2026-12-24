@@ -37,7 +37,7 @@
 | `avera:mana_bomb_maker` | `facing` (horizontal), `lit` (bool) | `ManaBombMakerBlockEntity` | `avera:mana_bomb_maker` | 4,096 |
 | `avera:mana_enchantment_upgrader` | `facing` (horizontal), `lit` (bool)；非完整方块 `VoxelShape(0,0,0,16,12,16)` | `ManaEnchantmentUpgraderBlockEntity` | `avera:mana_enchantment_upgrader` | 65,536 |
 
-### 2.2 流体、单元与桶（共 4 套，均禁止 2×2 无限水）
+### 2.2 流体、单元与桶（共 5 套，均禁止 2×2 无限水）
 
 | 流体 ID | 流动流体 ID | 流体方块 ID | 命名单元 ID (堆叠 64) | 桶 ID (堆叠 1) | ARGB 色值 |
 |---|---|---|---|---|---|
@@ -45,6 +45,7 @@
 | `avera:organic_mana` | `avera:flowing_organic_mana` | `avera:organic_mana` | `avera:organic_mana_cell` | `avera:organic_mana_bucket` | `0xFF38D478` |
 | `avera:unstable_mana` | `avera:flowing_unstable_mana` | `avera:unstable_mana` | `avera:unstable_mana_cell` | `avera:unstable_mana_bucket` | `0xFFD4388C` |
 | `avera:healing_hot_spring` | `avera:flowing_healing_hot_spring` | `avera:healing_hot_spring` | `avera:healing_hot_spring_cell` | `avera:healing_hot_spring_bucket` | `0xFF78E8D8` |
+| `avera:radiant_copper_solution` | `avera:flowing_radiant_copper_solution` | `avera:radiant_copper_solution` | `avera:radiant_copper_solution_cell` | `avera:radiant_copper_solution_bucket` | `0xFFF93E31` |
 
 物理属性：`inorganic_mana` (`density=1500, viscosity=2000, temp=320, light=7`)；`organic_mana` (`density=1100, viscosity=1800, temp=310, light=7`)；`unstable_mana` (`density=1600, viscosity=2200, temp=450, light=10, canConvertToSource=false`)；`healing_hot_spring` (`density=1020, viscosity=1050, temp=315, light=5, canConvertToSource=false`)。
 
@@ -83,6 +84,17 @@
 
 ---
 
+### 2.5 曜铜与量子光剑
+
+- `avera:chemical_reaction/radiant_copper_solution` 只接受 `minecraft:copper_block`，以中热消耗 200 mB 硫酸和 200 mB 不稳定魔力流体，产出 100 mB 曜铜溶液。普通反应池用 200 mB 溶液和 1 块下界合金碎片制成 1 枚 `avera:radiant_copper_ingot`。
+- `avera:radiant_copper_upgrade` 为无序工作台配方。原件与曜铜锭各占一格，三叉戟需要 3 格曜铜锭。升级保留原件的附魔、名称和磨损。产物使用 `avera:radiant_copper_` 前缀，天境手套仅在对应接口可用时注册，矛、马铠及鹦鹉螺铠仅在 26.x 注册。
+- `avera:quantum_saber` 使用纳米剑、兰波顿水晶和 2 枚曜铜锭合成。光剑没有耐久度，使用机电纪元的电动物品接口。充电上限 640,000 FE，最大充电功率 2,000 FE/t。右键切换光刃，开启至少需要 16 FE，每 16 刻消耗 256 FE，每次通电命中消耗 1,600 FE。剑柄的攻击伤害加成为 4，光刃有足够电量时为 20，两者攻击速度均为 1.6。
+- Forge 使用物品标签 `avera_saber_fe` 和 `avera_saber_active`，NeoForge 使用可持久化且同步至客户端的 `avera:saber_fe` 和 `avera:saber_active` 数据组件。关闭光刃时移除开关标记。默认模型只显示三维剑柄，开启后改用 `avera:item/quantum_saber_active`。剑柄受环境光照影响。白色刃芯与蓝色光晕分别以不透明和半透明材质自发光，不更改周围方块亮度。
+- 曜铜手套在客户端引用天境的铁手套图标与佩戴材质，渲染时着色。冒险纪元不打包天境贴图。
+- 曜铜工具耐久 3,048、挖掘速度 12、附魔能力 24。四件护甲使攻击者获得 100 刻虚弱 I。
+- 打粉机将一锭磨成一份 `avera:radiant_copper_dust`。普通反应池将曜铜粉、有机毒性粉末、发酵蛛眼各一份及 200 mB 氢氧化钠溶液转成一份 `avera:ominous_powder` 和 200 mB 水。
+- 曜铜粉与不祥粉末分别酿造 `avera:defense` 和 `avera:ominous`。延时型加 `long_` 前缀，增强型加 `strong_` 前缀，三种时长分别为 3,600、9,600 和 1,800 刻。
+
 ## 3. `src/common` 纯 Java 17 领域包与状态机契约
 
 > **门禁铁律**：`src/common` 编译目标 `Java 17`，由 `checkCommonImports` 强制禁止导入 `net.minecraft.*`、`net.neoforged.*`、`net.minecraftforge.*`、`net.fabricmc.*`、`com.machinera.*`、`com.wikiera.*`。
@@ -94,7 +106,7 @@
 | `common.mold` | `MoldCategory` (`CASTING`, `ASSEMBLING`)<br>`MoldDurabilityKind` (`INFINITE`, `FRAGILE_ARTIFACT`)<br>`record MoldBlueprint(String targetItemId, MoldCategory category, MoldDurabilityKind durabilityKind, int maxUses, int remainingUses)`<br>`MoldPressEngine` / `ManaFabricatorEngine` | 压印绝不消耗原物品且仅录纯净 `targetItemId`；普通模具 `consumeUse()` 返回自身；易碎模具 `remainingUses` 每次 `-1` 归零返回 `Optional.empty()`；支持无模具直造配方校验 |
 | `common.execution` | `CreatureCategory` (`ORGANIC`, `INORGANIC`, `HYBRID`, `EXCLUDED`)<br>`ExecutionMode` (`LOOT_DROP`, `FLUID_HARVEST`)<br>`ExecutionerEngine` | 玩家与驯服生物恒判 `EXCLUDED`；掉落物模式 `E_strike(L) = 256 * 2^L`（$L \in \{0..3\}$）；流体模式按 `L=0` 扣电，击杀瞬间产液 `V = min(2500, max(40, round(25 * pow(min(maxHealth, 600.0), 0.72))))`；`HYBRID` 分流 `floor(V/2)` 无机 + `ceil(V/2)` 有机 |
 | `common.quench` | `QuenchEnchantmentKind` (`ARCANE_STRIKE`, `DECAY`)<br>`record QuenchCost(int targetLevel, int inorganicMb, int organicMb, int totalFe, int durationTicks)`<br>`QuencherEngine` / `RecursionGuard` | 严格逐级 `0→1→2→3`；两附魔可共存；费用：`Lv1(2k/2k mB, 204800 FE, 200t)`、`Lv2(4k/4k mB, 819200 FE, 400t)`、`Lv3(8k/8k mB, 2457600 FE, 600t)`；附术倍率 `0.20 / 0.50 / 1.00`；衰变时长 `80t` 且 amplifier 严格为 **`0 / 1 / 3`**（I/II/IV 级） |
-| `common.alchemy` | `AveraChemicalRecipes`（生成 2 条化学反应池配方 DTO）<br>`ManaBombMakerEngine` / `BombFalloffMath`<br>`EnchantmentUpgraderEngine`（`record UpgradeQuote(String enchantId, int currentLevel, int targetLevel, int unstableManaMb, int lapisDust, int energyPerTick, int durationTicks, boolean allowed, String denyReason)`） | 炸药机 `8 FE/t × 100t + 10 mB unstable_mana → 1 炸弹`；爆炸衰减 `D(0)=30.0`, `D(4.0)=6.0`, `D(d)=max(6, 30*(1-0.8*min(d,4)/4))`；升级台恒禁 `arcane_strike`/`decay` 与 `vanillaMax<=1` 单级附魔，软上限 `min(10, vanillaMax+3)`，超限 $k\ge 1$ 成本 `1000*2^(k-1) mB`、`4*2^(k-1)` 青金石粉、`256000*2^(k-1) FE` |
+| `common.alchemy` | `AveraChemicalRecipes`（定义 6 条化学反应池配方，其中 1 条需安装天境）<br>`ManaBombMakerEngine` / `BombFalloffMath`<br>`EnchantmentUpgraderEngine`（`record UpgradeQuote(String enchantId, int currentLevel, int targetLevel, int unstableManaMb, int lapisDust, int energyPerTick, int durationTicks, boolean allowed, String denyReason)`） | 炸药机 `8 FE/t × 100t + 10 mB unstable_mana → 1 炸弹`；爆炸衰减 `D(0)=30.0`, `D(4.0)=6.0`, `D(d)=max(6, 30*(1-0.8*min(d,4)/4))`；升级台恒禁 `arcane_strike`/`decay` 与 `vanillaMax<=1` 单级附魔，软上限 `min(10, vanillaMax+3)`，超限 $k\ge 1$ 成本 `1000*2^(k-1) mB`、`4*2^(k-1)` 青金石粉、`256000*2^(k-1) FE` |
 | `common.catalog` | `PresenceFilter` / `RecipeCatalogPruner` | 按注册表存在性与模组加载态静默剔除缺失项，恒屏蔽 WIP 黑名单 |
 | `common.config` | `AveraConfigDefaults` | `enableDragonEggReplication=false`、`playerCreatedIronGolemMultiplier=0.5`、`enableAetherKeyRecasting=true`、`executionerBaseDamage=8.0`、`enchantUpgraderMaxOvercap=3`、`enchantUpgraderGlobalHardCap=10`、`bombCooldownTicks=15`、`bombCenterDamage=30.0` |
 
@@ -112,8 +124,8 @@ Advera 五端（Forge `1.19.2` / `1.20.1`、NeoForge `1.21.1` / `26.1.2` / `26.2
 
 | 联动能力 | `Machinera 4.x` 公开 API / SPI | Advera 五端实现方式 |
 |---|---|---|
-| **化学反应池配方** | `com.machinera.mhera.content.ChemicalReactionRecipes.registerAddon(List<ChemicalReactionRecipe>)` | `AveraChemicalRecipes.all(boolean forgeTags)` 注册 `unstable_mana`（`500+500+500 → 1000 mB`, `160t`, `64 FE/t`, `requiresFluidExpansion=true`）、`healing_hot_spring`（`hot_water@1000 + sulfur@2 + divine_crystal_dust@1 → 1000 mB`, `160t`, `48 FE/t`）及仅天境启用的 `enchanted_gravitite`（`160t`, `64 FE/t`）。支持数据包 `data/avera/chemical_reaction/*.json` 覆写。 |
-| **4 种命名流体单元与通用单元换型** | SPI `META-INF/services/com.machinera.mhera.api.MachineraExtensionProvider` + `CellFamily.registerNamedCell(CellFamily.UNIVERSAL, cellId, fluidId)` + `CellPlatform`（`contents` / `containsFluid` / `hasEncodedFluid` / `withContents` / `admits` / `emptyRemainder` / `createFluidCapability`） | `AveraMachineraExtension` 在 Machinera 启动阶段自动注册全部 4 种命名单元；NeoForge 由 `TransportPlatform.cells()` 自动挂载 `Capabilities.FluidHandler.ITEM` / `Capabilities.Fluid.ITEM`；Forge 1.19.2 `AveraNamedCellItem` 直接委托 `CellPlatform.createFluidCapability(stack)` 与 `CellPlatform.hasEncodedFluid(stack)`；`WorkshopPlans` 原生保护非空单元不被空单元槽误吞 |
+| **化学反应池配方** | `com.machinera.mhera.content.ChemicalReactionRecipes.registerAddon(List<ChemicalReactionRecipe>)` | `AveraChemicalRecipes.all(boolean forgeTags)` 注册 `unstable_mana`（`500+500+500 → 1000 mB`, `160t`, `64 FE/t`, `requiresFluidExpansion=true`）、`healing_hot_spring`（`hot_water@1000 + sulfur@2 + divine_crystal_dust@1 → 1000 mB`, `160t`, `48 FE/t`）、第 2.5 节的三条曜铜配方及仅天境启用的 `enchanted_gravitite`（`160t`, `64 FE/t`）。支持数据包 `data/avera/chemical_reaction/*.json` 覆写。 |
+| **5 种命名流体单元与通用单元换型** | SPI `META-INF/services/com.machinera.mhera.api.MachineraExtensionProvider` + `CellFamily.registerNamedCell(CellFamily.UNIVERSAL, cellId, fluidId)` + `CellPlatform`（`contents` / `containsFluid` / `hasEncodedFluid` / `withContents` / `admits` / `emptyRemainder` / `createFluidCapability`） | `AveraMachineraExtension` 在 Machinera 启动阶段自动注册全部 5 种命名单元；NeoForge 由 `TransportPlatform.cells()` 自动挂载 `Capabilities.FluidHandler.ITEM` / `Capabilities.Fluid.ITEM`；Forge 1.19.2 `AveraNamedCellItem` 直接委托 `CellPlatform.createFluidCapability(stack)` 与 `CellPlatform.hasEncodedFluid(stack)`；`WorkshopPlans` 原生保护非空单元不被空单元槽误吞 |
 | **基础加工机器动态配方** | `ProcessingMachine.clearDynamicRecipes("avera")` / `ProcessingMachine.replaceDynamicRecipes("avera", machine, recipes)` | `AveraExternalRecipes`（NF）与 `AveraCatalogManager`（Forge）每次预加载或 `/reload` 后按裁剪结果动态同步 `macerator` / `compressor` / `extractor` / `electric_furnace`（含 `aether:ambrosium_shard → 2× avera:divine_crystal_dust`），自动同步执行与 JEI/EMI |
 | **高级工坊机器动态配方** | `WorkshopRecipeRegistry.clearDynamicRecipes("avera")` / `WorkshopRecipeRegistry.replaceDynamicRecipes("avera", machine, recipes)`（使用 `WorkshopRecipe` / `WorkshopIngredient` / `WorkshopOutput`） | 同步裁剪后的 `centrifuge` 等配方（含 `Map.of("heat", requiredHeat)` 与 `#avera:iaf_dragon_scales` 标签输入），自动同步执行与 JEI/EMI |
 | **热能单位（HU）抽热** | `com.machinera.mhera.power.WorldHeat.pull(ServerLevel, BlockPos, Direction, int)` | `AveraHeatPuller.pullFromNeighbors` 仅对热能魔力转化机水平非正面三侧（左/右/背）调用 `WorldHeat.pull`，兼容 Machinera 与任意第三方 `WorldHeatSource`，且热源自身校验朝向避免空烧燃料 |
@@ -236,7 +248,7 @@ Advera 五端（Forge `1.19.2` / `1.20.1`、NeoForge `1.21.1` / `26.1.2` / `26.2
 - **流体桶模板复用**（`assets/avera/textures/item/bucket_contents/{inorganic_mana,organic_mana,unstable_mana,healing_hot_spring}.png`，`16×16` RGBA）：
   - 复用 `bucket_contents/distilled_water.png` 液面轮廓 **`x ∈ [3..12], y ∈ [3..5]`（24 px）**，配合 `layer0: minecraft:item/bucket` + `layer1: avera:item/bucket_contents/<fluid>` 双层模型。
 - **世界流体长条**（`assets/avera/textures/block/fluid/`）：
-  - 为全部 4 种流体原创绘制 `<fluid>_still.png`（`16×512`，32 帧）与 `<fluid>_flow.png`（`32×1024`，32 帧）及对应 `.mcmeta`。
+  - 为全部 5 种流体原创绘制 `<fluid>_still.png`（`16×512`，32 帧）与 `<fluid>_flow.png`（`32×1024`，32 帧）及对应 `.mcmeta`。
 - **GUI 布局规范**：
   - 全部 10 台机器使用标准 `256×256` RGBA PNG（有效面板 `176×166`，其中魔力升级台可扩展至 `176×192` 以容纳可滚动附魔列表与确认按钮），全部槽位/流体槽/进度条/FE 或 HU 读数条/模式开关/抢夺滑条/附魔选择列表坐标由 `assets-gen/gui_coordinates.json` 唯一定义，并由 `verify_assets.py` 自动校验越界与重叠。
 - **资产溯源**：所有新增与衍生资产必须按 `| <path> | new | ... |` 登记在 `assets/SOURCES.md`。

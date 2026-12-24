@@ -28,7 +28,7 @@ public final class AveraMachineraExtension implements MachineraExtensionProvider
         registerReactorComponents();
     }
 
-    /** Idempotently registers all four Advera named fluid cells with {@link CellFamily}. */
+    /** Idempotently registers all Advera named fluid cells with {@link CellFamily}. */
     public static void registerNamedCells() {
         for (var fluid : AveraConstants.ALL_FLUIDS) {
             CellFamily.registerNamedCell(CellFamily.UNIVERSAL, fluid.cellId(), fluid.id());

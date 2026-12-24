@@ -1,0 +1,50 @@
+{
+  "id": "copper_brewing",
+  "category": "equipment",
+  "order": 30,
+  "title": "Radiant Copper Brewing",
+  "summary": "Brew either powder with awkward potions in a brewing stand.",
+  "icon": "avera:ominous_powder",
+  "tags": [
+    "Radiant Copper Dust",
+    "Ominous Powder",
+    "Defense",
+    "Bad Omen"
+  ],
+  "item_bindings": [
+    "avera:radiant_copper_dust",
+    "avera:ominous_powder"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Potion of Defense",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Grind one §<link;avera:radiant_copper#ingot;ingot> into one dust in a Macerator. Brew the dust into awkward potions to make Potions of Defense, which grant Resistance I."
+        }
+      ]
+    },
+    {
+      "id": "omen",
+      "title": "Potion of Bad Omen",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Combine one Radiant Copper Dust, one Organic Toxic Powder, one fermented spider eye and 200 mB of sodium hydroxide solution in a standard Chemical Reaction Pool. It yields one Ominous Powder and 200 mB of water. Brew the powder into awkward potions to give them Bad Omen I."
+        }
+      ]
+    },
+    {
+      "id": "upgrades",
+      "title": "Extending or strengthening",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Both potions last 3 minutes. Redstone dust extends the effect to 8 minutes. Glowstone dust raises it to level II for 1 minute and 30 seconds. Choose one upgrade per bottle."
+        }
+      ]
+    }
+  ]
+}

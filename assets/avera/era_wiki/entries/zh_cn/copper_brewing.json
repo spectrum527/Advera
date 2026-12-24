@@ -1,0 +1,50 @@
+{
+  "id": "copper_brewing",
+  "category": "equipment",
+  "order": 30,
+  "title": "曜铜粉与酿造",
+  "summary": "曜铜粉和不祥粉末都可以在酿造台上加入粗制的药水。",
+  "icon": "avera:ominous_powder",
+  "tags": [
+    "曜铜粉",
+    "不祥粉末",
+    "防御药水",
+    "不祥药水"
+  ],
+  "item_bindings": [
+    "avera:radiant_copper_dust",
+    "avera:ominous_powder"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "防御药水",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "用打粉机将 1 枚§<link;avera:radiant_copper#ingot;曜铜锭>磨成 1 份曜铜粉。在酿造台用曜铜粉和粗制的药水酿出防御药水，饮用后获得抗性提升 I。"
+        }
+      ]
+    },
+    {
+      "id": "omen",
+      "title": "不祥药水",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "向普通化学反应池注入 200 mB 氢氧化钠溶液，放入曜铜粉、有机毒性粉末和发酵蛛眼各 1 份，得到 1 份不祥粉末和 200 mB 水。将不祥粉末加入粗制的药水，酿出带有不祥之兆 I 的不祥药水。"
+        }
+      ]
+    },
+    {
+      "id": "upgrades",
+      "title": "延时与增强",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "两种药水的基础时长均为 3 分钟。加入红石粉可延长至 8 分钟，加入荧石粉则提升到 II 级，持续 1 分 30 秒。两种升级只能选其一。"
+        }
+      ]
+    }
+  ]
+}

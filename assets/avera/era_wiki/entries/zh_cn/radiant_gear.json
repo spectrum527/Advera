@@ -1,0 +1,94 @@
+{
+  "id": "radiant_gear",
+  "category": "equipment",
+  "order": 20,
+  "title": "曜铜装备与量子光剑",
+  "summary": "在工作台上用曜铜锭升级装备，无需锻造模板。",
+  "icon": "avera:quantum_saber",
+  "tags": [
+    "量子光剑",
+    "曜铜",
+    "激流",
+    "引雷",
+    "无限",
+    "经验修补"
+  ],
+  "item_bindings": [
+    "avera:radiant_copper_sword",
+    "avera:radiant_copper_pickaxe",
+    "avera:radiant_copper_axe",
+    "avera:radiant_copper_shovel",
+    "avera:radiant_copper_hoe",
+    "avera:radiant_copper_helmet",
+    "avera:radiant_copper_chestplate",
+    "avera:radiant_copper_leggings",
+    "avera:radiant_copper_boots",
+    "avera:radiant_copper_bow",
+    "avera:radiant_copper_crossbow",
+    "avera:radiant_copper_shield",
+    "avera:radiant_copper_trident",
+    "avera:radiant_copper_gloves",
+    "avera:radiant_copper_spear",
+    "avera:radiant_copper_horse_armor",
+    "avera:radiant_copper_nautilus_armor",
+    "avera:quantum_saber"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "装备升级",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "将一件下界合金装备与 1 枚§<link;avera:radiant_copper#ingot;曜铜锭>放入合成栏，位置不限。升级保留名称、附魔和已损失的耐久。装有天境时，下界合金手套也能这样升级。"
+        },
+        {
+          "type": "paragraph",
+          "text": "曜铜装备保留下界合金的基础伤害和防护属性，耐久与附魔能力更高。工具挖掘更快，近战武器和工具的攻击间隔更短。穿齐头盔、胸甲、护腿和靴子后，攻击者会受到 5 秒虚弱 I。"
+        }
+      ]
+    },
+    {
+      "id": "saber",
+      "title": "量子光剑",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "在工作台上放一把纳米剑，左右各放 1 枚曜铜锭，正上方放 1 个兰波顿水晶。制成的量子光剑只有剑柄，充电后右键开启光刃，再次右键关闭。"
+        },
+        {
+          "type": "paragraph",
+          "text": "光剑储电上限为 640,000 FE，充电速度上限为 2,000 FE/t。开启至少需要 16 FE。开启期间每 16 刻消耗 256 FE，电量不足以维持光刃时自动关闭。关闭后不耗电。"
+        },
+        {
+          "type": "paragraph",
+          "text": "光剑没有耐久度。剑柄提供 4 点攻击伤害加成。光刃开启且电量充足时，攻击伤害加成为 20，每次命中消耗 1,600 FE。两种状态的攻击速度均为每秒 1.6 次。"
+        }
+      ]
+    },
+    {
+      "id": "ranged",
+      "title": "弓与弩",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "弓、弩各用 1 枚曜铜锭升级。箭矢命中后，按本次箭伤的 50% 追加法术伤害。两种武器都能在铁砧上同时附上无限和经验修补。无限只节省普通箭。"
+        }
+      ]
+    },
+    {
+      "id": "special",
+      "title": "盾牌与三叉戟",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "盾牌用 1 枚曜铜锭升级。曜铜盾牌有 1,344 点耐久，主手持盾时增加 7 点攻击伤害。"
+        },
+        {
+          "type": "paragraph",
+          "text": "三叉戟需要 3 枚曜铜锭，每枚单独占一格。升级后，激流在干燥的陆地上也能发动，引雷在晴天和有遮挡的地方都能生效。两种附魔仍需分别使用。"
+        }
+      ]
+    }
+  ]
+}

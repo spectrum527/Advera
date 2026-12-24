@@ -24,6 +24,7 @@ public final class AveraClientSetup {
 
     public static void install(IEventBus modBus) {
         modBus.addListener(AveraClientSetup::registerScreens);
+        AveraClientPlatform.registerGearModels(modBus);
         AveraClientPlatform.registerThrownItemRenderer(
                 modBus, AveraRegistries.UNSTABLE_MANA_BOMB_ENTITY);
         AveraClientPlatform.registerThrownItemRenderer(

@@ -70,7 +70,11 @@ public final class AveraForgeCompat {
                                                         AveraRegistries
                                                                 .MANA_ENCHANTMENT_UPGRADER_ITEM
                                                                 .get());
-                                                // 4 Named Cells
+                                                out.accept(
+                                                        AveraRegistries.RADIANT_COPPER_SOLUTION_CELL
+                                                                .get());
+                                                com.advera.avera.gear.Gear.display(out::accept);
+                                                // Named Cells
                                                 out.accept(
                                                         AveraRegistries.INORGANIC_MANA_CELL.get());
                                                 out.accept(AveraRegistries.ORGANIC_MANA_CELL.get());
@@ -79,7 +83,11 @@ public final class AveraForgeCompat {
                                                 out.accept(
                                                         AveraRegistries.HEALING_HOT_SPRING_CELL
                                                                 .get());
-                                                // 4 Buckets
+                                                out.accept(
+                                                        AveraRegistries
+                                                                .RADIANT_COPPER_SOLUTION_BUCKET
+                                                                .get());
+                                                // Buckets
                                                 out.accept(
                                                         AveraRegistries.INORGANIC_MANA_BUCKET
                                                                 .get());

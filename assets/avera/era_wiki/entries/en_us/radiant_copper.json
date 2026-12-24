@@ -1,0 +1,46 @@
+{
+  "id": "radiant_copper",
+  "category": "equipment",
+  "order": 10,
+  "title": "Radiant Copper",
+  "summary": "One ingot takes two batches of solution and one netherite scrap.",
+  "icon": "avera:radiant_copper_ingot",
+  "tags": [
+    "Radiant Copper",
+    "Sulfuric Acid",
+    "Copper Block",
+    "Netherite Scrap"
+  ],
+  "item_bindings": [
+    "avera:radiant_copper_solution",
+    "avera:radiant_copper_solution_cell",
+    "avera:radiant_copper_solution_bucket",
+    "avera:radiant_copper_ingot"
+  ],
+  "sections": [
+    {
+      "id": "overview",
+      "title": "Making the solution",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "In a Heated Chemical Reaction Pool, combine a copper block with 200 mB of sulfuric acid and 200 mB of §<link;avera:unstable_mana#overview;Unstable Mana>. At medium heat, the reaction yields 100 mB of solution in 8 seconds."
+        },
+        {
+          "type": "paragraph",
+          "text": "Cut, weathered and waxed copper blocks cannot be used."
+        }
+      ]
+    },
+    {
+      "id": "ingot",
+      "title": "Refining an ingot",
+      "blocks": [
+        {
+          "type": "paragraph",
+          "text": "Combine 200 mB of solution and one netherite scrap in a standard Chemical Reaction Pool for 8 seconds. The resulting ingot can §<link;avera:radiant_gear#overview;upgrade equipment> or be ground into §<link;avera:copper_brewing#overview;dust for brewing>."
+        }
+      ]
+    }
+  ]
+}

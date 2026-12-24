@@ -39,9 +39,10 @@ import net.neoforged.neoforge.registries.DeferredRegister;
 import net.neoforged.neoforge.registries.NeoForgeRegistries;
 
 /**
- * Registers all four Advera fluids ({@code inorganic_mana}, {@code organic_mana}, {@code
- * unstable_mana}, {@code healing_hot_spring}), their flowing states, custom fluid blocks (all
- * disallowing 2x2 infinite source conversion), named Machinera-compatible cells, and buckets.
+ * Registers Advera fluids ({@code inorganic_mana}, {@code organic_mana}, {@code unstable_mana},
+ * {@code healing_hot_spring}, {@code radiant_copper_solution}), their flowing states, custom fluid
+ * blocks (all disallowing 2x2 infinite source conversion), named Machinera-compatible cells, and
+ * buckets.
  */
 public final class AveraFluids {
 
@@ -72,6 +73,28 @@ public final class AveraFluids {
                     FluidEffectKind.NONE);
     public static final DeferredHolder<Item, BucketItem> INORGANIC_MANA_BUCKET =
             registerBucket(AveraConstants.INORGANIC_MANA_BUCKET_PATH, INORGANIC_MANA_SOURCE);
+
+    public static final DeferredHolder<FluidType, FluidType> RADIANT_COPPER_SOLUTION_TYPE =
+            registerFluidType(AveraConstants.RADIANT_COPPER_SOLUTION_PROPS);
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Source>
+            RADIANT_COPPER_SOLUTION_SOURCE =
+                    FLUIDS.register(
+                            AveraConstants.RADIANT_COPPER_SOLUTION_PATH,
+                            () -> new BaseFlowingFluid.Source(solutionProps()));
+    public static final DeferredHolder<Fluid, BaseFlowingFluid.Flowing>
+            RADIANT_COPPER_SOLUTION_FLOWING =
+                    FLUIDS.register(
+                            AveraConstants.FLOWING_RADIANT_COPPER_SOLUTION_PATH,
+                            () -> new BaseFlowingFluid.Flowing(solutionProps()));
+    public static final DeferredBlock<AveraLiquidBlockBase> RADIANT_COPPER_SOLUTION_BLOCK =
+            registerLiquidBlock(
+                    AveraConstants.RADIANT_COPPER_SOLUTION_PROPS,
+                    RADIANT_COPPER_SOLUTION_SOURCE,
+                    FluidEffectKind.NONE);
+    public static final DeferredHolder<Item, BucketItem> RADIANT_COPPER_SOLUTION_BUCKET =
+            registerBucket(
+                    AveraConstants.RADIANT_COPPER_SOLUTION_BUCKET_PATH,
+                    RADIANT_COPPER_SOLUTION_SOURCE);
 
     // ---- 2. Organic Mana ----
     public static final DeferredHolder<FluidType, FluidType> ORGANIC_MANA_TYPE =
@@ -129,9 +152,12 @@ public final class AveraFluids {
             registerBucket(
                     AveraConstants.HEALING_HOT_SPRING_BUCKET_PATH, HEALING_HOT_SPRING_SOURCE);
 
-    // ---- 4 Named Fluid Cells (stack 64, registered via CellFamily.registerNamedCell SPI) ----
+    // ---- Named Fluid Cells (stack 64, registered via CellFamily.registerNamedCell SPI) ----
     public static final DeferredHolder<Item, CellItem> INORGANIC_MANA_CELL =
             FLUID_ITEMS.registerItem(AveraConstants.INORGANIC_MANA_CELL_PATH, CellItem::new);
+    public static final DeferredHolder<Item, CellItem> RADIANT_COPPER_SOLUTION_CELL =
+            FLUID_ITEMS.registerItem(
+                    AveraConstants.RADIANT_COPPER_SOLUTION_CELL_PATH, CellItem::new);
     public static final DeferredHolder<Item, CellItem> ORGANIC_MANA_CELL =
             FLUID_ITEMS.registerItem(AveraConstants.ORGANIC_MANA_CELL_PATH, CellItem::new);
     public static final DeferredHolder<Item, CellItem> UNSTABLE_MANA_CELL =
@@ -160,7 +186,12 @@ public final class AveraFluids {
                             AveraConstants.HEALING_HOT_SPRING_PROPS,
                             HEALING_HOT_SPRING_TYPE,
                             HEALING_HOT_SPRING_SOURCE,
-                            HEALING_HOT_SPRING_FLOWING));
+                            HEALING_HOT_SPRING_FLOWING),
+                    specFor(
+                            AveraConstants.RADIANT_COPPER_SOLUTION_PROPS,
+                            RADIANT_COPPER_SOLUTION_TYPE,
+                            RADIANT_COPPER_SOLUTION_SOURCE,
+                            RADIANT_COPPER_SOLUTION_FLOWING));
 
     private AveraFluids() {}
 
@@ -230,6 +261,16 @@ public final class AveraFluids {
                         INORGANIC_MANA_TYPE, INORGANIC_MANA_SOURCE, INORGANIC_MANA_FLOWING)
                 .block(INORGANIC_MANA_BLOCK)
                 .bucket(INORGANIC_MANA_BUCKET)
+                .tickRate(6);
+    }
+
+    private static BaseFlowingFluid.Properties solutionProps() {
+        return new BaseFlowingFluid.Properties(
+                        RADIANT_COPPER_SOLUTION_TYPE,
+                        RADIANT_COPPER_SOLUTION_SOURCE,
+                        RADIANT_COPPER_SOLUTION_FLOWING)
+                .block(RADIANT_COPPER_SOLUTION_BLOCK)
+                .bucket(RADIANT_COPPER_SOLUTION_BUCKET)
                 .tickRate(6);
     }
 

@@ -18,6 +18,7 @@ public final class AveraClientSetup {
     private AveraClientSetup() {}
 
     public static void register(IEventBus modBus) {
+        modBus.addListener(com.advera.avera.gear.GearModels::colors);
         modBus.addListener(AveraClientSetup::onClientSetup);
         modBus.addListener(AveraClientSetup::onRegisterRenderers);
     }
@@ -26,6 +27,7 @@ public final class AveraClientSetup {
     private static void onClientSetup(FMLClientSetupEvent event) {
         event.enqueueWork(
                 () -> {
+                    com.advera.avera.gear.GearModels.register();
                     MenuScreens.register(
                             AveraRegistries.SOLAR_MANA_CONVERTER_MENU.get(),
                             AveraMachineScreens.SolarConverterScreen::new);
@@ -60,6 +62,12 @@ public final class AveraClientSetup {
                             AveraRegistries.INORGANIC_MANA.get(), RenderType.translucent());
                     ItemBlockRenderTypes.setRenderLayer(
                             AveraRegistries.FLOWING_INORGANIC_MANA.get(), RenderType.translucent());
+                    ItemBlockRenderTypes.setRenderLayer(
+                            AveraRegistries.RADIANT_COPPER_SOLUTION.get(),
+                            RenderType.translucent());
+                    ItemBlockRenderTypes.setRenderLayer(
+                            AveraRegistries.FLOWING_RADIANT_COPPER_SOLUTION.get(),
+                            RenderType.translucent());
                     ItemBlockRenderTypes.setRenderLayer(
                             AveraRegistries.ORGANIC_MANA.get(), RenderType.translucent());
                     ItemBlockRenderTypes.setRenderLayer(

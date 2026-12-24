@@ -99,6 +99,8 @@ final class Suite7QuencherAndCombat {
             return false;
         }
 
+        // The electric saber draws standby power once every 16 ticks.
+        if (level.getGameTime() % 16 != 0) return false;
         int arcaneLv =
                 AveraPlatform.enchantmentLevel(level, sword, AveraConstants.ARCANE_STRIKE_ID);
         checks.check(
@@ -147,6 +149,7 @@ final class Suite7QuencherAndCombat {
 
         baselineMob.discard();
         quenchedMob.discard();
+        GearChecks.run(level,checks);
         return true;
     }
 

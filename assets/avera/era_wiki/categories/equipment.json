@@ -1,0 +1,10 @@
+{
+  "id": "equipment",
+  "parent": "",
+  "order": 65,
+  "icon": "avera:radiant_copper_chestplate",
+  "title": {
+    "zh_cn": "曜铜、装备与药水",
+    "en_us": "Radiant Copper, Equipment and Potions"
+  }
+}

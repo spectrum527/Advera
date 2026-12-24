@@ -10,10 +10,10 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraftforge.fluids.FluidStack;
 
 /**
- * Bridge helper connecting all 4 Advera named universal fluid cells ({@code inorganic_mana_cell},
- * {@code organic_mana_cell}, {@code unstable_mana_cell}, {@code healing_hot_spring_cell}) with
- * Machinera &gt;= 4.0.0's public {@link CellFamily} and {@link CellPlatform} APIs (zero Mixins,
- * zero private reflection).
+ * Bridge helper connecting the Advera named universal fluid cells ({@code inorganic_mana_cell},
+ * {@code organic_mana_cell}, {@code unstable_mana_cell}, {@code healing_hot_spring_cell}, {@code
+ * radiant_copper_solution_cell}) with Machinera &gt;= 4.0.0's public {@link CellFamily} and {@link
+ * CellPlatform} APIs (zero Mixins, zero private reflection).
  */
 public final class AveraCellHelper {
 
