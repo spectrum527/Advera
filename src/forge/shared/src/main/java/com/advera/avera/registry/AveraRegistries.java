@@ -85,12 +85,16 @@ public final class AveraRegistries {
     }
 
     // -------------------------------------------------------------------------
-    // 4 Fluids: Types, Source/Flowing, Blocks, Named Cells (64), Buckets (1)
+    // Fluids: Types, Source/Flowing, Blocks, Named Cells (64), Buckets (1)
     // -------------------------------------------------------------------------
     public static final RegistryObject<FluidType> INORGANIC_MANA_TYPE =
             FLUID_TYPES.register(
                     AveraConstants.INORGANIC_MANA_PATH,
                     () -> new AveraFluidType(AveraConstants.INORGANIC_MANA_PROPS));
+    public static final RegistryObject<FluidType> RADIANT_COPPER_SOLUTION_TYPE =
+            FLUID_TYPES.register(
+                    AveraConstants.RADIANT_COPPER_SOLUTION_PATH,
+                    () -> new AveraFluidType(AveraConstants.RADIANT_COPPER_SOLUTION_PROPS));
     public static final RegistryObject<FluidType> ORGANIC_MANA_TYPE =
             FLUID_TYPES.register(
                     AveraConstants.ORGANIC_MANA_PATH,
@@ -112,6 +116,15 @@ public final class AveraRegistries {
             FLUIDS.register(
                     AveraConstants.FLOWING_INORGANIC_MANA_PATH,
                     () -> new AveraFlowingFluid.Flowing(inorganicManaProps()));
+
+    public static final RegistryObject<FlowingFluid> RADIANT_COPPER_SOLUTION =
+            FLUIDS.register(
+                    AveraConstants.RADIANT_COPPER_SOLUTION_PATH,
+                    () -> new AveraFlowingFluid.Source(solutionProps()));
+    public static final RegistryObject<FlowingFluid> FLOWING_RADIANT_COPPER_SOLUTION =
+            FLUIDS.register(
+                    AveraConstants.FLOWING_RADIANT_COPPER_SOLUTION_PATH,
+                    () -> new AveraFlowingFluid.Flowing(solutionProps()));
 
     public static final RegistryObject<FlowingFluid> ORGANIC_MANA =
             FLUIDS.register(
@@ -147,6 +160,14 @@ public final class AveraRegistries {
                             new AveraFluidBlock(
                                     INORGANIC_MANA,
                                     fluidBlockProps(AveraConstants.INORGANIC_MANA_PROPS),
+                                    ContactKind.NONE));
+    public static final RegistryObject<LiquidBlock> RADIANT_COPPER_SOLUTION_BLOCK =
+            BLOCKS.register(
+                    AveraConstants.RADIANT_COPPER_SOLUTION_PATH,
+                    () ->
+                            new AveraFluidBlock(
+                                    RADIANT_COPPER_SOLUTION,
+                                    fluidBlockProps(AveraConstants.RADIANT_COPPER_SOLUTION_PROPS),
                                     ContactKind.NONE));
     public static final RegistryObject<LiquidBlock> ORGANIC_MANA_BLOCK =
             BLOCKS.register(
@@ -397,7 +418,7 @@ public final class AveraRegistries {
                             () -> IForgeMenuType.create(ManaEnchantmentUpgraderMenu::new));
 
     // -------------------------------------------------------------------------
-    // Items (10 machine items, 4 cells, 4 buckets, wafer, dust, bomb, 4 molds, 11 seals = 36 items)
+    // Machine items, cells, buckets, materials, bombs, molds and seals
     // -------------------------------------------------------------------------
     public static final RegistryObject<Item> SOLAR_MANA_CONVERTER_ITEM =
             ITEMS.register(
@@ -448,6 +469,13 @@ public final class AveraRegistries {
                     () ->
                             new AveraNamedCellItem(
                                     AveraConstants.INORGANIC_MANA_PROPS, tabItemProperties()));
+    public static final RegistryObject<Item> RADIANT_COPPER_SOLUTION_CELL =
+            ITEMS.register(
+                    AveraConstants.RADIANT_COPPER_SOLUTION_CELL_PATH,
+                    () ->
+                            new AveraNamedCellItem(
+                                    AveraConstants.RADIANT_COPPER_SOLUTION_PROPS,
+                                    tabItemProperties()));
     public static final RegistryObject<Item> ORGANIC_MANA_CELL =
             ITEMS.register(
                     AveraConstants.ORGANIC_MANA_CELL_PATH,
@@ -474,6 +502,14 @@ public final class AveraRegistries {
                             new AveraBucketItem(
                                     INORGANIC_MANA,
                                     AveraConstants.INORGANIC_MANA_PROPS,
+                                    tabItemProperties()));
+    public static final RegistryObject<Item> RADIANT_COPPER_SOLUTION_BUCKET =
+            ITEMS.register(
+                    AveraConstants.RADIANT_COPPER_SOLUTION_BUCKET_PATH,
+                    () ->
+                            new AveraBucketItem(
+                                    RADIANT_COPPER_SOLUTION,
+                                    AveraConstants.RADIANT_COPPER_SOLUTION_PROPS,
                                     tabItemProperties()));
     public static final RegistryObject<Item> ORGANIC_MANA_BUCKET =
             ITEMS.register(
@@ -682,6 +718,17 @@ public final class AveraRegistries {
                 .levelDecreasePerBlock(1)
                 .block(INORGANIC_MANA_BLOCK)
                 .bucket(INORGANIC_MANA_BUCKET);
+    }
+
+    private static ForgeFlowingFluid.Properties solutionProps() {
+        return new ForgeFlowingFluid.Properties(
+                        RADIANT_COPPER_SOLUTION_TYPE,
+                        RADIANT_COPPER_SOLUTION,
+                        FLOWING_RADIANT_COPPER_SOLUTION)
+                .slopeFindDistance(4)
+                .levelDecreasePerBlock(1)
+                .block(RADIANT_COPPER_SOLUTION_BLOCK)
+                .bucket(RADIANT_COPPER_SOLUTION_BUCKET);
     }
 
     private static ForgeFlowingFluid.Properties organicManaProps() {

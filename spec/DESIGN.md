@@ -87,16 +87,17 @@ flowchart LR
 
 ## 4. 核心模块一：魔力流体、化学反应池、转化机与共振发电
 
-### 4.1 四种核心流体（2 种基础源液 + 2 种化学反应池衍生流体）
+### 4.1 五种流体（2 种基础源液和 3 种化学反应池产物）
 
 | 流体 ID | 中文名 / 英文名 | 视觉色系 (ARGB) | 密度 / 粘度 / 温度 / 亮度 | 单元 (堆叠64) 与 桶 (堆叠1) | 世界接触特性 |
 |---|---|---|---|---|---|
 | `avera:inorganic_mana` | **无机魔力流体** / Inorganic Mana Fluid | 秘银青蓝灵光 (`0xFF58C4E8`) | `1500` / `2000` / `320 K` / 光照 `7` | `inorganic_mana_cell` / `_bucket` | 不可无限水；基础无机魔力媒介 |
 | `avera:organic_mana` | **有机魔力流体** / Organic Mana Fluid | 翡翠青绿灵光 (`0xFF38D478`) | `1100` / `1800` / `310 K` / 光照 `7` | `organic_mana_cell` / `_bucket` | 不可无限水；基础有机魔力媒介 |
-| `avera:unstable_mana` | **不稳定魔力流体** / Unstable Mana Fluid | 暗紫红电浆灵光 (`0xFFD4388C`) | `1600` / `2200` / `450 K` / 光照 `10` | `unstable_mana_cell` / `_bucket` | **不可无限水**；落入世界每 `20t` 对生物造成 `2.0` 点魔力灼伤（`avera:unstable_mana_burn`）；**不可投入魔力流体发电机燃烧**（专供炸药机与魔力升级台） |
+| `avera:unstable_mana` | **不稳定魔力流体** / Unstable Mana Fluid | 暗紫红电浆灵光 (`0xFFD4388C`) | `1600` / `2200` / `450 K` / 光照 `10` | `unstable_mana_cell` / `_bucket` | **不可无限水**；落入世界每 `20t` 对生物造成 `2.0` 点魔力灼伤（`avera:unstable_mana_burn`）；**不可投入魔力流体发电机燃烧**（可用于炸药机、魔力升级台与曜铜溶液制备） |
 | `avera:healing_hot_spring` | **治愈温泉水** / Healing Hot Spring Water | 暖玉天青蒸汽泉 (`0xFF78E8D8`) | `1020` / `1050` / `315 K` / 光照 `5` | `healing_hot_spring_cell` / `_bucket` | **严格禁止 2×2 无限水**（`canConvertToSource=false`）；**仅治疗玩家与友方/驯服生物（绝不治疗敌对怪物）**：泡入每 `20t` 直接回复 `2.0 HP`（1 心）+ 给予 `40t` 生命恢复 II（`amp=1`）+ 立即清除 **中毒（`POISON`）与凋零（`WITHER`）** 负面状态，伴随温暖蒸汽粒子 |
+| `avera:radiant_copper_solution` | 曜铜溶液 / Radiant Copper Solution | 赤红（`0xFFF93E31`） | `1500` / `2000` / `320 K` / 光照 `7` | `radiant_copper_solution_cell` / `_bucket` | 无接触效果，不能生成无限源。制备与用途见[曜铜与量子光剑](CONTRACTS.md#25-曜铜与量子光剑)。 |
 
-- 通用标签：NeoForge 为 `#c:{inorganic_mana,organic_mana,unstable_mana,healing_hot_spring}`（及 `#c:buckets/*`）；Forge 1.19.2 对应 `#forge:*`。
+- 通用标签：NeoForge 为 `#c:{inorganic_mana,organic_mana,unstable_mana,healing_hot_spring,radiant_copper_solution}`（及 `#c:buckets/*`）；Forge 1.19.2 对应 `#forge:*`。
 
 #### 化学反应池（`mhera:chemical_reaction_pool`）官方 API 合成链与神能晶片
 冒险纪元通过 `ChemicalReactionRecipes.registerAddon(...)` 注册化学反应配方，支持用 `data/avera/chemical_reaction/*.json` 覆写。
@@ -343,10 +344,10 @@ flowchart LR
 | `avera:mana_enchantment_upgrader` | `[mhera:industrial_diamond, minecraft:enchanting_table, mhera:industrial_diamond]` / `[mhera:lapis_plate, mhera:advanced_machine, mhera:lapis_plate]` / `[mhera:advanced_circuit, mhera:steel_tank, mhera:advanced_circuit]` |
 
 ### 9.2 像素级美术复用与新绘规范
-- **整体视觉风格**：对齐 `Machinera` 工业蓝灰金属机壳质感，按流体区分 4 套高辨识度灵光色板（无机秘银青蓝 / 有机翡翠青绿 / 不稳定暗紫红电浆 / 治愈温泉暖玉天青）。
-- **新绘世界流体贴图**：为全部 **4 种流体** 各新绘原创 `16×512` 静止长条 + `32×1024` 流动长条及 `.mcmeta`（灰度/淡彩波形基底 + 运行时 ARGB 着色，五端统一）。
-- **单元贴图复用**：直接基于 `Machinera/assets/mhera/textures/items/cell/fluid_cell.png`（保留外框 140 px 不动），仅在 `fluid_cell_window.png` 精确液窗区域（`40 px`，`x∈[6..9], y∈[3..12]`）填入 4 套流体的 4 阶色板与灵光星点，生成静态 `16×16` PNG。
-- **桶贴图复用**：采用 `minecraft:item/bucket`（`layer0`）+ `avera:item/bucket_contents/{inorganic_mana,organic_mana,unstable_mana,healing_hot_spring}`（`layer1`）双层模型，复用 `bucket_contents/distilled_water.png` 精确 `24 px` 桶口液面掩码（`x∈[3..12], y∈[3..5]`）重绘。所有衍生与原创资产全部登记入 `assets/SOURCES.md`（`CC BY-SA 4.0`）。
+- **整体视觉风格**：对齐 `Machinera` 工业蓝灰金属机壳质感，无机魔力流体用青蓝色，有机魔力流体用绿色，不稳定魔力流体用紫红色，治愈温泉水用青绿色，曜铜溶液用赤红色。
+- **新绘世界流体贴图**：为全部 **5 种流体** 各新绘原创 `16×512` 静止长条 + `32×1024` 流动长条及 `.mcmeta`（灰度/淡彩波形基底 + 运行时 ARGB 着色，五端统一）。
+- **单元贴图复用**：直接基于 `Machinera/assets/mhera/textures/items/cell/fluid_cell.png`（保留外框 140 px 不动），仅在 `fluid_cell_window.png` 精确液窗区域（`40 px`，`x∈[6..9], y∈[3..12]`）填入对应流体的色板与灵光星点，生成静态 `16×16` PNG。
+- **桶贴图复用**：采用 `minecraft:item/bucket`（`layer0`）+ `avera:item/bucket_contents/{inorganic_mana,organic_mana,unstable_mana,healing_hot_spring,radiant_copper_solution}`（`layer1`）双层模型，复用 `bucket_contents/distilled_water.png` 精确 `24 px` 桶口液面掩码（`x∈[3..12], y∈[3..5]`）重绘。所有衍生与原创资产全部登记入 `assets/SOURCES.md`（`CC BY-SA 4.0`）。
 
 ### 9.3 百科纪元（`Wikiera`）零耦合双轨接入
 - **静态双语百科包**：`assets/avera/era_wiki/`（`book.json` 设 `order: 60`、`accent_color: "#58C4E8"`，4 分类 9 篇 `zh_cn`/`en_us` 100% 对称词条，涵盖化学反应池联动、治愈温泉水、魔力炸药机与魔力升级台，全部 10 台机器/4 流体/模具/神能晶片加入 `item_bindings` 支持潜行右键直达）。

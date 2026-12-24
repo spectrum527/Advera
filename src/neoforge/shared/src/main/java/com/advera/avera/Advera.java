@@ -79,6 +79,7 @@ public final class Advera {
 
         AveraFluids.register(modBus, dist);
         AveraRegistries.register(modBus);
+        com.advera.avera.gear.GearRegistration.install(modBus);
         modBus.addListener(FMLCommonSetupEvent.class, Advera::onCommonSetup);
         AveraPlatform.registerFuelSync(modBus, dist == Dist.CLIENT);
         AveraPlatform.registerServerboundPayload(

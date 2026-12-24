@@ -66,55 +66,69 @@ public final class AveraConstants {
                     MANA_ENCHANTMENT_UPGRADER_PATH);
 
     // -------------------------------------------------------------------------
-    // Fluid, Cell, and Bucket IDs + physical/visual specs (4 fluids)
+    // Fluid, Cell, and Bucket IDs + physical/visual specs
     // -------------------------------------------------------------------------
     public static final String INORGANIC_MANA_PATH = "inorganic_mana";
+    public static final String RADIANT_COPPER_SOLUTION_PATH = "radiant_copper_solution";
     public static final String ORGANIC_MANA_PATH = "organic_mana";
     public static final String UNSTABLE_MANA_PATH = "unstable_mana";
     public static final String HEALING_HOT_SPRING_PATH = "healing_hot_spring";
 
     public static final String FLOWING_INORGANIC_MANA_PATH = "flowing_inorganic_mana";
+    public static final String FLOWING_RADIANT_COPPER_SOLUTION_PATH =
+            "flowing_radiant_copper_solution";
     public static final String FLOWING_ORGANIC_MANA_PATH = "flowing_organic_mana";
     public static final String FLOWING_UNSTABLE_MANA_PATH = "flowing_unstable_mana";
     public static final String FLOWING_HEALING_HOT_SPRING_PATH = "flowing_healing_hot_spring";
 
     public static final String INORGANIC_MANA_ID = id(INORGANIC_MANA_PATH);
+    public static final String RADIANT_COPPER_SOLUTION_ID = id(RADIANT_COPPER_SOLUTION_PATH);
     public static final String ORGANIC_MANA_ID = id(ORGANIC_MANA_PATH);
     public static final String UNSTABLE_MANA_ID = id(UNSTABLE_MANA_PATH);
     public static final String HEALING_HOT_SPRING_ID = id(HEALING_HOT_SPRING_PATH);
 
     public static final String FLOWING_INORGANIC_MANA_ID = id(FLOWING_INORGANIC_MANA_PATH);
+    public static final String FLOWING_RADIANT_COPPER_SOLUTION_ID =
+            id(FLOWING_RADIANT_COPPER_SOLUTION_PATH);
     public static final String FLOWING_ORGANIC_MANA_ID = id(FLOWING_ORGANIC_MANA_PATH);
     public static final String FLOWING_UNSTABLE_MANA_ID = id(FLOWING_UNSTABLE_MANA_PATH);
     public static final String FLOWING_HEALING_HOT_SPRING_ID = id(FLOWING_HEALING_HOT_SPRING_PATH);
 
     public static final String INORGANIC_MANA_CELL_PATH = "inorganic_mana_cell";
+    public static final String RADIANT_COPPER_SOLUTION_CELL_PATH = "radiant_copper_solution_cell";
     public static final String ORGANIC_MANA_CELL_PATH = "organic_mana_cell";
     public static final String UNSTABLE_MANA_CELL_PATH = "unstable_mana_cell";
     public static final String HEALING_HOT_SPRING_CELL_PATH = "healing_hot_spring_cell";
 
     public static final String INORGANIC_MANA_CELL_ID = id(INORGANIC_MANA_CELL_PATH);
+    public static final String RADIANT_COPPER_SOLUTION_CELL_ID =
+            id(RADIANT_COPPER_SOLUTION_CELL_PATH);
     public static final String ORGANIC_MANA_CELL_ID = id(ORGANIC_MANA_CELL_PATH);
     public static final String UNSTABLE_MANA_CELL_ID = id(UNSTABLE_MANA_CELL_PATH);
     public static final String HEALING_HOT_SPRING_CELL_ID = id(HEALING_HOT_SPRING_CELL_PATH);
 
     public static final String INORGANIC_MANA_BUCKET_PATH = "inorganic_mana_bucket";
+    public static final String RADIANT_COPPER_SOLUTION_BUCKET_PATH =
+            "radiant_copper_solution_bucket";
     public static final String ORGANIC_MANA_BUCKET_PATH = "organic_mana_bucket";
     public static final String UNSTABLE_MANA_BUCKET_PATH = "unstable_mana_bucket";
     public static final String HEALING_HOT_SPRING_BUCKET_PATH = "healing_hot_spring_bucket";
 
     public static final String INORGANIC_MANA_BUCKET_ID = id(INORGANIC_MANA_BUCKET_PATH);
+    public static final String RADIANT_COPPER_SOLUTION_BUCKET_ID =
+            id(RADIANT_COPPER_SOLUTION_BUCKET_PATH);
     public static final String ORGANIC_MANA_BUCKET_ID = id(ORGANIC_MANA_BUCKET_PATH);
     public static final String UNSTABLE_MANA_BUCKET_ID = id(UNSTABLE_MANA_BUCKET_PATH);
     public static final String HEALING_HOT_SPRING_BUCKET_ID = id(HEALING_HOT_SPRING_BUCKET_PATH);
 
     public static final int INORGANIC_MANA_COLOR = 0xFF58C4E8;
+    public static final int RADIANT_COPPER_SOLUTION_COLOR = 0xFFF93E31;
     public static final int ORGANIC_MANA_COLOR = 0xFF38D478;
     public static final int UNSTABLE_MANA_COLOR = 0xFFD4388C;
     public static final int HEALING_HOT_SPRING_COLOR = 0xFF78E8D8;
 
     /**
-     * Physical and registry specification for one of the four Advera fluids.
+     * Physical and registry specification for an Advera fluid.
      *
      * @param path registry path without namespace
      * @param id full fluid ID
@@ -158,6 +172,23 @@ public final class AveraConstants {
                     INORGANIC_MANA_BUCKET_PATH,
                     INORGANIC_MANA_BUCKET_ID,
                     INORGANIC_MANA_COLOR,
+                    1_500,
+                    2_000,
+                    320,
+                    7,
+                    false);
+
+    public static final FluidProperties RADIANT_COPPER_SOLUTION_PROPS =
+            new FluidProperties(
+                    RADIANT_COPPER_SOLUTION_PATH,
+                    RADIANT_COPPER_SOLUTION_ID,
+                    FLOWING_RADIANT_COPPER_SOLUTION_PATH,
+                    FLOWING_RADIANT_COPPER_SOLUTION_ID,
+                    RADIANT_COPPER_SOLUTION_CELL_PATH,
+                    RADIANT_COPPER_SOLUTION_CELL_ID,
+                    RADIANT_COPPER_SOLUTION_BUCKET_PATH,
+                    RADIANT_COPPER_SOLUTION_BUCKET_ID,
+                    RADIANT_COPPER_SOLUTION_COLOR,
                     1_500,
                     2_000,
                     320,
@@ -220,7 +251,8 @@ public final class AveraConstants {
                     INORGANIC_MANA_PROPS,
                     ORGANIC_MANA_PROPS,
                     UNSTABLE_MANA_PROPS,
-                    HEALING_HOT_SPRING_PROPS);
+                    HEALING_HOT_SPRING_PROPS,
+                    RADIANT_COPPER_SOLUTION_PROPS);
 
     private static final Map<String, FluidProperties> FLUID_BY_PATH =
             ALL_FLUIDS.stream()

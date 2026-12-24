@@ -19,6 +19,11 @@ import net.neoforged.neoforge.client.network.ClientPacketDistributor;
 
 /** Client-only NeoForge 26.x bindings for Advera. */
 public final class AveraClientPlatform {
+    public static void registerGearModels(IEventBus bus) {
+        bus.addListener(
+                net.neoforged.neoforge.client.event.RegisterSpecialModelRendererEvent.class,
+                com.advera.avera.gear.SaberRenderer::register);
+    }
 
     private AveraClientPlatform() {}
 

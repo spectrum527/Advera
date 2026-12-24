@@ -14,6 +14,8 @@ Targets:
 
 from __future__ import annotations
 
+import gear_data
+
 import argparse
 import json
 import shutil
@@ -47,6 +49,7 @@ FLUIDS = [
     "organic_mana",
     "unstable_mana",
     "healing_hot_spring",
+    "radiant_copper_solution",
 ]
 
 NAMED_CELLS = [f"{fl}_cell" for fl in FLUIDS]
@@ -90,6 +93,7 @@ STANDALONE_ITEMS = (
     + ALL_SEALS
     + NAMED_CELLS
     + BUCKETS
+    + gear_data.GEAR
 )
 
 ALL_ITEMS = MACHINES + STANDALONE_ITEMS
@@ -233,7 +237,10 @@ def generate_assets(out_root: Path, cfg: TargetConfig) -> int:
         )
 
     # Standalone items (cells, buckets, wafer/dust/bomb, molds, seals)
+    gear_data.equipment_models(emit, cfg)
     for item_id in STANDALONE_ITEMS:
+        if item_id in gear_data.GEAR:
+            continue
         if item_id in BUCKETS:
             fl = item_id[: -len("_bucket")]
             layers = {
@@ -247,6 +254,8 @@ def generate_assets(out_root: Path, cfg: TargetConfig) -> int:
     # NeoForge 26.1.2 / 26.2 item model definitions (assets/avera/items/*.json)
     if cfg.is_26x:
         for all_id in ALL_ITEMS:
+            if all_id in gear_data.GEAR:
+                continue
             emit(
                 f"items/{all_id}.json",
                 {"model": {"type": "minecraft:model", "model": f"{MOD_ID}:item/{all_id}"}},
@@ -472,6 +481,7 @@ def build_lang_tables() -> Tuple[Dict[str, str], Dict[str, str]]:
     ]
     zh: Dict[str, str] = {}
     en: Dict[str, str] = {}
+    pairs.extend(gear_data.translations())
     for k, z, e in pairs:
         zh[k] = z
         en[k] = e
@@ -627,6 +637,10 @@ def generate_machine_recipes_and_loot(out_root: Path, cfg: TargetConfig) -> int:
         ),
     }
 
+    recipes["radiant_copper_upgrade"] = {"type": "avera:radiant_copper_upgrade", "category": "equipment"}
+    recipes["quantum_saber"] = shaped(cfg, [" C ", "ISI"], {
+        "C": "mhera:lapotron_crystal", "I": "avera:radiant_copper_ingot", "S": "mhera:nano_saber"
+    }, "avera:quantum_saber")
     for name, doc in recipes.items():
         write_json(rdir / f"{name}.json", doc)
         count += 1
@@ -665,6 +679,7 @@ def generate_tags_and_modern_registries(out_root: Path, cfg: TargetConfig) -> in
         write_json(out_root / "data" / rel, obj)
         count += 1
 
+    gear_data.equipment_tags(emit, cfg)
     # Block mineable tags
     emit(
         f"minecraft/tags/{cfg.tag_block_dir}/mineable/pickaxe.json",
@@ -720,6 +735,7 @@ def generate_tags_and_modern_registries(out_root: Path, cfg: TargetConfig) -> in
         ]
     if cfg.is_26x:
         quench_weapons.append(opt("#minecraft:spears"))
+    quench_weapons.extend(["avera:quantum_saber", "avera:radiant_copper_sword", "avera:radiant_copper_axe", "avera:radiant_copper_trident"])
     quench_weapons.extend([
         opt("mhera:nano_saber"),
         opt("twilightforest:giant_sword"),
@@ -1550,6 +1566,7 @@ def generate_avera_data(out_root: Path, cfg: TargetConfig) -> int:
         # Macerator (including aether:ambrosium_shard -> 2x divine_crystal_dust when Aether is loaded)
         ("mac_aether_ambrosium_shard", "macerator", ("aether:ambrosium_shard", 1), [(f"{MOD_ID}:divine_crystal_dust", 2)], {}, "aether"),
         ("mac_aether_gravitite_ore", "macerator", (f"#{cfg.common_ns}:ores/gravitite", 1), [(f"{MOD_ID}:anti_gravity_shard", 1)], {}, "aether"),
+        ("mac_radiant_copper", "macerator", ("avera:radiant_copper_ingot", 1), [("avera:radiant_copper_dust", 1)], {}, None),
         ("mac_shulker_shell", "macerator", ("minecraft:shulker_shell", 1), [("mhera:obsidian_dust", 2)], {}, None),
         ("mac_prismarine_shard", "macerator", ("minecraft:prismarine_shard", 2), [("mhera:lapis_dust", 1)], {}, None),
         ("mac_echo_shard", "macerator", ("minecraft:echo_shard", 1), [("mhera:ender_pearl_dust", 2)], {}, None),
@@ -1624,6 +1641,7 @@ def generate_avera_data(out_root: Path, cfg: TargetConfig) -> int:
         },
     )
 
+    gear_data.reactions(emit)
     # 4.6 chemical_reaction/*.json (official API mirror for datapack overrides)
     emit(
         "chemical_reaction",

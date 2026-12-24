@@ -69,6 +69,7 @@ public final class Advera {
                 AveraConstants.UNSTABLE_MANA_ID, UNSTABLE_MANA_SUIT_PROTECTION);
         AveraApi.discoverProviders();
         AveraRegistries.register(modBus);
+        com.advera.avera.gear.GearRegistration.install(modBus);
 
         modBus.addListener(this::onCommonSetup);
         modBus.addListener(this::onInterModEnqueue);

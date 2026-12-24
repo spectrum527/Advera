@@ -69,7 +69,7 @@ public final class AveraExternalRecipes {
 
     private AveraExternalRecipes() {}
 
-    // ---- Named Cell Bridge (all 4 Advera cells belong to CellFamily.UNIVERSAL) ----
+    // ---- Named Cell Bridge (all Advera cells belong to CellFamily.UNIVERSAL) ----
 
     public static boolean isNamedCell(String itemId) {
         return itemId != null && CELL_TO_FLUID.containsKey(itemId);

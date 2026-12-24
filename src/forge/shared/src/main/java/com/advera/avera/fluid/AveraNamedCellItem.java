@@ -23,9 +23,9 @@ import net.minecraftforge.fluids.FluidUtil;
 import org.jetbrains.annotations.Nullable;
 
 /**
- * Full 1000 mB named universal fluid cell for Advera's four fluids (stacking up to 64). Delegates
- * fluid capability operations directly to Machinera &gt;= 4.0.0's public {@link CellPlatform} so
- * emptying converts cleanly back to {@code mhera:fluid_cell}.
+ * Full 1000 mB named universal fluid cell for Advera's fluids (stacking up to 64). Delegates fluid
+ * capability operations directly to Machinera &gt;= 4.0.0's public {@link CellPlatform} so emptying
+ * converts cleanly back to {@code mhera:fluid_cell}.
  */
 public class AveraNamedCellItem extends Item {
 

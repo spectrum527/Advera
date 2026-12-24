@@ -572,6 +572,7 @@ final class Suite8AlchemyAndPersistence {
             return true;
         }
         readVerified = true;
+        SaberChecks.read(level, checks);
 
         Properties snap = new Properties();
         try (var reader = Files.newBufferedReader(SNAPSHOT_FILE)) {

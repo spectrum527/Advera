@@ -514,13 +514,20 @@ public final class AveraRegistries {
                                                 out.accept(MANA_QUENCHER.get());
                                                 out.accept(MANA_BOMB_MAKER.get());
                                                 out.accept(MANA_ENCHANTMENT_UPGRADER.get());
-                                                // 4 Named Cells
+                                                out.accept(
+                                                        AveraFluids.RADIANT_COPPER_SOLUTION_CELL
+                                                                .get());
+                                                com.advera.avera.gear.Gear.display(out::accept);
+                                                // Named Cells
                                                 out.accept(AveraFluids.INORGANIC_MANA_CELL.get());
                                                 out.accept(AveraFluids.ORGANIC_MANA_CELL.get());
                                                 out.accept(AveraFluids.UNSTABLE_MANA_CELL.get());
                                                 out.accept(
                                                         AveraFluids.HEALING_HOT_SPRING_CELL.get());
-                                                // 4 Buckets
+                                                out.accept(
+                                                        AveraFluids.RADIANT_COPPER_SOLUTION_BUCKET
+                                                                .get());
+                                                // Buckets
                                                 out.accept(AveraFluids.INORGANIC_MANA_BUCKET.get());
                                                 out.accept(AveraFluids.ORGANIC_MANA_BUCKET.get());
                                                 out.accept(AveraFluids.UNSTABLE_MANA_BUCKET.get());

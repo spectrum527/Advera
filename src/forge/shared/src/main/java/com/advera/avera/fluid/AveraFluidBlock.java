@@ -23,10 +23,9 @@ import net.minecraft.world.level.block.state.BlockState;
 import net.minecraft.world.level.material.FlowingFluid;
 
 /**
- * World fluid block for Advera's four fluids, implementing extensible {@link
- * FluidContactEffectRegistry} hooks, volatile burn on {@code avera:unstable_mana}, and non-hostile
- * regeneration/cleanse/steam on {@code avera:healing_hot_spring} (respecting {@code
- * #avera:healing_spring_blacklist}).
+ * World fluid block for Advera's fluids, implementing extensible {@link FluidContactEffectRegistry}
+ * hooks, volatile burn on {@code avera:unstable_mana}, and non-hostile regeneration/cleanse/steam
+ * on {@code avera:healing_hot_spring} (respecting {@code #avera:healing_spring_blacklist}).
  */
 public class AveraFluidBlock extends LiquidBlock {
 

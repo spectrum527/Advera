@@ -2,9 +2,9 @@
 """Deterministic procedural pixel-art and GUI generator for Advera (avera).
 
 Generates:
-  - 4 fluid cells (reusing exact 140px Machinera casing + recoloring 40px window)
-  - 4 bucket_contents overlays (reusing exact 24px Machinera distilled_water mask)
-  - 4 animated world fluid strips (16x512 still + 32x1024 flow + .mcmeta)
+  - 5 fluid cells (reusing exact 140px Machinera casing + recoloring 40px window)
+  - 5 bucket_contents overlays (reusing exact 24px Machinera distilled_water mask)
+  - 5 animated world fluid strips (16x512 still + 32x1024 flow + .mcmeta)
   - 10 machine block texture sets with separate front, top and side work cycles
   - 20 standalone item sprites (dust, shard, 2 bombs, coolant cell, 4 molds, 11 boss seals)
   - 10 GUI textures (256x256 RGBA) rendered directly from gui_coordinates.json
@@ -23,6 +23,7 @@ from typing import Dict, List, Tuple
 
 from PIL import Image
 from boss_seals import draw_seal
+from gear_art import BRONZE, draw_gear
 from generate_data import ALL_SEALS
 from machine_animation import write_work_cycle
 
@@ -93,6 +94,10 @@ FLUID_PALETTES: Dict[str, Tuple[RGBA, RGBA, RGBA, RGBA, RGBA]] = {
         (252, 144, 206, 255),
         (255, 224, 244, 255),
     ),
+    "radiant_copper_solution": (
+        (88, 13, 37, 255), (180, 25, 45, 255), (249, 62, 49, 255),
+        (255, 117, 70, 255), (255, 235, 174, 255),
+    ),
     "healing_hot_spring": (
         (26, 98, 94, 255),
         (64, 174, 164, 255),
@@ -138,6 +143,7 @@ def generate_fluid_cells() -> None:
         "inorganic_mana": [(7, 4), (8, 8), (6, 11)],
         "organic_mana": [(6, 5), (8, 7), (7, 10)],
         "unstable_mana": [(7, 3), (8, 6), (6, 9), (8, 11)],
+        "radiant_copper_solution": [(6, 5), (8, 6), (7, 9), (6, 10)],
         "healing_hot_spring": [(6, 4), (7, 6), (8, 9), (7, 11)],
     }
 
@@ -207,6 +213,7 @@ def generate_world_fluids() -> None:
         "inorganic_mana": (11, "crystal", 232, 2),
         "organic_mana": (23, "cellular", 226, 2),
         "unstable_mana": (37, "plasma", 242, 1),
+        "radiant_copper_solution": (71, "crystal", 240, 3),
         "healing_hot_spring": (53, "steam", 216, 3),
     }
 
@@ -942,7 +949,8 @@ def write_sources_md() -> int:
         "# Advera (`avera`) 资产来源登记",
         "",
         "本表登记 `assets/` 目录下所有生产美术、动画元数据与百科静态资源，全部按 **CC BY-SA 4.0** 协议发布（详见仓库根目录 `LICENSE-ASSETS`）。",
-        "其中 4 种流体单元与 4 种流体桶液面纹理严格基于同生态前置模组 **机电纪元（Machinera）** 的 CC BY-SA 4.0 模板像素掩码衍生重绘；其余方块、流体长条、道具、印记、GUI 与双语百科均为 Advera 项目原创生成。",
+        "流体单元、桶内液面和部分曜铜装备、材料沿用机电纪元（Machinera）的 CC BY-SA 4.0 模板。曜铜配色参考 OpenAI ImageGen 辅助生成的色稿，工具保留木柄，金属部分改为赤红并增加流动高光。",
+        "曜铜手套直接引用玩家所装天境的铁手套资源，由客户端着色。冒险纪元不分发天境贴图。",
         "项目图标与封面由 OpenAI ImageGen 辅助生成，参考同生态模组的品牌视觉风格。",
         "",
         "| resource_path | status | author | license | source | date |",
@@ -959,10 +967,18 @@ def write_sources_md() -> int:
                 src = "Derived from Machinera (CC BY-SA 4.0) bucket_contents/distilled_water.png 24px mask via assets-gen/generate_art.py"
         elif "/era_wiki/" in rel:
             src = "Original Advera bilingual Wikiera encyclopedia JSON"
-        elif "/textures/gui/" in rel:
-            src = "Original Advera industrial GUI generated from assets-gen/gui_coordinates.json"
         elif "/textures/block/fluid/" in rel:
             src = "Original Advera procedural animated fluid texture/mcmeta via assets-gen/generate_art.py"
+        elif "/item/" in rel and p.name.split(".")[0].removeprefix("radiant_copper_") in BRONZE and ("radiant_copper_" in rel or "ominous_powder" in rel):
+            kind = p.name.split(".")[0].removeprefix("radiant_copper_")
+            src = f"Derived from Machinera (CC BY-SA 4.0) textures/{BRONZE[kind]} via assets-gen/gear_art.py"
+        elif "/models/armor/radiant_copper_layer_" in rel or p.parent.name in ("humanoid", "humanoid_leggings") and p.name == "radiant_copper.png":
+            layer = 2 if p.stem.endswith("_2") or p.parent.name == "humanoid_leggings" else 1
+            src = f"Derived from Machinera (CC BY-SA 4.0) textures/models/armor/bronze_layer_{layer}.png via assets-gen/gear_art.py"
+        elif "radiant_copper" in rel or p.stem in {"quantum_saber", "quantum_saber_active", "ominous_powder"}:
+            src = "Original Advera pixel art via assets-gen/gear_art.py"
+        elif "/textures/gui/" in rel:
+            src = "Original Advera industrial GUI generated from assets-gen/gui_coordinates.json"
         elif "/textures/block/" in rel and "_lit.png" in rel:
             src = "Original Advera machine work cycle via assets-gen/machine_animation.py"
         elif p.parent == TEX_ROOT / "item" and p.stem in ALL_SEALS:
@@ -996,6 +1012,7 @@ def main() -> None:
         generate_world_fluids()
         generate_machine_blocks()
         generate_items()
+        draw_gear(TEX_ROOT)
         generate_guis()
 
     n = write_sources_md()

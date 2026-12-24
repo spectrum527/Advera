@@ -37,7 +37,7 @@ import net.minecraft.world.level.block.Blocks;
  * Suite 1: Verifies all Advera registries, data-driven enchantments/damage types, zero-Mixin
  * Machinera 4.0.0 public API integrations ({@link ChemicalReactionRecipes}, {@link
  * ProcessingMachine}, {@link WorkshopRecipeRegistry}, {@link CellFamily}, {@link CellPlatform},
- * {@link CableConnectable}), and universal cell retype for all 4 fluids.
+ * {@link CableConnectable}), and universal cell retype for all fluids.
  */
 final class Suite1RegistriesAndMixins {
 
@@ -51,7 +51,7 @@ final class Suite1RegistriesAndMixins {
             checks.check("s1.reg.machine_menu." + path, QaChecks.hasMenu(id), id);
         }
 
-        // 2. All 4 fluids: source, flowing, block, named cell (stack 64), bucket (stack 1)
+        // 2. All fluids: source, flowing, block, named cell (stack 64), bucket (stack 1)
         for (var fp : AveraConstants.ALL_FLUIDS) {
             checks.check("s1.reg.fluid_source." + fp.path(), QaChecks.hasFluid(fp.id()), fp.id());
             checks.check(
@@ -215,7 +215,7 @@ final class Suite1RegistriesAndMixins {
                 hasAveraCentrifuge,
                 "centrifugeCount=" + centrifugeRecipes.size());
 
-        // 8. CellFamily + CellPlatform universal fluid cell retype for all 4 fluids
+        // 8. CellFamily + CellPlatform universal fluid cell retype for all fluids
         for (var fp : AveraConstants.ALL_FLUIDS) {
             ItemStack emptyCell = AveraPlatform.itemStack("mhera:fluid_cell", 1);
             checks.check(

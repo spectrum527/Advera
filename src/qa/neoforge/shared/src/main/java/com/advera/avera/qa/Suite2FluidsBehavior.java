@@ -17,7 +17,7 @@ import net.minecraft.world.phys.Vec3;
  * Suite 2: Verifies 4-fluid world behaviors:
  *
  * <ul>
- *   <li>None of the 4 fluids convert to an infinite 2x2 source.
+ *   <li>None of the fluids convert to an infinite 2x2 source.
  *   <li>{@code avera:unstable_mana} damages living entities inside.
  *   <li>{@code avera:healing_hot_spring} heals friendly entities and clears Poison &amp; Wither,
  *       while NEVER healing hostile Zombies.
@@ -48,7 +48,7 @@ final class Suite2FluidsBehavior {
             return false;
         }
 
-        // 1. Verify zero 2x2 infinite source conversion for all 4 fluids
+        // 1. Verify zero 2x2 infinite source conversion for all fluids
         for (int i = 0; i < AveraConstants.ALL_FLUIDS.size(); i++) {
             var fp = AveraConstants.ALL_FLUIDS.get(i);
             BlockPos origin = basinOrigins.get(i);
@@ -171,7 +171,7 @@ final class Suite2FluidsBehavior {
     }
 
     private void setup(ServerLevel level) {
-        // Build 4 stone-walled 2x2 basins at x = 4, 10, 16, 22, z = 4
+        // Build one stone-walled 2x2 basin per fluid.
         for (int i = 0; i < AveraConstants.ALL_FLUIDS.size(); i++) {
             var fp = AveraConstants.ALL_FLUIDS.get(i);
             BlockPos origin = new BlockPos(4 + i * 6, Y, 4);

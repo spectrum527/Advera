@@ -6,7 +6,7 @@ import net.minecraft.world.item.BucketItem;
 import net.minecraft.world.item.Items;
 import net.minecraft.world.level.material.Fluid;
 
-/** Fluid bucket item (stack size 1) for Advera's four fluids. */
+/** Fluid bucket item (stack size 1) for Advera's fluids. */
 public final class AveraBucketItem extends BucketItem {
 
     public AveraBucketItem(
