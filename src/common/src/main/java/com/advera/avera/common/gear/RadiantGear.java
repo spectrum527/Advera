@@ -1,6 +1,9 @@
 package com.advera.avera.common.gear;
 
+import java.util.Collections;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 /** Shared upgrade costs, baseline attributes and brewing times. */
@@ -9,14 +12,11 @@ public final class RadiantGear {
     public static final String INGOT = PREFIX + "ingot";
     public static final String DUST = PREFIX + "dust";
     public static final String POWDER = "ominous_powder";
-    public static final String SABER = "quantum_saber";
     public static final int ENCHANTABILITY = 24;
     public static final int TOOL_USES = 3048;
     public static final int ARMOR_FACTOR = 56;
     public static final float MINING_SPEED = 12;
     public static final int WEAKNESS_TICKS = 100;
-    public static final int SABER_DAMAGE = 20;
-    public static final float SWORD_SPEED = -2.4f;
     public static final int BOW_USES = 1152;
     public static final int CROSSBOW_USES = 1395;
     public static final int TRIDENT_USES = 1000;
@@ -40,22 +40,30 @@ public final class RadiantGear {
     public static final List<String> MODERN = List.of("spear", "horse_armor", "nautilus_armor");
     private static final Set<String> VANILLA = Set.of("bow", "crossbow", "shield", "trident");
 
+    /** Exact input IDs and their local output paths. Platforms only expose registered pairs. */
+    public static final Map<String, String> UPGRADES = upgrades();
+
     private RadiantGear() {}
 
-    /**
-     * Accept exact registry keys only. The caller checks the output is available in this version.
-     */
+    private static Map<String, String> upgrades() {
+        var pairs = new LinkedHashMap<String, String>();
+        for (String kind : BASIC) {
+            String prefix = VANILLA.contains(kind) ? "minecraft:" : "minecraft:netherite_";
+            pairs.put(prefix + kind, PREFIX + kind);
+        }
+        for (String kind : MODERN) pairs.put("minecraft:netherite_" + kind, PREFIX + kind);
+        pairs.put("aether:netherite_gloves", PREFIX + "gloves");
+        return Collections.unmodifiableMap(pairs);
+    }
+
+    /** Number of ingots consumed by one successful smithing operation. */
+    public static int ingotCost(String source) {
+        return source.equals("minecraft:trident") ? 3 : 1;
+    }
+
+    /** Accept exact registry keys and sufficient ingots in the addition stack. */
     public static String upgrade(String source, int ingots) {
-        if (ingots != (source.equals("minecraft:trident") ? 3 : 1)) return null;
-        if ("aether:netherite_gloves".equals(source)) return PREFIX + "gloves";
-        if (!source.startsWith("minecraft:")) return null;
-        String path = source.substring("minecraft:".length());
-        if (VANILLA.contains(path)) return PREFIX + path;
-        if (!path.startsWith("netherite_")) return null;
-        String kind = path.substring("netherite_".length());
-        return (BASIC.contains(kind) && !VANILLA.contains(kind)) || MODERN.contains(kind)
-                ? PREFIX + kind
-                : null;
+        return ingots >= ingotCost(source) ? UPGRADES.get(source) : null;
     }
 
     /** Half the projectile damage left after mitigation and absorption. */

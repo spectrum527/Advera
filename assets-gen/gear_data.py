@@ -6,21 +6,16 @@ KINDS = {
     "bow": "弓", "crossbow": "弩", "shield": "盾牌", "trident": "三叉戟", "gloves": "手套",
     "spear": "矛", "horse_armor": "马铠", "nautilus_armor": "鹦鹉螺铠",
 }
-GEAR = [PREFIX + kind for kind in KINDS] + ["quantum_saber", PREFIX+"ingot", PREFIX+"dust", "ominous_powder"]
-HANDHELD = {"sword", "pickaxe", "axe", "shovel", "hoe", "trident", "spear", "quantum_saber"}
+GEAR = [PREFIX + kind for kind in KINDS] + [PREFIX+"ingot", PREFIX+"dust", "ominous_powder"]
+HANDHELD = {"sword", "pickaxe", "axe", "shovel", "hoe", "trident", "spear"}
 
 
 def translations():
-    yield "tooltip.avera.saber.charge", "电量 %1$s / %2$s FE", "Charge %1$s / %2$s FE"
-    yield "tooltip.avera.saber.off", "右键开启光刃", "Right-click to ignite the blade"
-    yield "tooltip.avera.saber.on", "光刃已开启，右键关闭", "Blade active. Right-click to switch off"
-    yield "message.avera.saber.empty", "量子光剑电量不足", "Not enough charge to activate the Quantum Saber"
     for key in ("block", "fluid", "fluid_type"):
         yield key+".avera.radiant_copper_solution", "曜铜溶液", "Radiant Copper Solution"
     for kind, zh, en in (
         ("radiant_copper_solution_cell", "曜铜溶液单元", "Radiant Copper Solution Cell"),
         ("radiant_copper_solution_bucket", "曜铜溶液桶", "Radiant Copper Solution Bucket"),
-        ("quantum_saber", "量子光剑", "Quantum Saber"),
         ("radiant_copper_ingot", "曜铜锭", "Radiant Copper Ingot"),
         ("radiant_copper_dust", "曜铜粉", "Radiant Copper Dust"),
         ("ominous_powder", "不祥粉末", "Ominous Powder"),
@@ -55,42 +50,6 @@ def equipment_models(emit, cfg):
             base["parent"] = f"minecraft:item/{kind}"
         states = []
         definition = model(path)
-        if kind == "quantum_saber":
-            active = path+"_active"
-            # Local +Y follows the blade. Mirror both hand rotations around the same grip.
-            display = {
-                f"{view}_{hand}hand": {"rotation": [0, -90 * side, angle * side],
-                                      "translation": translation, "scale": [scale] * 3}
-                for hand, side in (("right", 1), ("left", -1))
-                for view, angle, translation, scale in (
-                    ("firstperson", -17, [-0.4, 4.8, -0.55], 0.65),
-                    ("thirdperson", -18, [0, 5.4, 2.85], 0.96),
-                )
-            }
-            display.update({
-                "ground": {"rotation": [0, 0, -75], "translation": [0, 3, 0], "scale": [0.55] * 3},
-                "fixed": {"rotation": [0, 0, -45], "scale": [0.76] * 3},
-                "head": {"translation": [0, 13, 0], "scale": [0.7] * 3},
-            })
-            def saber_model(lit):
-                icon = active if lit else path
-                gui = {"rotation": [0, 0, -45], "translation": [-1, -1, 0] if lit else [6, 6, 0],
-                       "scale": [0.83 if lit else 1.36] * 3}
-                result = {"textures": {"particle": f"avera:item/{icon}"}, "display": {**display, "gui": gui}}
-                if not cfg.is_26x:
-                    result["parent"] = "builtin/entity"
-                return result
-
-            base = saber_model(False)
-            emit(f"models/item/{active}.json", saber_model(True))
-            if cfg.is_26x:
-                def special(icon):
-                    return {"type": "minecraft:special", "base": f"avera:item/{icon}",
-                            "model": {"type": "avera:quantum_saber"}}
-                definition = {"type": "minecraft:condition", "property": "minecraft:has_component",
-                              "component": "avera:saber_active", "on_true": special(active), "on_false": special(path)}
-            else:
-                base["overrides"] = [{"predicate": {"avera:saber_active": 1}, "model": f"avera:item/{active}"}]
         if kind == "gloves":
             # Resolve the installed resource pack at render time. No Aether assets are redistributed.
             base["textures"] = {"layer0": "aether:item/accessories/iron_gloves"}
@@ -141,6 +100,7 @@ def equipment_tags(emit, cfg):
         return ["avera:"+PREFIX+kind for kind in kinds]
 
     tag("avera", "radiant_copper_repair", copper("ingot"))
+    tag("mhera", "quantum_saber_casings", copper("ingot"))
     tag(cfg.common_ns, "ingots/radiant_copper", copper("ingot"))
     tag(cfg.common_ns, "dusts/radiant_copper", copper("dust"))
     tag("aether", "accessories_gloves", [{"id": "avera:radiant_copper_gloves", "required": False}])
@@ -152,7 +112,7 @@ def equipment_tags(emit, cfg):
     if cfg.is_forge:
         return
     for kind in ("sword", "axe", "pickaxe", "shovel", "hoe"):
-        tag("minecraft", kind+"s", copper(kind) + (["avera:quantum_saber"] if kind == "sword" else []))
+        tag("minecraft", kind+"s", copper(kind))
     for kind, slot in zip(armor, ("head", "chest", "leg", "foot")):
         tag("minecraft", slot+"_armor", copper(kind))
     for weapon in ("bow", "crossbow", "trident"):

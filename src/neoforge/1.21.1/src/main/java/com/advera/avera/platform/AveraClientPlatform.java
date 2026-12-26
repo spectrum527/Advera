@@ -19,7 +19,6 @@ import net.neoforged.neoforge.network.PacketDistributor;
 public final class AveraClientPlatform {
     public static void registerGearModels(net.neoforged.bus.api.IEventBus bus) {
         bus.addListener(com.advera.avera.gear.GearModels::colors);
-        bus.addListener(com.advera.avera.gear.SaberRenderer::register);
         bus.addListener(
                 (net.neoforged.fml.event.lifecycle.FMLClientSetupEvent e) ->
                         e.enqueueWork(com.advera.avera.gear.GearModels::register));

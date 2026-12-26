@@ -27,20 +27,6 @@ public final class GearEvents {
     static final ThreadLocal<Shot> FIRING = new ThreadLocal<>();
 
     @SubscribeEvent
-    public void onTooltip(net.minecraftforge.event.entity.player.ItemTooltipEvent event) {
-        QuantumSaber.tooltip(event.getItemStack(), event.getToolTip());
-    }
-
-    @SubscribeEvent
-    public void onSaberHit(net.minecraftforge.event.entity.living.LivingHurtEvent event) {
-        var source = event.getSource();
-        if (event.getAmount() > 0
-                && source.getMsgId().equals("player")
-                && source.getEntity() instanceof net.minecraft.server.level.ServerPlayer player
-                && source.getDirectEntity() == player) QuantumSaber.hit(player);
-    }
-
-    @SubscribeEvent
     public void onSpawn(EntityJoinLevelEvent event) {
         var shot = FIRING.get();
         if (shot == null

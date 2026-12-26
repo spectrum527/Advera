@@ -18,18 +18,6 @@ import net.neoforged.neoforge.event.entity.living.LivingDamageEvent;
 final class GearEvents {
     static void install(IEventBus bus) {
         bus.addListener(GearEvents::onDamage);
-        bus.addListener(
-                (net.neoforged.neoforge.event.entity.player.ItemTooltipEvent event) ->
-                        QuantumSaber.tooltip(event.getItemStack(), event.getToolTip()));
-        bus.addListener(
-                (net.neoforged.neoforge.event.entity.living.LivingIncomingDamageEvent event) -> {
-                    var source = event.getSource();
-                    if (event.getAmount() > 0
-                            && source.is(net.minecraft.world.damagesource.DamageTypes.PLAYER_ATTACK)
-                            && source.getEntity()
-                                    instanceof net.minecraft.server.level.ServerPlayer player
-                            && source.getDirectEntity() == player) QuantumSaber.hit(player);
-                });
         bus.addListener(EventPriority.LOWEST, GearProjectiles::onImpact);
         bus.addListener(GearProjectiles::onSpawn);
         bus.addListener(GearEvents::onAnvil);

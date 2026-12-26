@@ -637,10 +637,7 @@ def generate_machine_recipes_and_loot(out_root: Path, cfg: TargetConfig) -> int:
         ),
     }
 
-    recipes["radiant_copper_upgrade"] = {"type": "avera:radiant_copper_upgrade", "category": "equipment"}
-    recipes["quantum_saber"] = shaped(cfg, [" C ", "ISI"], {
-        "C": "mhera:lapotron_crystal", "I": "avera:radiant_copper_ingot", "S": "mhera:nano_saber"
-    }, "avera:quantum_saber")
+    recipes["radiant_copper_upgrade"] = {"type": "avera:radiant_copper_upgrade"}
     for name, doc in recipes.items():
         write_json(rdir / f"{name}.json", doc)
         count += 1
@@ -735,7 +732,7 @@ def generate_tags_and_modern_registries(out_root: Path, cfg: TargetConfig) -> in
         ]
     if cfg.is_26x:
         quench_weapons.append(opt("#minecraft:spears"))
-    quench_weapons.extend(["avera:quantum_saber", "avera:radiant_copper_sword", "avera:radiant_copper_axe", "avera:radiant_copper_trident"])
+    quench_weapons.extend(["avera:radiant_copper_sword", "avera:radiant_copper_axe", "avera:radiant_copper_trident"])
     quench_weapons.extend([
         opt("mhera:nano_saber"),
         opt("twilightforest:giant_sword"),

@@ -10,11 +10,8 @@ import net.minecraft.client.renderer.item.ItemProperties;
 import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.Items;
-import net.neoforged.bus.api.EventPriority;
 import net.neoforged.neoforge.client.event.RegisterColorHandlersEvent;
-import net.neoforged.neoforge.client.event.RenderLivingEvent;
 import net.neoforged.neoforge.client.model.pipeline.VertexConsumerWrapper;
-import net.neoforged.neoforge.common.NeoForge;
 
 /** Client-side draw, reload, charge and guard predicates. */
 public final class GearModels {
@@ -45,19 +42,8 @@ public final class GearModels {
 
     /** Install during queued client setup, after the items have been registered. */
     public static void register() {
-        NeoForge.EVENT_BUS.addListener(
-                EventPriority.LOWEST,
-                (RenderLivingEvent.Pre<?, ?> event) ->
-                        SaberHalo.begin(event.getEntity(), event.getPoseStack()));
-        NeoForge.EVENT_BUS.addListener(
-                (RenderLivingEvent.Post<?, ?> event) ->
-                        SaberHalo.end(event.getEntity(), event.getPoseStack()));
         var gloves = Gear.ITEMS.get(PREFIX + "gloves");
         if (gloves != null) AetherGloveRenderer.install(gloves.get(), GearModels::copper);
-        ItemProperties.register(
-                Gear.get("quantum_saber"),
-                ResourceLocation.fromNamespaceAndPath("avera", "saber_active"),
-                (stack, level, user, seed) -> SaberData.active(stack) ? 1f : 0f);
         for (String kind : List.of("bow", "crossbow", "shield", "trident")) {
             var item = Gear.get(PREFIX + kind);
             ItemProperties.register(

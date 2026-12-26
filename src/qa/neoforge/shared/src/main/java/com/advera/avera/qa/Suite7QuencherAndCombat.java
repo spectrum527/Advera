@@ -99,8 +99,8 @@ final class Suite7QuencherAndCombat {
             return false;
         }
 
-        // The electric saber draws standby power once every 16 ticks.
-        if (level.getGameTime() % 16 != 0) return false;
+        // Exercise the host saber on the same tick as its native standby drain.
+        if (QaChecks.hasItem("mhera:quantum_saber") && level.getGameTime() % 16 != 0) return false;
         int arcaneLv =
                 AveraPlatform.enchantmentLevel(level, sword, AveraConstants.ARCANE_STRIKE_ID);
         checks.check(

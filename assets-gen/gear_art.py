@@ -82,27 +82,6 @@ def bronze_sprite(kind):
     return icon
 
 
-def saber(active):
-    icon = Icon()
-    for n in range(6, 16) if active else ():
-        for dy, rgb in [(-2, (25, 150, 241, 84)), (2, (25, 150, 241, 84)),
-                        (-1, (40, 212, 255, 255)), (1, (29, 172, 255, 255)),
-                        (0, (237, 255, 255, 255))]:
-            if 0 <= 15-n+dy < 16:
-                icon.im.putpixel((n, 15-n+dy), rgb)
-    icon.rows(0, 7, """
-        ....pp
-        ...pljp
-        ..pjipip
-        ..pljip
-        .piprop
-        pjirop
-        plpip
-        .pjp
-        ..p""")
-    return icon
-
-
 def polearm(kind):
     icon = Icon()
     for x in range(1, 11):
@@ -285,8 +264,6 @@ def glimmer(icon, path):
 
 def draw_gear(root: Path):
     icons = {kind: bronze_sprite(kind) for kind in BRONZE if not kind.startswith("layer_")}
-    for active, name in ((False, "quantum_saber"), (True, "quantum_saber_active")):
-        saber(active).save(root / "item" / (name+".png"))
     for kind in ("trident", "spear"):
         icons[kind] = polearm(kind)
     for kind, (x, y, pattern) in PLATES.items():

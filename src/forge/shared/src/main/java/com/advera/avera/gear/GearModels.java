@@ -12,10 +12,7 @@ import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CrossbowItem;
 import net.minecraft.world.item.Items;
 import net.minecraftforge.client.event.RegisterColorHandlersEvent;
-import net.minecraftforge.client.event.RenderLivingEvent;
 import net.minecraftforge.client.model.pipeline.VertexConsumerWrapper;
-import net.minecraftforge.common.MinecraftForge;
-import net.minecraftforge.eventbus.api.EventPriority;
 
 /** Client-side draw, reload, charge and guard predicates. */
 public final class GearModels {
@@ -46,19 +43,8 @@ public final class GearModels {
 
     /** Install during queued client setup, after the items have been registered. */
     public static void register() {
-        MinecraftForge.EVENT_BUS.addListener(
-                EventPriority.LOWEST,
-                (RenderLivingEvent.Pre<?, ?> event) ->
-                        SaberHalo.begin(event.getEntity(), event.getPoseStack()));
-        MinecraftForge.EVENT_BUS.addListener(
-                (RenderLivingEvent.Post<?, ?> event) ->
-                        SaberHalo.end(event.getEntity(), event.getPoseStack()));
         var gloves = Gear.ITEMS.get(PREFIX + "gloves");
         if (gloves != null) AetherGloveHands.install(gloves.get(), GearModels::copper);
-        ItemProperties.register(
-                Gear.get("quantum_saber"),
-                new ResourceLocation("avera", "saber_active"),
-                (stack, level, user, seed) -> SaberData.active(stack) ? 1f : 0f);
         for (String kind : List.of("bow", "crossbow", "shield", "trident")) {
             var item = Gear.get(PREFIX + kind);
             ItemProperties.register(

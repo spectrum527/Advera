@@ -10,8 +10,10 @@ import net.minecraft.world.entity.ai.attributes.Attributes;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.level.block.Blocks;
 import net.minecraft.world.level.block.entity.ChestBlockEntity;
+import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.tick.PlayerTickEvent;
 
-/** Verify the real Machinera charging slot contract, item use and melee damage events. */
+/** Exercise the host saber crafted with radiant copper, including its player tick and save data. */
 final class SaberChecks {
     private static final BlockPos STORAGE = new BlockPos(42, QaChecks.FLOOR_Y + 1, 68);
 
@@ -53,11 +55,11 @@ final class SaberChecks {
         item.use(level, player, hand);
         stats(checks, "on", saber, 20);
         item.use(level, player, hand);
-        GearTestPlatform.tickSaber(level, player, saber);
+        NeoForge.EVENT_BUS.post(new PlayerTickEvent.Post(player));
         checks.check("gear.saber.no_standby_cost_when_off", FeItems.stored(saber) == 2000);
         stats(checks, "off", saber, 4);
         item.use(level, player, hand);
-        GearTestPlatform.tickSaber(level, player, saber);
+        NeoForge.EVENT_BUS.post(new PlayerTickEvent.Post(player));
         checks.check(
                 "gear.saber.idle",
                 FeItems.stored(saber) == 1744,
@@ -69,7 +71,7 @@ final class SaberChecks {
                 "gear.saber.strike",
                 FeItems.stored(saber) == 144,
                 "remaining=" + FeItems.stored(saber));
-        GearTestPlatform.tickSaber(level, player, saber);
+        NeoForge.EVENT_BUS.post(new PlayerTickEvent.Post(player));
         FeItems.charge(saber, 1456);
         stats(checks, "auto_off", saber, 4);
         item.use(level, player, hand);
@@ -93,7 +95,7 @@ final class SaberChecks {
         ItemStack stack = chest.getItem(0);
         checks.check(
                 "gear.saber.persisted_charge",
-                stack.is(QaChecks.item("avera:quantum_saber")) && FeItems.stored(stack) == 1876);
+                stack.is(QaChecks.item("mhera:quantum_saber")) && FeItems.stored(stack) == 1876);
         stats(checks, "persisted_switch", stack, 20);
     }
 }
