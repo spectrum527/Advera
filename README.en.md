@@ -6,7 +6,7 @@
 
 > `main` tracks 4.x, and the `Legacy` branch preserves 3.9.9. Pair 4.x with Machinera 4.x on the same Minecraft version and loader. Back up older worlds first and migrate only a copy.
 
-Advera (`avera`) is an exploration and combat industrial addon for [Machinera](https://github.com/spectrum527/Machinera) in the Era tech mod ecosystem. It processes monster drops and hostile mobs into mana fluids for dual-fluid power generation, healing hot springs, mold-based gear replication, boss rematch seals, automated mob execution, melee weapon quenching, block-safe mana bombs, and overcapped enchantments.
+Advera (`avera`) is an exploration and combat industrial addon for [Machinera](https://github.com/Alexme9125/Machinera) in the Era tech mod ecosystem. It processes monster drops and hostile mobs into mana fluids for dual-fluid power generation, healing hot springs, mold-based gear replication, boss rematch seals, automated mob execution, melee weapon quenching, block-safe mana bombs, and overcapped enchantments.
 
 Machinera (`mhera` 4.x) is the only required dependency. Integration with The Twilight Forest, The Aether, L_Ender's Cataclysm, and Ice and Fire uses conditional datapacks and runtime registry checks. Without any adventure mods installed, Advera runs with vanilla mobs and Machinera alone while keeping every machine and progression line functional.
 
@@ -33,9 +33,9 @@ Click an image to view it at full size.
 
 ## Download and install
 
-Install [Machinera](https://github.com/spectrum527/Machinera) (`mhera` 4.x) for your Minecraft version first, then put the matching `avera` JAR into your instance's `mods/` folder. Multiplayer requires the mod on both the client and the dedicated server.
+Install [Machinera](https://github.com/Alexme9125/Machinera) (`mhera` 4.x) for your Minecraft version first, then put the matching `avera` JAR into your instance's `mods/` folder. Multiplayer requires the mod on both the client and the dedicated server.
 
-[3.9.9 legacy release](https://github.com/spectrum527/Advera/releases/tag/v3.9.9) · [Design specification](spec/DESIGN.md) · [Registry and API contracts](spec/CONTRACTS.md)
+[3.9.9 legacy release](https://github.com/Alexme9125/Advera/releases/tag/v3.9.9) · [Design specification](spec/DESIGN.md) · [Registry and API contracts](spec/CONTRACTS.md)
 
 | Minecraft | Loader | Java | Artifact |
 | --- | --- | ---: | --- |
@@ -53,7 +53,7 @@ All companion mods below are optional. Uninstalled mods and unfinished items are
 | The Aether | `aether` | 1.19.2, 1.20.1, and 1.21.1; gear and accessory replication, chemical Gravitite processing, Victory Medals, and 3 dungeon boss rematch seals |
 | L_Ender's Cataclysm | `cataclysm` | 1.19.2, 1.20.1, and 1.21.1; boss weapon and gauntlet replication, locator eyes, and altar offerings |
 | Ice and Fire (Official / CE) | `iceandfire` | 1.19.2 / 1.20.1 official builds and 1.21.1 community port; industrial Dragonsteel smelting, Dragon Blood bottling from scales, and dragon gear |
-| [Wikiera](https://github.com/spectrum527/Wikiera) | `wikiera` | Built-in bilingual handbook entries and live machine recipe lookup |
+| [Wikiera](https://github.com/Alexme9125/Wikiera) | `wikiera` | Built-in bilingual handbook entries and live machine recipe lookup |
 | Recipe, HUD, and slot mods | — | Optional support for JEI, EMI, Jade, WTHIT, The One Probe, and Curios |
 
 ## Core gameplay and machines
@@ -73,7 +73,7 @@ The repository uses a unified root Gradle 9.2.1 + ModDevGradle build covering `:
 
 - JDK 17 for Forge 1.19.2 and 1.20.1, JDK 21 for `:common` tests and NeoForge 1.21.1, and JDK 25 for NeoForge 26.1.2 and 26.2.
 - Python 3 with Pillow for multi-version datagen, asset and wiki checks, and release JAR audits.
-- [Machinera 4.1.0](https://github.com/spectrum527/Machinera) JARs placed in the read-only sibling directory `../.mhera-libs/` (or configured via `-Pmhera_libs_dir=<path>` or `AVERA_MHERA_LIBS_DIR`).
+- [Machinera 4.1.0](https://github.com/Alexme9125/Machinera) JARs placed in the read-only sibling directory `../.mhera-libs/` (or configured via `-Pmhera_libs_dir=<path>` or `AVERA_MHERA_LIBS_DIR`).
 
 ```text
 ../.mhera-libs/

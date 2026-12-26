@@ -6,7 +6,7 @@
 
 > `main` 分支仅维护 4.x，3.9.9 保留在 `Legacy` 分支。4.x 需搭配相同 Minecraft 版本与加载器的机电纪元 4.x。升级旧存档前请先备份，仅在副本上迁移。
 
-冒险纪元（Advera，Mod ID：`avera`）是 [机电纪元 (Machinera)](https://github.com/spectrum527/Machinera) 的探索与战斗工业扩展模组，属于纪元（Era）科技模组生态。模组围绕怪物掉落物的魔力流体转化与化工合成构建产线，提供双流体混合发电、治愈温泉水与高压处决台，并支持模具装备复刻与首领重战，同时加入武器淬火、魔力炸弹与附魔升级。
+冒险纪元（Advera，Mod ID：`avera`）是 [机电纪元 (Machinera)](https://github.com/Alexme9125/Machinera) 的探索与战斗工业扩展模组，属于纪元（Era）科技模组生态。模组围绕怪物掉落物的魔力流体转化与化工合成构建产线，提供双流体混合发电、治愈温泉水与高压处决台，并支持模具装备复刻与首领重战，同时加入武器淬火、魔力炸弹与附魔升级。
 
 唯一必需前置为机电纪元（`mhera` 4.x）。对暮色森林与天境、灾变与冰与火的联动均通过条件数据包与运行时注册表检查实现；未安装任何冒险模组时，仅凭原版生物与机电纪元即可正常游玩全部机器与产线。
 
@@ -29,9 +29,9 @@
 
 ## 下载与安装
 
-请先安装对应 Minecraft 版本的 [机电纪元](https://github.com/spectrum527/Machinera)（`mhera` 4.x），再将对应平台的 `avera` JAR 放入游戏实例的 `mods/` 目录。多人联机时客户端与专服需同时安装。
+请先安装对应 Minecraft 版本的 [机电纪元](https://github.com/Alexme9125/Machinera)（`mhera` 4.x），再将对应平台的 `avera` JAR 放入游戏实例的 `mods/` 目录。多人联机时客户端与专服需同时安装。
 
-[3.9.9 历史版本](https://github.com/spectrum527/Advera/releases/tag/v3.9.9) · [设计规格文档](spec/DESIGN.md) · [数据与接口契约](spec/CONTRACTS.md)
+[3.9.9 历史版本](https://github.com/Alexme9125/Advera/releases/tag/v3.9.9) · [设计规格文档](spec/DESIGN.md) · [数据与接口契约](spec/CONTRACTS.md)
 
 | Minecraft | 加载器 | Java | 构建产物 |
 | --- | --- | ---: | --- |
@@ -49,7 +49,7 @@
 | 天境 (The Aether) | `aether` | 支持 1.19.2、1.20.1 与 1.21.1；装备饰品复刻、重力晶化工冶炼、胜利奖章与 3 枚地牢首领重战印记 |
 | 灾变 (L_Ender's Cataclysm) | `cataclysm` | 支持 1.19.2、1.20.1 与 1.21.1；首领武器与护手复刻、寻路之眼及祭坛供品合成 |
 | 冰与火 (Ice and Fire / CE) | `iceandfire` | 兼容 1.19.2 / 1.20.1 官方版与 1.21.1 社区版；工业冶炼三系龙钢、龙鳞制取龙血瓶与龙族装备复刻 |
-| [百科纪元 (Wikiera)](https://github.com/spectrum527/Wikiera) | `wikiera` | 内置中英双语图文百科词条与动态机器配方查询 |
+| [百科纪元 (Wikiera)](https://github.com/Alexme9125/Wikiera) | `wikiera` | 内置中英双语图文百科词条与动态机器配方查询 |
 | 辅助与饰品模组 | — | 可选兼容 JEI / EMI、Jade / WTHIT / The One Probe 与 Curios |
 
 ## 核心玩法与机器
@@ -69,7 +69,7 @@
 
 - JDK：Forge 1.19.2 与 1.20.1 使用 JDK 17，公共核心单测与 NeoForge 1.21.1 使用 JDK 21，NeoForge 26.1.2 与 26.2 使用 JDK 25。
 - Python 3（含 Pillow）：用于多版本数据包生成、美术与百科对称性校验以及发行 JAR 静态审计。
-- 机电纪元编译依赖：将 [Machinera 4.1.0](https://github.com/spectrum527/Machinera) 的五个平台 JAR 放入仓外只读目录 `../.mhera-libs/`（也可通过 `-Pmhera_libs_dir=<路径>` 或环境变量 `AVERA_MHERA_LIBS_DIR` 指定）。
+- 机电纪元编译依赖：将 [Machinera 4.1.0](https://github.com/Alexme9125/Machinera) 的五个平台 JAR 放入仓外只读目录 `../.mhera-libs/`（也可通过 `-Pmhera_libs_dir=<路径>` 或环境变量 `AVERA_MHERA_LIBS_DIR` 指定）。
 
 ```text
 ../.mhera-libs/
