@@ -6,7 +6,6 @@ import com.advera.avera.common.gear.RadiantGear;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.function.Consumer;
-import java.util.function.IntFunction;
 import java.util.function.Supplier;
 import net.minecraft.world.entity.EquipmentSlot;
 import net.minecraft.world.entity.LivingEntity;
@@ -69,19 +68,18 @@ public final class Gear {
                 && entity.getItemBySlot(EquipmentSlot.FEET).is(get(PREFIX + "boots"));
     }
 
-    /** One ingot per occupied ingredient slot, matching vanilla crafting consumption. */
-    public static ItemStack upgrade(int slots, IntFunction<ItemStack> input) {
-        ItemStack base = ItemStack.EMPTY;
-        int ingots = 0;
-        for (int slot = 0; slot < slots; slot++) {
-            ItemStack stack = input.apply(slot);
-            if (stack.isEmpty()) continue;
-            if (stack.is(get(INGOT))) ingots++;
-            else if (base.isEmpty() && stack.getCount() == 1) base = stack;
-            else return ItemStack.EMPTY;
-        }
-        if (base.isEmpty() || ingots == 0) return ItemStack.EMPTY;
-        var path = RadiantGear.upgrade(GearRegistration.id(base), ingots);
+    static boolean isBase(String id) {
+        return ITEMS.containsKey(UPGRADES.get(id));
+    }
+
+    static boolean isAddition(ItemStack stack) {
+        return stack.is(get(INGOT));
+    }
+
+    static ItemStack upgrade(ItemStack template, ItemStack base, ItemStack addition) {
+        if (!template.isEmpty() || base.getCount() != 1 || !isAddition(addition))
+            return ItemStack.EMPTY;
+        var path = RadiantGear.upgrade(GearRegistration.id(base), addition.getCount());
         var result = ITEMS.get(path);
         return result == null ? ItemStack.EMPTY : GearRegistration.upgraded(base, result.get());
     }

@@ -5,10 +5,12 @@ import static com.advera.avera.common.gear.RadiantGear.*;
 import com.advera.avera.common.AveraConstants;
 import com.advera.avera.platform.AveraPlatform;
 import net.minecraft.core.registries.Registries;
+import net.minecraft.world.inventory.ResultContainer;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.neoforged.bus.api.IEventBus;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
 import net.neoforged.neoforge.registries.*;
 
 /** NeoForge gear bootstrap. */
@@ -24,9 +26,8 @@ public final class GearRegistration {
 
     /** Bind the appropriate material definitions, items and event handlers for this version. */
     public static void install(IEventBus bus) {
-        SaberData.register(bus);
         GearItems.install(bus);
-        for (String path : java.util.List.of(INGOT, DUST, POWDER, SABER)) register(path);
+        for (String path : java.util.List.of(INGOT, DUST, POWDER)) register(path);
         BASIC.forEach(kind -> register(PREFIX + kind));
         if (AveraPlatform.isModLoaded("aether")
                 && com.advera.avera.compat.AetherGloves.available()) {
@@ -40,6 +41,9 @@ public final class GearRegistration {
         }
         ITEMS.register(bus);
         RECIPES.register(bus);
+        NeoForge.EVENT_BUS.addListener(
+                (PlayerContainerEvent.Open event) ->
+                        CopperResultSlot.install(event.getContainer()));
         GearBrewing.install(bus);
         GearEvents.install(NeoForge.EVENT_BUS);
     }
@@ -58,6 +62,11 @@ public final class GearRegistration {
 
     static String id(ItemStack stack) {
         return AveraPlatform.itemId(stack);
+    }
+
+    static boolean isCopperUpgrade(ResultContainer result) {
+        var recipe = result.getRecipeUsed();
+        return recipe != null && recipe.value() instanceof CopperUpgrade;
     }
 
     static ItemStack upgraded(ItemStack base, Item item) {

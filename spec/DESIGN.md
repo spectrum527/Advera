@@ -95,7 +95,7 @@ flowchart LR
 | `avera:organic_mana` | **有机魔力流体** / Organic Mana Fluid | 翡翠青绿灵光 (`0xFF38D478`) | `1100` / `1800` / `310 K` / 光照 `7` | `organic_mana_cell` / `_bucket` | 不可无限水；基础有机魔力媒介 |
 | `avera:unstable_mana` | **不稳定魔力流体** / Unstable Mana Fluid | 暗紫红电浆灵光 (`0xFFD4388C`) | `1600` / `2200` / `450 K` / 光照 `10` | `unstable_mana_cell` / `_bucket` | **不可无限水**；落入世界每 `20t` 对生物造成 `2.0` 点魔力灼伤（`avera:unstable_mana_burn`）；**不可投入魔力流体发电机燃烧**（可用于炸药机、魔力升级台与曜铜溶液制备） |
 | `avera:healing_hot_spring` | **治愈温泉水** / Healing Hot Spring Water | 暖玉天青蒸汽泉 (`0xFF78E8D8`) | `1020` / `1050` / `315 K` / 光照 `5` | `healing_hot_spring_cell` / `_bucket` | **严格禁止 2×2 无限水**（`canConvertToSource=false`）；**仅治疗玩家与友方/驯服生物（绝不治疗敌对怪物）**：泡入每 `20t` 直接回复 `2.0 HP`（1 心）+ 给予 `40t` 生命恢复 II（`amp=1`）+ 立即清除 **中毒（`POISON`）与凋零（`WITHER`）** 负面状态，伴随温暖蒸汽粒子 |
-| `avera:radiant_copper_solution` | 曜铜溶液 / Radiant Copper Solution | 赤红（`0xFFF93E31`） | `1500` / `2000` / `320 K` / 光照 `7` | `radiant_copper_solution_cell` / `_bucket` | 无接触效果，不能生成无限源。制备与用途见[曜铜与量子光剑](CONTRACTS.md#25-曜铜与量子光剑)。 |
+| `avera:radiant_copper_solution` | 曜铜溶液 / Radiant Copper Solution | 赤红（`0xFFF93E31`） | `1500` / `2000` / `320 K` / 光照 `7` | `radiant_copper_solution_cell` / `_bucket` | 无接触效果，不能生成无限源。制备与用途见[曜铜装备与药水](CONTRACTS.md#25-曜铜装备与药水)。 |
 
 - 通用标签：NeoForge 为 `#c:{inorganic_mana,organic_mana,unstable_mana,healing_hot_spring,radiant_copper_solution}`（及 `#c:buckets/*`）；Forge 1.19.2 对应 `#forge:*`。
 

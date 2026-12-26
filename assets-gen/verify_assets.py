@@ -258,7 +258,6 @@ class Verifier:
         # Standalone item textures (excluding cells & buckets checked separately)
         non_fluid_items = [x for x in STANDALONE_ITEMS if x not in NAMED_CELLS and x not in BUCKETS]
         non_fluid_items.remove("radiant_copper_gloves")  # Tinted by the game from the optional Aether pack.
-        non_fluid_items.append("quantum_saber_active")
         for it in non_fluid_items:
             ip = TEX_ROOT / "item" / f"{it}.png"
             if not ip.is_file():
@@ -270,13 +269,6 @@ class Verifier:
                     opaque = sum(1 for y in range(16) for x in range(16) if im.getpixel((x, y))[3] > 0)
                     if opaque < 16:
                         self.fail(f"Item texture {ip.name} looks blank ({opaque} opaque pixels)")
-
-        with Image.open(TEX_ROOT / "item/quantum_saber.png") as hilt, Image.open(TEX_ROOT / "item/quantum_saber_active.png") as blade:
-            if hilt.getbbox()[1] < 6 or blade.getbbox()[1] != 0:
-                self.fail("The inactive saber must show just the grip, and the active blade must reach the tip")
-            if any(hilt.getpixel((x,y)) != blade.getpixel((x,y)) for x in range(16) for y in range(16)
-                   if hilt.getpixel((x,y))[3]):
-                self.fail("The saber hilt moved when activated")
 
         # Never let a highlight enlarge the silhouette or flash outside the corresponding metal.
         for item in GEAR:
@@ -604,36 +596,11 @@ class Verifier:
         glove = json.loads((assets_dir / "models/item/radiant_copper_gloves.json").read_text())
         if glove["textures"] != {"layer0": "aether:item/accessories/iron_gloves"}:
             self.fail(f"[{target}] Gloves must use the installed Aether iron glove model texture")
-        idle = json.loads((assets_dir / "models/item/quantum_saber.json").read_text())
-        active = json.loads((assets_dir / "models/item/quantum_saber_active.json").read_text())
-        for name, obj in (("quantum_saber", idle), ("quantum_saber_active", active)):
-            if obj.get("textures") != {"particle": f"avera:item/{name}"}:
-                self.fail(f"[{target}] Unexpected particle texture for {name}")
-            if not cfg.is_26x and obj.get("parent") != "builtin/entity":
-                self.fail(f"[{target}] {name} must dispatch to the custom item renderer")
-        for view in ("firstperson", "thirdperson"):
-            display = idle.get("display", {})
-            for hand in ("righthand", "lefthand"):
-                key = f"{view}_{hand}"
-                if key not in display or display[key] != active.get("display", {}).get(key):
-                    self.fail(f"[{target}] Saber hilt moves on toggle in {key}")
-            right = display.get(view + "_righthand", {})
-            left = display.get(view + "_lefthand", {})
-            angles = right.get("rotation", [])
-            if (len(angles) != 3 or left.get("rotation") != [angles[0], -angles[1], -angles[2]]
-                    or left.get("translation") != right.get("translation") or left.get("scale") != right.get("scale")):
-                self.fail(f"[{target}] Saber {view} hand transforms must mirror each other")
-        if cfg.is_26x:
-            switch = json.loads((assets_dir / "items/quantum_saber.json").read_text())["model"]
-            if (switch.get("type") != "minecraft:condition" or switch.get("component") != "avera:saber_active"
-                    or switch.get("property") != "minecraft:has_component"):
-                self.fail(f"[{target}] Incorrect saber component switch")
-            for key, name in (("on_true", "quantum_saber_active"), ("on_false", "quantum_saber")):
-                if switch.get(key) != {"type": "minecraft:special", "base": f"avera:item/{name}",
-                                       "model": {"type": "avera:quantum_saber"}}:
-                    self.fail(f"[{target}] Incorrect saber special model for {key}")
-        elif idle.get("overrides") != [{"predicate": {"avera:saber_active": 1}, "model": "avera:item/quantum_saber_active"}]:
-            self.fail(f"[{target}] Incorrect saber model switch")
+        casings = out_dir / f"data/mhera/tags/{cfg.tag_item_dir}/quantum_saber_casings.json"
+        if json.loads(casings.read_text()) != {"replace": False, "values": ["avera:radiant_copper_ingot"]}:
+            self.fail(f"[{target}] Must extend Machinera's casing tag with radiant copper")
+        if (assets_dir / "models/item/quantum_saber.json").exists() or (data_dir / cfg.recipe_dir / "quantum_saber.json").exists():
+            self.fail(f"[{target}] Only Machinera may register the quantum saber")
 
         # Bucket 2-layer & Cell 1-layer model contracts
         for fl in FLUIDS:
@@ -755,7 +722,7 @@ class Verifier:
             self.fail(f"[{target}] Missing macerator injection for aether:ambrosium_shard")
         self.verify_gravitite(out_dir, cfg)
         upgrade = json.loads((data_dir / cfg.recipe_dir / "radiant_copper_upgrade.json").read_text())
-        if upgrade.get("type") != "avera:radiant_copper_upgrade":
+        if upgrade != {"type": "avera:radiant_copper_upgrade"}:
             self.fail(f"[{target}] Missing component-preserving upgrade")
         copper = json.loads((avera_data / "chemical_reaction/radiant_copper_solution.json").read_text())
         if (copper["heat_tier"] != "medium" or copper["item_inputs"] != [{"item": "minecraft:copper_block", "count": 1}]

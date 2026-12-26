@@ -49,10 +49,12 @@ class RadiantGearTest {
     }
 
     @Test
-    void exactEquipmentIdsAndSlotCounts() {
+    void exactEquipmentIdsAndStackedSmithingCosts() {
         assertEquals("radiant_copper_gloves", RadiantGear.upgrade("aether:netherite_gloves", 1));
         assertEquals("radiant_copper_trident", RadiantGear.upgrade("minecraft:trident", 3));
-        for (int invalid : List.of(0, 1, 2, 4))
+        assertEquals("radiant_copper_trident", RadiantGear.upgrade("minecraft:trident", 64));
+        assertEquals(3, RadiantGear.ingotCost("minecraft:trident"));
+        for (int invalid : List.of(0, 1, 2))
             assertNull(RadiantGear.upgrade("minecraft:trident", invalid));
         for (String invalid :
                 List.of(
@@ -69,7 +71,9 @@ class RadiantGearTest {
                         "minecraft:crossbow",
                         "minecraft:shield")) {
             assertNotNull(RadiantGear.upgrade(source, 1));
-            assertNull(RadiantGear.upgrade(source, 2));
+            assertEquals(1, RadiantGear.ingotCost(source));
+            assertNotNull(RadiantGear.upgrade(source, 64));
+            assertNull(RadiantGear.upgrade(source, 0));
         }
     }
 

@@ -5,9 +5,11 @@ import static com.advera.avera.common.gear.RadiantGear.*;
 import com.advera.avera.bridge.AveraForgeCompat;
 import com.advera.avera.common.AveraConstants;
 import com.advera.avera.registry.AveraRegistries;
+import net.minecraft.world.inventory.ResultContainer;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.crafting.RecipeSerializer;
 import net.minecraftforge.common.MinecraftForge;
+import net.minecraftforge.event.entity.player.PlayerContainerEvent;
 import net.minecraftforge.eventbus.api.IEventBus;
 import net.minecraftforge.fml.ModList;
 import net.minecraftforge.registries.DeferredRegister;
@@ -25,11 +27,14 @@ public final class GearRegistration {
 
     /** Install the items and the loader-specific hooks before registry events fire. */
     public static void install(IEventBus bus) {
-        for (String path : java.util.List.of(INGOT, DUST, POWDER, SABER)) register(path);
+        for (String path : java.util.List.of(INGOT, DUST, POWDER)) register(path);
         BASIC.forEach(kind -> register(PREFIX + kind));
         if (ModList.get().isLoaded("aether") && com.advera.avera.compat.AetherGloves.available())
             register(PREFIX + "gloves");
         RECIPES.register(bus);
+        MinecraftForge.EVENT_BUS.addListener(
+                (PlayerContainerEvent.Open event) ->
+                        CopperResultSlot.install(event.getContainer()));
         GearBrewing.install(bus);
         MinecraftForge.EVENT_BUS.register(new GearEvents());
     }
@@ -49,6 +54,11 @@ public final class GearRegistration {
 
     static String id(ItemStack stack) {
         return String.valueOf(ForgeRegistries.ITEMS.getKey(stack.getItem()));
+    }
+
+    static boolean isCopperUpgrade(ResultContainer result) {
+        var recipe = result.getRecipeUsed();
+        return recipe instanceof CopperUpgrade;
     }
 
     static ItemStack upgraded(ItemStack base, Item item) {

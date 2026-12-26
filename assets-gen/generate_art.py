@@ -975,7 +975,7 @@ def write_sources_md() -> int:
         elif "/models/armor/radiant_copper_layer_" in rel or p.parent.name in ("humanoid", "humanoid_leggings") and p.name == "radiant_copper.png":
             layer = 2 if p.stem.endswith("_2") or p.parent.name == "humanoid_leggings" else 1
             src = f"Derived from Machinera (CC BY-SA 4.0) textures/models/armor/bronze_layer_{layer}.png via assets-gen/gear_art.py"
-        elif "radiant_copper" in rel or p.stem in {"quantum_saber", "quantum_saber_active", "ominous_powder"}:
+        elif "radiant_copper" in rel or p.stem == "ominous_powder":
             src = "Original Advera pixel art via assets-gen/gear_art.py"
         elif "/textures/gui/" in rel:
             src = "Original Advera industrial GUI generated from assets-gen/gui_coordinates.json"

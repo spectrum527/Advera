@@ -1,38 +1,84 @@
 package com.advera.avera.gear;
 
+import com.google.gson.JsonObject;
+import net.minecraft.core.RegistryAccess;
+import net.minecraft.network.FriendlyByteBuf;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.inventory.CraftingContainer;
+import net.minecraft.world.Container;
+import net.minecraft.world.inventory.SmithingMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
 
-/** Carries the input's name, wear, enchantments and custom data across the upgrade. */
-final class CopperUpgrade extends CustomRecipe {
+/** Only an empty template slot can match this upgrade. */
+record CopperUpgrade(ResourceLocation id) implements SmithingRecipe {
+    static final int BASE_SLOT = SmithingMenu.BASE_SLOT;
     static final RecipeSerializer<CopperUpgrade> SERIALIZER =
-            new SimpleCraftingRecipeSerializer<>(CopperUpgrade::new);
+            new RecipeSerializer<>() {
+                @Override
+                public CopperUpgrade fromJson(ResourceLocation id, JsonObject json) {
+                    return new CopperUpgrade(id);
+                }
 
-    CopperUpgrade(ResourceLocation id, CraftingBookCategory category) {
-        super(id, category);
+                @Override
+                public CopperUpgrade fromNetwork(ResourceLocation id, FriendlyByteBuf buffer) {
+                    return new CopperUpgrade(id);
+                }
+
+                @Override
+                public void toNetwork(FriendlyByteBuf buffer, CopperUpgrade recipe) {}
+            };
+
+    @Override
+    public ResourceLocation getId() {
+        return id;
     }
 
-    private ItemStack result(CraftingContainer grid) {
-        return Gear.upgrade(grid.getContainerSize(), grid::getItem);
+    private ItemStack result(Container input) {
+        return Gear.upgrade(
+                input.getItem(SmithingMenu.TEMPLATE_SLOT),
+                input.getItem(BASE_SLOT),
+                input.getItem(SmithingMenu.ADDITIONAL_SLOT));
     }
 
     @Override
-    public boolean matches(CraftingContainer grid, Level level) {
-        return !result(grid).isEmpty();
+    public boolean matches(Container input, Level level) {
+        return !result(input).isEmpty();
     }
 
     @Override
-    public ItemStack assemble(
-            CraftingContainer grid, net.minecraft.core.RegistryAccess registries) {
-        return result(grid);
+    public ItemStack assemble(Container input, RegistryAccess registries) {
+        return result(input);
     }
 
     @Override
-    public boolean canCraftInDimensions(int width, int height) {
-        return width * height >= 2;
+    public ItemStack getResultItem(RegistryAccess registries) {
+        return ItemStack.EMPTY;
+    }
+
+    @Override
+    public boolean isTemplateIngredient(ItemStack stack) {
+        return false;
+    }
+
+    @Override
+    public boolean isBaseIngredient(ItemStack stack) {
+        return !stack.isEmpty() && Gear.isBase(GearRegistration.id(stack));
+    }
+
+    @Override
+    public boolean isAdditionIngredient(ItemStack stack) {
+        return Gear.isAddition(stack);
+    }
+
+    @Override
+    public boolean isSpecial() {
+        return true;
+    }
+
+    @Override
+    public boolean isIncomplete() {
+        return false;
     }
 
     @Override

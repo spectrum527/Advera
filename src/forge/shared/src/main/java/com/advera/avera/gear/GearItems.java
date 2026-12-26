@@ -48,7 +48,6 @@ final class GearItems {
         if (path.equals(DUST) || path.equals(POWDER)) return new Item(p);
         p.fireResistant();
         if (path.equals(INGOT)) return new Item(p);
-        if (path.equals(SABER)) return new SaberItem(p);
         String kind = path.substring(PREFIX.length());
         return switch (kind) {
             case "sword" -> new SwordItem(COPPER, 3, -2.0f, p);

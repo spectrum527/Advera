@@ -1,36 +1,71 @@
 package com.advera.avera.gear;
 
+import com.mojang.serialization.MapCodec;
+import net.minecraft.core.HolderLookup;
+import net.minecraft.network.RegistryFriendlyByteBuf;
+import net.minecraft.network.codec.StreamCodec;
+import net.minecraft.world.inventory.SmithingMenu;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
 
-/** Carries the input's name, wear, enchantments and custom data across the upgrade. */
-final class CopperUpgrade extends CustomRecipe {
+/** Only an empty template slot can match this upgrade. */
+final class CopperUpgrade implements SmithingRecipe {
+    static final int BASE_SLOT = SmithingMenu.BASE_SLOT;
+    private static final CopperUpgrade INSTANCE = new CopperUpgrade();
     static final RecipeSerializer<CopperUpgrade> SERIALIZER =
-            new SimpleCraftingRecipeSerializer<>(CopperUpgrade::new);
+            new RecipeSerializer<>() {
+                @Override
+                public MapCodec<CopperUpgrade> codec() {
+                    return MapCodec.unit(INSTANCE);
+                }
 
-    CopperUpgrade(CraftingBookCategory category) {
-        super(category);
-    }
+                @Override
+                public StreamCodec<RegistryFriendlyByteBuf, CopperUpgrade> streamCodec() {
+                    return StreamCodec.unit(INSTANCE);
+                }
+            };
 
-    private ItemStack result(CraftingInput grid) {
-        return Gear.upgrade(grid.size(), grid::getItem);
+    private CopperUpgrade() {}
+
+    @Override
+    public boolean matches(SmithingRecipeInput input, Level level) {
+        return !Gear.upgrade(input.template(), input.base(), input.addition()).isEmpty();
     }
 
     @Override
-    public boolean matches(CraftingInput grid, Level level) {
-        return !result(grid).isEmpty();
+    public ItemStack assemble(SmithingRecipeInput input, HolderLookup.Provider registries) {
+        return Gear.upgrade(input.template(), input.base(), input.addition());
     }
 
     @Override
-    public ItemStack assemble(
-            CraftingInput grid, net.minecraft.core.HolderLookup.Provider registries) {
-        return result(grid);
+    public ItemStack getResultItem(HolderLookup.Provider registries) {
+        return ItemStack.EMPTY;
     }
 
     @Override
-    public boolean canCraftInDimensions(int width, int height) {
-        return width * height >= 2;
+    public boolean isTemplateIngredient(ItemStack stack) {
+        return false;
+    }
+
+    @Override
+    public boolean isBaseIngredient(ItemStack stack) {
+        return !stack.isEmpty() && Gear.isBase(GearRegistration.id(stack));
+    }
+
+    @Override
+    public boolean isAdditionIngredient(ItemStack stack) {
+        return Gear.isAddition(stack);
+    }
+
+    @Override
+    public boolean isSpecial() {
+        return true;
+    }
+
+    @Override
+    public boolean isIncomplete() {
+        return false;
     }
 
     @Override

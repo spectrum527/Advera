@@ -84,12 +84,11 @@
 
 ---
 
-### 2.5 曜铜与量子光剑
+### 2.5 曜铜装备与药水
 
 - `avera:chemical_reaction/radiant_copper_solution` 只接受 `minecraft:copper_block`，以中热消耗 200 mB 硫酸和 200 mB 不稳定魔力流体，产出 100 mB 曜铜溶液。普通反应池用 200 mB 溶液和 1 块下界合金碎片制成 1 枚 `avera:radiant_copper_ingot`。
-- `avera:radiant_copper_upgrade` 为无序工作台配方。原件与曜铜锭各占一格，三叉戟需要 3 格曜铜锭。升级保留原件的附魔、名称和磨损。产物使用 `avera:radiant_copper_` 前缀，天境手套仅在对应接口可用时注册，矛、马铠及鹦鹉螺铠仅在 26.x 注册。
-- `avera:quantum_saber` 使用纳米剑、兰波顿水晶和 2 枚曜铜锭合成。光剑没有耐久度，使用机电纪元的电动物品接口。充电上限 640,000 FE，最大充电功率 2,000 FE/t。右键切换光刃，开启至少需要 16 FE，每 16 刻消耗 256 FE，每次通电命中消耗 1,600 FE。剑柄的攻击伤害加成为 4，光刃有足够电量时为 20，两者攻击速度均为 1.6。
-- Forge 使用物品标签 `avera_saber_fe` 和 `avera_saber_active`，NeoForge 使用可持久化且同步至客户端的 `avera:saber_fe` 和 `avera:saber_active` 数据组件。关闭光刃时移除开关标记。默认模型只显示三维剑柄，开启后改用 `avera:item/quantum_saber_active`。剑柄受环境光照影响。白色刃芯与蓝色光晕分别以不透明和半透明材质自发光，不更改周围方块亮度。
+- `avera:radiant_copper_upgrade` 仅匹配锻造台。装备放入装备槽，曜铜锭放入材料槽。1.20.1 及以上版本的模板槽必须留空。取出成品时消耗 1 枚曜铜锭，三叉戟消耗同一槽中的 3 枚。升级保留原件的附魔、名称和磨损。产物使用 `avera:radiant_copper_` 前缀，天境手套仅在对应接口可用时注册，矛、马铠及鹦鹉螺铠仅在 26.x 注册。
+- 冒险纪元向机电纪元的 `mhera:quantum_saber_casings` 标签追加曜铜锭。量子光剑及其合成、储电、模型和旧物品映射由机电纪元提供。升级旧存档前请先同时更新两个模组。
 - 曜铜手套在客户端引用天境的铁手套图标与佩戴材质，渲染时着色。冒险纪元不打包天境贴图。
 - 曜铜工具耐久 3,048、挖掘速度 12、附魔能力 24。四件护甲使攻击者获得 100 刻虚弱 I。
 - 打粉机将一锭磨成一份 `avera:radiant_copper_dust`。普通反应池将曜铜粉、有机毒性粉末、发酵蛛眼各一份及 200 mB 氢氧化钠溶液转成一份 `avera:ominous_powder` 和 200 mB 水。

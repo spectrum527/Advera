@@ -4,19 +4,23 @@ import com.advera.avera.common.gear.RadiantGear;
 import com.advera.avera.platform.AveraPlatform;
 import com.machinera.mhera.content.ChemicalReactionRecipes;
 import com.machinera.mhera.content.ProcessingMachine;
+import io.netty.buffer.Unpooled;
 import java.util.*;
 import net.minecraft.core.component.DataComponents;
+import net.minecraft.network.RegistryFriendlyByteBuf;
 import net.minecraft.network.chat.Component;
 import net.minecraft.server.level.ServerLevel;
 import net.minecraft.world.InteractionHand;
 import net.minecraft.world.effect.MobEffects;
 import net.minecraft.world.entity.*;
 import net.minecraft.world.entity.ai.attributes.*;
+import net.minecraft.world.inventory.SmithingMenu;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.alchemy.*;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.block.Blocks;
 import net.neoforged.neoforge.common.NeoForge;
+import net.neoforged.neoforge.event.entity.player.PlayerContainerEvent;
 
 /** In-world regression cases for real recipe manager, brewing mixes, attributes and hit events. */
 final class GearChecks {
@@ -35,6 +39,96 @@ final class GearChecks {
                 .orElse(ItemStack.EMPTY);
     }
 
+    private static ItemStack smith(
+            ServerLevel level, QaChecks checks, String kind, ItemStack base, boolean shift) {
+        var player = AveraPlatform.getFakePlayer(level);
+        var previous = player.containerMenu;
+        var menu = new SmithingMenu(1, player.getInventory());
+        var cost = kind.equals("trident") ? 3 : 1;
+        var ingots = item(COPPER + "ingot");
+        int remaining = shift ? 4 : 0;
+        ingots.setCount(cost + remaining);
+        var test = "gear.smith." + kind + (shift ? ".shift" : ".pickup");
+        player.containerMenu = menu;
+        try {
+            NeoForge.EVENT_BUS.post(new PlayerContainerEvent.Open(player, menu));
+            var equipment = menu.getSlot(SmithingMenu.BASE_SLOT);
+            var material = menu.getSlot(SmithingMenu.ADDITIONAL_SLOT);
+            var result = menu.getSlot(SmithingMenu.RESULT_SLOT);
+            checks.check(test + ".slots", equipment.mayPlace(base) && material.mayPlace(ingots));
+            equipment.set(base.copy());
+            material.set(ingots);
+            menu.createResult();
+            menu.createResult();
+            checks.check(
+                    test + ".preview",
+                    result.getItem().is(QaChecks.item(COPPER + kind))
+                            && material.getItem().getCount() == cost + remaining,
+                    "preview=" + result.getItem() + ", ingots=" + material.getItem().getCount());
+            var output = GearTestPlatform.take(menu, player, shift);
+            checks.check(
+                    test + ".paid",
+                    equipment.getItem().isEmpty()
+                            && material.getItem().getCount() == remaining
+                            && result.getItem().isEmpty()
+                            && output.is(QaChecks.item(COPPER + kind)),
+                    "output=" + output + ", remaining=" + material.getItem().getCount());
+            return output;
+        } finally {
+            player.containerMenu = previous;
+        }
+    }
+
+    // Use the recipe loaded from the data pack, as the server does during recipe sync.
+    private static void syncSmithingRecipe(ServerLevel level, QaChecks checks) {
+        var input = new SmithingRecipeInput(
+                ItemStack.EMPTY, new ItemStack(Items.NETHERITE_SWORD), item(COPPER + "ingot"));
+        var holder = level.getServer().getRecipeManager()
+                .getRecipeFor(RecipeType.SMITHING, input, level).orElseThrow();
+        var buffer = new RegistryFriendlyByteBuf(Unpooled.buffer(), level.registryAccess());
+        try {
+            RecipeHolder.STREAM_CODEC.encode(buffer, holder);
+            var decoded = RecipeHolder.STREAM_CODEC.decode(buffer);
+            checks.check(
+                    "gear.smith.network_round_trip",
+                    holder.id().equals(decoded.id())
+                            && decoded.value() instanceof SmithingRecipe recipe
+                            && recipe.matches(input, level)
+                            && !buffer.isReadable());
+        } finally {
+            buffer.release();
+        }
+    }
+
+    private static void rejectInvalidSmithing(ServerLevel level, QaChecks checks) {
+        var player = AveraPlatform.getFakePlayer(level);
+        var menu = new SmithingMenu(2, player.getInventory());
+        var base = menu.getSlot(SmithingMenu.BASE_SLOT);
+        var addition = menu.getSlot(SmithingMenu.ADDITIONAL_SLOT);
+        var result = menu.getSlot(SmithingMenu.RESULT_SLOT);
+        var ingot = item(COPPER + "ingot");
+        base.set(new ItemStack(Items.TRIDENT));
+        for (int n : List.of(1, 2)) {
+            addition.set(ingot.copyWithCount(n));
+            checks.check(
+                    "gear.smith.trident.insufficient_" + n,
+                    !result.hasItem() && addition.getItem().getCount() == n && base.hasItem());
+        }
+        base.set(new ItemStack(Items.DIAMOND_SWORD));
+        checks.check("gear.smith.diamond_rejected", !result.hasItem());
+        base.set(new ItemStack(Items.NETHERITE_SWORD));
+        menu.getSlot(SmithingMenu.TEMPLATE_SLOT)
+                .set(new ItemStack(Items.NETHERITE_UPGRADE_SMITHING_TEMPLATE));
+        checks.check("gear.smith.template_rejected", !result.hasItem());
+        base.set(new ItemStack(Items.DIAMOND_SWORD));
+        addition.set(new ItemStack(Items.NETHERITE_INGOT));
+        checks.check("gear.smith.vanilla", result.getItem().is(Items.NETHERITE_SWORD));
+        checks.check(
+                "gear.smith.no_crafting",
+                craft(level, new ItemStack(Items.NETHERITE_SWORD), ingot).isEmpty()
+                        && craft(level, new ItemStack(Items.TRIDENT), ingot, ingot, ingot).isEmpty());
+    }
+
     private static double attribute(ItemStack stack, net.minecraft.core.Holder<Attribute> key) {
         return stack.get(DataComponents.ATTRIBUTE_MODIFIERS).modifiers().stream()
                 .filter(e -> e.attribute().equals(key))
@@ -43,6 +137,7 @@ final class GearChecks {
     }
 
     static void run(ServerLevel level, QaChecks checks) {
+        syncSmithingRecipe(level, checks);
         for (String name :
                 List.of("radiant_copper_solution", "radiant_copper_ingot", "ominous_powder")) {
             checks.check(
@@ -58,7 +153,7 @@ final class GearChecks {
                         && recipe.outputCount() == 1);
         var ingot = item(COPPER + "ingot");
         if (QaChecks.hasItem("aether:netherite_gloves") || Boolean.getBoolean("avera.qa.aether")) {
-            var gloves = craft(level, item("aether:netherite_gloves"), ingot);
+            var gloves = smith(level, checks, "gloves", item("aether:netherite_gloves"), false);
             checks.check(
                     "gear.aether.gloves",
                     gloves.is(QaChecks.item(COPPER + "gloves"))
@@ -81,10 +176,7 @@ final class GearChecks {
             base.set(DataComponents.CUSTOM_NAME, Component.literal("Aster"));
             if (base.getMaxDamage() > 0) base.setDamageValue(7);
             AveraPlatform.setEnchantmentLevel(level, base, "minecraft:unbreaking", 2);
-            var upgraded =
-                    kind.equals("trident")
-                            ? craft(level, base, ingot, ingot, ingot)
-                            : craft(level, ingot, base);
+            var upgraded = smith(level, checks, kind, base, false);
             checks.check(
                     "gear.upgrade." + kind,
                     upgraded.is(QaChecks.item(COPPER + kind))
@@ -126,30 +218,34 @@ final class GearChecks {
             }
             GearTestPlatform.checkProperties(checks, kind, upgraded);
         }
-        checks.check(
-                "gear.no_shortcut",
-                craft(level, new ItemStack(Items.TRIDENT), ingot).isEmpty()
-                        && craft(level, new ItemStack(Items.DIAMOND_SWORD), ingot).isEmpty());
-        var saber = item("avera:quantum_saber");
-        var saberGrid =
-                CraftingInput.of(
-                        3,
-                        2,
-                        List.of(
-                                ItemStack.EMPTY,
-                                item("mhera:lapotron_crystal"),
-                                ItemStack.EMPTY,
-                                ingot,
-                                item("mhera:nano_saber"),
-                                ingot));
-        var crafted =
-                level.getServer()
-                        .getRecipeManager()
-                        .getRecipeFor(RecipeType.CRAFTING, saberGrid, level)
-                        .map(r -> GearTestPlatform.assemble(level, r.value(), saberGrid))
-                        .orElse(ItemStack.EMPTY);
-        checks.check("gear.craft.saber", crafted.is(saber.getItem()));
-        SaberChecks.exercise(level, checks, crafted);
+        smith(level, checks, "trident", new ItemStack(Items.TRIDENT), true);
+        rejectInvalidSmithing(level, checks);
+        // Older 4.x hosts do not have a quantum saber or the casing recipe.
+        if (QaChecks.hasItem("mhera:quantum_saber")) {
+            var saber = item("mhera:quantum_saber");
+            var saberGrid =
+                    CraftingInput.of(
+                            3,
+                            2,
+                            List.of(
+                                    ItemStack.EMPTY,
+                                    item("mhera:lapotron_crystal"),
+                                    ItemStack.EMPTY,
+                                    ingot,
+                                    item("mhera:nano_saber"),
+                                    ingot));
+            var crafted =
+                    level.getServer()
+                            .getRecipeManager()
+                            .getRecipeFor(RecipeType.CRAFTING, saberGrid, level)
+                            .map(r -> GearTestPlatform.assemble(level, r.value(), saberGrid))
+                            .orElse(ItemStack.EMPTY);
+            checks.check("gear.craft.saber", crafted.is(saber.getItem()));
+            checks.check(
+                    "gear.saber.quenchable",
+                    AveraPlatform.hasItemTag(crafted, "avera:enchantable/quench_weapon"));
+            SaberChecks.exercise(level, checks, crafted);
+        }
         var stone = Blocks.STONE.defaultBlockState();
         checks.check(
                 "gear.mining",

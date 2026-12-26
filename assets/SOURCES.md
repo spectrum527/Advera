@@ -290,8 +290,6 @@
 | `assets/avera/textures/item/mana_coolant_cell_60k.png` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera procedural pixel art via assets-gen/generate_art.py | 2026-12-09 |
 | `assets/avera/textures/item/ominous_powder.png` | new | Advera 项目 | CC BY-SA 4.0 | Derived from Machinera (CC BY-SA 4.0) textures/items/resource/dust/bronze.png via assets-gen/gear_art.py | 2026-12-24 |
 | `assets/avera/textures/item/organic_mana_cell.png` | new | Advera 项目 | CC BY-SA 4.0 | Derived from Machinera (CC BY-SA 4.0) fluid_cell.png casing + recolored 40px window via assets-gen/generate_art.py | 2026-12-03 |
-| `assets/avera/textures/item/quantum_saber.png` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera pixel art via assets-gen/gear_art.py | 2026-12-24 |
-| `assets/avera/textures/item/quantum_saber_active.png` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera pixel art via assets-gen/gear_art.py | 2026-12-24 |
 | `assets/avera/textures/item/radiant_copper_axe.png` | new | Advera 项目 | CC BY-SA 4.0 | Derived from Machinera (CC BY-SA 4.0) textures/items/tool/bronze_axe.png via assets-gen/gear_art.py | 2026-12-24 |
 | `assets/avera/textures/item/radiant_copper_boots.png` | new | Advera 项目 | CC BY-SA 4.0 | Derived from Machinera (CC BY-SA 4.0) textures/items/armor/bronze_boots.png via assets-gen/gear_art.py | 2026-12-24 |
 | `assets/avera/textures/item/radiant_copper_bow.png` | new | Advera 项目 | CC BY-SA 4.0 | Original Advera pixel art via assets-gen/gear_art.py | 2026-12-24 |

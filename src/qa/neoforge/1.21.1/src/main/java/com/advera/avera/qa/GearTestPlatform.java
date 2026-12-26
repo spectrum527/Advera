@@ -6,6 +6,8 @@ import net.minecraft.world.effect.*;
 import net.minecraft.world.entity.LightningBolt;
 import net.minecraft.world.entity.player.Player;
 import net.minecraft.world.entity.projectile.*;
+import net.minecraft.world.inventory.SmithingMenu;
+import net.minecraft.world.inventory.ClickType;
 import net.minecraft.world.item.*;
 import net.minecraft.world.item.crafting.*;
 import net.neoforged.neoforge.common.NeoForge;
@@ -13,8 +15,10 @@ import net.neoforged.neoforge.event.AnvilUpdateEvent;
 import net.neoforged.neoforge.event.entity.ProjectileImpactEvent;
 
 final class GearTestPlatform {
-    static void tickSaber(ServerLevel level, Player player, ItemStack stack) {
-        stack.getItem().inventoryTick(stack, level, player, 0, true);
+    static ItemStack take(SmithingMenu menu, Player player, boolean shift) {
+        if (shift) return menu.quickMoveStack(player, SmithingMenu.RESULT_SLOT);
+        menu.clicked(SmithingMenu.RESULT_SLOT, 0, ClickType.PICKUP, player);
+        return menu.getCarried();
     }
 
     static ItemStack assemble(ServerLevel level, CraftingRecipe recipe, CraftingInput grid) {

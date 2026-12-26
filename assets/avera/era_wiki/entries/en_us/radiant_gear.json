@@ -2,11 +2,10 @@
   "id": "radiant_gear",
   "category": "equipment",
   "order": 20,
-  "title": "Radiant Copper Gear and the Quantum Saber",
-  "summary": "Upgrade equipment with ingots in a crafting grid. No smithing template is needed.",
-  "icon": "avera:quantum_saber",
+  "title": "Radiant Copper Gear",
+  "summary": "Upgrade equipment at a smithing table without a template.",
+  "icon": "avera:radiant_copper_sword",
   "tags": [
-    "Quantum Saber",
     "Radiant Copper",
     "Riptide",
     "Channeling",
@@ -30,8 +29,7 @@
     "avera:radiant_copper_gloves",
     "avera:radiant_copper_spear",
     "avera:radiant_copper_horse_armor",
-    "avera:radiant_copper_nautilus_armor",
-    "avera:quantum_saber"
+    "avera:radiant_copper_nautilus_armor"
   ],
   "sections": [
     {
@@ -40,29 +38,15 @@
       "blocks": [
         {
           "type": "paragraph",
-          "text": "Place a piece of netherite gear and one §<link;avera:radiant_copper#ingot;Radiant Copper Ingot> anywhere in the crafting grid. Names, enchantments and existing wear carry over. This also works on netherite gloves from The Aether."
+          "text": "Place a piece of netherite gear in the equipment slot of a smithing table and one §<link;avera:radiant_copper#ingot;Radiant Copper Ingot> in the material slot. Leave the template slot empty if present. The item keeps its name, enchantments and wear. This also works with The Aether’s netherite gloves."
         },
         {
           "type": "paragraph",
           "text": "Radiant copper keeps the base damage and protection of netherite while increasing durability and enchantability. Tools mine faster, and melee weapons and tools recover sooner between hits. Wearing all four armor pieces inflicts Weakness I on attackers for 5 seconds."
-        }
-      ]
-    },
-    {
-      "id": "saber",
-      "title": "Quantum Saber",
-      "blocks": [
-        {
-          "type": "paragraph",
-          "text": "Place a Nano Saber between two Radiant Copper Ingots and put a Lapotron Crystal directly above it. Charge the hilt, then right-click to turn the blade on or off."
         },
         {
           "type": "paragraph",
-          "text": "The saber holds 640,000 FE and accepts up to 2,000 FE/t. Igniting the blade requires at least 16 FE. The blade draws 256 FE every 16 ticks and shuts off when it runs out of power. The hilt draws no power while off."
-        },
-        {
-          "type": "paragraph",
-          "text": "The saber has no durability. The hilt adds 4 attack damage. With the blade active and enough charge, it adds 20 attack damage and uses 1,600 FE per hit. Both modes attack 1.6 times per second."
+          "text": "When the installed version of Machinera includes the Quantum Saber, Radiant Copper Ingots can replace the Iridium Reinforced Plates on either side of the Nano Saber."
         }
       ]
     },
@@ -86,7 +70,7 @@
         },
         {
           "type": "paragraph",
-          "text": "Upgrade a trident with three ingots, each in its own slot. Riptide works on dry land. Channeling works in clear weather and under cover. The two enchantments remain mutually exclusive."
+          "text": "To upgrade a trident, stack three Radiant Copper Ingots in the material slot of the smithing table. Riptide works on dry land. Channeling works in clear weather and under cover. The two enchantments remain mutually exclusive."
         }
       ]
     }

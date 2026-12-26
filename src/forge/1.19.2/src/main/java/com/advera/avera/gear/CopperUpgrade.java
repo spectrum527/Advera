@@ -1,37 +1,40 @@
 package com.advera.avera.gear;
 
+import com.advera.avera.common.gear.RadiantGear;
 import net.minecraft.resources.ResourceLocation;
-import net.minecraft.world.inventory.CraftingContainer;
+import net.minecraft.world.Container;
 import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.crafting.*;
 import net.minecraft.world.level.Level;
 
-/** Carries the input's name, wear, enchantments and custom data across the upgrade. */
-final class CopperUpgrade extends CustomRecipe {
+/** The two-slot smithing table predates templates. */
+final class CopperUpgrade extends UpgradeRecipe {
+    static final int BASE_SLOT = 0;
     static final RecipeSerializer<CopperUpgrade> SERIALIZER =
             new SimpleRecipeSerializer<>(CopperUpgrade::new);
 
     CopperUpgrade(ResourceLocation id) {
-        super(id);
-    }
-
-    private ItemStack result(CraftingContainer grid) {
-        return Gear.upgrade(grid.getContainerSize(), grid::getItem);
+        super(id, Ingredient.EMPTY, Ingredient.of(Gear.get(RadiantGear.INGOT)), ItemStack.EMPTY);
     }
 
     @Override
-    public boolean matches(CraftingContainer grid, Level level) {
-        return !result(grid).isEmpty();
+    public boolean matches(Container input, Level level) {
+        return !assemble(input).isEmpty();
     }
 
     @Override
-    public ItemStack assemble(CraftingContainer grid) {
-        return result(grid);
+    public ItemStack assemble(Container input) {
+        return Gear.upgrade(ItemStack.EMPTY, input.getItem(BASE_SLOT), input.getItem(1));
     }
 
     @Override
-    public boolean canCraftInDimensions(int width, int height) {
-        return width * height >= 2;
+    public boolean isIncomplete() {
+        return false;
+    }
+
+    @Override
+    public boolean isSpecial() {
+        return true;
     }
 
     @Override
